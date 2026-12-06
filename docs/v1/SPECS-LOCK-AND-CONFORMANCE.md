@@ -1,6 +1,6 @@
 # V1 — Verrouillage du handoff, génération et conformité
 
-Le snapshot scientifique faisant autorité pour les preuves est celui de [`specs.lock.json`](../../specs.lock.json). La migration de `07439babd59c657354e3200ed24c55e2e3eeb72c` vers `ef3c7b6db8c99046011caa406bbcc9074d2f3ded` relève de #292 ; le dispositif de preuves de #293. Le vérificateur offline, la génération et le rapport se trouvent dans `tools/specs_pipeline.py` ; voir [SPECS-PIPELINE-IMPLEMENTATION.md](SPECS-PIPELINE-IMPLEMENTATION.md). Le snapshot est vérifié en CI contre son checkout Git immuable.
+Le snapshot scientifique faisant autorité pour les preuves est celui de [`specs.lock.json`](../../specs.lock.json). La migration de `07439babd59c657354e3200ed24c55e2e3eeb72c` vers `8d45656a9384c437bc972e0414735e2b689617c2` relève de #292 ; le dispositif de preuves de #293. Le snapshot retenu a réussi la [certification officielle](https://github.com/Tradition-Learning-Community/tllib-specs/actions/runs/47530975563). Le commit de conception ultérieur `ef3c7b6db8c99046011caa406bbcc9074d2f3ded` conserve le même catalogue et les mêmes packages ; son échec de publication documentaire ne remet pas en cause ce snapshot certifié. Le vérificateur offline, la génération et le rapport se trouvent dans `tools/specs_pipeline.py` ; voir [SPECS-PIPELINE-IMPLEMENTATION.md](SPECS-PIPELINE-IMPLEMENTATION.md). Le snapshot est vérifié en CI contre son checkout Git immuable.
 
 ## Frontière d'autorité
 

@@ -17,7 +17,7 @@ from tools import specs_pipeline as pipeline
 SEMVER = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 PROJECT_VERSION = re.compile(r"project\(tllib\s+VERSION\s+([^\s)]+)\s+LANGUAGES", re.I)
 HEADER_SHA = re.compile(r'inline constexpr std::string_view specs_commit = "([0-9a-f]{40})";')
-HEADER_HASH = re.compile(r'inline constexpr std::string_view catalog_sha256 = "([0-9a-f]{64})";')
+HEADER_HASH = re.compile(r'inline constexpr std::string_view catalog_sha256 =\s+"([0-9a-f]{64})";')
 
 def check(root: Path) -> dict:
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
