@@ -20,7 +20,9 @@ une issue en cours peut retirer ces deux labels sans signifier « terminé ».
 
 Des labels sont **des états administratifs**, jamais une preuve de conformité ;
 les labels ne doivent pas être créés dans tllib-specs pour des tâches logicielles.
-**Milestones :** #261 a été clôturée après décision de ne **pas** rendre les jalons GitHub obligatoires. Leur absence n'empêche ni de qualifier une tâche ni de commencer le développement. Les epics et les lots existants fournissent la coordination ; ne pas recréer de gates administratifs. Les composants de contribution documentent les responsabilités, indépendamment des labels `area:*` existants.
+**Milestones :** les jalons du [programme de développement](ISSUE-PLAN.md)
+regroupent des résultats fonctionnels vérifiables. Ils ne constituent pas
+des barrières administratives au travail parallèle.
 
 ## Licence et contribution
 
@@ -40,9 +42,7 @@ L'issue `status:ready` satisfait **toutes** ces conditions :
 8. aucun blocker scientifique ouvert ne concerne la partie exécutable.
 
 Une issue de lot peut être partiellement exécutable : décomposer par comportement
-sans changer ses TLC-FC et garder le segment concerné `blocked`. Ne jamais
-mettre tout `expansion` en attente à cause de #231 : seuls la fonctionnalité
-TLC-FC-30-EXPANSION-014 et son sous-travail dans #177 sont bloqués.
+sans changer ses TLC-FC et garder le segment concerné `blocked`. Un blocage reste limité au comportement concerné. Voir #231 pour l'adoption du contrat corrigé d'Expansion.
 
 ## Format d'une issue de contribution
 
@@ -74,7 +74,7 @@ l'ADR, références croisées et disparition des décisions ouvertes.
 Les issues comportant du build, des tests, de l'export CMake, un spike,
 des wheels, des scripts ou de la CI **restent ouvertes** jusqu'à preuve
 exécutable réelle. Ne jamais cocher un test sur la seule foi d'une politique.
-Ne jamais reclasser en `ready` en masse les 36 domaines et les 178 lots
+Ne jamais reclasser en `ready` en masse les contributions
 avant vérification de toutes leurs dépendances.
 
 ## PR et discipline
@@ -93,11 +93,13 @@ Ce paragraphe reproduit l'état **historique** de la phase C, avant clôture de 
 **Décision de triage :** la fermeture d'une fondation commune ne constitue pas, à elle seule, une preuve que les entrées/sorties, acceptations et providers de chaque TLC-FC sont prêts. Documenter des critères ciblés d'acceptation par lot avant toute application de `status:ready`. Les issues sans statut restent à qualifier, pas bloquées par défaut.
 
 
-## Application actuelle : lancement de l'implémentation
+## Application actuelle
 
-- Les issues **#15–#50** et **#53–#230** restent les directives de domaine et de lot ; aucune requalification en masse ni redécoupage des 694 TLC-FC.
-- **#52** est l'epic produit, **#10** documentation, **#11** release, **#12** performance. Les huit composants sont documentés dans [COMPONENTS-AND-CONTRIBUTION.md](COMPONENTS-AND-CONTRIBUTION.md), sans nouvelle hiérarchie concurrente.
-- `status:ready` est donné **au cas par cas**, avant le travail sur une tâche suffisamment définie ; si une information manque, préciser cette tâche, pas tout le dépôt.
-- Les deux seuls blockers déjà identifiés restent ciblés sur TLC-FC-30-EXPANSION-014 (#231 et partie de #177) ; aucune autre réalisation ne doit attendre leur résolution.
-- Les checklists des issues se cochent uniquement lorsque les livrables/tests correspondants existent ; une issue `open` ou sans statut reste ouverte sans être nécessairement bloquée.
-- Les paragraphes de « graphe de préparation » et les chiffres d'audit ci-dessus sont **historiques**, non des prérequis à recommencer.
+Le [programme de développement](ISSUE-PLAN.md) définit les contributions
+actives et leurs responsabilités.
+
+Les labels `status:ready` et `status:blocked` sont attribués
+individuellement. Une issue sans statut reste à qualifier.
+
+La qualification porte sur les interfaces, les dépendances, les
+comportements attendus et les preuves applicables.

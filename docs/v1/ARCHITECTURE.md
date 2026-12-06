@@ -9,6 +9,15 @@
 Le snapshot verrouillé alimente la validation et la génération d'artefacts structurels par les outils de `tllib`. Il ne devient pas une dépendance d'exécution. La même implémentation scientifique C++20 est accessible depuis les surfaces C++ et Python ; le runtime organise les capacités et l'exécution.
 
 
+
+Le référentiel de réalisation est [implementation/](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/implementation),
+complété par les [études de conception](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/docs/pre_implementation_design).
+
+Le moteur scientifique compilé C++20 complète le socle `tllib::core`.
+Les API C++ et Python utilisent ce même moteur. Les interfaces communes,
+l'ownership et les dépendances sont établis avant leur utilisation par
+les contributions consommatrices.
+
 ## Arborescence cible
 
 ```text

@@ -4,13 +4,15 @@ Ce guide rassemble les commandes de travail et de vérification des **fondations
 
 Choisir d'abord son [composant de contribution](COMPONENTS-AND-CONTRIBUTION.md), puis suivre uniquement les étapes qui concernent le changement proposé. Ce guide ne vaut ni certification scientifique complète ni preuve de release V1.
 
-## 0. Choisir une issue et vérifier son autorité
+## Choisir une contribution
 
-1. Parcourir les [issues](https://github.com/Tradition-Learning-Community/tllib/issues) et la [taxonomie](READINESS-AND-GOVERNANCE.md). `status:ready` est réservé aux tâches individuellement prouvées ; sans ce label, une tâche n'est **pas** présumée prête.
-2. Les issues #15–#50 sont des epics domaine, #53–#230 sont des lots TLC-FC ; les epics ne sont pas automatiquement assignables comme tâches.
-3. Pour un lot, lire `specs.lock.json` (actuellement `07439babd59c657354e3200ed24c55e2e3eeb72c`), puis `handoff/catalog.json`, `handoff/domains/<domaine>/catalog.json` et les fichiers `contract.json`, `acceptance.json`, `manifest.json`, `traceability.json` du package certifié. Ne jamais interpréter une formule originale à la place des obligations du handoff.
-4. Une ambiguïté **normative** relève de [tllib-specs](https://github.com/Tradition-Learning-Community/tllib-specs/issues/new/choose). Dans `tllib`, ne créer qu'un blocker logiciel ciblé. L'issue #231 empêche `TLC-FC-30-EXPANSION-014` dans #177, pas tout le domaine Expansion.
-5. Aucun changement d'architecture, d'interface commune ou de tolérance scientifique ne se décide dans une PR de lot.
+Consulter le [programme de développement](ISSUE-PLAN.md),
+les [composants](COMPONENTS-AND-CONTRIBUTION.md) et le
+[référentiel de réalisation](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/implementation).
+
+Vérifier les dépendances, les interfaces et les critères de réception
+de l'issue choisie. Les contrats du snapshot verrouillé sont consultés
+selon les comportements concernés.
 
 ## 1. Parcours C++20 — build, tests et consommateur installé
 

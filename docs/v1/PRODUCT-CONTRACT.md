@@ -8,6 +8,10 @@
 V1 n'est pas un MVP partiel. V1 cible un snapshot certifié complet de
 `tllib-specs` et doit couvrir l'intégralité de sa population publiée.
 
+Le référentiel de réalisation est [implementation/](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/implementation), complété par les [études de conception](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/docs/pre_implementation_design).
+
+tllib permet de constituer, faire fonctionner et poursuivre des systèmes Tradition Learning. La bibliothèque complète les outils numériques et d'apprentissage existants sans les remplacer.
+
 ## Architecture produit
 
 - runtime de référence principalement en C++20 ;

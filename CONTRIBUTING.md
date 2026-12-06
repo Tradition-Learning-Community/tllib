@@ -29,7 +29,7 @@ Le formulaire **Défaut logiciel tllib** permet de signaler un bogue autonome da
 
 ## Classer les issues
 
-Les issues distinguent **le type** (`type:*`), **le composant technique** (`component:*`), **la surface concernée** (`area:*`) et **la disponibilité prouvée** (`status:ready` / `status:blocked`). Les huit composants sont expliqués dans [le guide](docs/v1/COMPONENTS-AND-CONTRIBUTION.md) ; les [filtres GitHub et règles de classification](docs/v1/ISSUE-CLASSIFICATION.md) permettent de trouver un travail adapté. Les epics et les lots scientifiques sont conservés ; leur label `component:core` désigne la responsabilité principale, non une implémentation déjà réalisée.
+Les issues distinguent **le type** (`type:*`), **le composant technique** (`component:*`), **la surface concernée** (`area:*`) et **la disponibilité prouvée** (`status:ready` / `status:blocked`). Les huit composants sont expliqués dans [le guide](docs/v1/COMPONENTS-AND-CONTRIBUTION.md) ; les [filtres GitHub et règles de classification](docs/v1/ISSUE-CLASSIFICATION.md) permettent de trouver un travail adapté. Les contributions sont définies dans le [programme de développement](docs/v1/ISSUE-PLAN.md). Les labels indiquent les responsabilités techniques, non une implémentation déjà réalisée.
 
 ## Avant toute contribution
 
@@ -37,7 +37,7 @@ Les issues distinguent **le type** (`type:*`), **le composant technique** (`comp
 2. Vérifier le dépôt autoritaire : science dans `tllib-specs`,
    logiciel et API dans `tllib`.
 3. Sélectionner une issue réellement autonome et non bloquée ;
-   un epic domaine n'est pas une tâche prête par lui-même.
+   vérifier les interfaces et dépendances applicables.
 4. Pour les tâches normatives-consommatrices, utiliser le snapshot
    `tllib-specs` verrouillé et les packages autonomes de `handoff/`.
 5. Lire `contract.json`, `acceptance.json`, les contrats partagés ;
@@ -83,6 +83,6 @@ Les commandes de clone, build C++20, consommateur CMake installé, wheel Python 
 
 La CI de fondation effectue effectivement build C++/CTest, consommateur CMake externe, module CPython et parité structurelle, wheel/install propre, tests négatifs des specs, qualité et sanitizers sur les chemins modifiés. L'outil `tools/specs_pipeline.py` exige un checkout `tllib-specs` **exactement verrouillé** ; la conformité des 694 TLC-FC n'est pas acquise : 693 sont non implémentées et une feature reste bloquée par les specs. Les tests doivent être adaptés au changement ; les PR uniquement documentaires ne prétendent pas avoir exécuté CMake.
 
-Les issues de domaine et lots restent à **qualifier individuellement** via `status:ready` : aucune décision d'architecture générale ne doit être laissée aux contributeurs. Les contributions documentation/QA/tooling peuvent être proposées sans travail C++ pour des tâches suffisamment autonomes et testables.
+Les contributions restent à **qualifier individuellement** via `status:ready` : aucune décision d'architecture générale ne doit être laissée aux contributeurs. Les contributions documentation/QA/tooling peuvent être proposées sans travail C++ pour des tâches suffisamment autonomes et testables.
 
 Pour signaler un problème logiciel indépendant, utiliser le formulaire **Défaut logiciel tllib**. Les questions normatives relèvent uniquement de `tllib-specs`.

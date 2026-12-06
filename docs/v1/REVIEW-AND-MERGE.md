@@ -13,7 +13,7 @@ Aucun nombre fixe d'approbations ni identité de CODEOWNER ne sont prétendus co
 
 ## Conditions de fusion
 
-1. Issue tllib autoritaire, périmètre circonscrit, dépendances réelles satisfaites. Epic parent et IDs TLC-FC renseignés lorsqu'applicables ; aucune réécriture des 36 epics ou du découpage des 178 lots.
+1. Issue tllib autoritaire, périmètre circonscrit, dépendances réelles satisfaites. Epic parent et IDs TLC-FC renseignés lorsqu'applicables ; respect du périmètre et des interfaces du programme de développement.
 2. Commits de leurs auteurs signés DCO (`Signed-off-by:`), droits/licences tiers et NOTICE préservés. Les auteurs ne cèdent **pas** leurs copyrights à l'ASBL par cette procédure ; aucun CLA systématique.
 3. Snapshot immuable identifié par SHA exact lorsque la PR consomme la science. Tout changement du snapshot fait l'objet du diff offline `specs_sync.py`, de la validation scientifique/compatibilité et d'une PR de lock distincte.
 4. Les commandes pertinentes ont été **exécutées** et leurs résultats sont présents dans la PR. Pour C++ : build/CTest, consommateur externe si package ; pour Python : installation/wheel/typing, erreurs/lifetime/parité ; pour tooling : tests négatifs, provenance et déterminisme ; pour domaine : chaque acceptance applicable liée à un test réellement réussi. Pas de `covered` sans preuve.

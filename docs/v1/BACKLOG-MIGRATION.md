@@ -1,5 +1,8 @@
 # Migration du backlog
 
+> Document historique. Le [programme de développement](ISSUE-PLAN.md) définit les contributions actuelles.
+
+
 ## Principe
 
 Un problème possède une seule issue autoritaire.

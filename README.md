@@ -72,20 +72,11 @@ Le code scientifique de référence réside en **C++20**. L'interface Python l'e
 
 ## Le travail à réaliser
 
-**[Explorer les issues par composant, type ou statut →](docs/v1/ISSUE-CLASSIFICATION.md)**
+[Programme de développement](docs/v1/ISSUE-PLAN.md) · [Contributions](https://github.com/Tradition-Learning-Community/tllib/issues) · [Milestones](https://github.com/Tradition-Learning-Community/tllib/milestones)
 
+Les contributions sont organisées par responsabilités techniques et résultats fonctionnels. Elles peuvent avancer en parallèle lorsque leurs dépendances le permettent.
 
-<table>
-  <tr>
-    <td align="center" width="33%"><strong>36 domaines</strong><br><a href="https://github.com/Tradition-Learning-Community/tllib/issues?q=is%3Aissue+label%3Atype%3Adomain">Epics #15–#50</a></td>
-    <td align="center" width="34%"><strong>178 lots</strong><br><a href="https://github.com/Tradition-Learning-Community/tllib/issues?q=is%3Aissue+label%3Atype%3Atlc-fc">Issues #53–#230</a></td>
-    <td align="center" width="33%"><strong>694 TLC-FC</strong><br>Identifiants du snapshot verrouillé</td>
-  </tr>
-</table>
-
-L'[epic V1 #52](https://github.com/Tradition-Learning-Community/tllib/issues/52) coordonne l'ensemble. Trois chantiers transversaux restent ouverts : [documentation #10](https://github.com/Tradition-Learning-Community/tllib/issues/10), [distribution #11](https://github.com/Tradition-Learning-Community/tllib/issues/11) et [performance #12](https://github.com/Tradition-Learning-Community/tllib/issues/12).
-
-L'[issue #231](https://github.com/Tradition-Learning-Community/tllib/issues/231) signale une ambiguïté normative limitée à `TLC-FC-30-EXPANSION-014` dans [#177](https://github.com/Tradition-Learning-Community/tllib/issues/177). Elle ne bloque pas les autres travaux.
+L'issue #52 coordonne la V1. Les issues #10, #11 et #12 portent respectivement la documentation, la distribution et la performance.
 
 ## Contribuer
 
@@ -98,6 +89,6 @@ Une case d'acceptation n'est cochée qu'après production de la preuve correspon
 
 ## Contrats et gouvernance
 
-Le dépôt `tllib-specs` constitue l'autorité scientifique et normative. `tllib` consomme le snapshot publié, épinglé dans [`specs.lock.json`](specs.lock.json), sans inventer de formule ou de comportement manquant. Le découpage scientifique existant est conservé.
+Le dépôt `tllib-specs` constitue l'autorité scientifique et normative. `tllib` consomme le snapshot publié, épinglé dans [`specs.lock.json`](specs.lock.json), sans inventer de formule ou de comportement manquant. Le référentiel de réalisation est [implementation/](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/implementation), complété par les [études de conception](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/docs/pre_implementation_design).
 
 [Licence Apache-2.0](LICENSE) · [Contributions](CONTRIBUTING.md) · [Gouvernance](GOVERNANCE.md) · [DCO](DCO) · [Sécurité](SECURITY.md) · [Critères de release V1](docs/v1/DEFINITION-OF-DONE.md)

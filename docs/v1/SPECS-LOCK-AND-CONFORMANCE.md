@@ -69,7 +69,7 @@ Une couverture d'inventaire à 100 % ne signifie pas que 100 %
 des fonctionnalités calculent un résultat.
 
 Blocage isolé : tllib#231 / tllib-specs#231 concerne uniquement
-TLC-FC-30-EXPANSION-014, domaine #40, lot #177. Aucun argument
+TLC-FC-30-EXPANSION-014 dans le snapshot actuellement verrouillé. Le contrat corrigé est publié en amont ; son adoption et sa vérification restent nécessaires. Aucun argument
 ou règle scientifique ne peut être ajouté pour lever ce blocage.
 
 ## Statut d'implémentation

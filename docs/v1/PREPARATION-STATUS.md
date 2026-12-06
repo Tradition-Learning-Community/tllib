@@ -1,5 +1,8 @@
 # V1 — Registre historique des décisions et preuves attendues
 
+> Document historique. Le [programme de développement](ISSUE-PLAN.md) définit les contributions actuelles.
+
+
 > **ARCHIVE DE PRÉPARATION** : ce registre décrit les critères formulés avant la livraison des phases A et B. Plusieurs issues listées ci-dessous ont été **fermées depuis** avec preuves (PR #270–#282) ; leurs statuts/risques ici ne sont donc **pas l'état GitHub actuel**. Pour l'état vérifié du 31 octobre 2026, utiliser [l'audit de phase C](PHASE-C-AUDIT-2026-10-31.md), [les parcours actuels](CONTRIBUTOR-QUICKSTART.md) et [la gouvernance appliquée](READINESS-AND-GOVERNANCE.md).
 
 

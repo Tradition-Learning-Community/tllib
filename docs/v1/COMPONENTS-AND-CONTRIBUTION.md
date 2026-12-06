@@ -2,7 +2,7 @@
 
 **Huit responsabilités, un dépôt, une bibliothèque.** Cette carte s'adresse aux auteurs de `tllib` : elle précise où intervenir, avec quelles compétences et sur quelles preuves conclure une contribution.
 
-Elle n'ajoute ni nouvelles branches scientifiques ni seconde architecture. Les domaines et les lots TLC-FC restent organisés dans les issues existantes.
+Elle n'ajoute ni nouvelles branches scientifiques ni seconde architecture. Les contributions sont organisées dans le [programme de développement](ISSUE-PLAN.md).
 
 <p align="center">
   <img src="../assets/contributor-paths.svg" alt="Parcours de contribution : profils Python, C++20, science et QA, systèmes et performance" width="100%">
@@ -97,16 +97,11 @@ Le **Core** porte les opérations scientifiques et l'API C++ ; le **runtime** or
 
 **Preuves.** Guides exacts, liens valides, commandes et exemples testés lorsque pertinents, statut des fonctionnalités généré depuis les données de conformité plutôt que recopié à la main.
 
-## Une issue, un travail identifiable
+## Contributions
 
-| Type d'issue | Rôle | Action du contributeur |
-| --- | --- | --- |
-| [#52](https://github.com/Tradition-Learning-Community/tllib/issues/52) | Coordination de la V1 | Suivre les objectifs et le gate de release |
-| [#15–#50](https://github.com/Tradition-Learning-Community/tllib/issues?q=is%3Aissue+label%3Atype%3Adomain) | 36 domaines | Comprendre le périmètre et les dépendances |
-| [#53–#230](https://github.com/Tradition-Learning-Community/tllib/issues?q=is%3Aissue+label%3Atype%3Atlc-fc) | 178 lots TLC-FC | Qualifier puis réaliser un lot précisément défini |
-| [#10](https://github.com/Tradition-Learning-Community/tllib/issues/10) / [#11](https://github.com/Tradition-Learning-Community/tllib/issues/11) / [#12](https://github.com/Tradition-Learning-Community/tllib/issues/12) | Documentation, release, performance | Réaliser des livrables transversaux |
-
-Le découpage de référence compte **694 TLC-FC**. Les huit composants sont un moyen de se répartir ce travail, **pas un nouveau backlog scientifique**. Ne pas ouvrir une issue supplémentaire lorsqu'une tâche existante couvre déjà le livrable.
+Le [programme de développement](ISSUE-PLAN.md) présente les travaux
+par résultat fonctionnel. Les huit composants permettent de répartir
+les responsabilités techniques.
 
 ### Prendre une issue
 
@@ -116,7 +111,7 @@ Le découpage de référence compte **694 TLC-FC**. Les huit composants sont un 
 4. **Implémenter et démontrer.** Ajouter les tests correspondant aux changements et fournir les commandes exécutées.
 5. **Faire relire et conclure.** Obtenir les revues adaptées ; cocher les critères seulement avec preuve ; fermer l'issue uniquement lorsqu'elle est entièrement traitée.
 
-Un blocage ne doit toucher que le travail concerné. [#231](https://github.com/Tradition-Learning-Community/tllib/issues/231) reste limité à `TLC-FC-30-EXPANSION-014` au sein du lot [#177](https://github.com/Tradition-Learning-Community/tllib/issues/177).
+Un blocage reste limité au comportement concerné.
 
 ## Vérification et règles communes
 
