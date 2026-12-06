@@ -21,6 +21,8 @@ import xml.etree.ElementTree as ET
 EXPECTED_REPOSITORY = "Tradition-Learning-Community/tllib-specs"
 CATEGORIES = ("covered", "blocked-by-spec", "provider-required", "structural", "unimplemented", "invalid")
 FIELDS = ("package", "scientific", "execution")
+# Explicitly supported feature-package revisions; schema and shared contracts remain 1.0/1.0.0.
+FEATURE_PACKAGE_VERSIONS = {"1.0.0", "1.0.1"}
 KNOWN_STATUS = {
     "package": {"draft", "pilot", "validated", "finalized", "deprecated", "superseded"},
     "scientific": {"defined", "partially_defined", "preserved_unresolved", "external_provider_required", "not_applicable"},
@@ -215,7 +217,8 @@ def validate_catalog(lock: dict, handoff: Handoff, catalog: dict) -> dict:
         require(isinstance(fid, str) and bool(FEATURE.fullmatch(fid)) and fid not in features_by_id,
                 "INVALID_FEATURE_ID", "handoff/catalog.json", "unique TLC-FC", fid)
         require(domain in domains_by_name, "UNKNOWN_DOMAIN", fid, "declared domain", domain)
-        require(item.get("package_version") == "1.0.0", "VERSION_MISMATCH", fid, "1.0.0", item.get("package_version"))
+        require(item.get("package_version") in FEATURE_PACKAGE_VERSIONS,
+                "VERSION_MISMATCH", fid, sorted(FEATURE_PACKAGE_VERSIONS), item.get("package_version"))
         statuses = item.get("statuses")
         require(isinstance(statuses, dict) and set(statuses) == set(FIELDS) and
                 all(statuses[f] in KNOWN_STATUS[f] for f in FIELDS),
@@ -256,7 +259,7 @@ def validate_catalog(lock: dict, handoff: Handoff, catalog: dict) -> dict:
                 "DOMAIN_CATALOG_MISMATCH", domain_path, "same package order", packages[:1] if isinstance(packages, list) else None)
         for p in packages:
             require(p.get("path") == f"handoff/features/{p['feature_id']}" and
-                    p.get("package_version") == "1.0.0",
+                    p.get("package_version") == features_by_id[p["feature_id"]]["package_version"],
                     "DOMAIN_CATALOG_MISMATCH", domain_path, "matching paths/version", p)
     acceptance = {}
     acceptance_cases = {}
@@ -295,9 +298,10 @@ def validate_catalog(lock: dict, handoff: Handoff, catalog: dict) -> dict:
         require(contract.get("feature", {}).get("feature_id") == fid and
                 acceptance_doc.get("applies_to") == fid and trace.get("applies_to") == fid,
                 "BUNDLE_MISMATCH", base, fid, "contract/acceptance/traceability IDs")
-        require(all(doc.get("schema_version") == "1.0" and doc.get("package_version") == "1.0.0"
+        require(all(doc.get("schema_version") == "1.0" and
+                    doc.get("package_version") == entry["package_version"]
                     for doc in (manifest, contract, acceptance_doc, trace)),
-                "VERSION_MISMATCH", base, "1.0 / 1.0.0", "bundle version differs")
+                "VERSION_MISMATCH", base, ("1.0", entry["package_version"]), "bundle version differs")
         declared = manifest.get("files")
         require(isinstance(declared, list) and
                 len(declared) == len(set(declared)) and
