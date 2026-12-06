@@ -20,15 +20,15 @@ int main() {
   const auto object = ref("S", InstanceKind::object, "one");
   const auto link = ref("S", InstanceKind::association, "link");
   const RecordData empty{InstanceData{}, "origin"};
-  const RecordData relation{AssociationData{"test-relation",
-                                             {{individual, "first"}, {other, "second"},
-                                              {object, "third"}, {individual, "fourth"}},
-                                             object},
-                            "source"};
+  const std::vector<Participation> participants{
+      {individual, "first"}, {other, "second"}, {object, "third"}, {individual, "fourth"}};
+  const AssociationData data{"test-relation", participants, object};
+  const RecordData relation{data, "source"};
   Situation state({"S"}, "branch-A");
   const auto initial = state.inspect();
-  auto made = state.apply({{}, {put(individual, {}, empty), put(other, {}, empty),
-                                put(object, {}, empty), put(link, {}, relation)}}, {});
+  const std::vector<Change> changes{put(individual, {}, empty), put(other, {}, empty),
+                                    put(object, {}, empty), put(link, {}, relation)};
+  auto made = state.apply({{}, changes}, {});
   assert(made);
   auto old = *made.value_if();
   assert(old.publication() == 1 && initial.publication() == 0);
@@ -40,7 +40,8 @@ int main() {
   const auto relation_revision = *old.current(link).value_if();
   const auto& association = std::get<AssociationData>(relation_revision->data->value);
   assert(association.participants.size() == 4);
-  assert(association.participants.front().participant == association.participants.back().participant);
+  const auto& last = association.participants.back();
+  assert(association.participants.front().participant == last.participant);
   assert(association.participants.back().role == "fourth");
 
   Situation foreign({"X"}, "branch-X");
@@ -50,8 +51,8 @@ int main() {
   assert(another.apply({{}, {put(individual, {}, empty)}}, {}));
   assert(!another.inspect().historical(first->ref));
 
-  auto updated = state.apply({{}, {put(individual, first->ref, {InstanceData{}, "other-source"})}},
-                             {});
+  const RecordData modified{InstanceData{}, "other-source"};
+  auto updated = state.apply({{}, {put(individual, first->ref, modified)}}, {});
   assert(updated);
   auto current = *updated.value_if()->current(individual).value_if();
   assert(current->ref != first->ref);

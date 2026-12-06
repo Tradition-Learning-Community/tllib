@@ -149,9 +149,9 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
                                                 : std::make_shared<History>(*it->second);
     if (history->size() == std::numeric_limits<std::uint64_t>::max())
       return failure("STATE_REVISION_OVERFLOW", "Instance revision counter exhausted");
-    auto revision = std::make_shared<const Revision>(Revision{
-        {ref, before.authority, static_cast<std::uint64_t>(history->size()) + 1},
-        change.replacement});
+    const RevisionRef revision_ref{ref, before.authority,
+                                   static_cast<std::uint64_t>(history->size()) + 1};
+    auto revision = std::make_shared<const Revision>(Revision{revision_ref, change.replacement});
     history->push_back(std::move(revision));
     next->histories.insert_or_assign(ref.id, std::move(history));
   }

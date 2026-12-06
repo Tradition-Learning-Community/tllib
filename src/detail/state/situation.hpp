@@ -14,8 +14,16 @@
 namespace tllib::detail::state {
 
 // Internal storage categories, not additional TL entities or qualifications.
-enum class InstanceKind { individual, collective, object, association, resource, work, activity,
-                          observation };
+enum class InstanceKind {
+  individual,
+  collective,
+  object,
+  association,
+  resource,
+  work,
+  activity,
+  observation
+};
 
 struct SystemId {
   std::string key;
@@ -96,8 +104,8 @@ class Situation {
 public:
   Situation(SystemId system, std::string revision_authority);
   [[nodiscard]] SituationView inspect() const;
-  [[nodiscard]] core::Result<SituationView> apply(const ChangeSet& changes,
-                                                 const runtime::ExecutionContext& context);
+  [[nodiscard]] core::Result<SituationView> apply(
+      const ChangeSet& changes, const runtime::ExecutionContext& context);
 
 private:
   mutable std::mutex mutex_;
