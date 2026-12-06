@@ -1,6 +1,6 @@
 # V1 — Verrouillage du handoff, génération et conformité
 
-Le snapshot scientifique faisant autorité pour les preuves est celui de [`specs.lock.json`](../../specs.lock.json), actuellement `07439babd59c657354e3200ed24c55e2e3eeb72c`. Le référentiel de réalisation épinglé à `ef3c7b6db8c99046011caa406bbcc9074d2f3ded` guide le développement mais ne remplace pas ce verrou. La migration actuelle relève de #292 ; le dispositif de preuves de #293. Le vérificateur offline, la génération et le rapport se trouvent dans `tools/specs_pipeline.py` ; voir [SPECS-PIPELINE-IMPLEMENTATION.md](SPECS-PIPELINE-IMPLEMENTATION.md). Le snapshot est vérifié en CI contre son checkout Git immuable.
+Le snapshot scientifique faisant autorité pour les preuves est celui de [`specs.lock.json`](../../specs.lock.json). La migration de `07439babd59c657354e3200ed24c55e2e3eeb72c` vers `8d45656a9384c437bc972e0414735e2b689617c2` relève de #292 ; le dispositif de preuves de #293. Le snapshot retenu a réussi la [certification officielle](https://github.com/Tradition-Learning-Community/tllib-specs/actions/runs/47530975563). Le commit de conception ultérieur `ef3c7b6db8c99046011caa406bbcc9074d2f3ded` conserve le même catalogue et les mêmes packages ; son échec de publication documentaire ne remet pas en cause ce snapshot certifié. Le vérificateur offline, la génération et le rapport se trouvent dans `tools/specs_pipeline.py` ; voir [SPECS-PIPELINE-IMPLEMENTATION.md](SPECS-PIPELINE-IMPLEMENTATION.md). Le snapshot est vérifié en CI contre son checkout Git immuable.
 
 ## Frontière d'autorité
 
@@ -65,7 +65,7 @@ versions d'outils, plateforme, IDs, preuves, décisions, limitations.
 Une couverture d'inventaire à 100 % ne signifie pas que 100 %
 des fonctionnalités calculent un résultat.
 
-La correction normative de TLC-FC-30-EXPANSION-014 a été publiée en amont (tllib-specs#231 clôturée). Le snapshot verrouillé conserve l'ancien contrat jusqu'à adoption vérifiée par #292 ; #231 réalise ensuite le contrat corrigé. Aucun argument ou règle scientifique ne peut être ajouté localement pour lever cette limite.
+La correction normative de TLC-FC-30-EXPANSION-014 a été publiée en amont (tllib-specs#231 clôturée). Le package 1.0.1 expose les quatre opérandes et les acceptances EXP030014-A01–A04 ; #231 réalise ce contrat. La décision de support reste `unimplemented` en l’absence d’implémentation et de preuves. Aucun argument ou règle scientifique ne peut être ajouté localement pour lever cette limite.
 
 ## Statut d'implémentation
 

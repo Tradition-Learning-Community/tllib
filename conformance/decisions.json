@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "specs_commit": "07439babd59c657354e3200ed24c55e2e3eeb72c",
+  "specs_commit": "8d45656a9384c437bc972e0414735e2b689617c2",
   "features": [
     {
       "feature_id": "TLC-FC-00-MASTER-001",
@@ -2837,8 +2837,8 @@
     },
     {
       "feature_id": "TLC-FC-30-EXPANSION-014",
-      "disposition": "blocked-by-spec",
-      "reason": "Scientific definition unresolved (tllib #231 / tllib-specs #231); no execution allowed.",
+      "disposition": "unimplemented",
+      "reason": "Corrected package 1.0.1 defines the four resistance operands; implementation and acceptance evidence remain absent (tllib #231).",
       "evidence": []
     },
     {

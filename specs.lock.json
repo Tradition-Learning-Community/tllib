@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "repository": "Tradition-Learning-Community/tllib-specs",
-  "commit": "07439babd59c657354e3200ed24c55e2e3eeb72c",
+  "commit": "8d45656a9384c437bc972e0414735e2b689617c2",
   "handoff_catalog_path": "handoff/catalog.json",
-  "catalog_sha256": "61ad981d2d65500af2b18aae659867dfa7e738a6cf1a0f8737956eae1624ee88",
+  "catalog_sha256": "97162403570e220861b6583c6d3c851a8e1d7fe387dd9792a0264c27daae4b54",
   "catalog_schema_version": "1.0",
   "model_version": "1.0.0",
   "verification": {

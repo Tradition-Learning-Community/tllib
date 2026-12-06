@@ -6,10 +6,12 @@ on:
       - 'tools/specs_pipeline.py'
       - 'tools/specs_sync.py'
       - 'tools/compatibility.py'
-      - 'tools/specs_sync.py'
       - 'tests/specs/**'
       - 'conformance/**'
       - 'generated/specs/**'
+      - 'tests/message_preexistence_test.cpp'
+      - 'include/tllib/domains/message/**'
+      - 'CMakeLists.txt'
       - 'include/tllib/generated/**'
       - '.github/workflows/pinned-specs.yml'
   push:
@@ -22,6 +24,9 @@ on:
       - 'tests/specs/**'
       - 'conformance/**'
       - 'generated/specs/**'
+      - 'tests/message_preexistence_test.cpp'
+      - 'include/tllib/domains/message/**'
+      - 'CMakeLists.txt'
       - '.github/workflows/pinned-specs.yml'
 permissions:
   contents: read
@@ -33,13 +38,61 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Read immutable snapshot references
+        id: snapshots
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          current = json.loads(Path("specs.lock.json").read_bytes())
+          def checked_commit(lock):
+              commit = lock["commit"]
+              assert re.fullmatch(r"[0-9a-f]{40}", commit)
+              assert lock["repository"] == "Tradition-Learning-Community/tllib-specs"
+              return commit
+          candidate = checked_commit(current)
+          reference = ""
+          if os.environ.get("BASE_SHA"):
+              base = os.environ["BASE_SHA"]
+              assert re.fullmatch(r"[0-9a-f]{40}", base)
+              previous_bytes = subprocess.check_output(["git", "show", base + ":specs.lock.json"])
+              previous = json.loads(previous_bytes)
+              if previous != current:
+                  reference = checked_commit(previous)
+                  Path(os.environ["RUNNER_TEMP"], "reference.lock.json").write_bytes(previous_bytes)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"candidate={candidate}", file=output)
+              print(f"reference={reference}", file=output)
+          PY
       - name: Checkout the explicitly pinned tllib-specs snapshot
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: Tradition-Learning-Community/tllib-specs
-          ref: 07439babd59c657354e3200ed24c55e2e3eeb72c
+          ref: ${{ steps.snapshots.outputs.candidate }}
           path: pinned-specs
           persist-credentials: false
+      - name: Checkout previous immutable snapshot for lock migration
+        if: steps.snapshots.outputs.reference != ''
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: Tradition-Learning-Community/tllib-specs
+          ref: ${{ steps.snapshots.outputs.reference }}
+          path: reference-specs
+          persist-credentials: false
+      - name: Verify and compare both snapshots
+        if: steps.snapshots.outputs.reference != ''
+        run: |
+          for attempt in 1 2; do
+            status=0
+            python3 tools/specs_sync.py --reference-specs reference-specs --candidate-specs pinned-specs --reference-lock "$RUNNER_TEMP/reference.lock.json" --candidate-lock specs.lock.json --output "build/migration-$attempt" || status=$?
+            test "$status" -eq 1
+          done
+          cmp build/migration-1/migration.json build/migration-2/migration.json
+          cmp build/migration-1/migration.md build/migration-2/migration.md
+          cat build/migration-1/migration.md
       - name: Check CMake, wheel and specs metadata version pair
         run: python3 tools/compatibility.py
       - name: Validate offline lock and complete handoff
@@ -93,8 +146,11 @@ jobs:
         with:
           name: pinned-specs-coverage
           path: |
+            build/message-acceptance/test-results.xml
             build/specs-report/coverage.json
             build/specs-report/coverage.md
             build/specs-report/acceptance_cases.json
             build/specs-release/coverage.json
+            build/migration-1/migration.json
+            build/migration-1/migration.md
           if-no-files-found: ignore

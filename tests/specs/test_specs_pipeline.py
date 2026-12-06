@@ -146,6 +146,47 @@ class SyntheticCase(unittest.TestCase):
         output.write_bytes(b"corrupted")
         self.check_error("GENERATED_DRIFT", lambda: pipeline.write_generated(generated, self.tllib, True))
 
+    def test_feature_patch_version_consistent_across_catalog_and_bundle(self):
+        self.catalog["features"][0]["package_version"] = "1.0.1"
+        domain_path = self.specs / "handoff/domains/master/catalog.json"
+        domain = json.loads(domain_path.read_bytes())
+        domain["feature_packages"][0]["package_version"] = "1.0.1"
+        write_json(domain_path, domain)
+        for name in ("manifest.json", "contract.json", "acceptance.json", "traceability.json"):
+            path = self.feature_base / name
+            document = json.loads(path.read_bytes())
+            document["package_version"] = "1.0.1"
+            write_json(path, document)
+        write_json(self.specs / "handoff/catalog.json", self.catalog)
+        git(self.specs, "add", "handoff")
+        git(self.specs, "commit", "-m", "synthetic package patch")
+        self.lock["commit"] = pipeline.git(self.specs, "rev-parse", "HEAD")
+        self.lock["catalog_sha256"] = hashlib.sha256(
+            (self.specs / "handoff/catalog.json").read_bytes()).hexdigest()
+        write_json(self.lock_path, self.lock)
+        lock, index = self.validate()
+        generated = pipeline.generated(lock, index)
+        parsed = json.loads(generated["generated/specs/feature_index.json"])
+        self.assertEqual(parsed["features"][0]["package_version"], "1.0.1")
+
+        # Validate mismatches independently of the Git provenance gate.
+        lock, handoff, catalog = pipeline.verify_lock(self.lock_path, self.specs)
+        domain["feature_packages"][0]["package_version"] = "1.0.0"
+        write_json(domain_path, domain)
+        self.check_error("DOMAIN_CATALOG_MISMATCH",
+                         lambda: pipeline.validate_catalog(lock, handoff, catalog))
+        domain["feature_packages"][0]["package_version"] = "1.0.1"
+        write_json(domain_path, domain)
+        path = self.feature_base / "acceptance.json"
+        document = json.loads(path.read_bytes())
+        document["package_version"] = "1.0.0"
+        write_json(path, document)
+        self.check_error("VERSION_MISMATCH",
+                         lambda: pipeline.validate_catalog(lock, handoff, catalog))
+        catalog["features"][0]["package_version"] = "1.1.0"
+        self.check_error("VERSION_MISMATCH",
+                         lambda: pipeline.validate_catalog(lock, handoff, catalog))
+
     def test_hash_commit_and_version_mismatch(self):
         altered = dict(self.lock, catalog_sha256="0" * 64)
         write_json(self.lock_path, altered)
