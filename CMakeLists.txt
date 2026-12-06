@@ -17,7 +17,8 @@ set_target_properties(tllib_core PROPERTIES EXPORT_NAME core)
 # The compiled target owns the native entry points. Header-only consumers remain supported.
 add_library(tllib_native STATIC
   src/build_info.cpp
-  src/providers/invocation.cpp)
+  src/providers/invocation.cpp
+  src/detail/state/situation.cpp)
 add_library(tllib::tllib ALIAS tllib_native)
 target_link_libraries(tllib_native PUBLIC tllib::core)
 target_compile_definitions(tllib_native PRIVATE TLLIB_NATIVE_VERSION="${PROJECT_VERSION}")
@@ -96,6 +97,18 @@ if(BUILD_TESTING)
     target_compile_options(tllib_result_ownership_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endif()
   add_test(NAME tllib_result_ownership_test COMMAND tllib_result_ownership_test)
+
+  foreach(_state_test IN ITEMS state_reference_test state_commit_test)
+    add_executable(tllib_${_state_test} tests/${_state_test}.cpp)
+    target_include_directories(tllib_${_state_test} PRIVATE src)
+    target_link_libraries(tllib_${_state_test} PRIVATE tllib::tllib Threads::Threads)
+    if(MSVC)
+      target_compile_options(tllib_${_state_test} PRIVATE /W4 /WX /UNDEBUG)
+    else()
+      target_compile_options(tllib_${_state_test} PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+    endif()
+    add_test(NAME tllib_${_state_test} COMMAND tllib_${_state_test})
+  endforeach()
 
   # Existing tests use assert. Keep those checks enabled in Release, only for test targets.
   foreach(_target IN ITEMS tllib_array_view_test tllib_build_smoke tllib_core_identity_test
