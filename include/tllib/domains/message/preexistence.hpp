@@ -273,6 +273,7 @@ register_message_preexistence_claim(PreexistenceEvidence evidence) {
       evidence.object_id != "TLC-SO-MESSAGE-013" ||
       (source.object_id && *source.object_id != evidence.object_id) || !authoritative_source ||
       source.validate() || evidence.opaque_statement.validate() ||
+      evidence.opaque_statement.semantic_type_id != evidence.object_id ||
       evidence.opaque_statement.source_reference != source ||
       evidence.candidate_status != "unevaluated_candidate" ||
       !detail::valid_provenance(evidence.provenance, source)) {
@@ -289,8 +290,11 @@ UnevaluatedPreexistenceClaim::from_wire(std::string_view bytes) {
                                   "Invalid serialized preexistence evidence");
   };
   const auto decoded = shared::wire::decode(bytes, feature_id());
-  if (!decoded)
+  if (!decoded) {
+    if (decoded.error_if()->code == core::ErrorCode::unsupported_version)
+      return *decoded.error_if();
     return malformed();
+  }
   const auto& fields = *decoded.value_if();
   if (fields.size() != 11 || fields[3] != representation() || fields[10] != verification_status()) {
     return malformed();

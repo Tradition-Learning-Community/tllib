@@ -2,15 +2,15 @@
 
 Ce dépôt contient un seul cœur C++20, utilisé à travers `tllib._native`.
 Le pont provider CPython existant est conservé, sans nouvel algorithme scientifique.
-Le binder pour les futurs types est traité séparément en #256.
+Les nouvelles surfaces utilisent nanobind 2.15.0 dans la même extension que le pont CPython ; voir [ADR-004](../adr/ADR-004-python-bindings.md). La construction cible CPython 3.12.
 
 Depuis la racine, avec un environnement Python CPython et un CMake >=3.27 :
 ```sh
-python -m pip install 'scikit-build-core>=0.11,<1' build
+python -m pip install 'scikit-build-core>=0.11,<1' 'nanobind==2.15.0' build
 python -m build --wheel --no-isolation
 python -m venv /tmp/tllib-clean
 /tmp/tllib-clean/bin/pip install --no-index --no-deps dist/tllib*.whl
-(cd /tmp && /tmp/tllib-clean/bin/python -c 'import tllib; print(tllib.__version__)')
+(cd /tmp && /tmp/tllib-clean/bin/python -c 'import tllib; print(tllib.native_build_info())')
 python -m pip install -e . --no-build-isolation
 ```
 

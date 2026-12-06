@@ -10,7 +10,6 @@ import argparse
 from collections import Counter
 import hashlib
 import json
-import os
 import platform
 from pathlib import Path, PurePosixPath
 import re

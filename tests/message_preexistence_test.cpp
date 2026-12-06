@@ -161,6 +161,13 @@ int main() {
          rich.source_reference.source_commit);
 
   const auto original_wire = claim.canonical();
+  auto incompatible_wire = original_wire;
+  const auto version_offset = incompatible_wire.find("5:1.0.0");
+  assert(version_offset != std::string::npos);
+  incompatible_wire.replace(version_offset, 7, "5:2.0.0");
+  const auto incompatible = UnevaluatedPreexistenceClaim::from_wire(incompatible_wire);
+  assert(!incompatible && !incompatible.value_if());
+  assert(incompatible.error_if()->code == tllib::core::ErrorCode::unsupported_version);
   assert(has_error(
       UnevaluatedPreexistenceClaim::from_wire(original_wire.substr(0, original_wire.size() - 1)),
       "MissingPreexistenceEvidence"));
@@ -201,6 +208,9 @@ int main() {
   assert(has_error(register_message_preexistence_claim(invalid), "MissingPreexistenceEvidence"));
   invalid = evidence();
   invalid.opaque_statement.source_reference.line_range = tllib::shared::LineRange{59, 60};
+  assert(has_error(register_message_preexistence_claim(invalid), "MissingPreexistenceEvidence"));
+  invalid = evidence();
+  invalid.opaque_statement.semantic_type_id = "TLC-SO-MESSAGE-014";
   assert(has_error(register_message_preexistence_claim(invalid), "MissingPreexistenceEvidence"));
   invalid = evidence();
   invalid.opaque_statement.semantic_type_id.clear();

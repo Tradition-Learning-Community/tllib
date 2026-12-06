@@ -13,14 +13,14 @@ Le snapshot verrouillé alimente la validation et la génération d'artefacts st
 Le référentiel de réalisation est [implementation/](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/implementation),
 complété par les [études de conception](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/docs/pre_implementation_design).
 
-La cible scientifique compilée C++20 prévue complète le socle `tllib::core`.
-Les API C++ et Python doivent utiliser ce même moteur. Les interfaces communes,
+La cible native compilée `tllib::tllib` (STATIC, PIC, C++20) complète `tllib::core`. Elle fournit les premiers points d'entrée techniques compilés ; la réalisation scientifique reste progressive.
+Les API C++ et Python utilisent ce même moteur. Les interfaces communes,
 l'ownership et les dépendances sont établis avant leur utilisation par
 les contributions consommatrices.
 
 ## Organisation du code
 
-Conserver le socle `tllib::core` (INTERFACE) et ses headers installés. La cible scientifique compilée et installable relève de [#287](https://github.com/Tradition-Learning-Community/tllib/issues/287) ; ses sources sont ajoutées avec les comportements effectivement livrés. L'arborescence ci-dessous distingue les chemins existants et les extensions prévues. Elle ne prescrit ni treize bibliothèques ni 36 répertoires publics.
+Conserver le socle `tllib::core` (INTERFACE) et ses headers installés. La cible compilée et installable `tllib::tllib` relève de [#287](https://github.com/Tradition-Learning-Community/tllib/issues/287) ; elle contient les points d'entrée natifs et l'état privé effectivement réalisés. L'arborescence ci-dessous distingue les chemins existants et les extensions prévues. Elle ne prescrit ni treize bibliothèques ni 36 répertoires publics.
 
 | Zone | Chemin | Dépendances directes autorisées |
 | --- | --- | --- |
@@ -31,9 +31,9 @@ Conserver le socle `tllib::core` (INTERFACE) et ses headers installés. La cible
 | providers | `include/tllib/providers/` | core, context |
 | registry | `include/tllib/runtime/registry.hpp` | providers |
 | numeric | `src/detail/numeric/` (extension) | core |
-| state | `src/detail/state/` (extension) | core, shared |
+| state | `src/detail/state/` | core, shared |
 | resources | `src/runtime/resources/` (extension) | core, providers, context |
-| domains | `src/domains/` (extension) | core, shared, numeric, state |
+| domains | `include/tllib/domains/message/`, `src/domains/` (extension) | core, shared, numeric, state |
 | codec | `src/detail/codec/` (extension) | core, shared, state |
 | system | `include/tllib/system.hpp`, `src/system/` (extensions) | core, shared, generated, context, registry, resources, domains, state, codec |
 | bindings | `bindings/python/native/`, `bindings/python/tllib/` | core, context, providers, system |
@@ -116,7 +116,7 @@ Python sert à :
 - prototypes ;
 - documentation.
 
-Le choix du binder est désormais accepté dans [ADR-004](../adr/ADR-004-python-bindings.md) : **nanobind pour les nouvelles surfaces**, tandis que le pont CPython natif existant reste en place pour les providers. L'architecture conserve un moteur scientifique C++20 unique.
+[ADR-004](../adr/ADR-004-python-bindings.md) retient nanobind pour les nouvelles surfaces et conserve les adaptateurs CPython pour les providers et les buffers. Les deux résident dans `tllib._native`, liée à `tllib::tllib`, sans duplication du registre, de l'annulation ni de l'ownership. La compilation C++ sans Python reste indépendante.
 
 ## Organisation des auteurs de tllib
 
