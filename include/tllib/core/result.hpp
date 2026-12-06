@@ -25,6 +25,14 @@ template <class T> class [[nodiscard]] Result {
   [[nodiscard]] explicit operator bool() const noexcept { return has_value(); }
   [[nodiscard]] const T* value_if() const noexcept { return std::get_if<0>(&storage_); }
   [[nodiscard]] const Error* error_if() const noexcept { return std::get_if<1>(&storage_); }
+
+  // Precondition: has_value(). On success the result contains a moved-from T;
+  // inspect or replace it only according to T's moved-from contract.
+  // A wrong alternative raises std::bad_variant_access without consuming the error.
+  [[nodiscard]] T take_value() && {
+    return std::get<0>(std::move(storage_));
+  }
+
  private:
   std::variant<T, Error> storage_;
 };

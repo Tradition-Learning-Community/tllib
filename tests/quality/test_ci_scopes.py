@@ -32,6 +32,12 @@ class WorkflowScopeTests(unittest.TestCase):
             ["native-core.yml", "python-wheel.yml", "quality.yml"],
         )
 
+    def test_compiled_native_source_triggers_consumers(self) -> None:
+        self.assertEqual(
+            triggered_by("src/providers/invocation.cpp"),
+            ["native-core.yml", "python-wheel.yml", "quality.yml"],
+        )
+
     def test_python_triggers_native_bridge_wheel_and_quality(self) -> None:
         self.assertEqual(
             triggered_by("bindings/python/tllib/__init__.py"),

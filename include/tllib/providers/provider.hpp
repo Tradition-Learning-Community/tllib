@@ -119,6 +119,11 @@ class ProviderRegistry {
     try {
       if(!slot.registration.input_validator(request.payload))
         return fail("INVALID_PROVIDER_INPUT","Provider input failed declared validation");
+      if (auto e = context.check()) {
+        e->feature_id = request.feature_id.str();
+        e->provenance = request.specs_fingerprint;
+        return *e;
+      }
       auto response=slot.registration.implementation->invoke(request,context);
       if(auto e=context.after_external_call()) {
         e->feature_id=request.feature_id.str();e->provenance=request.specs_fingerprint;
@@ -145,4 +150,12 @@ class ProviderRegistry {
   }
   std::map<std::string,Slot> slots_;
 };
+
+// Native entry point for adapters. The supplied registry and context are borrowed
+// for this synchronous call; there is no replacement registry or token.
+[[nodiscard]] core::Result<ProviderResponse>
+invoke_registered(const ProviderRegistry& registry, const ProviderRequest& request,
+                  const core::Version& expected_interface,
+                  const runtime::ExecutionContext& context);
+
 } // namespace tllib::providers

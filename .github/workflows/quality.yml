@@ -6,6 +6,7 @@ on:
       - 'tests/**'
       - 'bindings/python/**'
       - 'include/tllib/**'
+      - 'src/**'
       - '.clang-format'
       - 'ruff.toml'
       - 'pyproject.toml'
@@ -19,6 +20,7 @@ on:
       - 'tests/**'
       - 'bindings/python/**'
       - 'include/tllib/**'
+      - 'src/**'
       - '.clang-format'
       - 'ruff.toml'
       - 'pyproject.toml'
@@ -58,7 +60,7 @@ jobs:
       - name: Analyze existing real C++ translation unit
         run: |
           cmake -S . -B build/quality -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-          clang-tidy-18 -p build/quality -checks=-*,clang-analyzer-* -warnings-as-errors=* tests/build_smoke.cpp
+          clang-tidy-18 -p build/quality -checks=-*,clang-analyzer-* -warnings-as-errors=* tests/build_smoke.cpp src/build_info.cpp src/providers/invocation.cpp
       - name: Version and specs provenance gate
         run: python3 tools/compatibility.py
       - name: Offline negative tests of parsing, migration and compatibility

@@ -52,6 +52,16 @@ Les différences de mémoire à cette échelle ne fondent aucune conclusion.
    exigerait une non-régression provider, cancellation, GIL et lifetime
    que le spike ne constitue pas. Ne pas mélanger nanobind et CPython
    provider dans un même module sans gate d'intégration explicite.
+
+   **Précision d'intégration (PR #362, soumise à revue)** : retenir une seule
+   extension `_native` initialisée par nanobind, conservant les méthodes
+   CPython existantes. Elle est liée à la cible native compilée. Les handles
+   de registre et de cancellation sont des capsules propriétaires, contrôlées
+   par nom versionné et contexte propre au module ; aucun pointeur entier ni
+   transfert de capsule entre extensions indépendantes. Les tests de registre,
+   annulation, lifetime, callback, buffers, parité et wheel installée sont
+   exigés ensemble. Ce choix ne qualifie ni les sous-interpréteurs, ni le
+   free-threading, ni les ABI inter-modules.
 3. **pybind11** comparateur validé et solution de réévaluation si
    portabilité, maintenabilité, stabilité ABI ou contraintes de wheel
    révèlent un problème documenté avec nanobind.

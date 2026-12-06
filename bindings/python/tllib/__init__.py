@@ -14,6 +14,21 @@ from . import _native
 TllibError = _native.TllibError
 __version__: str = _native.native_version()
 
+
+@dataclass(frozen=True)
+class NativeBuildInfo:
+    """Linked native package and catalogue provenance, not coverage."""
+
+    version: str
+    specs_commit: str
+    catalog_sha256: str
+    catalog_feature_count: int
+
+
+def native_build_info() -> NativeBuildInfo:
+    """Read provenance from the compiled C++ library."""
+    return NativeBuildInfo(**_native.native_build_info())
+
 # Native errors are constructed with one assignment per structured field.
 # Once set by C++, publicly documented fields cannot be reassigned or deleted.
 _READONLY_ERROR_FIELDS = frozenset(
@@ -169,6 +184,10 @@ class CancellationSource:
     def request_stop(self) -> bool:
         return bool(_native.request_stop(self._source))
 
+    def stop_requested(self) -> bool:
+        """Observe the same cooperative stop token without changing it."""
+        return bool(_native.cancellation_requested(self._source))
+
 
 class ProviderRegistry:
     """Immutable native registry owning supplied callbacks until its last reference dies.
@@ -200,6 +219,10 @@ class ProviderRegistry:
                 }
             )
         self._handle = _native.create_provider_registry(data)
+
+    def has_capability(self, capability_id: str) -> bool:
+        """Inspect registration only; this does not authorize or execute a capability."""
+        return bool(_native.registry_has_capability(self._handle, capability_id))
 
     def invoke(
         self,
@@ -237,6 +260,8 @@ class ProviderRegistry:
 
 __all__ = [
     "BufferInfo",
+    "NativeBuildInfo",
+    "native_build_info",
     "FeatureId",
     "DomainId",
     "ExecutionStatus",
