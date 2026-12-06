@@ -1,7 +1,7 @@
 name: "Blocage d'implémentation dû aux specs"
 description: "Créer un lien ciblé vers la question scientifique autoritaire dans tllib-specs"
 title: "[Blocker specs] "
-labels: ["type:blocker", "area:specs", "status:blocked"]
+labels: ["type:blocker", "area:specs", "component:conformance", "status:blocked"]
 body:
   - type: markdown
     attributes:
@@ -23,7 +23,7 @@ body:
   - type: input
     id: affected
     attributes:
-      label: "Issue domaine/lot impactée"
+      label: "Contribution tllib impactée"
       placeholder: "#... / #..."
     validations:
       required: true
@@ -38,6 +38,6 @@ body:
     id: resume
     attributes:
       label: "Preuves requises pour reprise"
-      description: "Nouveau snapshot certifié, diff #244, verrou #254, conformance #241"
+      description: "Résolution normative publiée, adoption vérifiée du snapshot si nécessaire (#292 pour la migration actuelle), critères et preuves applicables à la contribution. Identifier les comportements indépendants non bloqués."
     validations:
       required: true
