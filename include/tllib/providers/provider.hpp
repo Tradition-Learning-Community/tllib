@@ -119,6 +119,11 @@ class ProviderRegistry {
     try {
       if(!slot.registration.input_validator(request.payload))
         return fail("INVALID_PROVIDER_INPUT","Provider input failed declared validation");
+      if (auto e = context.check()) {
+        e->feature_id = request.feature_id.str();
+        e->provenance = request.specs_fingerprint;
+        return *e;
+      }
       auto response=slot.registration.implementation->invoke(request,context);
       if(auto e=context.after_external_call()) {
         e->feature_id=request.feature_id.str();e->provenance=request.specs_fingerprint;

@@ -419,13 +419,14 @@ PyObject* invoke(PyObject*,PyObject* args){
   }
   std::optional<Result<p::ProviderResponse>> response;
   // Only native code runs without the GIL. PythonProvider and Python validators reacquire it.
-  PyThreadState* state=PyEval_SaveThread();
   try {
+    nb::gil_scoped_release release;
     response.emplace(p::invoke_registered(*registry, req, *ver.value_if(), context));
+  } catch (const std::bad_alloc&) {
+    throw;
   } catch (...) {
     response.emplace(callback_failure());
   }
-  PyEval_RestoreThread(state);
   if(!*response)return set_error(*response->error_if());
   const auto& value=*response->value_if();
   PyObject* contract=PyUnicode_FromStringAndSize(value.output_contract.data(),

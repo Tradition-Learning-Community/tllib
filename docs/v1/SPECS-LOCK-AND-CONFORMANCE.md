@@ -1,9 +1,6 @@
 # V1 — Verrouillage du handoff, génération et conformité
 
-Références : #254, #255, #240, #241, #244, #14.
-Snapshot actuellement mentionné dans le backlog :
-`07439babd59c657354e3200ed24c55e2e3eeb72c`.
-Le verrou exécutable est désormais publié à la racine sous `specs.lock.json`. Le vérificateur offline, la génération et le rapport se trouvent dans `tools/specs_pipeline.py` ; voir [SPECS-PIPELINE-IMPLEMENTATION.md](SPECS-PIPELINE-IMPLEMENTATION.md). Le snapshot est vérifié en CI contre son checkout Git immuable.
+Le snapshot scientifique faisant autorité pour les preuves est celui de [`specs.lock.json`](../../specs.lock.json), actuellement `07439babd59c657354e3200ed24c55e2e3eeb72c`. Le référentiel de réalisation épinglé à `ef3c7b6db8c99046011caa406bbcc9074d2f3ded` guide le développement mais ne remplace pas ce verrou. La migration actuelle relève de #292 ; le dispositif de preuves de #293. Le vérificateur offline, la génération et le rapport se trouvent dans `tools/specs_pipeline.py` ; voir [SPECS-PIPELINE-IMPLEMENTATION.md](SPECS-PIPELINE-IMPLEMENTATION.md). Le snapshot est vérifié en CI contre son checkout Git immuable.
 
 ## Frontière d'autorité
 
@@ -68,10 +65,8 @@ versions d'outils, plateforme, IDs, preuves, décisions, limitations.
 Une couverture d'inventaire à 100 % ne signifie pas que 100 %
 des fonctionnalités calculent un résultat.
 
-Blocage isolé : tllib#231 / tllib-specs#231 concerne uniquement
-TLC-FC-30-EXPANSION-014 dans le snapshot actuellement verrouillé. Le contrat corrigé est publié en amont ; son adoption et sa vérification restent nécessaires. Aucun argument
-ou règle scientifique ne peut être ajouté pour lever ce blocage.
+La correction normative de TLC-FC-30-EXPANSION-014 a été publiée en amont (tllib-specs#231 clôturée). Le snapshot verrouillé conserve l'ancien contrat jusqu'à adoption vérifiée par #292 ; #231 réalise ensuite le contrat corrigé. Aucun argument ou règle scientifique ne peut être ajouté localement pour lever cette limite.
 
 ## Statut d'implémentation
 
-Les issues #254/#255/#241 livrent désormais le verrou, l'outil offline et son rapport catalogue-complet. Le gate de décision exige une classification explicite pour chaque TLC-FC ; le gate de release refuse toute fonctionnalité non prouvée. La fermeture de ces fondations ne prouve **aucune** nouvelle implémentation scientifique. [Détails et commandes](SPECS-PIPELINE-IMPLEMENTATION.md).
+Le verrou, l'outil offline et le rapport catalogue-complet existent (preuves historiques #254/#255/#241). Les extensions du dispositif sont reçues par #293 et les recettes du programme. Le gate de décision exige une classification explicite pour chaque TLC-FC ; le gate de release refuse toute fonctionnalité non prouvée. La fermeture de ces fondations ne prouve **aucune** nouvelle implémentation scientifique. [Détails et commandes](SPECS-PIPELINE-IMPLEMENTATION.md).

@@ -45,12 +45,13 @@ jobs:
             build="$GITHUB_WORKSPACE/build/native-$config"
             prefix="$RUNNER_TEMP/tllib-install-$config"
             consumer="$RUNNER_TEMP/tllib-consumer-$config"
+            consumer_src="$RUNNER_TEMP/tllib-consumer-source-$config"
             cmake -S . -B "$build" -DCMAKE_BUILD_TYPE="$config" -DBUILD_TESTING=ON -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF
             cmake --build "$build" --parallel 2
             ctest --test-dir "$build" --output-on-failure --output-junit "$build/ctest.xml"
             cmake --install "$build" --prefix "$prefix"
-            cp -R tests/consumer "$consumer-src"
-            cmake -S "$consumer-src" -B "$consumer" -DCMAKE_PREFIX_PATH="$prefix" -DCMAKE_BUILD_TYPE="$config" -DBUILD_TESTING=ON
+            cp -R tests/consumer "$consumer_src"
+            cmake -S "$consumer_src" -B "$consumer" -DCMAKE_PREFIX_PATH="$prefix" -DCMAKE_BUILD_TYPE="$config" -DBUILD_TESTING=ON
             cmake --build "$consumer" --parallel 2
             ctest --test-dir "$consumer" --output-on-failure --output-junit "$consumer/ctest.xml"
           done

@@ -11,13 +11,14 @@ Références : [LICENSE](../LICENSE) · [DCO](../DCO) · [GOVERNANCE](../GOVERNA
 ## Issue autoritaire et périmètre
 
 Issue concernée : # (ne renseigner `Closes #` que si **tous** les critères sont effectivement satisfaits)
-Depends on #
+Interfaces et raccords concernés :
 Dépôt d'autorité : tllib pour code/outillage ; tllib-specs pour science
 
 ## TLC-FC et snapshot (si applicable)
 
 - TLC-FC IDs / contrats partagés :
-- tllib-specs SHA **complet** et catalogue/versions :
+- tllib-specs SHA **complet du snapshot verrouillé** et catalogue/versions :
+- Référence de conception épinglée (si différente) :
 - Statuts d'exécution publiés :
 - Acceptations / interdictions observables :
 
@@ -27,7 +28,7 @@ Dépôt d'autorité : tllib pour code/outillage ; tllib-specs pour science
 - [ ] core C++ / arrays / runtime
 - [ ] bindings et API Python
 - [ ] tooling specs / conformance
-- [ ] domaine / lot TLC-FC
+- [ ] fonctionnalité scientifique / TLC-FC
 - [ ] tests / sécurité / build / packaging
 
 ## Contrats et garanties
@@ -47,7 +48,7 @@ Dépôt d'autorité : tllib pour code/outillage ; tllib-specs pour science
 | --- | --- | --- |
 | (non exécuté / sans objet / commande exacte) | | |
 
-- Acceptation sur cas négatifs / comportements interdits :
+- Acceptances couvertes, cas positifs et négatifs / comportements interdits :
 - Parité C++/Python si applicable :
 - Artefact externe installé si packaging :
 - Limites et tests non réalisés :
@@ -62,7 +63,7 @@ Dépôt d'autorité : tllib pour code/outillage ; tllib-specs pour science
 ## Blockers et revue
 
 - Question scientifique upstream dans tllib-specs (URL si applicable) :
-- Dépendances de tâche encore ouvertes :
+- Interfaces convenues, raccords à éprouver et dépendances encore ouvertes :
 - [ ] Aucun calcul, défaut normatif, provider, catégorie, équation ou tolérance scientifique n'a été inventé
 - [ ] Aucune implémentation scientifique parallèle Python
 - [ ] Aucun statut ready/terminé déclaré sans preuve

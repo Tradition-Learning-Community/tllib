@@ -13,65 +13,42 @@ Le snapshot verrouillé alimente la validation et la génération d'artefacts st
 Le référentiel de réalisation est [implementation/](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/implementation),
 complété par les [études de conception](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/docs/pre_implementation_design).
 
-La cible native compilée `tllib::tllib` (STATIC, PIC, C++20) complète le socle `tllib::core` (INTERFACE). Elle fournit les premiers points d'entrée techniques compilés ; l'exécution scientifique reste à réaliser selon les contributions qualifiées.
+La cible native compilée `tllib::tllib` (STATIC, PIC, C++20) complète `tllib::core`. Elle fournit les premiers points d'entrée techniques compilés ; la réalisation scientifique reste progressive.
 Les API C++ et Python utilisent ce même moteur. Les interfaces communes,
 l'ownership et les dépendances sont établis avant leur utilisation par
 les contributions consommatrices.
 
-## Arborescence cible
+## Organisation du code
 
-```text
-tllib/
-├── CMakeLists.txt
-├── CMakePresets.json
-├── cmake/
-├── include/tllib/
-│   ├── core/
-│   ├── shared/
-│   ├── runtime/
-│   ├── providers/
-│   ├── arrays/
-│   └── domains/
-├── src/
-│   ├── core/
-│   ├── shared/
-│   ├── runtime/
-│   ├── providers/
-│   ├── arrays/
-│   └── domains/
-├── generated/specs/
-├── bindings/python/
-│   ├── pyproject.toml
-│   ├── CMakeLists.txt
-│   ├── src/
-│   ├── tllib/
-│   └── tests/
-├── tools/
-│   ├── specgen/
-│   ├── conformance/
-│   └── migration/
-├── prototypes/python/
-├── tests/
-│   ├── cpp/unit/
-│   ├── cpp/integration/
-│   ├── cpp/conformance/
-│   └── fixtures/
-├── benchmarks/
-├── fuzz/
-├── docs/
-├── specs.lock.json
-└── LICENSE
-```
+Conserver le socle `tllib::core` (INTERFACE) et ses headers installés. La cible compilée et installable `tllib::tllib` relève de [#287](https://github.com/Tradition-Learning-Community/tllib/issues/287) ; elle contient les points d'entrée natifs et l'état privé effectivement réalisés. L'arborescence ci-dessous distingue les chemins existants et les extensions prévues. Elle ne prescrit ni treize bibliothèques ni 36 répertoires publics.
 
-## Dépendances entre couches
+| Zone | Chemin | Dépendances directes autorisées |
+| --- | --- | --- |
+| core | `include/tllib/core/` | aucune |
+| shared | `include/tllib/shared/contracts.hpp` | core |
+| generated | `include/tllib/generated/`, `generated/specs/` | aucune |
+| context | `include/tllib/runtime/execution_context.hpp` | core |
+| providers | `include/tllib/providers/` | core, context |
+| registry | `include/tllib/runtime/registry.hpp` | providers |
+| numeric | `src/detail/numeric/` (extension) | core |
+| state | `src/detail/state/` | core, shared |
+| resources | `src/runtime/resources/` (extension) | core, providers, context |
+| domains | `include/tllib/domains/message/`, `src/domains/` (extension) | core, shared, numeric, state |
+| codec | `src/detail/codec/` (extension) | core, shared, state |
+| system | `include/tllib/system.hpp`, `src/system/` (extensions) | core, shared, generated, context, registry, resources, domains, state, codec |
+| bindings | `bindings/python/native/`, `bindings/python/tllib/` | core, context, providers, system |
 
-- `core` ne dépend d'aucun domaine ni de Python.
-- `shared` ne contient aucune sémantique de domaine.
-- `runtime` orchestre registry, dispatch et contexte d'exécution.
-- `providers` définit des ports explicites, sans intégration cachée.
-- les domaines dépendent seulement des couches autorisées.
-- les bindings Python ne contiennent pas la logique scientifique de référence.
-- `tools/specgen` peut être Python mais n'est jamais une dépendance runtime.
+Les chemins privés sont des zones de réalisation ; les headers et signatures publics sont adoptés avec les consommateurs. Le packaging utilise `pyproject.toml` à la racine ; les tests existants sont sous `tests/`, notamment `tests/consumer/`, `tests/python/`, `tests/parity/`, `tests/specs/`. Ne pas déplacer les fondations livrées pour matérialiser des répertoires vides.
+
+## Frontières d'intégration
+
+- `state` conserve identités, références et révisions ; `system` résout les moyens via `resources`, qui porte accès et propriétaires. Aucun registre de providers ou PyObject dans l'état.
+- `numeric` reçoit des valeurs/vues et paramètres ; aucune dépendance aux acteurs, à la situation ou aux providers. `domains` porte les conditions et opérations scientifiques ; les appels externes sont résolus et validés par les ports explicites, pas par un dispatch caché dans les domaines.
+- `domains` propose les effets autorisés ; `state` vérifie les invariants techniques et publie les modifications internes cohérentes ; `system` coordonne les révisions, l'examen et les effets externes. Aucun callback sous verrou.
+- `system` sélectionne les racines de capture, `state` fournit la projection, `codec` encode/décode sans activation de moyens ; résolution explicite à la restitution.
+- La façade C++ et les bindings Python mobilisent les mêmes opérations natives et gardes ; un seul dispatch et aucun second moteur. Le bridge CPython existant et nanobind partagent les moyens selon les garanties éprouvées par #341.
+
+Le graphe des zones est une règle de compilation, pas un graphe de dépendances scientifiques ni un ordre obligatoire des contributions. Les [13 frontières F01–F13](https://github.com/Tradition-Learning-Community/tllib-specs/blob/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/implementation/interfaces/CONTRACTS.md) précisent les passages de données, responsabilités et garanties. Le [moteur et ses zones](https://github.com/Tradition-Learning-Community/tllib-specs/blob/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/implementation/architecture/ENGINE.md) décrit les raccords détaillés ; les [fondations communes](FOUNDATION-BEFORE-DOMAINS.md) attribuent les primitives aux contributions.
 
 ## Modèle objet et ownership
 
@@ -88,8 +65,7 @@ tllib/
 
 `tllib` ne crée pas un nouvel ndarray généraliste.
 
-Le cœur définit une vue minimale et indépendante de Python avec au minimum :
-data/handle, dtype, shape, strides, device et mutability.
+Le cœur conserve `ArrayView` CPU rang 1/2, int32/float64, avec validation de l'étendue et de l'accès. Les extensions de rang, dtype, device et ownership sont qualifiées sur les usages réels (#340, #342, #345).
 
 Interopérabilité :
 - NumPy/buffer protocol côté Python ;
@@ -140,7 +116,7 @@ Python sert à :
 - prototypes ;
 - documentation.
 
-[ADR-004](../adr/ADR-004-python-bindings.md) retient nanobind pour les nouvelles surfaces et conserve les adaptateurs CPython pour les providers et les buffers. Les deux adaptateurs résident dans une même extension `tllib._native`, liée à `tllib::tllib` : registre, cancellation et ownership ne sont pas dupliqués. La compilation C++ sans Python reste indépendante.
+[ADR-004](../adr/ADR-004-python-bindings.md) retient nanobind pour les nouvelles surfaces et conserve les adaptateurs CPython pour les providers et les buffers. Les deux résident dans `tllib._native`, liée à `tllib::tllib`, sans duplication du registre, de l'annulation ni de l'ownership. La compilation C++ sans Python reste indépendante.
 
 ## Organisation des auteurs de tllib
 

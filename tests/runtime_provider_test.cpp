@@ -103,6 +103,22 @@ int main() {
   assert(is_error(providers::invoke_registered(pr, direct, {1, 0, 0}, ctx), "CANCELLED"));
   ctx.cancellation={};
 
+  runtime::CancellationSource validation_stop;
+  auto never_called = std::make_shared<FakeProvider>();
+  auto stop_registration = provider_registration(never_called);
+  stop_registration.input_validator = [&](std::string_view) {
+    validation_stop.request_stop();
+    return true;
+  };
+  providers::ProviderRegistry::Builder stop_builder;
+  assert(stop_builder.add(std::move(stop_registration)));
+  auto stopped = stop_builder.freeze();
+  assert(stopped);
+  runtime::ExecutionContext validation_context{};
+  validation_context.cancellation = validation_stop.token();
+  assert(is_error(stopped.value_if()->invoke(direct, {1, 0, 0}, validation_context), "CANCELLED"));
+  assert(never_called->calls == 0);
+
   providers::ProviderRegistry::Builder broken_builder;
   assert(broken_builder.add(provider_registration(std::make_shared<FakeProvider>(FakeProvider::invalid))));
   auto broken=broken_builder.freeze();

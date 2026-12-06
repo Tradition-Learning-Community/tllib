@@ -12,11 +12,11 @@
 - Les relecteurs doivent vérifier les sign-offs et notices de licences à la revue. Il n'existe pas encore de CI DCO automatisée, et un contrôle humain ne doit pas être présenté comme automatisé.
 
 
-`tllib` est **prêt à entrer dans l'implémentation scientifique V1** : les fondations communes et les décisions de préparation ont été traitées. Les lots scientifiques restent à réaliser. Pour démarrer un lot, qualifier **ce lot** et ses dépendances, puis appliquer `status:ready` lorsque ses obligations sont suffisamment explicites ; il n'est pas nécessaire de requalifier tout le backlog avant de commencer.
+Le [programme de développement V1](docs/v1/ISSUE-PLAN.md) répartit les résultats attendus et les contributions actives. Pour démarrer une contribution, qualifier son périmètre et ses interfaces avec les mainteneurs ; les travaux indépendants peuvent avancer sans attendre la clôture d'un milestone. Le label `status:ready` est réservé aux contributions individuellement qualifiées.
 
 **Choisissez d'abord un [des huit composants de contribution](docs/v1/COMPONENTS-AND-CONTRIBUTION.md)** : Core C++20 (API C++ comprise), Runtime & Providers, Python API & Bindings, Data & Interoperability, Scientific Conformance, Performance & Optimization, Build/CI/Distribution, Developer Experience & Documentation. Ces composants sont des responsabilités dans le même produit, **pas des dépôts séparés**.
 Les règles de sélection d'une tâche, les preuves requises et les limites de support sont expliquées dans :
-[registre](docs/v1/PREPARATION-STATUS.md) et
+[fondations communes](docs/v1/FOUNDATION-BEFORE-DOMAINS.md),
 [gouvernance](docs/v1/READINESS-AND-GOVERNANCE.md), [parcours concrets](docs/v1/CONTRIBUTOR-QUICKSTART.md) et [revue/fusion](docs/v1/REVIEW-AND-MERGE.md).
 
 ## Respect et coopération
@@ -51,7 +51,7 @@ Voir la [carte des composants, responsabilités et dépendances](docs/v1/COMPONE
   références : [build](docs/v1/DEPENDENCIES-BUILD-POLICY.md),
   [concurrence](docs/v1/CONCURRENCY-PYTHON-API.md).
 - **Python/bindings** : API et typing, NumPy/DLPack, erreurs, parité ;
-  [contrat Python](docs/v1/CONCURRENCY-PYTHON-API.md).
+  [contrat Python](docs/v1/PYTHON-PUBLIC-API-CONTRACT.md) et [concurrence](docs/v1/CONCURRENCY-PYTHON-API.md).
 - **Tooling Python** : snapshot/specgen/conformance/migration ;
   [contrat specs](docs/v1/SPECS-LOCK-AND-CONFORMANCE.md).
 - **Documentation, QA et sécurité** : tests, preuves, audit,
@@ -81,7 +81,7 @@ Les commandes de clone, build C++20, consommateur CMake installé, wheel Python 
 
 **Environnement qualifié actuellement** : Ubuntu 24.04 x86-64, C++20 et CPython 3.12. CMake >= 3.27 ; le preset `dev` requiert Ninja. Le paquet Python `tllib` (version de préparation `0.1.0`) est installable depuis une wheel CMake locale et par installation editable ; il ne s'agit **pas** d'une release scientifique V1 ni d'une wheel distribuée sur PyPI. Les autres plateformes ne sont pas présumées supportées.
 
-La CI de fondation effectue effectivement build C++/CTest, consommateur CMake externe, module CPython et parité structurelle, wheel/install propre, tests négatifs des specs, qualité et sanitizers sur les chemins modifiés. L'outil `tools/specs_pipeline.py` exige un checkout `tllib-specs` **exactement verrouillé** ; la conformité des 694 TLC-FC n'est pas acquise : 693 sont non implémentées et une feature reste bloquée par les specs. Les tests doivent être adaptés au changement ; les PR uniquement documentaires ne prétendent pas avoir exécuté CMake.
+La CI de fondation effectue effectivement build C++/CTest, consommateur CMake externe, module CPython et parité structurelle, wheel/install propre, tests négatifs des specs, qualité et sanitizers sur les chemins modifiés. L'outil `tools/specs_pipeline.py` exige un checkout `tllib-specs` **exactement verrouillé** ; la conformité scientifique n'est pas acquise. Le rapport de conformité au commit et au snapshot utilisés fait foi ; la correction amont d'EXPANSION-014 attend son adoption par #292, puis son implémentation par #231. Les tests doivent être adaptés au changement ; les PR uniquement documentaires ne prétendent pas avoir exécuté CMake.
 
 Les contributions restent à **qualifier individuellement** via `status:ready` : aucune décision d'architecture générale ne doit être laissée aux contributeurs. Les contributions documentation/QA/tooling peuvent être proposées sans travail C++ pour des tâches suffisamment autonomes et testables.
 

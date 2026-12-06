@@ -1,6 +1,6 @@
 # V1 — Gouvernance des issues et ouverture aux contributeurs
 
-Statut : **politique de gouvernance des contributions V1**, avec application initiale des labels de type/aire en phase C. Les milestones, protections et qualifications scientifiques individuelles sont des gates distincts encore à vérifier. Voir [l'audit du 31 octobre 2026](PHASE-C-AUDIT-2026-10-31.md).
+Statut : **politique de gouvernance des contributions V1**. Le [programme de développement](ISSUE-PLAN.md) identifie les contributions actives ; les protections GitHub et les qualifications individuelles sont vérifiées séparément.
 Autorité de gouvernance du projet : **Tradition Learning Community ASBL** (voir `GOVERNANCE.md`). tllib reste autoritaire pour le logiciel, tllib-specs pour les décisions scientifiques. Contributions sous Apache-2.0 avec DCO 1.1, droits des auteurs préservés (voir `LICENSE`, `NOTICE`, `DCO`).
 Le document ne prétend pas que les gates techniques ont déjà été exécutés.
 
@@ -13,9 +13,8 @@ Une issue ouverte porte exactement un label de type :
 Une ou plusieurs aires techniques existantes : `area:cpp`, `area:python`, `area:runtime`,
 `area:specs`, `area:docs`, `area:ci`, `area:release`.
 Une ou plusieurs **responsabilités** : `component:core`, `component:runtime`, `component:python`, `component:interop`, `component:conformance`, `component:performance`, `component:build`, `component:docs`.
-Le composant principal d'un epic de domaine ou d'un lot de codage est `component:core`, sans préjuger de ses statuts d'exécution ni des autres composants requis.
-Un seul état de travail : `status:blocked` ou `status:ready` ;
-une issue en cours peut retirer ces deux labels sans signifier « terminé ».
+Les composants sont attribués selon les responsabilités de la contribution, y compris les surfaces Python et les travaux transversaux.
+Au plus un état de travail : `status:blocked` ou `status:ready`. Une issue sans ces labels reste à qualifier ; elle n'est pas bloquée par défaut.
 `good first issue` n'est attribué qu'à une tâche autonome et testable.
 
 Des labels sont **des états administratifs**, jamais une preuve de conformité ;
@@ -41,13 +40,12 @@ L'issue `status:ready` satisfait **toutes** ces conditions :
 7. propriétaire/reviewer de décision identifié par la gouvernance du projet ;
 8. aucun blocker scientifique ouvert ne concerne la partie exécutable.
 
-Une issue de lot peut être partiellement exécutable : décomposer par comportement
-sans changer ses TLC-FC et garder le segment concerné `blocked`. Un blocage reste limité au comportement concerné. Voir #231 pour l'adoption du contrat corrigé d'Expansion.
+Une contribution peut contenir plusieurs ensembles autonomes de comportements. Qualifier les ensembles au fur et à mesure avec le mainteneur et Scientific Conformance (C05) ; fournir les entrées, résultats, erreurs, acceptances exactes et interfaces nécessaires. Un blocage est limité au comportement concerné ; la réception de l'issue exige tous ses ensembles et leurs raccords. Ne pas modifier l'attribution des TLC-FC pour contourner un blocage. Pour EXPANSION-014, [#292](https://github.com/Tradition-Learning-Community/tllib/issues/292) porte l'adoption du snapshot corrigé ; [#231](https://github.com/Tradition-Learning-Community/tllib/issues/231) porte son implémentation.
 
 ## Format d'une issue de contribution
 
-- Autorité / issue parent et dépendances (avec liens GitHub).
-- Snapshot de référence : SHA complet et version du modèle du handoff.
+- Autorité, contribution du programme, composant responsable et appuis ; interfaces nécessaires au travail et raccords à éprouver (liens GitHub).
+- Référence de conception épinglée si pertinente ; snapshot scientifique effectivement verrouillé, SHA complet et version du handoff pour les preuves normatives.
 - Identifiants TLC-FC et contrats partagés exacts, si pertinents.
 - Obligations observables : comportements requis et interdits.
 - Surfaces : C++ / Python / fournisseur / documentation.
@@ -55,17 +53,11 @@ sans changer ses TLC-FC et garder le segment concerné `blocked`. Un blocage res
 - Risques : tolérances, déterminisme, précision, mémoire, sécurité.
 - État : ready/blocked et raison ; critères de fermeture vérifiables.
 
-## Graphe de préparation
+## Qualification et travail parallèle
 
-- #260 (plateformes) éclaire #246 (build), #257 (wheels), #243 (CI).
-- #247 (dépendances) éclaire #246, #249 et #253.
-- #250 (inventaire effectif) précède la stabilisation de #251 et #253.
-- #254 (snapshot) précède #255 (specgen), puis #241 (conformance).
-- #256 (spike binder vérifié) précède la fermeture de #257 ; #258 peut
-  fixer la convention API indépendamment du binder.
-- #259 gouverne #238, #239 et les bindings.
-- #14 et #13 sont des revues transverses ; #51 traduit le tout en parcours.
-- #261 est **clôturée** : la taxonomie est appliquée ; les jalons supplémentaires n'ont pas été retenus comme condition bloquante.
+Les fondations communes et leurs consommateurs figurent dans [FOUNDATION-BEFORE-DOMAINS.md](FOUNDATION-BEFORE-DOMAINS.md) ; le programme et chaque issue portent les dépendances actuelles. Les interfaces stabilisées permettent le développement et les tests indépendants avant l'intégration sur les fournisseurs réels. La réception d'un milestone ne constitue pas une barrière administrative à un autre travail.
+
+Les preuves de préparation anciennes restent consultables dans [l'audit de phase C](PHASE-C-AUDIT-2026-10-31.md) et le [registre archivé](PREPARATION-STATUS.md). Elles ne fixent plus le graphe des contributions actives.
 
 ## Règles de clôture
 
@@ -90,7 +82,7 @@ de domaine.
 
 Ce paragraphe reproduit l'état **historique** de la phase C, avant clôture de #261 et avant la taxonomie des huit composants. Au début de la phase C, l'audit GitHub a recensé 225 issues ouvertes : 36 epics domaine, 178 lots, cinq epics techniques/produit, cinq tâches transversales et un blocker scientifique. La clôture justifiée des quatre epics de préparation #234, #236, #240 et #242 ramène ensuite le backlog à 221 issues ouvertes ; l'epic produit #52 reste ouvert. Toutes ont un type et au moins une aire ; **aucun** lot n'a reçu `status:ready` sans revue de sa mini-matrice. Seuls #231 et #177 portent `status:blocked` (blocage scientifique limité à TLC-FC-30-EXPANSION-014). Les milestones n'étaient pas appliqués lors de cet audit. **Cette affirmation est historique : #261 a ensuite été clôturée sans rendre les jalons obligatoires.** Voir [audit détaillé](PHASE-C-AUDIT-2026-10-31.md), [parcours contributeurs](CONTRIBUTOR-QUICKSTART.md) et [revue/fusion](REVIEW-AND-MERGE.md).
 
-**Décision de triage :** la fermeture d'une fondation commune ne constitue pas, à elle seule, une preuve que les entrées/sorties, acceptations et providers de chaque TLC-FC sont prêts. Documenter des critères ciblés d'acceptation par lot avant toute application de `status:ready`. Les issues sans statut restent à qualifier, pas bloquées par défaut.
+**Décision de triage :** la fermeture d'une fondation commune ne constitue pas, à elle seule, une preuve que les entrées/sorties, acceptations et providers de chaque TLC-FC sont prêts. Documenter les critères ciblés de chaque contribution avant toute application de `status:ready`. Les issues sans statut restent à qualifier, pas bloquées par défaut.
 
 
 ## Application actuelle
