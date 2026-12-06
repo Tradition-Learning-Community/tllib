@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <limits>
 #include <memory>
+#include <nanobind/nanobind.h>
 #include <new>
 #include <optional>
 #include <span>
@@ -22,8 +23,36 @@ using tllib::core::Error;
 using tllib::core::Result;
 namespace p=tllib::providers;
 namespace r=tllib::runtime;
-constexpr const char* registry_capsule="tllib.native.ProviderRegistry";
-constexpr const char* cancellation_capsule="tllib.native.CancellationSource";
+namespace nb = nanobind;
+constexpr const char* registry_capsule = "tllib.native.ProviderRegistry.v1";
+constexpr const char* cancellation_capsule = "tllib.native.CancellationSource.v1";
+int registry_cookie;
+int cancellation_cookie;
+
+// The named, versioned capsule and its module-local cookie must both match.
+// This is an in-process adapter, not a sandbox against arbitrary native code.
+template <class T> T* checked_capsule(PyObject* capsule, const char* name, void* cookie) {
+  if (!PyCapsule_IsValid(capsule, name) || PyCapsule_GetContext(capsule) != cookie) {
+    PyErr_SetString(PyExc_TypeError, "Invalid or foreign tllib native handle");
+    return nullptr;
+  }
+  return static_cast<T*>(PyCapsule_GetPointer(capsule, name));
+}
+
+template <class T>
+PyObject* make_capsule(std::unique_ptr<T> owner, const char* name, void* cookie,
+                       PyCapsule_Destructor destroy) {
+  PyObject* capsule = PyCapsule_New(owner.get(), name, nullptr);
+  if (!capsule)
+    return nullptr;
+  if (PyCapsule_SetContext(capsule, cookie) < 0 ||
+      PyCapsule_SetDestructor(capsule, destroy) < 0) {
+    Py_DECREF(capsule);
+    return nullptr;
+  }
+  owner.release();
+  return capsule;
+}
 PyObject* error_class=nullptr;
 PyObject* validation_error_class=nullptr;
 PyObject* feature_unavailable_class=nullptr;
@@ -269,15 +298,20 @@ PyObject* canonical_execution_status(PyObject*,PyObject* args){
   return PyUnicode_FromStringAndSize(original.data(),static_cast<Py_ssize_t>(original.size()));
 }
 
-void registry_destroy(PyObject* capsule){
-  void* data=PyCapsule_GetPointer(capsule,registry_capsule);
-  if(data)delete static_cast<p::ProviderRegistry*>(data);
-  else PyErr_Clear();
+void registry_destroy(PyObject* capsule) {
+  auto* data = checked_capsule<p::ProviderRegistry>(capsule, registry_capsule, &registry_cookie);
+  if (data)
+    delete data;
+  else
+    PyErr_Clear();
 }
-void cancellation_destroy(PyObject* capsule){
-  void* data=PyCapsule_GetPointer(capsule,cancellation_capsule);
-  if(data)delete static_cast<r::CancellationSource*>(data);
-  else PyErr_Clear();
+void cancellation_destroy(PyObject* capsule) {
+  auto* data =
+      checked_capsule<r::CancellationSource>(capsule, cancellation_capsule, &cancellation_cookie);
+  if (data)
+    delete data;
+  else
+    PyErr_Clear();
 }
 PyObject* create_registry(PyObject*,PyObject* args){
   PyObject* items=nullptr;
@@ -321,21 +355,17 @@ PyObject* create_registry(PyObject*,PyObject* args){
   Py_DECREF(seq);
   auto frozen=builder.freeze();
   if(!frozen)return set_error(*frozen.error_if());
-  auto* owner = new p::ProviderRegistry(std::move(frozen).take_value());
-  PyObject* capsule=PyCapsule_New(owner,registry_capsule,registry_destroy);
-  if(!capsule)delete owner;
-  return capsule;
+  return make_capsule(std::make_unique<p::ProviderRegistry>(std::move(frozen).take_value()),
+                      registry_capsule, &registry_cookie, registry_destroy);
 }
 PyObject* new_source(PyObject*,PyObject*){
-  auto* ptr=new r::CancellationSource();
-  PyObject* capsule=PyCapsule_New(ptr,cancellation_capsule,cancellation_destroy);
-  if(!capsule)delete ptr;
-  return capsule;
+  return make_capsule(std::make_unique<r::CancellationSource>(), cancellation_capsule,
+                      &cancellation_cookie, cancellation_destroy);
 }
 PyObject* request_stop(PyObject*,PyObject* args){
   PyObject* obj=nullptr;
   if(!PyArg_ParseTuple(args,"O",&obj))return nullptr;
-  auto* ptr=static_cast<r::CancellationSource*>(PyCapsule_GetPointer(obj,cancellation_capsule));
+  auto* ptr = checked_capsule<r::CancellationSource>(obj, cancellation_capsule, &cancellation_cookie);
   if(!ptr)return nullptr;
   if(ptr->request_stop())Py_RETURN_TRUE;
   Py_RETURN_FALSE;
@@ -343,7 +373,7 @@ PyObject* request_stop(PyObject*,PyObject* args){
 PyObject* invoke(PyObject*,PyObject* args){
   PyObject *owner=nullptr,*request=nullptr,*settings=nullptr;
   if(!PyArg_ParseTuple(args,"OOO",&owner,&request,&settings))return nullptr;
-  auto* registry=static_cast<p::ProviderRegistry*>(PyCapsule_GetPointer(owner,registry_capsule));
+  auto* registry = checked_capsule<p::ProviderRegistry>(owner, registry_capsule, &registry_cookie);
   if(!registry)return nullptr;
   if(!PyDict_Check(request)||!PyDict_Check(settings)){
     PyErr_SetString(PyExc_TypeError,"request and context must be dictionaries");return nullptr;
@@ -370,7 +400,8 @@ PyObject* invoke(PyObject*,PyObject* args){
   r::ExecutionContext context;
   PyObject* token=PyDict_GetItemString(settings,"source");
   if(token && token!=Py_None){
-    auto* source=static_cast<r::CancellationSource*>(PyCapsule_GetPointer(token,cancellation_capsule));
+    auto* source =
+        checked_capsule<r::CancellationSource>(token, cancellation_capsule, &cancellation_cookie);
     if(!source)return nullptr;
     context.cancellation=source->token();
   }
@@ -554,33 +585,86 @@ PyMethodDef methods[]={
   {"request_stop",safe_request_stop,METH_VARARGS,"Request cooperative cancellation."},
   {nullptr,nullptr,0,nullptr}
 };
-PyModuleDef definition={PyModuleDef_HEAD_INIT,"_native","Narrow native provider bridge; no science.",-1,methods,nullptr,nullptr,nullptr,nullptr};
-} // namespace
-PyMODINIT_FUNC PyInit__native(){
-  PyObject* module=PyModule_Create(&definition);
-  if(!module)return nullptr;
-  error_class=PyErr_NewException("tllib._native.TllibError",PyExc_Exception,nullptr);
-  if(!error_class){Py_DECREF(module);return nullptr;}
-  if(PyModule_AddObject(module,"TllibError",error_class)<0){
-    Py_DECREF(error_class);Py_DECREF(module);return nullptr;
+// The legacy CPython methods and nanobind additions are registered in one module.
+// Both adapters borrow the very same checked capsule-owned C++ objects.
+void initialize_bridge(nb::module_& module) {
+  if (PyModule_AddFunctions(module.ptr(), methods) < 0)
+    throw nb::python_error();
+  error_class = PyErr_NewException("tllib._native.TllibError", PyExc_Exception, nullptr);
+  if (!error_class)
+    throw nb::python_error();
+  if (PyModule_AddObject(module.ptr(), "TllibError", error_class) < 0) {
+    Py_DECREF(error_class);
+    throw nb::python_error();
   }
-  struct Derived {const char* name; const char* qualified; PyObject** target;};
-  const Derived derived[]={
-    {"ValidationError","tllib._native.ValidationError",&validation_error_class},
-    {"FeatureUnavailableError","tllib._native.FeatureUnavailableError",&feature_unavailable_class},
-    {"ProviderRequiredError","tllib._native.ProviderRequiredError",&provider_required_class},
-    {"ProviderExecutionError","tllib._native.ProviderExecutionError",&provider_execution_class},
-    {"IncompatibleSpecsError","tllib._native.IncompatibleSpecsError",&incompatible_specs_class},
-    {"CancelledError","tllib._native.CancelledError",&cancelled_error_class},
-    {"IndeterminateOutcomeError","tllib._native.IndeterminateOutcomeError",&indeterminate_outcome_class},
+  struct Derived {
+    const char* name;
+    const char* qualified;
+    PyObject** target;
   };
-  for(const auto& entry:derived){
-    PyObject* klass=PyErr_NewException(entry.qualified,error_class,nullptr);
-    if(!klass){Py_DECREF(module);return nullptr;}
-    if(PyModule_AddObject(module,entry.name,klass)<0){
-      Py_DECREF(klass);Py_DECREF(module);return nullptr;
+  const Derived derived[] = {
+      {"ValidationError", "tllib._native.ValidationError", &validation_error_class},
+      {"FeatureUnavailableError", "tllib._native.FeatureUnavailableError",
+       &feature_unavailable_class},
+      {"ProviderRequiredError", "tllib._native.ProviderRequiredError", &provider_required_class},
+      {"ProviderExecutionError", "tllib._native.ProviderExecutionError",
+       &provider_execution_class},
+      {"IncompatibleSpecsError", "tllib._native.IncompatibleSpecsError", &incompatible_specs_class},
+      {"CancelledError", "tllib._native.CancelledError", &cancelled_error_class},
+      {"IndeterminateOutcomeError", "tllib._native.IndeterminateOutcomeError",
+       &indeterminate_outcome_class},
+  };
+  for (const auto& entry : derived) {
+    PyObject* klass = PyErr_NewException(entry.qualified, error_class, nullptr);
+    if (!klass)
+      throw nb::python_error();
+    if (PyModule_AddObject(module.ptr(), entry.name, klass) < 0) {
+      Py_DECREF(klass);
+      throw nb::python_error();
     }
-    *entry.target=klass;
+    *entry.target = klass;
   }
-  return module;
+}
+
+nb::dict linked_build_info() {
+  const auto info = tllib::native_build_info();
+  nb::dict result;
+  result["version"] = nb::str(info.version.data(), info.version.size());
+  result["specs_commit"] = nb::str(info.specs_commit.data(), info.specs_commit.size());
+  result["catalog_sha256"] = nb::str(info.catalog_sha256.data(), info.catalog_sha256.size());
+  result["catalog_feature_count"] = nb::int_(info.catalog_feature_count);
+  return result;
+}
+
+bool registry_has_capability(nb::handle owner, nb::str capability) {
+  auto* registry =
+      checked_capsule<p::ProviderRegistry>(owner.ptr(), registry_capsule, &registry_cookie);
+  if (!registry)
+    throw nb::python_error();
+  Py_ssize_t size = 0;
+  const char* value = PyUnicode_AsUTF8AndSize(capability.ptr(), &size);
+  if (!value)
+    throw nb::python_error();
+  const auto parsed = p::CapabilityId::parse(std::string_view(value, static_cast<std::size_t>(size)));
+  if (!parsed) {
+    set_error(*parsed.error_if());
+    throw nb::python_error();
+  }
+  return registry->find(*parsed.value_if()) != nullptr;
+}
+
+bool cancellation_requested(nb::handle owner) {
+  auto* source = checked_capsule<r::CancellationSource>(owner.ptr(), cancellation_capsule,
+                                                        &cancellation_cookie);
+  if (!source)
+    throw nb::python_error();
+  return source->token().stop_requested();
+}
+} // namespace
+
+NB_MODULE(_native, module) {
+  initialize_bridge(module);
+  module.def("native_build_info", &linked_build_info);
+  module.def("registry_has_capability", &registry_has_capability);
+  module.def("cancellation_requested", &cancellation_requested);
 }

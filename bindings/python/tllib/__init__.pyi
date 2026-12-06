@@ -3,6 +3,15 @@ from dataclasses import dataclass
 from enum import Enum
 
 __version__: str
+
+@dataclass(frozen=True)
+class NativeBuildInfo:
+    version: str
+    specs_commit: str
+    catalog_sha256: str
+    catalog_feature_count: int
+
+def native_build_info() -> NativeBuildInfo: ...
 class TllibError(Exception):
     code: str
     category: str
@@ -82,9 +91,11 @@ def inspect_buffer(value: object) -> BufferInfo: ...
 class CancellationSource:
     def __init__(self) -> None: ...
     def request_stop(self) -> bool: ...
+    def stop_requested(self) -> bool: ...
 
 class ProviderRegistry:
     def __init__(self, registrations: Iterable[ProviderRegistration]) -> None: ...
+    def has_capability(self, capability_id: str) -> bool: ...
     def invoke(
         self, request: ProviderRequest, *, cancellation: CancellationSource | None = ...,
         timeout_ms: int | None = ...

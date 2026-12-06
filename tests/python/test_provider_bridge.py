@@ -12,6 +12,9 @@ from tllib import (
     ProviderRequest,
     ProviderResponse,
     TllibError,
+    native_build_info,
+    __version__,
+    _native,
 )
 
 SHA = "a" * 40
@@ -52,6 +55,57 @@ def expect_code(case, error, code):
 
 
 class NativeProviderTests(unittest.TestCase):
+    def test_native_build_provenance(self):
+        info = native_build_info()
+        self.assertEqual(info.version, __version__)
+        self.assertEqual(info.version, _native.native_version())
+        self.assertRegex(info.specs_commit, r"^[0-9a-f]{40}$")
+        self.assertRegex(info.catalog_sha256, r"^[0-9a-f]{64}$")
+        self.assertGreater(info.catalog_feature_count, 0)
+
+    def test_same_registry_and_token_across_adapters(self):
+        calls = []
+
+        def callback(*args):
+            calls.append(args)
+            return "test.output", b"out\x00"
+
+        registry = ProviderRegistry([registration(callback)])
+        source = CancellationSource()
+        self.assertTrue(registry.has_capability("test.cap"))
+        self.assertFalse(registry.has_capability("test.absent"))
+        self.assertFalse(source.stop_requested())
+        self.assertEqual(registry.invoke(REQUEST, cancellation=source).payload, b"out\x00")
+        self.assertTrue(source.request_stop())
+        self.assertTrue(source.stop_requested())
+        with self.assertRaises(TllibError) as cancelled:
+            registry.invoke(REQUEST, cancellation=source)
+        expect_code(self, cancelled, "CANCELLED")
+        self.assertEqual(len(calls), 1)
+        with self.assertRaises(TypeError):
+            _native.registry_has_capability(source._source, "test.cap")
+        with self.assertRaises(TypeError):
+            _native.cancellation_requested(registry._handle)
+        with self.assertRaises(TypeError):
+            _native.registry_has_capability(object(), "test.cap")
+
+    def test_native_handle_keeps_its_callback_alive(self):
+        class Callback:
+            def __call__(self, *args):
+                return "test.output", b"out\x00"
+
+        callback = Callback()
+        weak = weakref.ref(callback)
+        registry = ProviderRegistry([registration(callback)])
+        handle = registry._handle
+        del callback, registry
+        gc.collect()
+        self.assertIsNotNone(weak())
+        self.assertTrue(_native.registry_has_capability(handle, "test.cap"))
+        del handle
+        gc.collect()
+        self.assertIsNone(weak())
+
     def test_real_native_call_and_bytes(self):
         seen = []
 

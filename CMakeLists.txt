@@ -108,12 +108,16 @@ if(BUILD_TESTING)
   endforeach()
 endif()
 
-# Existing CPython provider bridge retained; nanobind selected for future APIs (ADR-004).
+# One extension: existing CPython adapters and nanobind share the same native handles.
 option(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE "Build opt-in Python provider adapter" OFF)
 if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
-  find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter Development.Module)
-  Python3_add_library(_native MODULE bindings/python/native/provider_bridge.cpp WITH_SOABI)
-  target_link_libraries(_native PRIVATE tllib::tllib Python3::Module)
+  find_package(Python 3.12...<3.13 REQUIRED COMPONENTS Interpreter Development.Module)
+  execute_process(COMMAND "${Python_EXECUTABLE}" -m nanobind --cmake_dir
+    OUTPUT_VARIABLE _nanobind_dir OUTPUT_STRIP_TRAILING_WHITESPACE
+    COMMAND_ERROR_IS_FATAL ANY)
+  find_package(nanobind 2.15.0 EXACT CONFIG REQUIRED PATHS "${_nanobind_dir}" NO_DEFAULT_PATH)
+  nanobind_add_module(_native bindings/python/native/provider_bridge.cpp)
+  target_link_libraries(_native PRIVATE tllib::tllib)
   target_compile_features(_native PRIVATE cxx_std_20)
   if(MSVC)
     target_compile_options(_native PRIVATE /W4 /WX)
@@ -145,12 +149,12 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
       target_compile_options(tllib_identity_parity_cli PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
     add_test(NAME tllib_python_identity_parity
-      COMMAND "${Python3_EXECUTABLE}" -m unittest discover
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
         -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_parity.py" -v)
     set_tests_properties(tllib_python_identity_parity PROPERTIES
       ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python;TLLIB_PARITY_EXECUTABLE=$<TARGET_FILE:tllib_identity_parity_cli>;TLLIB_PARITY_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/tests/parity/manifest.json")
     add_test(NAME tllib_python_provider_bridge
-      COMMAND "${Python3_EXECUTABLE}" -m unittest discover
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
         -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python"
         -p "test_provider_bridge.py" -v)
     set_tests_properties(tllib_python_provider_bridge PROPERTIES
