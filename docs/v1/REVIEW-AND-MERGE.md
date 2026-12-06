@@ -13,7 +13,7 @@ Aucun nombre fixe d'approbations ni identité de CODEOWNER ne sont prétendus co
 
 ## Conditions de fusion
 
-1. Issue tllib autoritaire, périmètre circonscrit, dépendances réelles satisfaites. Epic parent et IDs TLC-FC renseignés lorsqu'applicables ; respect du périmètre et des interfaces du programme de développement.
+1. Issue tllib autoritaire, périmètre circonscrit, dépendances réelles satisfaites. Contribution et parent s'il existe, IDs TLC-FC lorsqu'applicables ; interfaces convenues pour le travail indépendant et raccords réels éprouvés avant intégration.
 2. Commits de leurs auteurs signés DCO (`Signed-off-by:`), droits/licences tiers et NOTICE préservés. Les auteurs ne cèdent **pas** leurs copyrights à l'ASBL par cette procédure ; aucun CLA systématique.
 3. Snapshot immuable identifié par SHA exact lorsque la PR consomme la science. Tout changement du snapshot fait l'objet du diff offline `specs_sync.py`, de la validation scientifique/compatibilité et d'une PR de lock distincte.
 4. Les commandes pertinentes ont été **exécutées** et leurs résultats sont présents dans la PR. Pour C++ : build/CTest, consommateur externe si package ; pour Python : installation/wheel/typing, erreurs/lifetime/parité ; pour tooling : tests négatifs, provenance et déterminisme ; pour domaine : chaque acceptance applicable liée à un test réellement réussi. Pas de `covered` sans preuve.
@@ -26,11 +26,11 @@ Aucun nombre fixe d'approbations ni identité de CODEOWNER ne sont prétendus co
 - Attendre la confirmation GitHub que la PR est **fusionnée** dans `main` et identifier le commit effectivement fusionné.
 - Fermer l'issue avec `completed` et les liens PR/commit seulement si **tous** ses critères sont satisfaits. Une PR documentaire ne clôt pas un travail demandant des tests ou une implémentation.
 - Une issue remplacée est fermée `not planned` ou `duplicate` avec justification, sans fermer artificiellement les tâches réelles.
-- Requalifier `status:ready` ou `status:blocked` après changement de dépendance, et conserver #231 ciblé sur `TLC-FC-30-EXPANSION-014` tant que l'amont normatif n'est pas republie et vérifié.
-- Les epics de domaine coordonnent les lots ; ils ne deviennent pas `ready` par simple fermeture des tâches préparatoires. Le gate final [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md) reste distinct du gate d'ouverture progressive.
+- Requalifier `status:ready` ou `status:blocked` après changement de dépendance. Le contrat corrigé d'EXPANSION-014 est publié en amont ; [#292](https://github.com/Tradition-Learning-Community/tllib/issues/292) vérifie et adopte le snapshot, puis [#231](https://github.com/Tradition-Learning-Community/tllib/issues/231) réalise le contrat adopté. Ne pas rouvrir le blocker normatif historique.
+- Les recettes du [programme](ISSUE-PLAN.md) reçoivent les réalisations cumulées ; elles ne qualifient pas automatiquement les contributions restantes. Le gate final [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md) reste distinct de la qualification progressive.
 
 ## Rôles contributeurs et limites
 
 Une personne peut contribuer uniquement à la documentation, QA et outillage Python sans connaître tout le C++. La sélection de tâche suit [CONTRIBUTOR-QUICKSTART.md](CONTRIBUTOR-QUICKSTART.md). Le label `good first issue` exige un périmètre autonome, des tests et aucune décision scientifique ou architecturale ouverte ; ne pas l'ajouter à un lot complexe pour attirer des contributeurs.
 
-Les restrictions GitHub (protections, status checks requis, règles CODEOWNERS) doivent être **relues via une vue administrateur**. L'accès actuel de l'intégration a reçu HTTP 403 pour l'endpoint de protection de branche : la protection est donc **non vérifiée**, et non présumée absente ou désactivée.
+Les restrictions GitHub (protections, status checks requis, règles CODEOWNERS) doivent être **relues via une vue administrateur**. Le contrôle historique par l'intégration a reçu HTTP 403 ; il ne constitue pas une preuve de l'état actuel des protections. Si leur configuration n'est pas accessible, le signaler et appliquer les contrôles manuels prévus.
