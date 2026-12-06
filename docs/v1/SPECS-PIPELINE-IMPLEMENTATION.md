@@ -1,6 +1,6 @@
 # Pipeline scientifique V1 opérationnel — #254, #255, #241
 
-Source normative verrouillée : tllib-specs, commit 07439babd59c657354e3200ed24c55e2e3eeb72c. Voir specs.lock.json et docs/v1/SPECS-LOCK-AND-CONFORMANCE.md.
+Source normative : snapshot certifié verrouillé dans [`specs.lock.json`](../../specs.lock.json). Voir [SPECS-LOCK-AND-CONFORMANCE.md](SPECS-LOCK-AND-CONFORMANCE.md).
 
 ## Snapshot et provenance
 
@@ -22,13 +22,13 @@ Ils ne créent aucun handler, provider, enregistrement runtime, équation ou mé
 
 ## Conformité et deux gates séparés
 
-`conformance/decisions.json` est lié au SHA verrouillé et possède une décision explicite pour chacun des 694 TLC-FC. Aucune feature de domaine n'étant implémentée, 693 décisions sont `unimplemented` et `TLC-FC-30-EXPANSION-014` est `blocked-by-spec` (tllib#231 / tllib-specs#231). Cela ne prétend pas à 694 implémentations.
+`conformance/decisions.json` est lié au SHA verrouillé et possède une décision explicite pour chacun des 694 TLC-FC. À l'intégration de #364, MESSAGE-002 est `structural` avec huit acceptances liées au CTest et au JUnit ; les 693 autres décisions sont `unimplemented`, dont EXPANSION-014 (tllib#231). Cela ne prétend pas à 694 implémentations.
 
 Les catégories du rapport sont : `covered`, `structural`, `provider-required`, `blocked-by-spec`, `unimplemented`, `invalid`. Chaque entrée conserve les statuts du catalogue, les identifiants d'acceptations, le motif de la décision et les preuves. Diagnostics stables : code, TLC-FC, chemin, attendu, observé.
 
 Le **gate de décision** (`report`) exige exactement un enregistrement par TLC-FC présent, sans IDs périmés. Une nouvelle feature produit `MISSING_DECISION`, jamais un support implicite. Les sorties machine/humaines sont `coverage.json` et `coverage.md`, déterministes.
 
-    python3 tools/specs_pipeline.py report --specs /chemin/tllib-specs --output build/specs-report
+    python3 tools/specs_pipeline.py report --specs /chemin/tllib-specs --output build/specs-report --test-results build/native-core/ctest.xml
 
 Pour qu'une décision `covered` (exécutable/conditionnelle) ou `structural` (structural_only) soit valide, **chaque acceptance test ID publié** doit être relié à une source de test tllib réelle et à un testcase **réellement réussi** dans un XML JUnit CTest fourni explicitement. Un texte `"passed"` sans suite CTest vérifiée est insuffisant. Les tests sont écrits dans tllib ; **aucun code de tllib-specs n'est exécuté**. Exemple :
 
@@ -37,10 +37,10 @@ Pour qu'une décision `covered` (exécutable/conditionnelle) ou `structural` (st
 
 Le **gate de release** (`release-gate`) refuse toute décision `unimplemented`, `blocked-by-spec`, `provider-required` ou `invalid`. **Il doit échouer actuellement** : le catalogue est entièrement inventorié, pas scientifiquement exécuté.
 
-    python3 tools/specs_pipeline.py release-gate --specs /chemin/tllib-specs --output build/release-gate
+    python3 tools/specs_pipeline.py release-gate --specs /chemin/tllib-specs --output build/release-gate --test-results build/native-core/ctest.xml
 
 Le workflow GitHub Actions `Pinned specs and catalogue conformance` fait un checkout **explicite** du SHA du lock, exécute les vérifications offline, régénère les métadonnées, contrôle le drift, produit le rapport et teste les entrées malformées, cycles, fraude de preuves et défaillances de provenance. Le workflow ne change jamais le lock et n'ajoute pas de matrice de backends scientifiques.
 
 ## Frontières
 
-Cet outil construit le socle de conformité et le rapport de couverture reproductible. Il ne certifie aucune fonctionnalité TLC-FC sans oracle/test de domaine effectivement implémenté. Les 694 futures implémentations restent des travaux des lots fonctionnels ; les sources scientifiques demeurent sous l'autorité de tllib-specs. Le gate de release restera bloqué jusqu'à preuves complètes.
+Cet outil construit le socle de conformité et le rapport de couverture reproductible. Il ne certifie aucune fonctionnalité TLC-FC sans oracle/test de domaine effectivement implémenté. Les fonctionnalités non encore réalisées restent des travaux des lots fonctionnels ; les sources scientifiques demeurent sous l'autorité de tllib-specs. Le gate de release restera bloqué jusqu'à preuves complètes.

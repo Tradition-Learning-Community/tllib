@@ -5,7 +5,7 @@
 
 > **ARCHIVE DE PRÉPARATION** : ce registre décrit les critères formulés avant la livraison des phases A et B. Plusieurs issues listées ci-dessous ont été **fermées depuis** avec preuves (PR #270–#282) ; leurs statuts/risques ici ne sont donc **pas l'état GitHub actuel**. Pour l'état vérifié du 31 octobre 2026, utiliser [l'audit de phase C](PHASE-C-AUDIT-2026-10-31.md), [les parcours actuels](CONTRIBUTOR-QUICKSTART.md) et [la gouvernance appliquée](READINESS-AND-GOVERNANCE.md).
 >
-> Pour le travail actuel, suivre [ISSUE-PLAN.md](ISSUE-PLAN.md) et [FOUNDATION-BEFORE-DOMAINS.md](FOUNDATION-BEFORE-DOMAINS.md). Les instructions et statuts historiques ci-dessous ne sont plus des directives de travail. La correction amont d'EXPANSION-014 est publiée ; #292 porte l'adoption du snapshot, #231 son implémentation.
+> Pour le travail actuel, suivre [ISSUE-PLAN.md](ISSUE-PLAN.md) et [FOUNDATION-BEFORE-DOMAINS.md](FOUNDATION-BEFORE-DOMAINS.md). Les instructions et statuts historiques ci-dessous ne sont plus des directives de travail. La correction amont d'EXPANSION-014 est publiée ; #292 a livré l'adoption du snapshot certifié, #231 porte son implémentation.
 
 
 Ce tableau distingue **politique proposée** de **livraison vérifiée**.

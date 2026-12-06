@@ -40,7 +40,7 @@ L'issue `status:ready` satisfait **toutes** ces conditions :
 7. propriétaire/reviewer de décision identifié par la gouvernance du projet ;
 8. aucun blocker scientifique ouvert ne concerne la partie exécutable.
 
-Une contribution peut contenir plusieurs ensembles autonomes de comportements. Qualifier les ensembles au fur et à mesure avec le mainteneur et Scientific Conformance (C05) ; fournir les entrées, résultats, erreurs, acceptances exactes et interfaces nécessaires. Un blocage est limité au comportement concerné ; la réception de l'issue exige tous ses ensembles et leurs raccords. Ne pas modifier l'attribution des TLC-FC pour contourner un blocage. Pour EXPANSION-014, [#292](https://github.com/Tradition-Learning-Community/tllib/issues/292) porte l'adoption du snapshot corrigé ; [#231](https://github.com/Tradition-Learning-Community/tllib/issues/231) porte son implémentation.
+Une contribution peut contenir plusieurs ensembles autonomes de comportements. Qualifier les ensembles au fur et à mesure avec le mainteneur et Scientific Conformance (C05) ; fournir les entrées, résultats, erreurs, acceptances exactes et interfaces nécessaires. Un blocage est limité au comportement concerné ; la réception de l'issue exige tous ses ensembles et leurs raccords. Ne pas modifier l'attribution des TLC-FC pour contourner un blocage. Pour EXPANSION-014, [#292](https://github.com/Tradition-Learning-Community/tllib/issues/292) a livré l'adoption du snapshot corrigé ; [#231](https://github.com/Tradition-Learning-Community/tllib/issues/231) porte son implémentation.
 
 ## Format d'une issue de contribution
 

@@ -4,7 +4,7 @@ Le développement de tllib suit le référentiel
 [implementation/](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/implementation)
 et les études de conception associées.
 
-Les contributions peuvent avancer en parallèle lorsque leurs interfaces et dépendances le permettent.
+Les contributions peuvent avancer en parallèle lorsque leurs interfaces et dépendances le permettent. Les issues clôturées restent indexées pour la traçabilité ; leur état réel est celui de GitHub.
 
 ## [Moteur natif](https://github.com/Tradition-Learning-Community/tllib/milestone/9)
 

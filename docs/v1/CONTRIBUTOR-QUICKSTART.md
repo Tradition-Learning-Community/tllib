@@ -1,6 +1,6 @@
 # Démarrer une contribution — C++20, Python et outillage
 
-Ce guide rassemble les commandes de travail et de vérification des **fondations techniques** de `tllib`. Le moteur de référence est en C++20 ; la façade Python utilise le même runtime natif. Les 36 domaines scientifiques restent à implémenter et à valider. Les commandes ci-dessous proviennent des fichiers et workflows du dépôt. La qualification technique documentée au 31 octobre 2026 concerne **Ubuntu 24.04 x86-64, GCC et CPython 3.12** ; les autres plateformes doivent être testées séparément, selon [la matrice cible](PLATFORMS-2027.md).
+Ce guide rassemble les commandes de travail et de vérification des **fondations techniques** de `tllib`. Le moteur de référence est en C++20 ; la façade Python utilise le même runtime natif. Les contributions scientifiques se poursuivent ; MESSAGE-002 dispose d'une preuve structurelle en C++. Les commandes ci-dessous proviennent des fichiers et workflows du dépôt. La qualification technique documentée au 31 octobre 2026 concerne **Ubuntu 24.04 x86-64, GCC et CPython 3.12** ; les autres plateformes doivent être testées séparément, selon [la matrice cible](PLATFORMS-2027.md).
 
 Choisir d'abord son [composant de contribution](COMPONENTS-AND-CONTRIBUTION.md), puis suivre uniquement les étapes qui concernent le changement proposé. Ce guide ne vaut ni certification scientifique complète ni preuve de release V1.
 
@@ -27,10 +27,10 @@ ctest --preset dev --output-on-failure
 cmake --install build/dev --prefix /tmp/tllib-prefix
 cmake -S tests/consumer -B build/consumer -DCMAKE_PREFIX_PATH=/tmp/tllib-prefix
 cmake --build build/consumer
-build/consumer/tllib_external_consumer
+ctest --test-dir build/consumer --output-on-failure
 ```
 
-La CI utilise également la variante sans preset `cmake -S . -B build/native-core -DBUILD_TESTING=ON`, puis build, CTest et consommateur installé. Les headers publics sont sous `include/tllib/{core,shared,runtime,providers}` ; l'export CMake s'appelle `tllib::core`. La cible est actuellement header-only et ne contient pas d'implémentation TLC-FC. Voir [ARCHITECTURE.md](ARCHITECTURE.md), [SHARED-CXX20-FOUNDATION.md](SHARED-CXX20-FOUNDATION.md) et [FOUNDATION-BUILD-SMOKE.md](FOUNDATION-BUILD-SMOKE.md).
+La CI utilise également la variante sans preset `cmake -S . -B build/native-core -DBUILD_TESTING=ON`, puis build, CTest et consommateur installé. Les headers publics sont sous `include/tllib/`. Les exports CMake sont `tllib::core` (INTERFACE) et `tllib::tllib` (bibliothèque statique C++20 compilée). La CI éprouve les deux consommateurs installés en Debug et Release. Voir [ARCHITECTURE.md](ARCHITECTURE.md), [SHARED-CXX20-FOUNDATION.md](SHARED-CXX20-FOUNDATION.md) et [FOUNDATION-BUILD-SMOKE.md](FOUNDATION-BUILD-SMOKE.md).
 
 Pour du code C++ ou runtime, ajouter des tests CTest et vérifier les erreurs stables, le registry, les providers explicites, le lifetime et la cancellation. Ne pas créer de logique scientifique Python distincte.
 
@@ -41,7 +41,7 @@ Pour du code C++ ou runtime, ajouter des tests CTest et vérifier les erreurs st
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
-python -m pip install 'scikit-build-core>=0.11,<1' build
+python -m pip install 'scikit-build-core>=0.11,<1' nanobind==2.15.0 build
 python -m build --wheel --no-isolation
 python -m venv /tmp/tllib-wheel-check
 /tmp/tllib-wheel-check/bin/python -m pip install --no-index --no-deps dist/tllib*.whl
@@ -66,15 +66,18 @@ Un checkout **local, propre et exactement au SHA du lock** de `tllib-specs` doit
 
 ```sh
 git clone https://github.com/Tradition-Learning-Community/tllib-specs.git /tmp/tllib-pinned-specs
-git -C /tmp/tllib-pinned-specs checkout --detach 07439babd59c657354e3200ed24c55e2e3eeb72c
+git -C /tmp/tllib-pinned-specs checkout --detach "$(python3 -c 'import json; print(json.load(open("specs.lock.json"))["commit"])')"
 python3 tools/specs_pipeline.py verify --specs /tmp/tllib-pinned-specs
 python3 tools/specs_pipeline.py check-generated --specs /tmp/tllib-pinned-specs
-python3 tools/specs_pipeline.py report --specs /tmp/tllib-pinned-specs --output build/specs-report
+cmake -S . -B build/message-acceptance -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/message-acceptance --target tllib_message_preexistence_test
+ctest --test-dir build/message-acceptance -R tllib_message_preexistence_test --output-on-failure --output-junit "$PWD/build/message-acceptance/test-results.xml"
+python3 tools/specs_pipeline.py report --specs /tmp/tllib-pinned-specs --output build/specs-report --test-results build/message-acceptance/test-results.xml
 python3 -m unittest discover -s tests/specs -p 'test_*.py' -v
 python3 tools/compatibility.py
 ```
 
-Le `release-gate` doit échouer tant que des TLC-FC restent sans preuve conforme au snapshot adopté. Le rapport réel fait foi. La correction amont de `TLC-FC-30-EXPANSION-014` est publiée ; #292 porte la migration et #231 son implémentation. Une réussite du contrôle de catalogue **n'est pas** une conformité scientifique. `generate` et `specs_sync.py` ont une sortie déterministe ; la synchronisation se fait hors ligne, avec lock candidat séparé et revue scientifique/compatibilité, jamais automatiquement. Voir [SPECS-PIPELINE-IMPLEMENTATION.md](SPECS-PIPELINE-IMPLEMENTATION.md), [SPECS-SYNC-MIGRATION.md](SPECS-SYNC-MIGRATION.md) et [CI-OPERATIONS.md](CI-OPERATIONS.md).
+Le `release-gate` doit échouer tant que des TLC-FC restent sans preuve conforme au snapshot adopté. Le rapport réel fait foi. La correction amont de `TLC-FC-30-EXPANSION-014` est publiée ; #292 a livré la migration certifiée et #231 porte l'implémentation du calcul. Une réussite du contrôle de catalogue **n'est pas** une conformité scientifique. `generate` et `specs_sync.py` ont une sortie déterministe ; la synchronisation se fait hors ligne, avec lock candidat séparé et revue scientifique/compatibilité, jamais automatiquement. Voir [SPECS-PIPELINE-IMPLEMENTATION.md](SPECS-PIPELINE-IMPLEMENTATION.md), [SPECS-SYNC-MIGRATION.md](SPECS-SYNC-MIGRATION.md) et [CI-OPERATIONS.md](CI-OPERATIONS.md).
 
 ## 4. Parcours documentation, QA et sécurité — sans C++ obligatoire
 
@@ -97,4 +100,4 @@ La dernière commande requiert les versions d'outillage documentées dans [QUALI
 4. Appliquer la revue technique et scientifique appropriée décrite dans [REVIEW-AND-MERGE.md](REVIEW-AND-MERGE.md). Les contrôles CI filtrés ne sont pas remplacés par un statut déclaré manuellement.
 5. Fermer une issue seulement lorsque tous ses critères d'acceptation sont satisfaits, en citant PR, commit et contrôles. Une PR partielle ne ferme pas le ticket.
 
-**Périmètre des vérifications documentées (31 octobre 2026)** : GitHub Actions a vérifié la compilation native, le consommateur CMake, la wheel CPython 3.12, la parité structurelle, les tests négatifs de specs, la conformité et la qualité sur Linux. Cela ne qualifie pas Windows/macOS ni une couverture TLC-FC réelle. Toute plateforme non testée reste indiquée « non vérifiée ».
+**Périmètre des vérifications documentées (6 décembre 2026, [intégration des fondations](https://github.com/Tradition-Learning-Community/tllib/commit/44b5059a352eb6dbb857dd91447917178d438634))** : GitHub Actions a vérifié la compilation native, le consommateur CMake, la wheel CPython 3.12, la parité structurelle, les tests négatifs de specs, la conformité et la qualité sur Linux. La preuve de MESSAGE-002 est structurelle ; le périmètre ne qualifie ni Windows/macOS ni l'ensemble des TLC-FC. Toute plateforme non testée reste indiquée « non vérifiée ».

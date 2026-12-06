@@ -38,6 +38,6 @@ body:
     id: resume
     attributes:
       label: "Preuves requises pour reprise"
-      description: "Résolution normative publiée, adoption vérifiée du snapshot si nécessaire (#292 pour la migration actuelle), critères et preuves applicables à la contribution. Identifier les comportements indépendants non bloqués."
+      description: "Résolution normative publiée, adoption vérifiée du snapshot si nécessaire (voir #292 pour un exemple de migration vérifiée), critères et preuves applicables à la contribution. Identifier les comportements indépendants non bloqués."
     validations:
       required: true

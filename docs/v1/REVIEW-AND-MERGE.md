@@ -26,7 +26,7 @@ Aucun nombre fixe d'approbations ni identité de CODEOWNER ne sont prétendus co
 - Attendre la confirmation GitHub que la PR est **fusionnée** dans `main` et identifier le commit effectivement fusionné.
 - Fermer l'issue avec `completed` et les liens PR/commit seulement si **tous** ses critères sont satisfaits. Une PR documentaire ne clôt pas un travail demandant des tests ou une implémentation.
 - Une issue remplacée est fermée `not planned` ou `duplicate` avec justification, sans fermer artificiellement les tâches réelles.
-- Requalifier `status:ready` ou `status:blocked` après changement de dépendance. Le contrat corrigé d'EXPANSION-014 est publié en amont ; [#292](https://github.com/Tradition-Learning-Community/tllib/issues/292) vérifie et adopte le snapshot, puis [#231](https://github.com/Tradition-Learning-Community/tllib/issues/231) réalise le contrat adopté. Ne pas rouvrir le blocker normatif historique.
+- Requalifier `status:ready` ou `status:blocked` après changement de dépendance. Le contrat corrigé d'EXPANSION-014 est publié en amont ; [#292](https://github.com/Tradition-Learning-Community/tllib/issues/292) a vérifié et adopté le snapshot certifié, et [#231](https://github.com/Tradition-Learning-Community/tllib/issues/231) réalise le contrat adopté. Ne pas rouvrir le blocker normatif historique.
 - Les recettes du [programme](ISSUE-PLAN.md) reçoivent les réalisations cumulées ; elles ne qualifient pas automatiquement les contributions restantes. Le gate final [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md) reste distinct de la qualification progressive.
 
 ## Rôles contributeurs et limites
