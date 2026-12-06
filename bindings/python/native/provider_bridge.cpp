@@ -45,8 +45,7 @@ PyObject* make_capsule(std::unique_ptr<T> owner, const char* name, void* cookie,
   PyObject* capsule = PyCapsule_New(owner.get(), name, nullptr);
   if (!capsule)
     return nullptr;
-  if (PyCapsule_SetContext(capsule, cookie) < 0 ||
-      PyCapsule_SetDestructor(capsule, destroy) < 0) {
+  if (PyCapsule_SetContext(capsule, cookie) < 0 || PyCapsule_SetDestructor(capsule, destroy) < 0) {
     Py_DECREF(capsule);
     return nullptr;
   }
@@ -365,7 +364,8 @@ PyObject* new_source(PyObject*,PyObject*){
 PyObject* request_stop(PyObject*,PyObject* args){
   PyObject* obj=nullptr;
   if(!PyArg_ParseTuple(args,"O",&obj))return nullptr;
-  auto* ptr = checked_capsule<r::CancellationSource>(obj, cancellation_capsule, &cancellation_cookie);
+  auto* ptr =
+      checked_capsule<r::CancellationSource>(obj, cancellation_capsule, &cancellation_cookie);
   if(!ptr)return nullptr;
   if(ptr->request_stop())Py_RETURN_TRUE;
   Py_RETURN_FALSE;
@@ -607,8 +607,7 @@ void initialize_bridge(nb::module_& module) {
       {"FeatureUnavailableError", "tllib._native.FeatureUnavailableError",
        &feature_unavailable_class},
       {"ProviderRequiredError", "tllib._native.ProviderRequiredError", &provider_required_class},
-      {"ProviderExecutionError", "tllib._native.ProviderExecutionError",
-       &provider_execution_class},
+      {"ProviderExecutionError", "tllib._native.ProviderExecutionError", &provider_execution_class},
       {"IncompatibleSpecsError", "tllib._native.IncompatibleSpecsError", &incompatible_specs_class},
       {"CancelledError", "tllib._native.CancelledError", &cancelled_error_class},
       {"IndeterminateOutcomeError", "tllib._native.IndeterminateOutcomeError",
@@ -645,7 +644,8 @@ bool registry_has_capability(nb::handle owner, nb::str capability) {
   const char* value = PyUnicode_AsUTF8AndSize(capability.ptr(), &size);
   if (!value)
     throw nb::python_error();
-  const auto parsed = p::CapabilityId::parse(std::string_view(value, static_cast<std::size_t>(size)));
+  const auto parsed =
+      p::CapabilityId::parse(std::string_view(value, static_cast<std::size_t>(size)));
   if (!parsed) {
     set_error(*parsed.error_if());
     throw nb::python_error();
