@@ -74,7 +74,7 @@ python3 -m unittest discover -s tests/specs -p 'test_*.py' -v
 python3 tools/compatibility.py
 ```
 
-Le `release-gate` doit **échouer actuellement** tant que 693 TLC-FC restent `unimplemented` et `TLC-FC-30-EXPANSION-014` `blocked-by-spec`. Une réussite du contrôle de catalogue **n'est pas** une conformité scientifique. `generate` et `specs_sync.py` ont une sortie déterministe ; la synchronisation se fait hors ligne, avec lock candidat séparé et revue scientifique/compatibilité, jamais automatiquement. Voir [SPECS-PIPELINE-IMPLEMENTATION.md](SPECS-PIPELINE-IMPLEMENTATION.md), [SPECS-SYNC-MIGRATION.md](SPECS-SYNC-MIGRATION.md) et [CI-OPERATIONS.md](CI-OPERATIONS.md).
+Le `release-gate` doit échouer tant que des TLC-FC restent sans preuve conforme au snapshot adopté. Le rapport réel fait foi. La correction amont de `TLC-FC-30-EXPANSION-014` est publiée ; #292 porte la migration et #231 son implémentation. Une réussite du contrôle de catalogue **n'est pas** une conformité scientifique. `generate` et `specs_sync.py` ont une sortie déterministe ; la synchronisation se fait hors ligne, avec lock candidat séparé et revue scientifique/compatibilité, jamais automatiquement. Voir [SPECS-PIPELINE-IMPLEMENTATION.md](SPECS-PIPELINE-IMPLEMENTATION.md), [SPECS-SYNC-MIGRATION.md](SPECS-SYNC-MIGRATION.md) et [CI-OPERATIONS.md](CI-OPERATIONS.md).
 
 ## 4. Parcours documentation, QA et sécurité — sans C++ obligatoire
 
