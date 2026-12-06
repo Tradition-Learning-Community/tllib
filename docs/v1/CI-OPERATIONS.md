@@ -10,7 +10,7 @@ restent candidats non qualifiés ([matrice](PLATFORMS-2027.md)).
 | Modifications de la PR | CI appelée | Ce qui n'est pas lancé |
 | --- | --- | --- |
 | `docs/**` seulement | Aucun job de compilation natif ; preuve de routage `test_ci_scopes.py` | CMake, wheel, conformité, sanitizers |
-| `include/tllib/**`, `tests/*.cpp`, `CMakeLists.txt` | `native-core` (CTest/consommateur, providers, ASan/UBSan), `python-wheel`, `quality` | Pas de matrice OS non qualifiée |
+| `include/tllib/**`, `src/**`, `tests/*.cpp`, `CMakeLists.txt` | `native-core` (CTest/consommateur, providers, ASan/UBSan), `python-wheel`, `quality` | Pas de matrice OS non qualifiée |
 | `bindings/python/**`, `tests/python/**` | `native-core`, `python-wheel`, `quality` | Pas de release PyPI |
 | `tools/specs_pipeline.py`, `tools/specs_sync.py`, `tests/specs/**` | `pinned-specs` et `quality` | Pas d'implémentation de domaines |
 | `specs.lock.json`, `generated/specs/**`, `conformance/**` | `pinned-specs` | Pas de compilation C++ par ces seuls changements |
@@ -28,11 +28,16 @@ de fondation n'exécute pas de matrice cartésienne par commit.
 cmake -S . -B build/native -DBUILD_TESTING=ON
 cmake --build build/native --parallel 2
 ctest --test-dir build/native --output-on-failure
+cmake -S . -B build/native-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/native-release --parallel 2
+ctest --test-dir build/native-release --output-on-failure
 python3 -m unittest discover -s tests/specs -p 'test_*.py' -v
 python3 -m unittest discover -s tests/quality -p 'test_*.py' -v
 python3 tools/compatibility.py
 python3 tools/quality_check.py --base HEAD^
 ```
+
+Les assertions des tests restent actives en Release. Le job natif installe la bibliothèque et exécute deux consommateurs externes, l'un lié à `tllib::core`, l'autre à `tllib::tllib`, dans les configurations Debug et Release. Les résultats CTest sont conservés en JUnit ; ils ne certifient pas à eux seuls une obligation scientifique.
 
 Le dernier contrôle utilise Ruff 0.14.1 et clang-format 18.1.8,
 et la CI lance clang-tidy-18 sur une unité C++ réelle. Les commandes

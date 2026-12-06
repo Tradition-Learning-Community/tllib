@@ -13,7 +13,7 @@ Le snapshot verrouillé alimente la validation et la génération d'artefacts st
 Le référentiel de réalisation est [implementation/](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/implementation),
 complété par les [études de conception](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/docs/pre_implementation_design).
 
-Le moteur scientifique compilé C++20 complète le socle `tllib::core`.
+La cible native compilée `tllib::tllib` (STATIC, PIC, C++20) complète le socle `tllib::core` (INTERFACE). Elle fournit les premiers points d'entrée techniques compilés ; l'exécution scientifique reste à réaliser selon les contributions qualifiées.
 Les API C++ et Python utilisent ce même moteur. Les interfaces communes,
 l'ownership et les dépendances sont établis avant leur utilisation par
 les contributions consommatrices.
@@ -140,7 +140,7 @@ Python sert à :
 - prototypes ;
 - documentation.
 
-Le choix du binder est désormais accepté dans [ADR-004](../adr/ADR-004-python-bindings.md) : **nanobind pour les nouvelles surfaces**, tandis que le pont CPython natif existant reste en place pour les providers. L'architecture conserve un moteur scientifique C++20 unique.
+[ADR-004](../adr/ADR-004-python-bindings.md) retient nanobind pour les nouvelles surfaces et conserve les adaptateurs CPython pour les providers et les buffers. Les deux adaptateurs résident dans une même extension `tllib._native`, liée à `tllib::tllib` : registre, cancellation et ownership ne sont pas dupliqués. La compilation C++ sans Python reste indépendante.
 
 ## Organisation des auteurs de tllib
 
