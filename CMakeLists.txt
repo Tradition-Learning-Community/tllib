@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.27)
 project(tllib VERSION 0.1.0 LANGUAGES CXX)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -13,7 +14,25 @@ target_include_directories(tllib_core INTERFACE
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 set_target_properties(tllib_core PROPERTIES EXPORT_NAME core)
 
-install(TARGETS tllib_core EXPORT tllibTargets)
+# The compiled target owns the native entry points. Header-only consumers remain supported.
+add_library(tllib_native STATIC
+  src/build_info.cpp
+  src/providers/invocation.cpp)
+add_library(tllib::tllib ALIAS tllib_native)
+target_link_libraries(tllib_native PUBLIC tllib::core)
+target_compile_definitions(tllib_native PRIVATE TLLIB_NATIVE_VERSION="${PROJECT_VERSION}")
+set_target_properties(tllib_native PROPERTIES
+  EXPORT_NAME tllib
+  POSITION_INDEPENDENT_CODE ON
+  CXX_EXTENSIONS OFF)
+if(MSVC)
+  target_compile_options(tllib_native PRIVATE /W4 /WX)
+else()
+  target_compile_options(tllib_native PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+install(TARGETS tllib_core tllib_native EXPORT tllibTargets
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY include/tllib DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(EXPORT tllibTargets NAMESPACE tllib:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/tllib)
 configure_package_config_file(cmake/tllibConfig.cmake.in
@@ -36,7 +55,8 @@ if(BUILD_TESTING)
   add_test(NAME tllib_array_view_test COMMAND tllib_array_view_test)
   find_package(Threads REQUIRED)
   add_executable(tllib_build_smoke tests/build_smoke.cpp)
-  target_link_libraries(tllib_build_smoke PRIVATE tllib::core)
+  target_link_libraries(tllib_build_smoke PRIVATE tllib::tllib)
+  target_compile_definitions(tllib_build_smoke PRIVATE EXPECTED_TLLIB_VERSION="${PROJECT_VERSION}")
   if(MSVC)
     target_compile_options(tllib_build_smoke PRIVATE /W4 /WX)
   else()
@@ -60,13 +80,32 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME tllib_shared_contracts_test COMMAND tllib_shared_contracts_test)
   add_executable(tllib_runtime_provider_test tests/runtime_provider_test.cpp)
-  target_link_libraries(tllib_runtime_provider_test PRIVATE tllib::core Threads::Threads)
+  target_link_libraries(tllib_runtime_provider_test PRIVATE tllib::tllib Threads::Threads)
   if(MSVC)
     target_compile_options(tllib_runtime_provider_test PRIVATE /W4 /WX)
   else()
     target_compile_options(tllib_runtime_provider_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endif()
   add_test(NAME tllib_runtime_provider_test COMMAND tllib_runtime_provider_test)
+
+  add_executable(tllib_result_ownership_test tests/result_ownership_test.cpp)
+  target_link_libraries(tllib_result_ownership_test PRIVATE tllib::core)
+  if(MSVC)
+    target_compile_options(tllib_result_ownership_test PRIVATE /W4 /WX)
+  else()
+    target_compile_options(tllib_result_ownership_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME tllib_result_ownership_test COMMAND tllib_result_ownership_test)
+
+  # Existing tests use assert. Keep those checks enabled in Release, only for test targets.
+  foreach(_target IN ITEMS tllib_array_view_test tllib_build_smoke tllib_core_identity_test
+      tllib_shared_contracts_test tllib_runtime_provider_test tllib_result_ownership_test)
+    if(MSVC)
+      target_compile_options(${_target} PRIVATE /UNDEBUG)
+    else()
+      target_compile_options(${_target} PRIVATE -UNDEBUG)
+    endif()
+  endforeach()
 endif()
 
 # Existing CPython provider bridge retained; nanobind selected for future APIs (ADR-004).
@@ -74,10 +113,8 @@ option(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE "Build opt-in Python provider adapter"
 if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
   find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter Development.Module)
   Python3_add_library(_native MODULE bindings/python/native/provider_bridge.cpp WITH_SOABI)
-  target_link_libraries(_native PRIVATE tllib::core Python3::Module)
+  target_link_libraries(_native PRIVATE tllib::tllib Python3::Module)
   target_compile_features(_native PRIVATE cxx_std_20)
-  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/cmake/python_version.hpp.in" "${CMAKE_CURRENT_BINARY_DIR}/python_version.hpp" @ONLY)
-  target_include_directories(_native PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
   if(MSVC)
     target_compile_options(_native PRIVATE /W4 /WX)
   else()

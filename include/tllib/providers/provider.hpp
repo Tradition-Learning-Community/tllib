@@ -145,4 +145,12 @@ class ProviderRegistry {
   }
   std::map<std::string,Slot> slots_;
 };
+
+// Native entry point for adapters. The supplied registry and context are borrowed
+// for this synchronous call; there is no replacement registry or token.
+[[nodiscard]] core::Result<ProviderResponse>
+invoke_registered(const ProviderRegistry& registry, const ProviderRequest& request,
+                  const core::Version& expected_interface,
+                  const runtime::ExecutionContext& context);
+
 } // namespace tllib::providers

@@ -41,5 +41,13 @@ int main(){
   assert(!ArrayView::create(bytes,1,DType::float64,one,step));
   const std::array<std::size_t,1> empty{0};
   assert(ArrayView::create(bytes,0,DType::float64,empty,step));
+  // Read-only striding requires the actual allocation extent, not shape alone.
+  const std::array<std::size_t, 1> strided_shape{3};
+  const std::array<std::ptrdiff_t, 1> strided_step{16};
+  const std::array<std::size_t, 1> last{2};
+  const auto strided = ArrayView::create(bytes, 0, DType::float64, strided_shape, strided_step);
+  assert(strided && strided.value_if()->layout() == Layout::strided);
+  assert(*strided.value_if()->byte_offset(last).value_if() == 32);
+  assert(!ArrayView::create(bytes.first(32), 0, DType::float64, strided_shape, strided_step));
   return 0;
 }

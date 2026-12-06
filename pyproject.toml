@@ -18,7 +18,7 @@ classifiers = [
 [tool.scikit-build]
 cmake.version = ">=3.27"
 wheel.packages = ["bindings/python/tllib"]
-sdist.include = ["CMakeLists.txt", "cmake/**", "include/**", "bindings/**", "README.md", "LICENSE", "NOTICE"]
+sdist.include = ["CMakeLists.txt", "cmake/**", "include/**", "src/**", "bindings/**", "README.md", "LICENSE", "NOTICE"]
 
 [tool.scikit-build.cmake.define]
 TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE = "ON"

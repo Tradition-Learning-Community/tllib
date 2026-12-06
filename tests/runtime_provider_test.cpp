@@ -85,7 +85,7 @@ int main() {
   runtime::ExecutionContext ctx{};
   providers::ProviderRequest direct{fid,capability("fixture.cap"),"fixture.op","fixture.input","in",snapshot().str(),"corr"};
   assert(pr.find(capability("fixture.cap")));
-  auto first=pr.invoke(direct,{1,0,0},ctx);
+  auto first = providers::invoke_registered(pr, direct, {1, 0, 0}, ctx);
   assert(first && first.value_if()->payload=="provider_out");
   assert(fake->calls==1);
   assert(is_error(pr.invoke(direct,{2,0,0},ctx),"PROVIDER_INCOMPATIBLE"));
@@ -100,7 +100,7 @@ int main() {
   runtime::CancellationSource cancellation;
   ctx.cancellation=cancellation.token();
   cancellation.request_stop();
-  assert(is_error(pr.invoke(direct,{1,0,0},ctx),"CANCELLED"));
+  assert(is_error(providers::invoke_registered(pr, direct, {1, 0, 0}, ctx), "CANCELLED"));
   ctx.cancellation={};
 
   providers::ProviderRegistry::Builder broken_builder;

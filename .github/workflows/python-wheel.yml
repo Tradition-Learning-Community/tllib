@@ -8,6 +8,7 @@ on:
       - 'include/tllib/generated/**'
       - 'bindings/python/**'
       - 'include/tllib/**'
+      - 'src/**'
       - 'tests/python/**'
       - '.github/workflows/python-wheel.yml'
   push:
@@ -19,6 +20,7 @@ on:
       - 'include/tllib/generated/**'
       - 'bindings/python/**'
       - 'include/tllib/**'
+      - 'src/**'
       - 'tests/python/**'
       - '.github/workflows/python-wheel.yml'
 permissions:

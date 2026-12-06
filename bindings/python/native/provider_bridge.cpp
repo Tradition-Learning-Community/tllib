@@ -1,6 +1,6 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
-#include "python_version.hpp"
+#include <tllib/build_info.hpp>
 #include <tllib/providers/provider.hpp>
 #include <tllib/core/array_view.hpp>
 #include <array>
@@ -321,7 +321,7 @@ PyObject* create_registry(PyObject*,PyObject* args){
   Py_DECREF(seq);
   auto frozen=builder.freeze();
   if(!frozen)return set_error(*frozen.error_if());
-  auto* owner=new p::ProviderRegistry(*frozen.value_if());
+  auto* owner = new p::ProviderRegistry(std::move(frozen).take_value());
   PyObject* capsule=PyCapsule_New(owner,registry_capsule,registry_destroy);
   if(!capsule)delete owner;
   return capsule;
@@ -389,8 +389,11 @@ PyObject* invoke(PyObject*,PyObject* args){
   std::optional<Result<p::ProviderResponse>> response;
   // Only native code runs without the GIL. PythonProvider and Python validators reacquire it.
   PyThreadState* state=PyEval_SaveThread();
-  try{response.emplace(registry->invoke(req,*ver.value_if(),context));}
-  catch(...){response.emplace(callback_failure());}
+  try {
+    response.emplace(p::invoke_registered(*registry, req, *ver.value_if(), context));
+  } catch (...) {
+    response.emplace(callback_failure());
+  }
   PyEval_RestoreThread(state);
   if(!*response)return set_error(*response->error_if());
   const auto& value=*response->value_if();
@@ -424,7 +427,10 @@ PyObject* safe_new_source(PyObject* self,PyObject* args){return guarded(new_sour
 PyObject* safe_request_stop(PyObject* self,PyObject* args){return guarded(request_stop,self,args);}
 PyObject* safe_inspect_buffer(PyObject* self,PyObject* args){return guarded(inspect_buffer,self,args);}
 PyObject* safe_same_buffer_start(PyObject* self,PyObject* args){return guarded(same_buffer_start,self,args);}
-PyObject* native_version(PyObject*,PyObject*){return PyUnicode_FromString(TLLIB_PACKAGE_VERSION);}
+PyObject* native_version(PyObject*, PyObject*) {
+  const auto version = tllib::native_build_info().version;
+  return PyUnicode_FromStringAndSize(version.data(), static_cast<Py_ssize_t>(version.size()));
+}
 
 struct BufferLease final {
   Py_buffer buffer{};
