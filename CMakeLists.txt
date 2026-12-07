@@ -91,6 +91,19 @@ if(BUILD_TESTING)
   endforeach()
   set(TLLIB_HC_SPECS_DIR "" CACHE PATH "Verified pinned specs checkout for HC-TRC-003")
   if(TLLIB_HC_SPECS_DIR)
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/specs.lock.json" _hc_lock)
+    string(JSON _hc_snapshot GET "${_hc_lock}" commit)
+    execute_process(COMMAND git -C "${TLLIB_HC_SPECS_DIR}" rev-parse HEAD
+      RESULT_VARIABLE _hc_git_result OUTPUT_VARIABLE _hc_commit OUTPUT_STRIP_TRAILING_WHITESPACE)
+    set(_hc_path "registry/math-contracts/TLC-FC-00-MASTER-005/contract.yaml")
+    execute_process(COMMAND git -C "${TLLIB_HC_SPECS_DIR}" ls-files --error-unmatch -- "${_hc_path}"
+      RESULT_VARIABLE _hc_tracked OUTPUT_QUIET ERROR_QUIET)
+    execute_process(COMMAND git -C "${TLLIB_HC_SPECS_DIR}" status --porcelain --untracked-files=all -- "${_hc_path}"
+      RESULT_VARIABLE _hc_status_result OUTPUT_VARIABLE _hc_changes OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(NOT _hc_git_result EQUAL 0 OR NOT _hc_commit STREQUAL _hc_snapshot OR
+       NOT _hc_tracked EQUAL 0 OR NOT _hc_status_result EQUAL 0 OR NOT _hc_changes STREQUAL "")
+      message(FATAL_ERROR "HC-TRC-003 requires the exact pinned checkout and committed reference")
+    endif()
     add_test(NAME HC-TRC-003 COMMAND tllib_shared_contracts_test HC-TRC-003 "${TLLIB_HC_SPECS_DIR}")
   endif()
   add_executable(tllib_message_preexistence_test tests/message_preexistence_test.cpp)
@@ -101,6 +114,35 @@ if(BUILD_TESTING)
     target_compile_options(tllib_message_preexistence_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endif()
   add_test(NAME tllib_message_preexistence_test COMMAND tllib_message_preexistence_test)
+
+  # Evidence metadata is compiled into the actual proof executables, not supplied
+  # by the decisions file or by the test runner at report time.
+  file(READ "${CMAKE_CURRENT_SOURCE_DIR}/specs.lock.json" _evidence_lock)
+  string(JSON _evidence_snapshot GET "${_evidence_lock}" commit)
+  execute_process(COMMAND git -C "${CMAKE_CURRENT_SOURCE_DIR}" rev-parse HEAD
+    RESULT_VARIABLE _evidence_git_result OUTPUT_VARIABLE _evidence_commit
+    OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  execute_process(COMMAND git -C "${CMAKE_CURRENT_SOURCE_DIR}" rev-parse --show-toplevel
+    RESULT_VARIABLE _evidence_root_result OUTPUT_VARIABLE _evidence_root
+    OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  if(NOT _evidence_git_result EQUAL 0 OR NOT _evidence_root_result EQUAL 0 OR
+     NOT _evidence_root STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(_evidence_commit "unavailable")
+  endif()
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/specs.lock.json")
+  function(tllib_acceptance_metadata target source)
+    file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/${source}" _source_sha)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+      "${CMAKE_CURRENT_SOURCE_DIR}/${source}")
+    target_compile_definitions(${target} PRIVATE
+      TLLIB_EVIDENCE_COMMIT="${_evidence_commit}"
+      TLLIB_EVIDENCE_SNAPSHOT="${_evidence_snapshot}"
+      TLLIB_EVIDENCE_SOURCE="${source}"
+      TLLIB_EVIDENCE_SOURCE_SHA256="${_source_sha}")
+  endfunction()
+  tllib_acceptance_metadata(tllib_shared_contracts_test tests/shared_contracts_test.cpp)
+  tllib_acceptance_metadata(tllib_message_preexistence_test tests/message_preexistence_test.cpp)
   add_executable(tllib_runtime_provider_test tests/runtime_provider_test.cpp)
   target_link_libraries(tllib_runtime_provider_test PRIVATE tllib::tllib Threads::Threads)
   if(MSVC)

@@ -1,10 +1,13 @@
+#include "acceptance_evidence.hpp"
+
 #include <tllib/shared/contracts.hpp>
+
 #include <cassert>
 #include <filesystem>
 #include <stdexcept>
 #include <string>
-#include <unordered_set>
 #include <type_traits>
+#include <unordered_set>
 #include <utility>
 using namespace tllib;
 
@@ -23,16 +26,24 @@ ScientificReference master_source() {
 
 UnresolvedItem unresolved_fixture() {
   // Supplemental carrier fields are test-only; the source path is normative.
-  return {"fixture-unresolved", "fixture", {"registry/scientific-review/engineering-disposition.yaml",
-          {}, {}, {}, {}, {}}, "fixture-scope", UnresolvedStatus::preserved_unresolved};
+  return {"fixture-unresolved",
+          "fixture",
+          {"registry/scientific-review/engineering-disposition.yaml", {}, {}, {}, {}, {}},
+          "fixture-scope",
+          UnresolvedStatus::preserved_unresolved};
 }
 
 StructuredError mismatch_error() {
   // The shared carrier receives the already detected condition; this is not
   // a Master feature implementation or a proof of Master mismatch detection.
-  return {"MASTER_REFERENCE_SET_MISMATCH", "invalid_input", "reference set mismatch",
-          master_id(), Recoverability::implementation_defined, PublicResult::no_partial_result,
-          FailureAtomicity::no_observable_partial_result, {}};
+  return {"MASTER_REFERENCE_SET_MISMATCH",
+          "invalid_input",
+          "reference set mismatch",
+          master_id(),
+          Recoverability::implementation_defined,
+          PublicResult::no_partial_result,
+          FailureAtomicity::no_observable_partial_result,
+          {}};
 }
 
 DescriptorEnvelope empty_envelope() {
@@ -75,10 +86,10 @@ void run_acceptance(std::string_view id, const char* specs_root) {
     auto ref = master_source();
     ref.object_id = "TLC-SO-MASTER-008";
     const auto fields = transported(ref.canonical(), "TLC-HC-SCIENTIFIC-REFERENCE");
-    assert(fields.size() == 10 && fields.at(3) == ref.source_path &&
-           fields.at(4) == "1" && fields.at(5) == *ref.object_id);
-    assert(fields.at(6) == "0" && fields.at(7) == "0" &&
-           fields.at(8) == "0" && fields.at(9) == "0");
+    assert(fields.size() == 10 && fields.at(3) == ref.source_path && fields.at(4) == "1" &&
+           fields.at(5) == *ref.object_id);
+    assert(fields.at(6) == "0" && fields.at(7) == "0" && fields.at(8) == "0" &&
+           fields.at(9) == "0");
     ScientificReference restored{fields.at(3), fields.at(5), {}, {}, {}, {}};
     assert(validate(restored) && restored == ref);
   } else if (id == "HC-RCOL-001") {
@@ -96,14 +107,17 @@ void run_acceptance(std::string_view id, const char* specs_root) {
     const auto result = validate(collection);
     assert(result && result.value_if()->members == collection.members);
     const auto fields = transported(result.value_if()->canonical(), "TLC-HC-REFERENCE-COLLECTION");
-    assert(fields.size() >= 4 && fields.at(fields.size()-4) == "identity" &&
-           fields.at(fields.size()-3) == "TLC-SR-MASTER-007" &&
-           fields.at(fields.size()-2) == "identity" && fields.back() == "TLC-SR-MASTER-008");
+    assert(fields.size() >= 4);
+    const auto start = fields.size() - 4;
+    assert(fields.at(start) == "identity");
+    assert(fields.at(start + 1) == "TLC-SR-MASTER-007");
+    assert(fields.at(start + 2) == "identity");
+    assert(fields.back() == "TLC-SR-MASTER-008");
     collection.members.push_back(collection.members.front());
     assert(!validate(collection));
   } else if (id == "HC-OPA-001" || id == "HC-OPA-002") {
-    const std::string payload = id == "HC-OPA-001" ? R"({"opaque":true})" :
-                                                    R"({"unknown_field":"preserve"})";
+    const std::string payload =
+        id == "HC-OPA-001" ? R"({"opaque":true})" : R"({"unknown_field":"preserve"})";
     // For OPA-002, required carrier metadata is supplemental fixture data.
     OpaqueValue value{"TLC-SO-MASTER-008", payload, master_source(), {}};
     const auto result = validate(value);
@@ -149,11 +163,12 @@ void run_acceptance(std::string_view id, const char* specs_root) {
     const Traceability record;
     const auto result = validate(record);
     assert(result && result.value_if()->categories.size() == 8);
-    const std::array<std::string_view, 8> expected = {"scientific_sources", "mathematical_contracts",
-        "source_irs", "finalized_irs", "algorithm_specifications", "test_plans",
-        "acceptance_oracles", "scientific_decisions"};
+    const std::array<std::string_view, 8> expected = {
+        "scientific_sources", "mathematical_contracts", "source_irs", "finalized_irs",
+        "algorithm_specifications", "test_plans", "acceptance_oracles", "scientific_decisions"};
     assert(Traceability::names == expected);
-    for (const auto& refs : result.value_if()->categories) assert(refs.empty());
+    for (const auto& refs : result.value_if()->categories)
+      assert(refs.empty());
   } else if (id == "HC-TRC-002") {
     Traceability record;
     record.categories.at(0).push_back({"/absolute/source.yaml", {}, {}, {}, {}, {}});
@@ -169,7 +184,8 @@ void run_acceptance(std::string_view id, const char* specs_root) {
     const auto resolver = [&root](std::string_view relative) {
       std::error_code ec;
       const auto target = std::filesystem::canonical(root / std::string(relative), ec);
-      if (ec || !std::filesystem::is_regular_file(target, ec) || ec) return false;
+      if (ec || !std::filesystem::is_regular_file(target, ec) || ec)
+        return false;
       const auto rel = target.lexically_relative(root);
       return !rel.empty() && !rel.is_absolute() && *rel.begin() != "..";
     };
@@ -184,7 +200,8 @@ void run_acceptance(std::string_view id, const char* specs_root) {
     assert(result && result.value_if()->unresolved.size() == 1);
     const auto& emitted = result.value_if()->unresolved.front();
     assert(emitted.status == UnresolvedStatus::preserved_unresolved);
-    assert(emitted.source_reference == item.source_reference && emitted.canonical() == item.canonical());
+    assert(emitted.source_reference == item.source_reference);
+    assert(emitted.canonical() == item.canonical());
   } else if (id == "HC-UNR-002") {
     const auto result = unresolved_status("resolved_by_default");
     assert(!result && result.error_if());
@@ -195,17 +212,18 @@ void run_acceptance(std::string_view id, const char* specs_root) {
     assert(env.feature_id.str() == "TLC-FC-00-MASTER-005" && env.representation == "declaration" &&
            env.references.empty() && env.unresolved.empty() && env.dependencies.empty() &&
            !env.package_status && !env.scientific_status && !env.execution_status);
-    for (const auto& refs : env.provenance.categories) assert(refs.empty());
+    for (const auto& refs : env.provenance.categories)
+      assert(refs.empty());
   } else if (id == "HC-ENV-002") {
     auto input = empty_envelope();
     const auto result = validate(input);
     assert(result);
     using Emitted = decltype(std::declval<core::Result<DescriptorEnvelope>&>().value_if());
     static_assert(std::is_same_v<Emitted, const DescriptorEnvelope*>);
-    static_assert(!std::is_assignable_v<decltype((std::declval<Emitted>()->representation)),
-                                        std::string>);
-    static_assert(!std::is_assignable_v<decltype((std::declval<Emitted>()->unresolved)),
-                                        std::vector<UnresolvedItem>>);
+    using EmittedRepresentation = decltype((std::declval<Emitted>()->representation));
+    static_assert(!std::is_assignable_v<EmittedRepresentation, std::string>);
+    using EmittedUnresolved = decltype((std::declval<Emitted>()->unresolved));
+    static_assert(!std::is_assignable_v<EmittedUnresolved, std::vector<UnresolvedItem>>);
     const auto before = result.value_if()->canonical();
     input.representation = "caller mutation";
     assert(result.value_if()->canonical() == before);
@@ -213,8 +231,8 @@ void run_acceptance(std::string_view id, const char* specs_root) {
     auto envelope = empty_envelope();
     auto first = master_source();
     first.object_id = "TLC-SO-MASTER-008";
-    const ScientificReference second{"registry/math-contracts/TLC-FC-00-MASTER-005/contract.yaml",
-                                     {}, {}, {}, {}, {}};
+    const ScientificReference second{
+        "registry/math-contracts/TLC-FC-00-MASTER-005/contract.yaml", {}, {}, {}, {}, {}};
     ReferenceCollection collection;
     collection.kind = CollectionKind::ordered_set;
     collection.members = {first, second};
@@ -222,9 +240,10 @@ void run_acceptance(std::string_view id, const char* specs_root) {
     const auto result = validate(envelope);
     assert(result);
     const auto& members = result.value_if()->references.at("fixture").members;
-    assert(members.size() == 2 && std::get<ScientificReference>(members.at(0)) == first &&
-           std::get<ScientificReference>(members.at(1)) == second &&
-           first != second && first.canonical() != second.canonical());
+    assert(members.size() == 2);
+    assert(std::get<ScientificReference>(members.at(0)) == first);
+    assert(std::get<ScientificReference>(members.at(1)) == second);
+    assert(first != second && first.canonical() != second.canonical());
   } else {
     throw std::invalid_argument("Unknown HC acceptance ID");
   }
@@ -233,8 +252,10 @@ void run_acceptance(std::string_view id, const char* specs_root) {
 
 int main(int argc, char** argv) {
   if (argc > 1) {
-    if (argc > 3) return 2;
+    if (argc > 3)
+      return 2;
     run_acceptance(argv[1], argc == 3 ? argv[2] : nullptr);
+    tllib::test::emit_acceptance(argv[1], argv[1]);
     return 0;
   }
   auto fid=core::FeatureId::parse("TLC-FC-00-MASTER-005");
