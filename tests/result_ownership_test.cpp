@@ -1,5 +1,6 @@
 #include <cassert>
 #include <memory>
+#include <string>
 #include <tllib/core/result.hpp>
 #include <utility>
 
@@ -35,6 +36,10 @@ int main() {
 
   Result<int> copyable(42);
   assert(std::move(copyable).take_value() == 42);
+  const Result<std::string> original(std::string{"copiable"});
+  auto copy = original;
+  assert(std::move(copy).take_value() == "copiable");
+  assert(original && *original.value_if() == "copiable" && !original.error_if());
   Result<std::unique_ptr<Tracked>> failed(Error{ErrorCode::invalid_domain,
                                                 "incompatible",
                                                 "TLC-FC-00-MASTER-003",
@@ -48,6 +53,7 @@ int main() {
   } catch (const std::bad_variant_access&) {
     const auto* error = failed.error_if();
     assert(error && error->stable_code == "INCOMPATIBLE_DOMAIN");
+    assert(error->code == ErrorCode::invalid_domain && error->message == "incompatible");
     assert(error->feature_id == "TLC-FC-00-MASTER-003");
     assert(error->provenance == "snapshot" && error->context.at("reason") == "test");
   }
