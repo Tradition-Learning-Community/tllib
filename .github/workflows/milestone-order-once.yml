@@ -1,0 +1,55 @@
+name: Order existing milestones
+on:
+  push:
+    branches: [maintenance/milestone-order-20261207]
+    paths: ['.github/workflows/milestone-order-once.yml']
+permissions:
+  issues: write
+jobs:
+  rename:
+    if: github.repository == 'Tradition-Learning-Community/tllib'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Preserve existing milestones and apply ordered titles
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, time
+          order = [9, 10, 11, 12, 13, 14, 15, 16, 17, 8]
+          def api(*args):
+              return json.loads(subprocess.check_output(
+                  ["gh", "api", "repos/Tradition-Learning-Community/tllib/" + args[0], *args[1:]],
+                  text=True))
+          milestones = api("milestones?state=open&per_page=100")
+          by_id = {m["number"]: m for m in milestones}
+          if set(by_id) != set(order):
+              raise SystemExit("Unexpected open milestone IDs; no changes made")
+          original = {n: by_id[n]["title"] for n in order}
+          expected = ["Moteur natif", "Moyens fondamentaux", "Constitution d’un système TL",
+                      "Gestion d’un système TL", "Conduite des activités", "Apprentissage TL",
+                      "Fonctionnement collectif", "Développement d’un système TL",
+                      "Tradition, réutilisation et continuité", "Réception intégrale V1"]
+          for i, n in enumerate(order):
+              if original[n].replace("'", "’") != expected[i]:
+                  raise SystemExit(f"Unexpected title for #{n}: {original[n]}; no changes made")
+          for i in reversed(range(len(order))):
+              n = order[i]
+              result = api(f"milestones/{n}", "--method", "PATCH", "-f",
+                           f"title={i:02d} {original[n]}")
+              print(f"#{n}: {result['title']} ({result['updated_at']})", flush=True)
+              time.sleep(1.2)
+          after = {m["number"]: m for m in api("milestones?state=open&per_page=100")}
+          assert set(after) == set(order)
+          for i, n in enumerate(order):
+              assert after[n]["title"] == f"{i:02d} {original[n]}"
+              for key in ("description", "due_on", "state", "open_issues", "closed_issues"):
+                  assert after[n][key] == by_id[n][key], (n, key)
+          observed = sorted(after.values(), key=lambda m: m["updated_at"], reverse=True)
+          print("Recently updated:", [m["title"] for m in observed])
+          print("Alphabetical:", sorted(m["title"] for m in after.values()))
+          assert [m["number"] for m in observed] == order
+          print("Verified: ten titles, original membership counts, state, dates and descriptions unchanged")
+          PY
