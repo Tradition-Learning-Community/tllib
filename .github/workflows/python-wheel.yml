@@ -163,3 +163,155 @@ jobs:
             dist/wheel-tests.log
           if-no-files-found: error
           retention-days: 90
+
+  abi3:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        include:
+          - os: ubuntu-24.04
+            platform: linux
+            venv_python: bin/python
+            parity_executable: build/wheel-parity/tllib_identity_parity_cli
+          - os: windows-2022
+            platform: windows
+            venv_python: Scripts/python.exe
+            parity_executable: build/wheel-parity/Release/tllib_identity_parity_cli.exe
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install isolated packaging tools
+        run: python -m pip install 'scikit-build-core>=0.11,<1' nanobind==2.15.0 build
+      - name: Build local wheel through CMake
+        run: python -m build --wheel --no-isolation -Cwheel.py-api=cp312 -Ccmake.define.TLLIB_PYTHON_STABLE_ABI=ON
+      - name: Audit stable ABI symbols
+        run: |
+          python -m pip install abi3audit
+          python -m abi3audit --strict --report dist/tllib*.whl
+      - name: Build the native parity consumer for the installed wheel
+        run: |
+          cmake -S . -B build/wheel-parity -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=ON
+          cmake --build build/wheel-parity --config Release --target tllib_identity_parity_cli --parallel 2
+      - name: Install wheel into a clean venv and discover the Python test suite outside source tree
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            RUNNER_TEMP=$(cygpath -m "$RUNNER_TEMP")
+            GITHUB_WORKSPACE=$(cygpath -m "$GITHUB_WORKSPACE")
+          fi
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/tllib-clean"
+          "$RUNNER_TEMP/tllib-clean/${{ matrix.venv_python }}" -m pip install --no-index --no-deps dist/tllib*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/tllib-clean/${{ matrix.venv_python }}" - "$GITHUB_WORKSPACE" <<'PY'
+          import importlib.metadata, json, sys, tomllib
+          from pathlib import Path
+          import tllib
+          root = Path(sys.argv[1])
+          expected = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+          lock = json.loads((root / "specs.lock.json").read_text())
+          info = tllib.native_build_info()
+          assert tllib.__version__ == importlib.metadata.version("tllib") == expected
+          assert info.version == tllib._native.native_version() == expected
+          assert info.specs_commit == lock["commit"]
+          assert info.catalog_sha256 == lock["catalog_sha256"]
+          assert tllib.ProviderRegistry
+          assert not Path(tllib.__file__).resolve().is_relative_to(root.resolve())
+          PY
+          "$RUNNER_TEMP/tllib-clean/${{ matrix.venv_python }}" -m pip install "numpy>=1.26"
+          export TLLIB_PARITY_EXECUTABLE="$GITHUB_WORKSPACE/${{ matrix.parity_executable }}"
+          export TLLIB_PARITY_MANIFEST="$GITHUB_WORKSPACE/tests/parity/manifest.json"
+          test -x "$TLLIB_PARITY_EXECUTABLE"
+          test -f "$TLLIB_PARITY_MANIFEST"
+          "$RUNNER_TEMP/tllib-clean/${{ matrix.venv_python }}" -m unittest discover -s "$GITHUB_WORKSPACE/tests/python" -p 'test_*.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/dist/wheel-tests.log"
+      - name: Record tested wheel provenance
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, platform, sys
+          from pathlib import Path
+          from zipfile import ZipFile
+          from email.parser import BytesParser
+          wheels = list(Path("dist").glob("tllib-*.whl"))
+          assert len(wheels) == 1
+          wheel = wheels[0]
+          assert '-cp312-abi3-' in wheel.name, wheel.name
+          with ZipFile(wheel) as archive:
+              metadata_path = next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
+              metadata = BytesParser().parsebytes(archive.read(metadata_path))
+              license_root = metadata_path.rsplit("/", 1)[0] + "/licenses/"
+              assert metadata["License-Expression"] == "Apache-2.0 AND BSD-3-Clause AND MIT"
+              for name in ("LICENSE", "NOTICE", "licenses/nanobind-LICENSE.txt", "licenses/robin-map-LICENSE.txt"):
+                  assert name in metadata.get_all("License-File", []), name
+                  assert archive.read(license_root + name) == Path(name).read_bytes(), name
+          lock = json.loads(Path("specs.lock.json").read_text())
+          manifest = {
+              "commit": os.environ["GITHUB_SHA"],
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "specs_commit": lock["commit"],
+              "catalog_sha256": lock["catalog_sha256"],
+              "version": metadata["Version"],
+              "python": sys.version,
+              "platform": platform.platform(),
+              "wheel": wheel.name,
+              "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
+              "scope": "development wheel; not scientific milestone reception or V1 release",
+          }
+          Path("dist/provenance.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          PY
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Test the identical abi3 wheel under CPython 3.13
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            RUNNER_TEMP=$(cygpath -m "$RUNNER_TEMP")
+            GITHUB_WORKSPACE=$(cygpath -m "$GITHUB_WORKSPACE")
+          fi
+          python -m venv "$RUNNER_TEMP/abi3-313"
+          py="$RUNNER_TEMP/abi3-313/${{ matrix.venv_python }}"
+          "$py" -m pip install --no-index --no-deps dist/tllib*.whl
+          "$py" -m pip install "numpy>=1.26"
+          export TLLIB_PARITY_EXECUTABLE="$GITHUB_WORKSPACE/${{ matrix.parity_executable }}"
+          export TLLIB_PARITY_MANIFEST="$GITHUB_WORKSPACE/tests/parity/manifest.json"
+          cd "$RUNNER_TEMP"
+          "$py" -m unittest discover -s "$GITHUB_WORKSPACE/tests/python" -p 'test_*.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/dist/abi3-313-tests.log"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+      - name: Test the identical abi3 wheel under CPython 3.14
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            RUNNER_TEMP=$(cygpath -m "$RUNNER_TEMP")
+            GITHUB_WORKSPACE=$(cygpath -m "$GITHUB_WORKSPACE")
+          fi
+          python -m venv "$RUNNER_TEMP/abi3-314"
+          py="$RUNNER_TEMP/abi3-314/${{ matrix.venv_python }}"
+          "$py" -m pip install --no-index --no-deps dist/tllib*.whl
+          "$py" -m pip install "numpy>=1.26"
+          export TLLIB_PARITY_EXECUTABLE="$GITHUB_WORKSPACE/${{ matrix.parity_executable }}"
+          export TLLIB_PARITY_MANIFEST="$GITHUB_WORKSPACE/tests/parity/manifest.json"
+          cd "$RUNNER_TEMP"
+          "$py" -m unittest discover -s "$GITHUB_WORKSPACE/tests/python" -p 'test_*.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/dist/abi3-314-tests.log"
+      - name: Publish tested experimental stable ABI wheel
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tllib-${{ matrix.platform }}-x86_64-cp312-abi3-${{ github.sha }}
+          path: |
+            dist/tllib-*.whl
+            dist/provenance.json
+            dist/wheel-tests.log
+            dist/abi3-*-tests.log
+          if-no-files-found: error
+          retention-days: 90
