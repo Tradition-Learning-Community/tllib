@@ -259,19 +259,20 @@ class ProviderRegistry {
       return error;
     }
   }
- private:
-   // Avoid allocating a temporary composite key inside the noexcept lookup.
-   [[nodiscard]] const Slot* find_slot(const CapabilityId& id,
-                                       std::string_view resource_id) const noexcept {
-     // The catalog is frozen. No callbacks, locks or resource consumption.
-     const auto it = slots_.find(KeyView{id.str(), resource_id});
-     return it == slots_.end() ? nullptr : &it->second;
-   }
-   explicit ProviderRegistry(std::map<Key, Slot, KeyLess> slots) : slots_(std::move(slots)) {}
-   static core::Error failure(std::string code, std::string message) {
-     return {
-         core::ErrorCode::unavailable_capability, std::move(message), {}, {}, {}, std::move(code)};
-   }
+
+private:
+  // Avoid allocating a temporary composite key inside the noexcept lookup.
+  [[nodiscard]] const Slot* find_slot(const CapabilityId& id,
+                                      std::string_view resource_id) const noexcept {
+    // The catalog is frozen. No callbacks, locks or resource consumption.
+    const auto it = slots_.find(KeyView{id.str(), resource_id});
+    return it == slots_.end() ? nullptr : &it->second;
+  }
+  explicit ProviderRegistry(std::map<Key, Slot, KeyLess> slots) : slots_(std::move(slots)) {}
+  static core::Error failure(std::string code, std::string message) {
+    return {
+        core::ErrorCode::unavailable_capability, std::move(message), {}, {}, {}, std::move(code)};
+  }
   std::map<Key, Slot, KeyLess> slots_;
 };
 
