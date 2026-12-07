@@ -65,8 +65,8 @@ inline bool valid_provenance(const shared::Traceability& trace,
          first.subsection == source.subsection && first.line_range == source.line_range;
 }
 
-using shared::wire::read_reference;
 using shared::wire::read_opaque;
+using shared::wire::read_reference;
 using shared::wire::read_traceability;
 
 inline core::Error evidence_error(std::string code, std::string message, bool unsupported = false) {

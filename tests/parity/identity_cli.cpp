@@ -2,13 +2,13 @@
 #include <iostream>
 #include <limits>
 #include <optional>
-#include <tllib/domains/fairness/contextual_threshold.hpp>
-#include <tllib/domains/robustness/health_threshold.hpp>
-#include <tllib/domains/generational_propagation/reproduction.hpp>
 #include <string>
 #include <string_view>
 #include <tllib/build_info.hpp>
 #include <tllib/core/identity.hpp>
+#include <tllib/domains/fairness/contextual_threshold.hpp>
+#include <tllib/domains/generational_propagation/reproduction.hpp>
+#include <tllib/domains/robustness/health_threshold.hpp>
 
 namespace {
 int report_error(const tllib::core::Error& error) {
@@ -51,8 +51,8 @@ template <class T> int scalar_outcome(const tllib::core::Result<T>& result) {
   if (!result)
     return report_error(*result.error_if());
   std::cout << "OK\t" << std::boolalpha
-            << std::setprecision(std::numeric_limits<double>::max_digits10)
-            << *result.value_if() << '\n';
+            << std::setprecision(std::numeric_limits<double>::max_digits10) << *result.value_if()
+            << '\n';
   return 0;
 }
 
@@ -65,14 +65,17 @@ int scientific_scalar(int argc, char** argv) {
   if (argc == 3 && kind == "evaluate_robustness_034")
     return scalar_outcome(robustness::evaluate_robustness_034(std::stod(argv[2])));
   if (argc == 4 && kind == "reproduction_rate")
-    return scalar_outcome(gp::reproduction_rate(std::stoull(argv[2]),std::stoull(argv[3])));
+    return scalar_outcome(gp::reproduction_rate(std::stoull(argv[2]), std::stoull(argv[3])));
   if (argc == 3 && kind == "reproduction_regime") {
     const auto result = gp::reproduction_regime(std::stod(argv[2]));
     if (!result)
       return report_error(*result.error_if());
     const auto value = *result.value_if();
-    std::cout << "OK\t" << (value == gp::ReproductionRegime::decline ? "decline" :
-        value == gp::ReproductionRegime::expansion ? "expansion" : "fragile_stability") << '\n';
+    std::cout << "OK\t"
+              << (value == gp::ReproductionRegime::decline     ? "decline"
+                  : value == gp::ReproductionRegime::expansion ? "expansion"
+                                                               : "fragile_stability")
+              << '\n';
     return 0;
   }
   if (argc == 5 && kind == "critical_reproduction_threshold") {
@@ -81,8 +84,8 @@ int scientific_scalar(int argc, char** argv) {
         return std::nullopt;
       return std::stod(value);
     };
-    return scalar_outcome(gp::critical_reproduction_threshold(
-        operand(argv[2]), operand(argv[3]), operand(argv[4])));
+    return scalar_outcome(
+        gp::critical_reproduction_threshold(operand(argv[2]), operand(argv[3]), operand(argv[4])));
   }
   return -1;
 }

@@ -1,8 +1,8 @@
-#include <tllib/state/selection.hpp>
 #include <array>
 #include <cassert>
-#include <thread>
 #include <string_view>
+#include <thread>
+#include <tllib/state/selection.hpp>
 using namespace tllib::state;
 using namespace tllib::core;
 namespace {
@@ -28,7 +28,8 @@ void references() {
   assert(!before.current(a));
   assert(after.current(foreign).error_if()->stable_code == "STATE_SCOPE_MISMATCH");
   assert(after.current(absent).error_if()->stable_code == "STATE_INSTANCE_ABSENT");
-  auto future = ra->ref; ++future.number;
+  auto future = ra->ref;
+  ++future.number;
   assert(after.historical(future).error_if()->stable_code == "STATE_REVISION_UNAVAILABLE");
   Situation other({"t"}, "second");
   assert(other.apply({{}, {put(foreign, {}, data)}}, {}));
@@ -42,18 +43,20 @@ void history() {
   {
     Situation state({"s"}, "origin");
     const RecordData data{InstanceData{}, "same"};
-    const RecordData relation{AssociationData{"usage", {{a,"actor"},{b,"object"},{a,"again"}}, b}, "old"};
+    const RecordData relation{
+        AssociationData{"usage", {{a, "actor"}, {b, "object"}, {a, "again"}}, b}, "old"};
     assert(state.apply({{}, {put(a, {}, data), put(b, {}, data), put(r, {}, relation)}}, {}));
     const auto view = state.inspect();
     const auto old = *view.current(r).value_if();
-    const std::array<std::size_t,3> order{2,0,2};
+    const std::array<std::size_t, 3> order{2, 0, 2};
     auto selection = select_participants(old, order);
-    assert(selection); retained = std::move(selection).take_value();
+    assert(selection);
+    retained = std::move(selection).take_value();
     assert(retained[0] == retained[2]);
     auto replacement = relation;
     replacement.provenance = "new";
     replacement.revision_references = {old->ref};
-    replacement.observed_at = TimePoint{{TimeKind::scientific,"model-A"}, 7};
+    replacement.observed_at = TimePoint{{TimeKind::scientific, "model-A"}, 7};
     assert(state.apply({{}, {put(r, old->ref, replacement)}}, {}));
     const auto next = state.inspect();
     const auto latest = *next.current(r).value_if();
@@ -61,7 +64,8 @@ void history() {
     assert(latest->data->observed_at->ticks == 7);
     assert(*next.historical(old->ref).value_if() == old);
     assert(*view.current(r).value_if() == old);
-    auto invalid = replacement; invalid.observed_at->convention.identity.clear();
+    auto invalid = replacement;
+    invalid.observed_at->convention.identity.clear();
     assert(!state.apply({{}, {put(r, latest->ref, invalid)}}, {}));
     assert(state.inspect().publication() == next.publication());
     assert(state.apply({{}, {{{r, latest->ref}, std::nullopt}}}, {}));
@@ -82,26 +86,38 @@ void atomicity() {
   const auto rb = (*before.current(b).value_if())->ref;
   tllib::runtime::CancellationSource stop;
   stop.request_stop();
-  tllib::runtime::ExecutionContext context; context.cancellation = stop.token();
-  const ChangeSet changes{{}, {put(a,ra,data),put(b,rb,data)}};
-  assert(!state.apply(changes,context));
+  tllib::runtime::ExecutionContext context;
+  context.cancellation = stop.token();
+  const ChangeSet changes{{}, {put(a, ra, data), put(b, rb, data)}};
+  assert(!state.apply(changes, context));
   assert(state.inspect().publication() == before.publication());
   std::thread reader([&] {
-    for (int i=0;i<2000;++i) {
+    for (int i = 0; i < 2000; ++i) {
       auto snapshot = state.inspect();
-      assert((*snapshot.current(a).value_if())->ref.number == (*snapshot.current(b).value_if())->ref.number);
+      assert((*snapshot.current(a).value_if())->ref.number ==
+             (*snapshot.current(b).value_if())->ref.number);
     }
   });
-  for (int i=0;i<50;++i) {
+  for (int i = 0; i < 50; ++i) {
     auto snapshot = state.inspect();
-    assert(state.apply({{}, {put(a,(*snapshot.current(a).value_if())->ref,data),put(b,(*snapshot.current(b).value_if())->ref,data)}},{}));
+    assert(state.apply({{},
+                        {put(a, (*snapshot.current(a).value_if())->ref, data),
+                         put(b, (*snapshot.current(b).value_if())->ref, data)}},
+                       {}));
   }
   reader.join();
-  assert(!state.apply(changes,{}));
+  assert(!state.apply(changes, {}));
 }
-}
-int main(int argc,char** argv) {
-  assert(argc==2);
-  const std::string_view c=argv[1];
-  if(c=="references") references(); else if(c=="history") history(); else if(c=="atomicity") atomicity(); else return 1;
+} // namespace
+int main(int argc, char** argv) {
+  assert(argc == 2);
+  const std::string_view c = argv[1];
+  if (c == "references")
+    references();
+  else if (c == "history")
+    history();
+  else if (c == "atomicity")
+    atomicity();
+  else
+    return 1;
 }

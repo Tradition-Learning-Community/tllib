@@ -5,8 +5,8 @@
 #include <tllib/domains/fairness/contextual_threshold.hpp>
 #include <tllib/domains/generational_propagation/reproduction.hpp>
 #include <tllib/domains/robustness/health_threshold.hpp>
-#include <type_traits>
 #include <tllib/generated/feature_metadata.hpp>
+#include <type_traits>
 
 using tllib::domains::fairness::assess_fairness_017;
 using tllib::domains::robustness::evaluate_robustness_034;
@@ -54,8 +54,8 @@ int main(int argc, char** argv) {
     assert(value(reproduction_rate(0, 4)) == 0.0);
     assert(value(reproduction_rate(3, 4)) == 0.75);
     constexpr std::uint64_t precise = 1ULL << 53;
-    assert(!reproduction_rate(precise+1,precise));
-    assert(value(reproduction_rate(precise*2,precise)) == 2.0);
+    assert(!reproduction_rate(precise + 1, precise));
+    assert(value(reproduction_rate(precise * 2, precise)) == 2.0);
   } else if (test == "GP023-A01") {
     assert(value(reproduction_regime(std::nextafter(1.0, 0.0))) == ReproductionRegime::decline);
     assert(value(reproduction_regime(1.0)) == ReproductionRegime::fragile_stability);

@@ -1,10 +1,10 @@
 #pragma once
-#include <tllib/core/result.hpp>
 #include <compare>
 #include <cstddef>
 #include <cstdint>
 #include <span>
 #include <string>
+#include <tllib/core/result.hpp>
 #include <utility>
 #include <vector>
 
@@ -19,9 +19,11 @@ struct TimeConvention {
 };
 inline bool valid_time_convention(const TimeConvention& convention) {
   switch (convention.kind) {
-    case TimeKind::monotonic: case TimeKind::civil:
-    case TimeKind::simulation: case TimeKind::scientific:
-      return !convention.identity.empty();
+  case TimeKind::monotonic:
+  case TimeKind::civil:
+  case TimeKind::simulation:
+  case TimeKind::scientific:
+    return !convention.identity.empty();
   }
   return false;
 }
@@ -31,10 +33,9 @@ struct TimePoint {
   TimeConvention convention;
   std::int64_t ticks;
 };
-inline Result<std::strong_ordering> compare_time(const TimePoint& left,
-                                                  const TimePoint& right) {
-  if (!valid_time_convention(left.convention) ||
-      !valid_time_convention(right.convention) || left.convention != right.convention)
+inline Result<std::strong_ordering> compare_time(const TimePoint& left, const TimePoint& right) {
+  if (!valid_time_convention(left.convention) || !valid_time_convention(right.convention) ||
+      left.convention != right.convention)
     return Error{ErrorCode::invalid_domain, "Time conventions incompatible", {}, {}};
   return left.ticks <=> right.ticks;
 }
@@ -43,7 +44,8 @@ struct TimeInterval {
 };
 inline Result<TimeInterval> validate_interval(TimeInterval interval) {
   auto order = compare_time(interval.begin, interval.end);
-  if (!order) return *order.error_if();
+  if (!order)
+    return *order.error_if();
   if (*order.value_if() == std::strong_ordering::greater)
     return Error{ErrorCode::invalid_argument, "Reversed time interval", {}, {}};
   return interval;
@@ -53,7 +55,7 @@ inline Result<TimeInterval> validate_interval(TimeInterval interval) {
 // clock coordinates. Reachability establishes precedence, never wall time.
 enum class Precedence { same, before, after, incomparable };
 class PrecedenceOrder {
- public:
+public:
   using Edge = std::pair<std::size_t, std::size_t>;
   static Result<PrecedenceOrder> create(std::size_t count, std::span<const Edge> edges) {
     std::vector<std::vector<std::size_t>> outgoing(count);
@@ -66,10 +68,12 @@ class PrecedenceOrder {
     }
     std::vector<std::size_t> queue;
     for (std::size_t i = 0; i < count; ++i)
-      if (indegree[i] == 0) queue.push_back(i);
+      if (indegree[i] == 0)
+        queue.push_back(i);
     for (std::size_t i = 0; i < queue.size(); ++i)
       for (auto next : outgoing[queue[i]])
-        if (--indegree[next] == 0) queue.push_back(next);
+        if (--indegree[next] == 0)
+          queue.push_back(next);
     if (queue.size() != count)
       return Error{ErrorCode::invalid_argument, "Cyclic strict precedence", {}, {}};
     return PrecedenceOrder(std::move(outgoing));
@@ -77,12 +81,16 @@ class PrecedenceOrder {
   [[nodiscard]] Result<Precedence> compare(std::size_t left, std::size_t right) const {
     if (left >= outgoing_.size() || right >= outgoing_.size())
       return Error{ErrorCode::out_of_range, "Precedence endpoint outside extent", {}, {}};
-    if (left == right) return Precedence::same;
-    if (reaches(left, right)) return Precedence::before;
-    if (reaches(right, left)) return Precedence::after;
+    if (left == right)
+      return Precedence::same;
+    if (reaches(left, right))
+      return Precedence::before;
+    if (reaches(right, left))
+      return Precedence::after;
     return Precedence::incomparable;
   }
- private:
+
+private:
   explicit PrecedenceOrder(std::vector<std::vector<std::size_t>> outgoing)
       : outgoing_(std::move(outgoing)) {}
   [[nodiscard]] bool reaches(std::size_t from, std::size_t to) const {
@@ -91,8 +99,12 @@ class PrecedenceOrder {
     seen[from] = true;
     for (std::size_t i = 0; i < queue.size(); ++i) {
       for (auto next : outgoing_[queue[i]]) {
-        if (next == to) return true;
-        if (!seen[next]) { seen[next] = true; queue.push_back(next); }
+        if (next == to)
+          return true;
+        if (!seen[next]) {
+          seen[next] = true;
+          queue.push_back(next);
+        }
       }
     }
     return false;

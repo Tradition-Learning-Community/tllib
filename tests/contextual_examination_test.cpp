@@ -16,9 +16,17 @@ Request request() {
   const auto id = tllib::core::FeatureId::parse("TLC-FC-21-FAIRNESS-017");
   const auto snapshot = tllib::core::Fingerprint::parse("8d45656a9384c437bc972e0414735e2b689617c2");
   assert(id && snapshot);
-  return {{*id.value_if(), *snapshot.value_if(), {1, 0, 0}, ref("subject"), ref("property"),
-           ref("rule"), ref("domain"), "occurrence", "revision"},
-          ExecutionStatus::executable, Mode::evaluate,
+  return {{*id.value_if(),
+           *snapshot.value_if(),
+           {1, 0, 0},
+           ref("subject"),
+           ref("property"),
+           ref("rule"),
+           ref("domain"),
+           "occurrence",
+           "revision"},
+          ExecutionStatus::executable,
+          Mode::evaluate,
           {"property", "opaque", ref("property"), {}}};
 }
 
@@ -51,9 +59,8 @@ int main(int argc, char** argv) {
     const auto result = examine_local_predicate(req, req.scope, ref("method"), evaluator);
     assert(result && result.value_if()->conclusion == Conclusion::refuted);
     assert(result.value_if()->evidence->reported_predicate == false && calls == 1);
-    const auto positive = examine_local_predicate(req, req.scope, ref("method"), [] {
-      return tllib::core::Result<bool>(true);
-    });
+    const auto positive = examine_local_predicate(req, req.scope, ref("method"),
+                                                  [] { return tllib::core::Result<bool>(true); });
     assert(positive && positive.value_if()->conclusion == Conclusion::satisfied);
     assert(positive.value_if()->scope == req.scope);
   } else if (test == "unavailable_and_error") {
@@ -63,9 +70,10 @@ int main(int argc, char** argv) {
       return tllib::core::Result<bool>(tllib::core::invalid("fixture error"));
     });
     assert(!failed && failed.error_if()->message == "fixture error");
-    const auto thrown = examine_local_predicate(req, req.scope, ref("method"), []() -> tllib::core::Result<bool> {
-      throw std::runtime_error("fixture");
-    });
+    const auto thrown =
+        examine_local_predicate(req, req.scope, ref("method"), []() -> tllib::core::Result<bool> {
+          throw std::runtime_error("fixture");
+        });
     assert(!thrown && thrown.error_if()->stable_code == "EXAMINATION_EVALUATOR_FAILED");
     req.scope.feature = *tllib::core::FeatureId::parse("TLC-FC-00-MASTER-003").value_if();
     req.execution_status = ExecutionStatus::conditionally_executable;
@@ -89,15 +97,20 @@ int main(int argc, char** argv) {
     for (const auto kind : {EvidenceKind::witness_found, EvidenceKind::sampled_test,
                             EvidenceKind::finite_exhaustive, EvidenceKind::supplied_proof,
                             EvidenceKind::opaque_result, EvidenceKind::incomplete_search}) {
-      const Evidence supplied{req.scope, kind, ref("method"),
+      const Evidence supplied{req.scope,
+                              kind,
+                              ref("method"),
                               OpaqueValue{"fixture", std::string("a\0b", 3), ref("evidence"), {}},
-                              {}, {ref("observation")}, {}};
+                              {},
+                              {ref("observation")},
+                              {}};
       const auto result = capture_supplied(req, supplied);
       assert(result && result.value_if()->conclusion == Conclusion::not_established);
       assert(result.value_if()->evidence->kind == kind);
       assert(result.value_if()->evidence->content->canonical() == supplied.content->canonical());
     }
-    Evidence incomplete{req.scope, EvidenceKind::incomplete_search, ref("method"), {}, false, {}, {}};
+    Evidence incomplete{req.scope, EvidenceKind::incomplete_search, ref("method"), {}, false, {},
+                        {}};
     assert(!capture_supplied(req, incomplete));
     incomplete.reported_predicate.reset();
     const auto result = capture_supplied(req, incomplete);
@@ -108,7 +121,8 @@ int main(int argc, char** argv) {
     ScientificValue value{{ref("quantity"), "occurrence-1", ref("context"), "unit"},
                           ValuePurpose::scientific_calibration,
                           OpaqueValue{"value", "equal-looking", ref("source"), {}},
-                          ref("method"), {ref("observation")},
+                          ref("method"),
+                          {ref("observation")},
                           {OpaqueValue{"limit", "unknown", ref("limit"), {}}}};
     auto expected = value.identity;
     const auto result = check_value(value, expected, ValuePurpose::scientific_calibration);

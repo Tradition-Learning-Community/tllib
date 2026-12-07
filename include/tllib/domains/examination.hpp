@@ -20,7 +20,10 @@ enum class Mode { inspect, evaluate };
   case core::ExecutionStatus::unsupported:
     if (requested == Mode::evaluate)
       return core::Error{core::ErrorCode::unavailable_capability,
-                         "Execution not permitted by feature mode", {}, {}, {},
+                         "Execution not permitted by feature mode",
+                         {},
+                         {},
+                         {},
                          "EXAMINATION_EXECUTION_FORBIDDEN"};
     return requested;
   case core::ExecutionStatus::executable:

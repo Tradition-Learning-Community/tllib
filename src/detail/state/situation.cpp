@@ -35,7 +35,8 @@ bool valid_data(const RecordData& data, const InstanceRef& target) {
   if (data.observed_at && !core::valid_time_convention(data.observed_at->convention))
     return false;
   for (const auto& revision : data.revision_references)
-    if (!valid_ref(revision.target, target.system) || !valid_key(revision.authority) || revision.number == 0)
+    if (!valid_ref(revision.target, target.system) || !valid_key(revision.authority) ||
+        revision.number == 0)
       return false;
   if (const auto* instance = std::get_if<InstanceData>(&data.value)) {
     if (target.id.kind == InstanceKind::association)

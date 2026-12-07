@@ -75,8 +75,8 @@ inline core::Error error(const Scope& scope, core::ErrorCode category, const cha
 
 inline std::optional<core::Error> validate_scope(const Scope& scope) {
   if (scope.occurrence.empty() || (scope.revision && scope.revision->empty()))
-    return error(scope, core::ErrorCode::invalid_argument, "Missing examination occurrence/revision",
-                 "EXAMINATION_INVALID_SCOPE");
+    return error(scope, core::ErrorCode::invalid_argument,
+                 "Missing examination occurrence/revision", "EXAMINATION_INVALID_SCOPE");
   for (const auto* ref : {&scope.subject, &scope.property, &scope.rule, &scope.domain}) {
     if (ref->validate())
       return error(scope, core::ErrorCode::invalid_argument, "Invalid examination reference",
@@ -97,10 +97,10 @@ inline std::optional<core::Error> validate_request(const Request& request) {
   if (request.scope.snapshot.str() != generated::specs_commit)
     return error(request.scope, core::ErrorCode::unsupported_version, "Snapshot differs",
                  "EXAMINATION_INCOMPATIBLE_SCOPE");
-  const auto found = std::find_if(generated::features.begin(), generated::features.end(),
-                                  [&](const auto& entry) {
-                                    return entry.feature_id == request.scope.feature.str();
-                                  });
+  const auto found =
+      std::find_if(generated::features.begin(), generated::features.end(), [&](const auto& entry) {
+        return entry.feature_id == request.scope.feature.str();
+      });
   if (found == generated::features.end())
     return error(request.scope, core::ErrorCode::invalid_identifier, "Unknown feature",
                  "EXAMINATION_INVALID_SCOPE");
@@ -118,7 +118,8 @@ inline std::optional<core::Error> validate_request(const Request& request) {
   return {};
 }
 
-inline std::optional<core::Error> validate_evidence(const Request& request, const Evidence& evidence) {
+inline std::optional<core::Error> validate_evidence(const Request& request,
+                                                    const Evidence& evidence) {
   if (evidence.scope != request.scope)
     return error(request.scope, core::ErrorCode::invalid_domain, "Evidence scope differs",
                  "EXAMINATION_INCOMPATIBLE_SCOPE");
@@ -127,8 +128,8 @@ inline std::optional<core::Error> validate_evidence(const Request& request, cons
                  "EXAMINATION_INVALID_EVIDENCE");
   for (const auto& observation : evidence.observations)
     if (observation.validate())
-      return error(request.scope, core::ErrorCode::invalid_argument, "Invalid observation reference",
-                   "EXAMINATION_INVALID_EVIDENCE");
+      return error(request.scope, core::ErrorCode::invalid_argument,
+                   "Invalid observation reference", "EXAMINATION_INVALID_EVIDENCE");
   for (const auto& limit : evidence.limits)
     if (limit.validate())
       return error(request.scope, core::ErrorCode::invalid_argument, "Invalid evidence limit",
@@ -171,7 +172,7 @@ inline std::optional<core::Error> validate_evidence(const Request& request, cons
 // The consumer may attach a supplied result, witness, search trace or proof, without
 // an implicit evaluation. The consumer's contract remains responsible for its meaning.
 [[nodiscard]] inline core::Result<ExaminationResult> capture_supplied(const Request& request,
-                                                                    const Evidence& evidence) {
+                                                                      const Evidence& evidence) {
   if (auto failure = detail::validate_request(request))
     return *failure;
   if (auto failure = detail::validate_evidence(request, evidence))
@@ -206,10 +207,9 @@ examine_local_predicate(const Request& request, const Scope& evaluator_scope,
     if (!observed)
       return *observed.error_if();
     const auto value = *observed.value_if();
-    return ExaminationResult{request.scope, request.property,
-                             value ? Conclusion::satisfied : Conclusion::refuted,
-                             Evidence{request.scope, EvidenceKind::local_predicate, method, {}, value,
-                                      {}, {}}};
+    return ExaminationResult{
+        request.scope, request.property, value ? Conclusion::satisfied : Conclusion::refuted,
+        Evidence{request.scope, EvidenceKind::local_predicate, method, {}, value, {}, {}}};
   } catch (...) {
     return detail::error(request.scope, core::ErrorCode::internal_error, "Local evaluator failed",
                          "EXAMINATION_EVALUATOR_FAILED");
@@ -236,12 +236,13 @@ struct ScientificValue {
 
 // Conservative exact identity check; permitted explicit conversions are supplied by PC09.
 // An absent quantity remains absent; no replacement value or calibration is inferred.
-[[nodiscard]] inline core::Result<ScientificValue>
-check_value(const ScientificValue& value, const ValueIdentity& expected,
-            ValuePurpose expected_purpose) {
+[[nodiscard]] inline core::Result<ScientificValue> check_value(const ScientificValue& value,
+                                                               const ValueIdentity& expected,
+                                                               ValuePurpose expected_purpose) {
   if (value.identity != expected || value.purpose != expected_purpose)
-    return core::Error{core::ErrorCode::invalid_domain, "Scientific value identity differs", {}, {},
-                       {}, "EXAMINATION_INCOMPATIBLE_VALUE"};
+    return core::Error{
+        core::ErrorCode::invalid_domain, "Scientific value identity differs", {}, {}, {},
+        "EXAMINATION_INCOMPATIBLE_VALUE"};
   if (value.identity.occurrence.empty() || value.identity.quantity.validate() ||
       value.identity.context.validate() || (value.value && value.value->validate()) ||
       (value.method && value.method->validate()) || static_cast<unsigned>(value.purpose) > 3)

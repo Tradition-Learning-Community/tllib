@@ -1,11 +1,11 @@
 #include "m01_local_numeric.hpp"
-#include <tllib/domains/drift_and_correction/continuity.hpp>
-#include <tllib/domains/cohort/trait_profile.hpp>
-#include <tllib/domains/examination.hpp>
 #include "detail/numeric/vector.hpp"
 #include <cmath>
 #include <string>
 #include <string_view>
+#include <tllib/domains/cohort/trait_profile.hpp>
+#include <tllib/domains/drift_and_correction/continuity.hpp>
+#include <tllib/domains/examination.hpp>
 
 namespace tllib::detail::m01 {
 namespace n = tllib::detail::numeric;
@@ -26,130 +26,185 @@ constexpr auto dri16 = "TLC-FC-32-DRIFT-AND-CORRECTION-016";
 constexpr auto gp9 = "TLC-FC-29-GENERATIONAL-PROPAGATION-009";
 constexpr auto gp10 = "TLC-FC-29-GENERATIONAL-PROPAGATION-010";
 constexpr auto gp11 = "TLC-FC-29-GENERATIONAL-PROPAGATION-011";
-Error error(const char* feature, const char* code, ErrorCode category = ErrorCode::invalid_argument) {
+Error error(const char* feature, const char* code,
+            ErrorCode category = ErrorCode::invalid_argument) {
   return {category, code, feature, snapshot, {}, code};
 }
 // Technical float64 boundary, not a scientific threshold or new normative code.
 Error numeric_failure(const char* feature) {
-  return {ErrorCode::out_of_range, "Invalid or unrepresentable float64 arithmetic", feature, snapshot, {}, {}};
+  return {ErrorCode::out_of_range,
+          "Invalid or unrepresentable float64 arithmetic",
+          feature,
+          snapshot,
+          {},
+          {}};
 }
 Result<bool> count_guard(std::size_t count, const Error& zero) {
-  if (count == 0) return zero;
+  if (count == 0)
+    return zero;
   return true;
 }
 Result<bool> denominator_guard(double v, const Error& zero, const Error& invalid) {
-  if (!std::isfinite(v)) return invalid;
-  if (v == 0) return zero;
+  if (!std::isfinite(v))
+    return invalid;
+  if (v == 0)
+    return zero;
   return true;
 }
-}
+} // namespace
 Result<CohortMetrics> cohort_metrics(Values a, Values b) {
-  const auto shape = error(cohort,"InvalidTraitCoordinateCount",ErrorCode::invalid_shape);
+  const auto shape = error(cohort, "InvalidTraitCoordinateCount", ErrorCode::invalid_shape);
   const auto bad = numeric_failure(cohort);
   if (!domains::cohort::validate_profile_coordinates(domains::cohort::trait_profile_id, a.size()) ||
       !domains::cohort::validate_profile_coordinates(domains::cohort::trait_profile_id, b.size()))
     return shape;
-  auto d = n::euclidean(a,b,shape,shape,bad);
-  if (!d) return *d.error_if();
-  auto c = n::cosine(a,b,shape,shape,error(cohort,"ZeroCosineNorm"),bad);
-  if (!c) return *c.error_if();
-  return CohortMetrics{*d.value_if(),*c.value_if()};
+  auto d = n::euclidean(a, b, shape, shape, bad);
+  if (!d)
+    return *d.error_if();
+  auto c = n::cosine(a, b, shape, shape, error(cohort, "ZeroCosineNorm"), bad);
+  if (!c)
+    return *c.error_if();
+  return CohortMetrics{*d.value_if(), *c.value_if()};
 }
 Result<double> health(const HealthInputs& x) {
-  const auto missing = error(evaluation,"HealthMetricOperandRequired");
+  const auto missing = error(evaluation, "HealthMetricOperandRequired");
   const auto bad = numeric_failure(evaluation);
-  const std::array components{x.cohesion,x.diversity,x.resilience,x.adaptability,x.synergy};
-  const std::array weights{x.cohesion_weight,x.diversity_weight,x.resilience_weight,x.adaptability_weight,x.synergy_weight};
-  for (std::size_t i=0;i<components.size();++i) if (!components[i] || !weights[i]) return missing;
-  std::array<double,5> v{}, w{};
-  for (std::size_t i=0;i<v.size();++i) {v[i]=*components[i];w[i]=*weights[i];}
-  return n::weighted_sum_nonempty(v,w,missing,missing,bad);
+  const std::array components{x.cohesion, x.diversity, x.resilience, x.adaptability, x.synergy};
+  const std::array weights{x.cohesion_weight, x.diversity_weight, x.resilience_weight,
+                           x.adaptability_weight, x.synergy_weight};
+  for (std::size_t i = 0; i < components.size(); ++i)
+    if (!components[i] || !weights[i])
+      return missing;
+  std::array<double, 5> v{}, w{};
+  for (std::size_t i = 0; i < v.size(); ++i) {
+    v[i] = *components[i];
+    w[i] = *weights[i];
+  }
+  return n::weighted_sum_nonempty(v, w, missing, missing, bad);
 }
 Result<double> resistance(const ResistanceInputs& x) {
-  const auto missing = error(expansion,"ResistanceOperandUnavailable");
-  if (!x.cultural || !x.social || !x.political || !x.economic) return missing;
-  const std::array v{*x.cultural,*x.social,*x.political,*x.economic};
-  return n::sum_nonempty(v,missing,numeric_failure(expansion));
+  const auto missing = error(expansion, "ResistanceOperandUnavailable");
+  if (!x.cultural || !x.social || !x.political || !x.economic)
+    return missing;
+  const std::array v{*x.cultural, *x.social, *x.political, *x.economic};
+  return n::sum_nonempty(v, missing, numeric_failure(expansion));
 }
 Result<bool> matrix_structure(std::size_t order, std::span<const Values> rows) {
-  if (order==0) return error(values,"VALUES_DECLARED_ORDER_MISMATCH",ErrorCode::invalid_shape);
-  for (const auto row:rows) if (row.size()!=rows.size())
-    return error(values,"VALUES_NON_SQUARE_MATRIX",ErrorCode::invalid_shape);
-  if (rows.size()!=order) return error(values,"VALUES_DECLARED_ORDER_MISMATCH",ErrorCode::invalid_shape);
-  for (const auto row:rows) for (const double v:row) if (!(v>=-1 && v<=1))
-    return error(values,"VALUES_ENTRY_OUTSIDE_CLOSED_INTERVAL",ErrorCode::out_of_range);
+  if (order == 0)
+    return error(values, "VALUES_DECLARED_ORDER_MISMATCH", ErrorCode::invalid_shape);
+  for (const auto row : rows)
+    if (row.size() != rows.size())
+      return error(values, "VALUES_NON_SQUARE_MATRIX", ErrorCode::invalid_shape);
+  if (rows.size() != order)
+    return error(values, "VALUES_DECLARED_ORDER_MISMATCH", ErrorCode::invalid_shape);
+  for (const auto row : rows)
+    for (const double v : row)
+      if (!(v >= -1 && v <= 1))
+        return error(values, "VALUES_ENTRY_OUTSIDE_CLOSED_INTERVAL", ErrorCode::out_of_range);
   return true;
 }
-Result<bool> artifact_count_guard(std::size_t count) { return count_guard(count,error(fid7,"EmptyValidatedArtifactSet")); }
-Result<bool> elder_count_guard(std::size_t count) { return count_guard(count,error(fid9,"EmptyElderCouncil")); }
+Result<bool> artifact_count_guard(std::size_t count) {
+  return count_guard(count, error(fid7, "EmptyValidatedArtifactSet"));
+}
+Result<bool> elder_count_guard(std::size_t count) {
+  return count_guard(count, error(fid9, "EmptyElderCouncil"));
+}
 Result<double> artifact_reference(std::span<const ArtifactDistance> candidates) {
-  auto guard=artifact_count_guard(candidates.size());
-  if (!guard) return error(fid6,"EmptyValidatedArtifactSet");
-  for (const auto& x:candidates) if (!x.projection_available)
-    return error(fid6,"ProjectionProviderUnavailable",ErrorCode::unavailable_capability);
-  for (const auto& x:candidates) if (!x.norm)
-    return error(fid6,"NormProviderUnavailable",ErrorCode::unavailable_capability);
-  return n::minimum_mapped_nonempty(candidates.size(),
-      [&](std::size_t i)->Result<double>{return *candidates[i].norm;},
-      error(fid6,"EmptyValidatedArtifactSet"),numeric_failure(fid6));
+  auto guard = artifact_count_guard(candidates.size());
+  if (!guard)
+    return error(fid6, "EmptyValidatedArtifactSet");
+  for (const auto& x : candidates)
+    if (!x.projection_available)
+      return error(fid6, "ProjectionProviderUnavailable", ErrorCode::unavailable_capability);
+  for (const auto& x : candidates)
+    if (!x.norm)
+      return error(fid6, "NormProviderUnavailable", ErrorCode::unavailable_capability);
+  return n::minimum_mapped_nonempty(
+      candidates.size(), [&](std::size_t i) -> Result<double> { return *candidates[i].norm; },
+      error(fid6, "EmptyValidatedArtifactSet"), numeric_failure(fid6));
 }
 Result<double> elder_average(std::span<const Scalar> distances) {
-  auto guard=elder_count_guard(distances.size());
-  if (!guard) return error(fid8,"EmptyElderCouncil");
-  for (const auto& x:distances) if (!x)
-    return error(fid8,"ElderDistanceProviderUnavailable",ErrorCode::unavailable_capability);
-  const auto bad=numeric_failure(fid8);
-  const auto empty=error(fid8,"EmptyElderCouncil");
-  auto total=n::sum_mapped_nonempty(distances.size(),
-      [&](std::size_t i)->Result<double>{return *distances[i];},empty,bad);
-  if (!total) return *total.error_if();
-  return n::divide_by_count(*total.value_if(),distances.size(),empty,bad);
+  auto guard = elder_count_guard(distances.size());
+  if (!guard)
+    return error(fid8, "EmptyElderCouncil");
+  for (const auto& x : distances)
+    if (!x)
+      return error(fid8, "ElderDistanceProviderUnavailable", ErrorCode::unavailable_capability);
+  const auto bad = numeric_failure(fid8);
+  const auto empty = error(fid8, "EmptyElderCouncil");
+  auto total = n::sum_mapped_nonempty(
+      distances.size(), [&](std::size_t i) -> Result<double> { return *distances[i]; }, empty, bad);
+  if (!total)
+    return *total.error_if();
+  return n::divide_by_count(*total.value_if(), distances.size(), empty, bad);
 }
 Result<bool> continuity_denominator_guard(double norm) {
-  return denominator_guard(norm,error(dri16,"ResetContinuityDenominatorZero"),numeric_failure(dri16));
+  return denominator_guard(norm, error(dri16, "ResetContinuityDenominatorZero"),
+                           numeric_failure(dri16));
 }
 Result<ContinuityValue> continuity(const ContinuityInputs& x) {
   if (!x.change_norm || !x.reference_norm || !x.minimum || !x.vitality_increase)
-    return error(dri15,"ResetContinuityProviderUnavailable",ErrorCode::unavailable_capability);
-  const auto bad=numeric_failure(dri15);
-  if (!std::isfinite(*x.minimum)) return bad;
-  auto guard=continuity_denominator_guard(*x.reference_norm);
-  if (!guard) return *x.reference_norm==0?error(dri15,"ResetContinuityDenominatorZero"):bad;
-  auto q=n::divide_nonzero(*x.change_norm,*x.reference_norm,error(dri15,"ResetContinuityDenominatorZero"),bad);
-  if (!q) return *q.error_if();
-  auto c=n::subtract(1,*q.value_if(),bad);
-  if (!c) return *c.error_if();
-  return ContinuityValue{*c.value_if(),*x.minimum,*x.vitality_increase};
+    return error(dri15, "ResetContinuityProviderUnavailable", ErrorCode::unavailable_capability);
+  const auto bad = numeric_failure(dri15);
+  if (!std::isfinite(*x.minimum))
+    return bad;
+  auto guard = continuity_denominator_guard(*x.reference_norm);
+  if (!guard)
+    return *x.reference_norm == 0 ? error(dri15, "ResetContinuityDenominatorZero") : bad;
+  auto q = n::divide_nonzero(*x.change_norm, *x.reference_norm,
+                             error(dri15, "ResetContinuityDenominatorZero"), bad);
+  if (!q)
+    return *q.error_if();
+  auto c = n::subtract(1, *q.value_if(), bad);
+  if (!c)
+    return *c.error_if();
+  return ContinuityValue{*c.value_if(), *x.minimum, *x.vitality_increase};
 }
-Result<bool> finite_core_guard(std::size_t count) { return count_guard(count,error(gp10,"EmptyInvariantCore")); }
+Result<bool> finite_core_guard(std::size_t count) {
+  return count_guard(count, error(gp10, "EmptyInvariantCore"));
+}
 Result<bool> maximum_deviation_guard(double maximum) {
-  return denominator_guard(maximum,error(gp11,"ZeroMaximumDeviation"),numeric_failure(gp11));
+  return denominator_guard(maximum, error(gp11, "ZeroMaximumDeviation"), numeric_failure(gp11));
 }
-Result<double> replication_quality(std::optional<std::span<const ReplicationRow>> rows,double lambda_t) {
-  if (!rows) return error(gp9,"CoreCardinalityRepresentationUnavailable",ErrorCode::unavailable_capability);
-  auto count=finite_core_guard(rows->size());
-  if (!count) return error(gp9,"EmptyInvariantCore");
-  const auto bad=numeric_failure(gp9);
-  if (rows->size()>9007199254740992ULL) return bad;
-  for (const auto& x:*rows) {
-    auto guard=maximum_deviation_guard(x.maximum);
-    if (!guard) return x.maximum==0?error(gp9,"ZeroMaximumDeviation"):bad;
+Result<double> replication_quality(std::optional<std::span<const ReplicationRow>> rows,
+                                   double lambda_t) {
+  if (!rows)
+    return error(gp9, "CoreCardinalityRepresentationUnavailable",
+                 ErrorCode::unavailable_capability);
+  auto count = finite_core_guard(rows->size());
+  if (!count)
+    return error(gp9, "EmptyInvariantCore");
+  const auto bad = numeric_failure(gp9);
+  if (rows->size() > 9007199254740992ULL)
+    return bad;
+  for (const auto& x : *rows) {
+    auto guard = maximum_deviation_guard(x.maximum);
+    if (!guard)
+      return x.maximum == 0 ? error(gp9, "ZeroMaximumDeviation") : bad;
   }
-  auto decay=n::exponential(-lambda_t,bad);
-  if (!decay) return *decay.error_if();
-  const auto empty=error(gp9,"EmptyInvariantCore");
-  auto total=n::sum_mapped_nonempty(rows->size(),[&](std::size_t i)->Result<double>{
-    const auto& x=(*rows)[i];
-    auto q=n::divide_nonzero(x.deviation,x.maximum,error(gp9,"ZeroMaximumDeviation"),bad);
-    if (!q) return *q.error_if();
-    auto residual=n::subtract(1,*q.value_if(),bad);
-    if (!residual) return *residual.error_if();
-    auto term=n::multiply(x.weight,*residual.value_if(),bad);
-    if (!term) return *term.error_if();
-    return n::multiply(*term.value_if(),*decay.value_if(),bad);
-  },empty,bad);
-  if (!total) return *total.error_if();
-  return n::divide_by_count(*total.value_if(),rows->size(),empty,bad);
+  auto decay = n::exponential(-lambda_t, bad);
+  if (!decay)
+    return *decay.error_if();
+  const auto empty = error(gp9, "EmptyInvariantCore");
+  auto total = n::sum_mapped_nonempty(
+      rows->size(),
+      [&](std::size_t i) -> Result<double> {
+        const auto& x = (*rows)[i];
+        auto q = n::divide_nonzero(x.deviation, x.maximum, error(gp9, "ZeroMaximumDeviation"), bad);
+        if (!q)
+          return *q.error_if();
+        auto residual = n::subtract(1, *q.value_if(), bad);
+        if (!residual)
+          return *residual.error_if();
+        auto term = n::multiply(x.weight, *residual.value_if(), bad);
+        if (!term)
+          return *term.error_if();
+        return n::multiply(*term.value_if(), *decay.value_if(), bad);
+      },
+      empty, bad);
+  if (!total)
+    return *total.error_if();
+  return n::divide_by_count(*total.value_if(), rows->size(), empty, bad);
 }
 } // namespace tllib::detail::m01
 
@@ -161,7 +216,7 @@ core::Result<double> system_health(const HealthInputs& input) {
 
 namespace tllib::domains::cohort {
 core::Result<CohortMetrics> cohort_metrics(std::span<const double> a, std::span<const double> b) {
-  return detail::m01::cohort_metrics(a,b);
+  return detail::m01::cohort_metrics(a, b);
 }
 } // namespace tllib::domains::cohort
 
@@ -173,13 +228,15 @@ core::Result<double> resistance_total(const ResistanceInputs& input) {
 
 namespace tllib::domains::drift_and_correction {
 core::Result<ResetContinuityResult> reset_continuity(const ContinuityInputs& input) {
-  auto value=detail::m01::continuity({input.projection_change_norm,input.projection_X_norm,
-      input.C_min,input.vitality_increase});
-  if(!value)return *value.error_if();
-  const auto& v=*value.value_if();
+  auto value = detail::m01::continuity({input.projection_change_norm, input.projection_X_norm,
+                                        input.C_min, input.vitality_increase});
+  if (!value)
+    return *value.error_if();
+  const auto& v = *value.value_if();
   // Use PC29's shared strict comparison; the reset rule remains local.
   auto above = examination::strictly_greater(v.continuity, v.minimum);
-  if (!above) return *above.error_if();
+  if (!above)
+    return *above.error_if();
   return ResetContinuityResult{v.continuity, *above.value_if() && v.vitality_increase};
 }
 } // namespace tllib::domains::drift_and_correction

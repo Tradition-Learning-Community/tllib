@@ -8,6 +8,9 @@ struct ContinuityInputs {
   std::optional<double> projection_change_norm, projection_X_norm, C_min;
   std::optional<bool> vitality_increase;
 };
-struct ResetContinuityResult { double C_cont; bool admissible; };
+struct ResetContinuityResult {
+  double C_cont;
+  bool admissible;
+};
 [[nodiscard]] core::Result<ResetContinuityResult> reset_continuity(const ContinuityInputs& input);
 } // namespace tllib::domains::drift_and_correction

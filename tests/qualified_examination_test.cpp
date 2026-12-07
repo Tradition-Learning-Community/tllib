@@ -5,21 +5,39 @@ using namespace tllib;
 using namespace tllib::examination;
 
 int main() {
-  auto reference = [](const char* id) { return shared::ScientificReference{"fixtures/pc29", std::string(id), {}, {}, {}, {}}; };
+  auto reference = [](const char* id) {
+    return shared::ScientificReference{"fixtures/pc29", std::string(id), {}, {}, {}, {}};
+  };
   const auto id = core::FeatureId::parse("TLC-FC-21-FAIRNESS-017");
   const auto snapshot = core::Fingerprint::parse(generated::specs_commit);
   assert(id && snapshot);
-  Request request{{*id.value_if(), *snapshot.value_if(), {1,0,0}, reference("subject"),
-                   reference("property"), reference("rule"), reference("domain"), "occurrence", "revision"},
-                  core::ExecutionStatus::executable, Mode::evaluate,
+  Request request{{*id.value_if(),
+                   *snapshot.value_if(),
+                   {1, 0, 0},
+                   reference("subject"),
+                   reference("property"),
+                   reference("rule"),
+                   reference("domain"),
+                   "occurrence",
+                   "revision"},
+                  core::ExecutionStatus::executable,
+                  Mode::evaluate,
                   {"property", "opaque", reference("property"), {}}};
-  core::OperationContract expected{"predicate", {{"input", {{"space","basis","domain","unit","convention"}, {}, "float64"}}}, {},
-                                  {{"result", {{"bool-space","basis","domain","unit","convention"}, {}, "bool"}}}, core::OperationEffect::pure};
+  core::OperationContract expected{
+      "predicate",
+      {{"input", {{"space", "basis", "domain", "unit", "convention"}, {}, "float64"}}},
+      {},
+      {{"result", {{"bool-space", "basis", "domain", "unit", "convention"}, {}, "bool"}}},
+      core::OperationEffect::pure};
   auto actual = expected;
   int calls = 0;
-  auto evaluate = [&]() -> core::Result<bool> { ++calls; return false; };
+  auto evaluate = [&]() -> core::Result<bool> {
+    ++calls;
+    return false;
+  };
   auto run = [&](const runtime::ExecutionContext& context = {}) {
-    return examine_qualified_predicate(request, request.scope, reference("method"), expected, actual, context, evaluate);
+    return examine_qualified_predicate(request, request.scope, reference("method"), expected,
+                                       actual, context, evaluate);
   };
   actual.inputs.front().representation.space.unit = "other";
   assert(!run() && calls == 0);
@@ -35,7 +53,8 @@ int main() {
   actual.effect = expected.effect = core::OperationEffect::pure;
   runtime::CancellationSource cancellation;
   cancellation.request_stop();
-  runtime::ExecutionContext cancelled; cancelled.cancellation = cancellation.token();
+  runtime::ExecutionContext cancelled;
+  cancelled.cancellation = cancellation.token();
   assert(!run(cancelled) && calls == 0);
   request.mode = Mode::inspect;
   auto inspection = run();

@@ -18,8 +18,9 @@ enum class ReproductionRegime { decline, fragile_stability, expansion };
 
 // GP024: only final supplied quantities, without statistical estimation or
 // implicit providers. The compiled consumer reuses the private PC12 arithmetic.
-[[nodiscard]] core::Result<double> critical_reproduction_threshold(
-    std::optional<double> sigma_R_squared, std::optional<double> expected_R,
-    std::optional<double> f_rho_kappa);
+[[nodiscard]] core::Result<double>
+critical_reproduction_threshold(std::optional<double> sigma_R_squared,
+                                std::optional<double> expected_R,
+                                std::optional<double> f_rho_kappa);
 
 } // namespace tllib::domains::generational_propagation

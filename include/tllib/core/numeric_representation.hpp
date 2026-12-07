@@ -1,7 +1,7 @@
 #pragma once
+#include <optional>
 #include <tllib/core/array_view.hpp>
 #include <tllib/core/representation.hpp>
-#include <optional>
 
 namespace tllib::core {
 // Metadata only; never stores a pointer to a borrowed ArrayView allocation.
@@ -16,21 +16,29 @@ inline Result<NumericRepresentation> describe_array(const ArrayView& array, Spac
   if (!complete_space_signature(space))
     return Error{ErrorCode::invalid_domain, "Incomplete declared numeric space", {}, {}};
   const auto dtype = array.dtype() == DType::int32 ? "int32" : "float64";
-  return NumericRepresentation{{std::move(space), {array.shape().begin(), array.shape().end()}, dtype},
-    array.layout(), {array.strides().begin(), array.strides().end()}, array.writable()};
+  return NumericRepresentation{
+      {std::move(space), {array.shape().begin(), array.shape().end()}, dtype},
+      array.layout(),
+      {array.strides().begin(), array.strides().end()},
+      array.writable()};
 }
 // Validate the actual array against the expected semantic representation.
 // Layout/stride restrictions are separate, explicit, technical preconditions.
 inline Result<SignatureMatch> require_array(const ArrayView& array, const SpaceSignature& space,
-    const RepresentationSignature& expected, std::optional<Layout> layout = {}, bool writable = false) {
+                                            const RepresentationSignature& expected,
+                                            std::optional<Layout> layout = {},
+                                            bool writable = false) {
   auto actual = describe_array(array, space);
-  if (!actual) return *actual.error_if();
+  if (!actual)
+    return *actual.error_if();
   auto match = require_same_representation(expected, actual.value_if()->signature);
-  if (!match) return *match.error_if();
+  if (!match)
+    return *match.error_if();
   if (layout && *layout != array.layout())
     return Error{ErrorCode::invalid_shape, "Incompatible array layout", {}, {}};
   if (writable && !array.writable())
-    return Error{ErrorCode::invalid_argument, "Writable array required", {}, {}, {}, "READ_ONLY_BUFFER"};
+    return Error{ErrorCode::invalid_argument, "Writable array required", {}, {}, {},
+                 "READ_ONLY_BUFFER"};
   return match;
 }
 } // namespace tllib::core

@@ -89,22 +89,6 @@ jobs:
           ref: ${{ steps.snapshots.outputs.candidate }}
           path: pinned-specs
           persist-credentials: false
-      - name: Retain locked specs Git bundle for M01 offline qualification
-        if: github.ref == 'refs/heads/integration/milestone-01-fundamentals'
-        shell: bash
-        run: |
-          set -euo pipefail
-          git -C pinned-specs fetch --unshallow origin
-          git -C pinned-specs bundle create "$RUNNER_TEMP/m01-pinned-specs.bundle" HEAD
-          git -C pinned-specs bundle verify "$RUNNER_TEMP/m01-pinned-specs.bundle"
-      - name: Upload exact locked specs Git bundle
-        if: github.ref == 'refs/heads/integration/milestone-01-fundamentals'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: m01-pinned-specs-${{ github.sha }}
-          path: ${{ runner.temp }}/m01-pinned-specs.bundle
-          retention-days: 7
-          if-no-files-found: error
       - name: Checkout previous immutable snapshot for lock migration
         if: steps.snapshots.outputs.reference != ''
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

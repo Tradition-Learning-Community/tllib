@@ -1,6 +1,6 @@
 #pragma once
-#include <tllib/shared/contracts.hpp>
 #include <charconv>
+#include <tllib/shared/contracts.hpp>
 
 namespace tllib::shared::wire {
 
@@ -109,14 +109,19 @@ inline core::Result<shared::Traceability> read_traceability(std::string_view byt
 
 inline Result<UnresolvedItem> read_unresolved(std::string_view bytes) {
   auto decoded = decode(bytes, "TLC-HC-UNRESOLVED-ITEM");
-  if (!decoded) return *decoded.error_if();
+  if (!decoded)
+    return *decoded.error_if();
   const auto& fields = *decoded.value_if();
-  if (fields.size() != 8) return core::invalid("Malformed unresolved item");
+  if (fields.size() != 8)
+    return core::invalid("Malformed unresolved item");
   auto source = read_reference(fields[5]);
   auto status = unresolved_status(fields[7]);
-  if (!source || !status) return core::invalid("Malformed unresolved source or status");
-  UnresolvedItem result{fields[3], fields[4], std::move(source).take_value(), fields[6], *status.value_if()};
-  if (result.validate() || result.canonical() != bytes) return core::invalid("Invalid unresolved item");
+  if (!source || !status)
+    return core::invalid("Malformed unresolved source or status");
+  UnresolvedItem result{fields[3], fields[4], std::move(source).take_value(), fields[6],
+                        *status.value_if()};
+  if (result.validate() || result.canonical() != bytes)
+    return core::invalid("Invalid unresolved item");
   return result;
 }
 

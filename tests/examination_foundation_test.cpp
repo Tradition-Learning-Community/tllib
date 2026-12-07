@@ -14,8 +14,9 @@ int main(int argc, char** argv) {
     return 1;
   const std::string_view test = argv[1];
   if (test == "mode_inspect") {
-    for (const auto status : {ExecutionStatus::structural_only, ExecutionStatus::unsupported,
-                              ExecutionStatus::executable, ExecutionStatus::conditionally_executable}) {
+    for (const auto status :
+         {ExecutionStatus::structural_only, ExecutionStatus::unsupported,
+          ExecutionStatus::executable, ExecutionStatus::conditionally_executable}) {
       const auto result = check_mode(status, Mode::inspect);
       assert(result && *result.value_if() == Mode::inspect);
     }
@@ -26,7 +27,8 @@ int main(int argc, char** argv) {
       assert(result.error_if()->stable_code == "EXAMINATION_EXECUTION_FORBIDDEN");
     }
   } else if (test == "mode_requested") {
-    for (const auto status : {ExecutionStatus::executable, ExecutionStatus::conditionally_executable}) {
+    for (const auto status :
+         {ExecutionStatus::executable, ExecutionStatus::conditionally_executable}) {
       const auto result = check_mode(status, Mode::evaluate);
       assert(result && *result.value_if() == Mode::evaluate);
     }

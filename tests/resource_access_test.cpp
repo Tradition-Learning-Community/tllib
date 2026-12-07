@@ -1,5 +1,4 @@
 // Isolated technical tests for #289. No scientific acceptance is claimed.
-#include <tllib/runtime/resources/access.hpp>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
@@ -8,6 +7,7 @@
 #include <memory>
 #include <string_view>
 #include <thread>
+#include <tllib/runtime/resources/access.hpp>
 #include <type_traits>
 #include <utility>
 
@@ -20,15 +20,13 @@ static_assert(!std::is_copy_constructible_v<res::ResourceLease>);
 static_assert(std::is_nothrow_move_constructible_v<res::ResourceLease>);
 
 void check(bool condition) {
-  if (!condition) std::abort();
+  if (!condition)
+    std::abort();
 }
-template<class T> void error_is(const tllib::core::Result<T>& result,
-                                std::string_view code) {
-  check(!result && result.error_if()->stable_code &&
-        *result.error_if()->stable_code == code);
+template <class T> void error_is(const tllib::core::Result<T>& result, std::string_view code) {
+  check(!result && result.error_if()->stable_code && *result.error_if()->stable_code == code);
 }
-res::ResourceAccess access(const std::shared_ptr<const void>& owner,
-                           bool concurrent = false) {
+res::ResourceAccess access(const std::shared_ptr<const void>& owner, bool concurrent = false) {
   auto result = res::ResourceAccess::create(owner, concurrent);
   check(bool(result));
   return std::move(result).take_value();
@@ -128,7 +126,9 @@ void owner_destruction() {
   // The owner survives until the lease is destroyed.
   struct Host {
     explicit Host(bool& destroyed_) : destroyed(destroyed_) {}
-    ~Host() { destroyed = true; }
+    ~Host() {
+      destroyed = true;
+    }
     bool& destroyed;
   };
   bool destroyed = false;
@@ -143,19 +143,23 @@ void owner_destruction() {
   check(destroyed && !a.available());
 }
 int main(int argc, char** argv) {
-  struct Test { const char* name; void (*run)(); };
+  struct Test {
+    const char* name;
+    void (*run)();
+  };
   const Test tests[] = {{"rights_and_owner", rights_and_owner},
-    {"lease_lifetime_and_move", lease_lifetime_and_move},
-    {"aliases_and_independent", aliases_and_independent},
-    {"concurrent_read_policy", concurrent_read_policy},
-    {"native_threads", native_threads},
-    {"cancellation_and_deadline", cancellation_and_deadline},
-    {"owner_destruction", owner_destruction}};
+                        {"lease_lifetime_and_move", lease_lifetime_and_move},
+                        {"aliases_and_independent", aliases_and_independent},
+                        {"concurrent_read_policy", concurrent_read_policy},
+                        {"native_threads", native_threads},
+                        {"cancellation_and_deadline", cancellation_and_deadline},
+                        {"owner_destruction", owner_destruction}};
   for (const auto& test : tests) {
     if (argc == 1 || (argc == 2 && std::string_view(argv[1]) == test.name)) {
       test.run();
       std::cout << test.name << " passed\n";
-      if (argc == 2) return 0;
+      if (argc == 2)
+        return 0;
     }
   }
   return argc == 1 ? 0 : 1;

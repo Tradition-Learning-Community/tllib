@@ -1,7 +1,7 @@
 #pragma once
-#include <tllib/core/result.hpp>
 #include <cstddef>
 #include <string>
+#include <tllib/core/result.hpp>
 #include <vector>
 
 namespace tllib::core {
@@ -34,11 +34,13 @@ inline Result<SignatureMatch> require_same_space(const SpaceSignature& left,
     return Error{ErrorCode::invalid_domain, "Incompatible space signatures", {}, {}};
   return SignatureMatch::exact;
 }
-inline Result<SignatureMatch> require_same_representation(
-    const RepresentationSignature& left, const RepresentationSignature& right) {
+inline Result<SignatureMatch> require_same_representation(const RepresentationSignature& left,
+                                                          const RepresentationSignature& right) {
   auto space = require_same_space(left.space, right.space);
-  if (!space) return *space.error_if();
-  if (left.scalar_type.empty() || right.scalar_type.empty() || left.scalar_type != right.scalar_type)
+  if (!space)
+    return *space.error_if();
+  if (left.scalar_type.empty() || right.scalar_type.empty() ||
+      left.scalar_type != right.scalar_type)
     return Error{ErrorCode::invalid_argument, "Incompatible scalar representations", {}, {}};
   if (left.shape != right.shape)
     return Error{ErrorCode::invalid_shape, "Incompatible representation shapes", {}, {}};

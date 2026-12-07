@@ -1,127 +1,189 @@
+#include "detail/numeric/composition.hpp"
+#include "detail/numeric/information.hpp"
+#include "detail/numeric/vector.hpp"
+#include "domains/m01_local_numeric.hpp"
 #include <array>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <string_view>
-#include "domains/m01_local_numeric.hpp"
-#include "detail/numeric/composition.hpp"
-#include "detail/numeric/vector.hpp"
-#include "detail/numeric/information.hpp"
-namespace m=tllib::detail::m01;
-namespace n=tllib::detail::numeric;
+namespace m = tllib::detail::m01;
+namespace n = tllib::detail::numeric;
 using tllib::core::Error;
 using tllib::core::ErrorCode;
 using tllib::core::Result;
 namespace {
-void check(bool ok, std::string_view label) {if(!ok){std::cerr<<label<<'\n';std::exit(1);}}
-template<class T> void fail(const Result<T>& r,std::string_view code) {
-  check(!r && !r.value_if() && r.error_if() && r.error_if()->stable_code && *r.error_if()->stable_code==code,code);
+void check(bool ok, std::string_view label) {
+  if (!ok) {
+    std::cerr << label << '\n';
+    std::exit(1);
+  }
 }
-void scalar(const Result<double>& r,double expected) {check(r && *r.value_if()==expected,"scalar");}
-void guard(const Result<bool>& r) {check(r && *r.value_if(),"guard");}
-const Error fixture{ErrorCode::invalid_argument,"fixture",{}, {},{},"FIXTURE"};
+template <class T> void fail(const Result<T>& r, std::string_view code) {
+  check(!r && !r.value_if() && r.error_if() && r.error_if()->stable_code &&
+            *r.error_if()->stable_code == code,
+        code);
 }
-int main(int argc,char** argv) {
-  const std::string_view group=argc==2?argv[1]:"all";
-  const auto nan=std::numeric_limits<double>::quiet_NaN();
-  if(group=="composition"||group=="all") {
-    auto f=[](double x)->Result<double>{return x+2;};
-    auto g=[](double x)->Result<double>{return x*3;};
-    scalar(n::compose_validated<double>(1.,f,g),9);
-    scalar(n::compose_validated<double>(1.,g,f),5);
-    int calls=0;
-    auto rejected=[](double)->Result<double>{return fixture;};
-    auto counted=[&](double x)->Result<double>{++calls;return x;};
-    fail(n::compose_validated<double>(1.,rejected,counted),"FIXTURE");
-    check(calls==0,"second callable not invoked");
-    auto incompatible=[]()->Result<bool>{return false;};
-    auto compatible=[]()->Result<bool>{return true;};
-    auto unavailable=[]()->Result<bool>{return fixture;};
-    fail(n::compose_checked<double>(1.,incompatible,counted,counted,fixture),"FIXTURE");
-    fail(n::compose_checked<double>(1.,unavailable,counted,counted,fixture),"FIXTURE");
-    check(calls==0,"compatibility and effects rejected before either call");
-    scalar(n::compose_checked<double>(1.,compatible,f,g,fixture),9);
+void scalar(const Result<double>& r, double expected) {
+  check(r && *r.value_if() == expected, "scalar");
+}
+void guard(const Result<bool>& r) {
+  check(r && *r.value_if(), "guard");
+}
+const Error fixture{ErrorCode::invalid_argument, "fixture", {}, {}, {}, "FIXTURE"};
+} // namespace
+int main(int argc, char** argv) {
+  const std::string_view group = argc == 2 ? argv[1] : "all";
+  const auto nan = std::numeric_limits<double>::quiet_NaN();
+  if (group == "composition" || group == "all") {
+    auto f = [](double x) -> Result<double> { return x + 2; };
+    auto g = [](double x) -> Result<double> { return x * 3; };
+    scalar(n::compose_validated<double>(1., f, g), 9);
+    scalar(n::compose_validated<double>(1., g, f), 5);
+    int calls = 0;
+    auto rejected = [](double) -> Result<double> { return fixture; };
+    auto counted = [&](double x) -> Result<double> {
+      ++calls;
+      return x;
+    };
+    fail(n::compose_validated<double>(1., rejected, counted), "FIXTURE");
+    check(calls == 0, "second callable not invoked");
+    auto incompatible = []() -> Result<bool> { return false; };
+    auto compatible = []() -> Result<bool> { return true; };
+    auto unavailable = []() -> Result<bool> { return fixture; };
+    fail(n::compose_checked<double>(1., incompatible, counted, counted, fixture), "FIXTURE");
+    fail(n::compose_checked<double>(1., unavailable, counted, counted, fixture), "FIXTURE");
+    check(calls == 0, "compatibility and effects rejected before either call");
+    scalar(n::compose_checked<double>(1., compatible, f, g, fixture), 9);
   }
-  if(group=="cohort"||group=="all") {
-    std::array<double,12> a{},b{},z{};a[0]=3;a[1]=4;b[0]=4;b[1]=3;
-    auto r=tllib::domains::cohort::cohort_metrics(a,b);check(r && std::abs(r.value_if()->euclidean_distance-std::sqrt(2.))<1e-15,"COHORT-002 distance");
-    check(std::abs(r.value_if()->cosine_similarity-24./25.)<1e-15,"COHORT-002 cosine");
-    auto reverse=m::cohort_metrics(b,a);check(reverse && reverse.value_if()->euclidean_distance==r.value_if()->euclidean_distance,"symmetry");
-    auto same=m::cohort_metrics(a,a);check(same && same.value_if()->euclidean_distance==0 && std::abs(same.value_if()->cosine_similarity-1)<1e-15,"identical");
-    fail(m::cohort_metrics(a,z),"ZeroCosineNorm");
-    fail(m::cohort_metrics(std::span(a).first(11),b),"InvalidTraitCoordinateCount");
-    a[0]=1e-300;a[1]=0;auto tiny=m::cohort_metrics(a,a);check(tiny && tiny.value_if()->cosine_similarity==1,"tiny nonzero norm");
-    a[0]=1e300;auto large=m::cohort_metrics(a,a);check(large && large.value_if()->cosine_similarity==1,"large norm");
-    a[0]=nan;check(!m::cohort_metrics(a,b),"nonfinite");
-    const std::array x{3.,4.};scalar(n::norm(x,fixture,fixture),5);scalar(n::dot(x,x,fixture,fixture,fixture),25);
-    fail(n::euclidean(x,std::span(x).first(1),fixture,fixture,fixture),"FIXTURE");
+  if (group == "cohort" || group == "all") {
+    std::array<double, 12> a{}, b{}, z{};
+    a[0] = 3;
+    a[1] = 4;
+    b[0] = 4;
+    b[1] = 3;
+    auto r = tllib::domains::cohort::cohort_metrics(a, b);
+    check(r && std::abs(r.value_if()->euclidean_distance - std::sqrt(2.)) < 1e-15,
+          "COHORT-002 distance");
+    check(std::abs(r.value_if()->cosine_similarity - 24. / 25.) < 1e-15, "COHORT-002 cosine");
+    auto reverse = m::cohort_metrics(b, a);
+    check(reverse && reverse.value_if()->euclidean_distance == r.value_if()->euclidean_distance,
+          "symmetry");
+    auto same = m::cohort_metrics(a, a);
+    check(same && same.value_if()->euclidean_distance == 0 &&
+              std::abs(same.value_if()->cosine_similarity - 1) < 1e-15,
+          "identical");
+    fail(m::cohort_metrics(a, z), "ZeroCosineNorm");
+    fail(m::cohort_metrics(std::span(a).first(11), b), "InvalidTraitCoordinateCount");
+    a[0] = 1e-300;
+    a[1] = 0;
+    auto tiny = m::cohort_metrics(a, a);
+    check(tiny && tiny.value_if()->cosine_similarity == 1, "tiny nonzero norm");
+    a[0] = 1e300;
+    auto large = m::cohort_metrics(a, a);
+    check(large && large.value_if()->cosine_similarity == 1, "large norm");
+    a[0] = nan;
+    check(!m::cohort_metrics(a, b), "nonfinite");
+    const std::array x{3., 4.};
+    scalar(n::norm(x, fixture, fixture), 5);
+    scalar(n::dot(x, x, fixture, fixture, fixture), 25);
+    fail(n::euclidean(x, std::span(x).first(1), fixture, fixture, fixture), "FIXTURE");
   }
-  if(group=="information"||group=="all") {
-    const std::array p{0.25,0.75},q{0.5,0.5},z{0.,1.};
-    const auto a=n::kl_natural_positive(p,q,fixture,fixture,fixture,fixture);
-    const auto b=n::kl_natural_positive(q,p,fixture,fixture,fixture,fixture);
-    const double expected=0.25*std::log(0.5)+0.75*std::log(1.5);
-    check(a && std::abs(*a.value_if()-expected)<1e-15,"positive KL terms");
-    check(b && *b.value_if()!=*a.value_if(),"direction preserved");
-    fail(n::kl_natural_positive(p,z,fixture,fixture,fixture,fixture),"FIXTURE");
-    fail(n::kl_natural_positive(p,std::span(q).first(1),fixture,fixture,fixture,fixture),"FIXTURE");
-    fail(n::kl_natural_positive({}, {},fixture,fixture,fixture,fixture),"FIXTURE");
+  if (group == "information" || group == "all") {
+    const std::array p{0.25, 0.75}, q{0.5, 0.5}, z{0., 1.};
+    const auto a = n::kl_natural_positive(p, q, fixture, fixture, fixture, fixture);
+    const auto b = n::kl_natural_positive(q, p, fixture, fixture, fixture, fixture);
+    const double expected = 0.25 * std::log(0.5) + 0.75 * std::log(1.5);
+    check(a && std::abs(*a.value_if() - expected) < 1e-15, "positive KL terms");
+    check(b && *b.value_if() != *a.value_if(), "direction preserved");
+    fail(n::kl_natural_positive(p, z, fixture, fixture, fixture, fixture), "FIXTURE");
+    fail(n::kl_natural_positive(p, std::span(q).first(1), fixture, fixture, fixture, fixture),
+         "FIXTURE");
+    fail(n::kl_natural_positive({}, {}, fixture, fixture, fixture, fixture), "FIXTURE");
   }
-  if(group=="health"||group=="all") {
-    m::HealthInputs x{1.,2.,3.,4.,5.,2.,3.,4.,5.,6.};scalar(tllib::domains::evaluation::system_health(x),70);
-    x.synergy_weight=std::nullopt;fail(tllib::domains::evaluation::system_health(x),"HealthMetricOperandRequired");
-    scalar(tllib::domains::evaluation::system_health({1.,2.,3.,4.,5.,1.,0.,0.,0.,0.}),1);
-    scalar(tllib::domains::evaluation::system_health({1.,2.,3.,4.,5.,0.,2.,0.,0.,0.}),4);
-    scalar(tllib::domains::evaluation::system_health({1.,2.,3.,4.,5.,0.,0.,3.,0.,0.}),9);
-    scalar(tllib::domains::evaluation::system_health({1.,2.,3.,4.,5.,0.,0.,0.,4.,0.}),16);
-    scalar(tllib::domains::evaluation::system_health({1.,2.,3.,4.,5.,0.,0.,0.,0.,5.}),25);
+  if (group == "health" || group == "all") {
+    m::HealthInputs x{1., 2., 3., 4., 5., 2., 3., 4., 5., 6.};
+    scalar(tllib::domains::evaluation::system_health(x), 70);
+    x.synergy_weight = std::nullopt;
+    fail(tllib::domains::evaluation::system_health(x), "HealthMetricOperandRequired");
+    scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 1., 0., 0., 0., 0.}), 1);
+    scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 2., 0., 0., 0.}), 4);
+    scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 0., 3., 0., 0.}), 9);
+    scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 0., 0., 4., 0.}), 16);
+    scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 0., 0., 0., 5.}), 25);
   }
-  if(group=="resistance"||group=="all") {
-    scalar(tllib::domains::expansion::resistance_total({1.,2.,3.,4.}),10);
-    fail(m::resistance({1.,2.,3.,std::nullopt}),"ResistanceOperandUnavailable");
-    scalar(m::resistance({-1.,2.,3.,4.}),8);
+  if (group == "resistance" || group == "all") {
+    scalar(tllib::domains::expansion::resistance_total({1., 2., 3., 4.}), 10);
+    fail(m::resistance({1., 2., 3., std::nullopt}), "ResistanceOperandUnavailable");
+    scalar(m::resistance({-1., 2., 3., 4.}), 8);
   }
-  if(group=="values"||group=="all") {
-    const std::array a{0.,-1.},b{1.,0.5},c{-1.,1.},d{1.,-1.}; const std::array out{1.01},bad{nan};
-    const std::array<m::Values,2> nominal{a,b},bounds{c,d},ragged{a,std::span(b).first(1)};
-    const std::array<m::Values,1> outside{out},nonfinite{bad};
-    guard(m::matrix_structure(2,nominal));guard(m::matrix_structure(2,bounds));guard(m::matrix_structure(2,nominal));
-    fail(m::matrix_structure(3,nominal),"VALUES_DECLARED_ORDER_MISMATCH");
-    fail(m::matrix_structure(2,ragged),"VALUES_NON_SQUARE_MATRIX");
-    fail(m::matrix_structure(1,outside),"VALUES_ENTRY_OUTSIDE_CLOSED_INTERVAL");
-    fail(m::matrix_structure(1,nonfinite),"VALUES_ENTRY_OUTSIDE_CLOSED_INTERVAL");
-    fail(m::matrix_structure(0,{}),"VALUES_DECLARED_ORDER_MISMATCH");
-    check(a[0]==0 && a[1]==-1 && b[0]==1 && b[1]==0.5,"preservation");
+  if (group == "values" || group == "all") {
+    const std::array a{0., -1.}, b{1., 0.5}, c{-1., 1.}, d{1., -1.};
+    const std::array out{1.01}, bad{nan};
+    const std::array<m::Values, 2> nominal{a, b}, bounds{c, d}, ragged{a, std::span(b).first(1)};
+    const std::array<m::Values, 1> outside{out}, nonfinite{bad};
+    guard(m::matrix_structure(2, nominal));
+    guard(m::matrix_structure(2, bounds));
+    guard(m::matrix_structure(2, nominal));
+    fail(m::matrix_structure(3, nominal), "VALUES_DECLARED_ORDER_MISMATCH");
+    fail(m::matrix_structure(2, ragged), "VALUES_NON_SQUARE_MATRIX");
+    fail(m::matrix_structure(1, outside), "VALUES_ENTRY_OUTSIDE_CLOSED_INTERVAL");
+    fail(m::matrix_structure(1, nonfinite), "VALUES_ENTRY_OUTSIDE_CLOSED_INTERVAL");
+    fail(m::matrix_structure(0, {}), "VALUES_DECLARED_ORDER_MISMATCH");
+    check(a[0] == 0 && a[1] == -1 && b[0] == 1 && b[1] == 0.5, "preservation");
   }
-  if(group=="fidelity"||group=="all") {
-    const std::array<m::ArtifactDistance,3> a{{{true,3.},{true,1.},{true,2.}}};
-    scalar(m::artifact_reference(a),1);fail(m::artifact_reference({}),"EmptyValidatedArtifactSet");
-    const std::array<m::ArtifactDistance,1> p{{{false,1.}}},norm{{{true,std::nullopt}}},bad{{{true,nan}}};
-    fail(m::artifact_reference(p),"ProjectionProviderUnavailable");fail(m::artifact_reference(norm),"NormProviderUnavailable");check(!m::artifact_reference(bad),"nonfinite norm");
-    fail(m::artifact_count_guard(0),"EmptyValidatedArtifactSet");guard(m::artifact_count_guard(1));
-    const std::array<m::Scalar,2> elders{2.,4.},missing{2.,std::nullopt};
-    scalar(m::elder_average(elders),3);fail(m::elder_average({}),"EmptyElderCouncil");fail(m::elder_average(missing),"ElderDistanceProviderUnavailable");
-    fail(m::elder_count_guard(0),"EmptyElderCouncil");guard(m::elder_count_guard(2));
+  if (group == "fidelity" || group == "all") {
+    const std::array<m::ArtifactDistance, 3> a{{{true, 3.}, {true, 1.}, {true, 2.}}};
+    scalar(m::artifact_reference(a), 1);
+    fail(m::artifact_reference({}), "EmptyValidatedArtifactSet");
+    const std::array<m::ArtifactDistance, 1> p{{{false, 1.}}}, norm{{{true, std::nullopt}}},
+        bad{{{true, nan}}};
+    fail(m::artifact_reference(p), "ProjectionProviderUnavailable");
+    fail(m::artifact_reference(norm), "NormProviderUnavailable");
+    check(!m::artifact_reference(bad), "nonfinite norm");
+    fail(m::artifact_count_guard(0), "EmptyValidatedArtifactSet");
+    guard(m::artifact_count_guard(1));
+    const std::array<m::Scalar, 2> elders{2., 4.}, missing{2., std::nullopt};
+    scalar(m::elder_average(elders), 3);
+    fail(m::elder_average({}), "EmptyElderCouncil");
+    fail(m::elder_average(missing), "ElderDistanceProviderUnavailable");
+    fail(m::elder_count_guard(0), "EmptyElderCouncil");
+    guard(m::elder_count_guard(2));
   }
-  if(group=="drift"||group=="all") {
-    auto a=m::continuity({1.,4.,0.5,true});check(a && a.value_if()->continuity==0.75 && a.value_if()->minimum==0.5 && a.value_if()->vitality_increase,"DRI015 arithmetic");
-    auto b=m::continuity({2.,4.,0.5,true});check(b && b.value_if()->continuity==0.5,"boundary operand for DEV4");
-    auto c=m::continuity({1.,4.,0.5,false});check(c && !c.value_if()->vitality_increase,"false provider predicate preserved");
-    fail(m::continuity({1.,0.,0.5,true}),"ResetContinuityDenominatorZero");
-    fail(m::continuity({1.,4.,0.5,std::nullopt}),"ResetContinuityProviderUnavailable");
-    fail(m::continuity_denominator_guard(-0.),"ResetContinuityDenominatorZero");guard(m::continuity_denominator_guard(2));
-    auto neg=m::continuity({8.,4.,0.5,true});check(neg && neg.value_if()->continuity==-1,"no clamp");
+  if (group == "drift" || group == "all") {
+    auto a = m::continuity({1., 4., 0.5, true});
+    check(a && a.value_if()->continuity == 0.75 && a.value_if()->minimum == 0.5 &&
+              a.value_if()->vitality_increase,
+          "DRI015 arithmetic");
+    auto b = m::continuity({2., 4., 0.5, true});
+    check(b && b.value_if()->continuity == 0.5, "boundary operand for DEV4");
+    auto c = m::continuity({1., 4., 0.5, false});
+    check(c && !c.value_if()->vitality_increase, "false provider predicate preserved");
+    fail(m::continuity({1., 0., 0.5, true}), "ResetContinuityDenominatorZero");
+    fail(m::continuity({1., 4., 0.5, std::nullopt}), "ResetContinuityProviderUnavailable");
+    fail(m::continuity_denominator_guard(-0.), "ResetContinuityDenominatorZero");
+    guard(m::continuity_denominator_guard(2));
+    auto neg = m::continuity({8., 4., 0.5, true});
+    check(neg && neg.value_if()->continuity == -1, "no clamp");
   }
-  if(group=="replication"||group=="all") {
-    const std::array<m::ReplicationRow,2> rows{{{2.,1.,2.},{4.,1.,4.}}};
-    scalar(m::replication_quality(std::span<const m::ReplicationRow>(rows),0),2);
-    auto decay=m::replication_quality(std::span<const m::ReplicationRow>(rows),std::log(2.));check(decay && std::abs(*decay.value_if()-1)<1e-15,"time factor");
-    fail(m::replication_quality(std::nullopt,0),"CoreCardinalityRepresentationUnavailable");
-    fail(m::replication_quality(std::span<const m::ReplicationRow>{},0),"EmptyInvariantCore");
-    const std::array<m::ReplicationRow,1> bad{{{1.,0.,0.}}};fail(m::replication_quality(std::span<const m::ReplicationRow>(bad),0),"ZeroMaximumDeviation");
-    fail(m::finite_core_guard(0),"EmptyInvariantCore");guard(m::finite_core_guard(2));
-    fail(m::maximum_deviation_guard(0),"ZeroMaximumDeviation");guard(m::maximum_deviation_guard(2));
+  if (group == "replication" || group == "all") {
+    const std::array<m::ReplicationRow, 2> rows{{{2., 1., 2.}, {4., 1., 4.}}};
+    scalar(m::replication_quality(std::span<const m::ReplicationRow>(rows), 0), 2);
+    auto decay = m::replication_quality(std::span<const m::ReplicationRow>(rows), std::log(2.));
+    check(decay && std::abs(*decay.value_if() - 1) < 1e-15, "time factor");
+    fail(m::replication_quality(std::nullopt, 0), "CoreCardinalityRepresentationUnavailable");
+    fail(m::replication_quality(std::span<const m::ReplicationRow>{}, 0), "EmptyInvariantCore");
+    const std::array<m::ReplicationRow, 1> bad{{{1., 0., 0.}}};
+    fail(m::replication_quality(std::span<const m::ReplicationRow>(bad), 0),
+         "ZeroMaximumDeviation");
+    fail(m::finite_core_guard(0), "EmptyInvariantCore");
+    guard(m::finite_core_guard(2));
+    fail(m::maximum_deviation_guard(0), "ZeroMaximumDeviation");
+    guard(m::maximum_deviation_guard(2));
   }
-  check(group=="all"||group=="composition"||group=="cohort"||group=="information"||group=="health"||group=="resistance"||group=="values"||group=="fidelity"||group=="drift"||group=="replication","unknown group");
+  check(group == "all" || group == "composition" || group == "cohort" || group == "information" ||
+            group == "health" || group == "resistance" || group == "values" ||
+            group == "fidelity" || group == "drift" || group == "replication",
+        "unknown group");
 }
