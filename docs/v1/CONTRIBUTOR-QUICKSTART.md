@@ -126,7 +126,7 @@ Chaque PR indique la commande ciblée, les dépendances et les preuves de raccor
 
 ## Installation incrémentale
 
-Le workflow [Python wheel smoke](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/python-wheel.yml) publie les wheels testées des PR et de main pour CPython 3.12/Linux x86-64. Télécharger l'artefact du commit souhaité, extraire le ZIP et installer le fichier .whl dans un environnement propre. Aucun compilateur nécessaire pour cette wheel compatible.
+Le workflow [Python wheel smoke](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/python-wheel.yml) publie les wheels testées des PR et de main pour CPython 3.12/Linux x86-64 et, après qualification réussie, Windows x86-64. Télécharger l'artefact du commit souhaité, extraire le ZIP et installer le fichier .whl dans un environnement propre. Aucun compilateur nécessaire pour cette wheel compatible. Sous Windows, depuis un environnement CPython 3.12 activé, installer le fichier `.whl` extrait de l'artefact Windows du commit choisi avec `python -m pip install <chemin-vers-la-wheel>` puis vérifier `python -c "import tllib; print(tllib.native_build_info())"`. Ne pas utiliser `pip install git+...` si l'on veut éviter la compilation locale. Les dépendances éventuelles du runtime MSVC sont distinctes de l'installation de Visual Studio.
 
 Le workflow [Native core C++20](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/native-core.yml) publie également le paquet C++ Release testé, sans Python, sur la même plateforme. Télécharger l'artefact, extraire le ZIP externe d'Actions, vérifier son SHA-256 avec `provenance.json`, puis extraire le paquet dans un préfixe neuf :
 

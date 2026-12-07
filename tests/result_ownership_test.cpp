@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <string>
 #include <tllib/core/result.hpp>
+#include <type_traits>
 #include <utility>
 
 using tllib::core::Error;
@@ -37,6 +38,9 @@ struct ThrowingValue {
 } // namespace
 
 int main() {
+  static_assert(!std::is_copy_constructible_v<Result<std::unique_ptr<Tracked>>>);
+  static_assert(std::is_move_constructible_v<Result<std::unique_ptr<Tracked>>>);
+  static_assert(std::is_nothrow_move_constructible_v<Result<int>>);
   int destructions = 0;
   {
     Result<std::unique_ptr<Tracked>> result(std::make_unique<Tracked>(destructions));
@@ -75,6 +79,23 @@ int main() {
   }
   assert(destructions == 1);
   const Error prior = *failed.error_if();
+  auto moved_failure = std::move(failed);
+  assert(!moved_failure && moved_failure.error_if()->context == prior.context);
+  assert(!failed && failed.error_if()->stable_code == prior.stable_code);
+  failed = std::move(moved_failure);
+  assert(!failed && failed.error_if()->context == prior.context);
+  assert(!moved_failure && moved_failure.error_if()->message == prior.message);
+  Result<int> error_copy(prior);
+  const auto error_copy2 = error_copy;
+  error_copy = Result<int>(42);
+  assert(error_copy && *error_copy.value_if() == 42);
+  assert(!error_copy2 && error_copy2.error_if()->context == prior.context);
+  error_copy = error_copy2;
+  assert(!error_copy && error_copy.error_if()->stable_code == prior.stable_code);
+  Error independent = prior;
+  Result<int> captured(independent);
+  independent.context.clear();
+  assert(captured.error_if()->context == prior.context);
   Result<ThrowingValue> target(prior);
   Result<ThrowingValue> source(ThrowingValue{7});
   ThrowingValue::fail = true;
