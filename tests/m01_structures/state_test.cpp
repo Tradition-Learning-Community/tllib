@@ -1,3 +1,6 @@
+#ifdef TLLIB_EVIDENCE_COMMIT
+#include "../acceptance_evidence.hpp"
+#endif
 #include <array>
 #include <cassert>
 #include <string_view>
@@ -34,6 +37,28 @@ void references() {
   Situation other({"t"}, "second");
   assert(other.apply({{}, {put(foreign, {}, data)}}, {}));
   assert((*other.inspect().current(foreign).value_if())->ref != ra->ref);
+  const auto x = ref("s", InstanceKind::object, "x");
+  const auto y = ref("s", InstanceKind::object, "y");
+  const RecordData equal_x{InstanceData{{a}}, "source-x"};
+  const RecordData equal_y{InstanceData{{a}}, "source-y"};
+  assert(state.apply({{}, {put(x, {}, equal_x), put(y, {}, equal_y)}}, {}));
+  auto rx = *state.inspect().current(x).value_if();
+  auto ry = *state.inspect().current(y).value_if();
+  assert(rx->ref != ry->ref);
+  assert(std::get<InstanceData>(rx->data->value).references ==
+         std::get<InstanceData>(ry->data->value).references);
+  assert(rx->data->provenance == "source-x" && ry->data->provenance == "source-y");
+  Situation independent({"s"}, "independent");
+  assert(independent.apply({{}, {put(x, {}, equal_x)}}, {}));
+  auto independent_x = *independent.inspect().current(x).value_if();
+  assert(independent_x->ref != rx->ref);
+  assert(independent_x->ref.target == rx->ref.target);
+  assert(independent_x->ref.authority != rx->ref.authority);
+  assert(independent_x->data->provenance == rx->data->provenance);
+#ifdef TLLIB_EVIDENCE_COMMIT
+  tllib::test::emit_acceptance("AF11-T05", "m01_state_references");
+  tllib::test::emit_acceptance("AF16-T02", "m01_state_references");
+#endif
 }
 void history() {
   const auto a = ref("s", InstanceKind::individual, "a");
@@ -53,6 +78,22 @@ void history() {
     assert(selection);
     retained = std::move(selection).take_value();
     assert(retained[0] == retained[2]);
+    const auto second = ref("s", InstanceKind::association, "second");
+    auto distinct = relation;
+    std::get<AssociationData>(distinct.value).relation = "other-usage";
+    distinct.provenance = "separate";
+    assert(state.apply({{}, {put(second, {}, distinct)}}, {}));
+    const auto second_revision = *state.inspect().current(second).value_if();
+    assert(second_revision->ref != old->ref);
+    const auto& first_data = std::get<AssociationData>(old->data->value);
+    const auto& second_data = std::get<AssociationData>(second_revision->data->value);
+    assert(first_data.relation != second_data.relation);
+    assert(first_data.participants.size() == second_data.participants.size());
+    for (std::size_t i = 0; i < first_data.participants.size(); ++i) {
+      assert(first_data.participants[i].participant == second_data.participants[i].participant);
+      assert(first_data.participants[i].role == second_data.participants[i].role);
+    }
+    assert(second_revision->data->provenance == "separate");
     auto replacement = relation;
     replacement.provenance = "new";
     replacement.revision_references = {old->ref};
@@ -74,6 +115,10 @@ void history() {
     assert(*state.inspect().historical(old->ref).value_if() == old);
   }
   assert(retained[0]->role == "again" && retained[1]->role == "actor");
+#ifdef TLLIB_EVIDENCE_COMMIT
+  tllib::test::emit_acceptance("AF11-T10", "m01_state_history");
+  tllib::test::emit_acceptance("AF11-T12", "m01_state_history");
+#endif
 }
 void atomicity() {
   const auto a = ref("s", InstanceKind::object, "a");

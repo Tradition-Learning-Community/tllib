@@ -225,6 +225,7 @@ if(BUILD_TESTING)
   endforeach()
 
   add_subdirectory(tests/m01_structures)
+  tllib_acceptance_metadata(m01_state_test tests/m01_structures/state_test.cpp)
   tllib_acceptance_metadata(m01_representations_test tests/m01_structures/representations_test.cpp)
   tllib_acceptance_metadata(m01_composition_temporal_test tests/m01_structures/composition_temporal_test.cpp)
   tllib_acceptance_metadata(tllib_m01_reset_predicate_test tests/m01_reset_predicate_test.cpp)

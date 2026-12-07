@@ -2709,21 +2709,42 @@
     },
     {
       "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-009",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Native finite-core conditional expression or explicit guard, with all locked acceptance cases verified by the M01 numerical test. No core inference or continuous approximation.",
+      "evidence": [
+        {
+          "test_id": "GP009-A01",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_replication"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-010",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Native finite-core conditional expression or explicit guard, with all locked acceptance cases verified by the M01 numerical test. No core inference or continuous approximation.",
+      "evidence": [
+        {
+          "test_id": "GP010-A01",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_replication"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-011",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Native finite-core conditional expression or explicit guard, with all locked acceptance cases verified by the M01 numerical test. No core inference or continuous approximation.",
+      "evidence": [
+        {
+          "test_id": "GP011-A01",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_replication"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-012",

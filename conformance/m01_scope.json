@@ -778,24 +778,6 @@
       "result": "passed",
       "artifact": "tests/m01_local_numeric_test.cpp",
       "ctest_name": "m01_drift"
-    },
-    {
-      "test_id": "GP009-A01",
-      "result": "passed",
-      "artifact": "tests/m01_local_numeric_test.cpp",
-      "ctest_name": "m01_replication"
-    },
-    {
-      "test_id": "GP010-A01",
-      "result": "passed",
-      "artifact": "tests/m01_local_numeric_test.cpp",
-      "ctest_name": "m01_replication"
-    },
-    {
-      "test_id": "GP011-A01",
-      "result": "passed",
-      "artifact": "tests/m01_local_numeric_test.cpp",
-      "ctest_name": "m01_replication"
     }
   ],
   "design_evidence": [
@@ -888,6 +870,30 @@
       "result": "passed",
       "artifact": "tests/qualified_examination_test.cpp",
       "ctest_name": "DEV4-PC29-qualified"
+    },
+    {
+      "test_id": "AF11-T05",
+      "result": "passed",
+      "artifact": "tests/m01_structures/state_test.cpp",
+      "ctest_name": "m01_state_references"
+    },
+    {
+      "test_id": "AF16-T02",
+      "result": "passed",
+      "artifact": "tests/m01_structures/state_test.cpp",
+      "ctest_name": "m01_state_references"
+    },
+    {
+      "test_id": "AF11-T10",
+      "result": "passed",
+      "artifact": "tests/m01_structures/state_test.cpp",
+      "ctest_name": "m01_state_history"
+    },
+    {
+      "test_id": "AF11-T12",
+      "result": "passed",
+      "artifact": "tests/m01_structures/state_test.cpp",
+      "ctest_name": "m01_state_history"
     }
   ]
 }
