@@ -7,6 +7,7 @@
 #include <tllib/domains/qualified_examination.hpp>
 #include <tllib/domains/scientific_boundaries/boundaries.hpp>
 #include <tllib/domains/theorems/structural.hpp>
+#include <tllib/domains/values/symbolic.hpp>
 #include <tuple>
 #include <type_traits>
 
@@ -300,6 +301,10 @@ template <> struct Codec<shared::OpaqueValue> {
   }
 };
 RECORD(shared::Traceability, F(categories));
+RECORD(shared::SourceEntry, F(identity), F(role), F(source_object), F(source_relation), F(value),
+       F(symbol_references), F(classification));
+RECORD(shared::SourceRecordMetadata, F(feature_id), F(representation), F(unresolved),
+       F(assumption_id), F(provenance));
 RECORD(shared::UnresolvedItem, F(unresolved_id), F(classification), F(source_reference),
        F(blocking_scope), F(status));
 RECORD(domains::cohort::TraitProfileEvidence, F(feature_id), F(coordinates),
@@ -376,6 +381,7 @@ template <class T> PyObject* outcome(core::Result<T> result, ErrorMapper mapper)
 template <class T> T get(PyObject* input, const char* name) {
   return read<T>(field(input, name));
 }
+#include "m01_values_records.inc"
 // One native transport for structural operations; scientific semantics stay in their typed C++
 // consumers.
 inline PyObject* construct(PyObject* args, ErrorMapper mapper) {
@@ -393,6 +399,8 @@ inline PyObject* construct(PyObject* args, ErrorMapper mapper) {
       put(result.get(), "canonical", bytes(profile.canonical()));
       return result.release();
     }
+    if (name.starts_with("TLC-FC-09-VALUES-"))
+      return construct_values(name, request, mapper);
     if (name.starts_with("TLC-FC-04-INVARIANTS-")) {
       const auto data = read<inv::DocumentaryInput>(request);
       using Fn = core::Result<inv::DocumentaryResult> (*)(const inv::DocumentaryInput&);
