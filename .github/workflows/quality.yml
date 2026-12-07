@@ -64,18 +64,6 @@ jobs:
         if: failure()
         run: |
           git diff --name-only --diff-filter=A -z HEAD^ HEAD -- '*.py' | xargs -0 -r ruff format --diff
-      - name: Export exact formatter for offline integration
-        if: failure() && github.ref == 'refs/heads/integration/milestone-01-fundamentals'
-        run: |
-          python -m pip download --no-deps clang-format==18.1.8 ruff==0.14.1 -d "$RUNNER_TEMP/m01-tools"
-      - name: Retain formatter distributions
-        if: failure() && github.ref == 'refs/heads/integration/milestone-01-fundamentals'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: m01-formatters-${{ github.sha }}
-          path: ${{ runner.temp }}/m01-tools
-          retention-days: 1
-          if-no-files-found: error
       - name: Check impact-aware quality scope with synthetic Git changes
         run: python3 -m unittest discover -s tests/quality -p 'test_*.py' -v
       - name: Analyze existing real C++ translation unit

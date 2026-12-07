@@ -225,12 +225,12 @@ template <class T, std::size_t N> struct Codec<std::array<T, N>> {
     static Object write(const T& v) {                                                              \
       return text(v.str());                                                                        \
     }                                                                                              \
-  };
-ID_CODEC(core::FeatureId)
+  }
+ID_CODEC(core::FeatureId);
 
-ID_CODEC(core::Fingerprint)
+ID_CODEC(core::Fingerprint);
 
-ID_CODEC(core::Version)
+ID_CODEC(core::Version);
 #undef ID_CODEC
 #define ENUM_CODEC(T, ...)                                                                         \
   template <> struct Codec<T> {                                                                    \
@@ -248,24 +248,24 @@ ID_CODEC(core::Version)
         bad("Invalid native enumeration");                                                         \
       return text(names[i]);                                                                       \
     }                                                                                              \
-  };
-    ENUM_CODEC(core::ExecutionStatus, "structural_only", "executable", "conditionally_executable",
-               "unsupported") ENUM_CODEC(core::ScientificStatus, "defined", "partially_defined",
-                                         "preserved_unresolved", "external_provider_required",
-                                         "not_applicable")
-        ENUM_CODEC(core::PackageStatus, "draft", "pilot", "validated", "finalized", "deprecated",
-                   "superseded") ENUM_CODEC(core::OperationEffect, "pure", "reads", "writes",
-                                            "external") ENUM_CODEC(ex::Mode, "inspect", "evaluate")
-            ENUM_CODEC(ex::Conclusion, "not_examined", "not_established", "satisfied", "refuted")
-                ENUM_CODEC(ex::EvidenceKind, "supplied_result", "witness_found",
-                           "incomplete_search", "sampled_test", "finite_exhaustive",
-                           "supplied_proof", "opaque_result", "local_predicate")
-                    ENUM_CODEC(ex::ValuePurpose, "observation", "scientific_calibration",
-                               "ml_parameter_learning", "decision")
-                        ENUM_CODEC(shared::CollectionKind, "scalar", "optional", "sequence", "set",
-                                   "ordered_set", "multiset", "map", "ordered_map")
-                            ENUM_CODEC(shared::UnresolvedStatus, "preserved_unresolved",
-                                       "external_provider_required")
+  }
+ENUM_CODEC(core::ExecutionStatus, "structural_only", "executable", "conditionally_executable",
+           "unsupported");
+ENUM_CODEC(core::ScientificStatus, "defined", "partially_defined", "preserved_unresolved",
+           "external_provider_required", "not_applicable");
+ENUM_CODEC(core::PackageStatus, "draft", "pilot", "validated", "finalized", "deprecated",
+           "superseded");
+ENUM_CODEC(core::OperationEffect, "pure", "reads", "writes", "external");
+ENUM_CODEC(ex::Mode, "inspect", "evaluate");
+ENUM_CODEC(ex::Conclusion, "not_examined", "not_established", "satisfied", "refuted");
+ENUM_CODEC(ex::EvidenceKind, "supplied_result", "witness_found", "incomplete_search",
+           "sampled_test", "finite_exhaustive", "supplied_proof", "opaque_result",
+           "local_predicate");
+ENUM_CODEC(ex::ValuePurpose, "observation", "scientific_calibration", "ml_parameter_learning",
+           "decision");
+ENUM_CODEC(shared::CollectionKind, "scalar", "optional", "sequence", "set", "ordered_set",
+           "multiset", "map", "ordered_map");
+ENUM_CODEC(shared::UnresolvedStatus, "preserved_unresolved", "external_provider_required");
 #undef ENUM_CODEC
 #define F(x) member(#x, &T::x)
 #define RECORD(Type, ...)                                                                          \
@@ -274,18 +274,15 @@ ID_CODEC(core::Version)
     static auto members() {                                                                        \
       return std::make_tuple(__VA_ARGS__);                                                         \
     }                                                                                              \
-  };
-                                RECORD(core::SpaceSignature, F(space), F(basis), F(domain), F(unit),
-                                       F(convention)) RECORD(core::RepresentationSignature,
-                                                             F(space), F(shape), F(scalar_type))
-                                    RECORD(core::OperationPort, F(role), F(representation))
-                                        RECORD(core::OperationContract, F(identity), F(inputs),
-                                               F(parameters), F(outputs), F(effect))
-                                            RECORD(shared::LineRange, F(start), F(end))
-                                                RECORD(shared::ScientificReference, F(source_path),
-                                                       F(object_id), F(section), F(subsection),
-                                                       F(source_commit), F(line_range)) template <>
-                                                struct Codec<shared::OpaqueValue> {
+  }
+RECORD(core::SpaceSignature, F(space), F(basis), F(domain), F(unit), F(convention));
+RECORD(core::RepresentationSignature, F(space), F(shape), F(scalar_type));
+RECORD(core::OperationPort, F(role), F(representation));
+RECORD(core::OperationContract, F(identity), F(inputs), F(parameters), F(outputs), F(effect));
+RECORD(shared::LineRange, F(start), F(end));
+RECORD(shared::ScientificReference, F(source_path), F(object_id), F(section), F(subsection),
+       F(source_commit), F(line_range));
+template <> struct Codec<shared::OpaqueValue> {
   static shared::OpaqueValue read(PyObject* p) {
     return {python_records::read<std::string>(field(p, "semantic_type_id")),
             read_bytes(field(p, "payload")),
@@ -301,9 +298,9 @@ ID_CODEC(core::Version)
     return out;
   }
 };
-RECORD(shared::Traceability, F(categories))
+RECORD(shared::Traceability, F(categories));
 RECORD(shared::UnresolvedItem, F(unresolved_id), F(classification), F(source_reference),
-       F(blocking_scope), F(status))
+       F(blocking_scope), F(status));
 template <> struct Codec<std::variant<std::string, shared::ScientificReference>> {
   using T = std::variant<std::string, shared::ScientificReference>;
   static T read(PyObject* p) {
@@ -316,53 +313,54 @@ template <> struct Codec<std::variant<std::string, shared::ScientificReference>>
   }
 };
 RECORD(shared::ReferenceCollection, F(kind), F(members), F(keys), F(minimum), F(maximum),
-       F(membership), F(ordering), F(duplicates), F(key_contract), F(value_contract))
+       F(membership), F(ordering), F(duplicates), F(key_contract), F(value_contract));
 RECORD(shared::DescriptorEnvelope, F(feature_id), F(representation), F(references), F(unresolved),
-       F(dependencies), F(provenance), F(package_status), F(scientific_status), F(execution_status))
+       F(dependencies), F(provenance), F(package_status), F(scientific_status),
+       F(execution_status));
 RECORD(ex::Scope, F(feature), F(snapshot), F(contract_version), F(subject), F(property), F(rule),
-       F(domain), F(occurrence), F(revision))
-RECORD(ex::Request, F(scope), F(execution_status), F(mode), F(property))
+       F(domain), F(occurrence), F(revision));
+RECORD(ex::Request, F(scope), F(execution_status), F(mode), F(property));
 RECORD(ex::Evidence, F(scope), F(kind), F(method), F(content), F(reported_predicate),
-       F(observations), F(limits))
-RECORD(ex::ExaminationResult, F(scope), F(property), F(conclusion), F(evidence))
-RECORD(ex::ValueIdentity, F(quantity), F(occurrence), F(context), F(unit))
+       F(observations), F(limits));
+RECORD(ex::ExaminationResult, F(scope), F(property), F(conclusion), F(evidence));
+RECORD(ex::ValueIdentity, F(quantity), F(occurrence), F(context), F(unit));
 RECORD(ex::ScientificValue, F(identity), F(purpose), F(value), F(method), F(observations),
-       F(limits))
+       F(limits));
 RECORD(bd::DependencyBoundary, F(confirmed), F(unresolved), F(nonproven), F(runtime), F(downstream),
-       F(companions), F(unpublished))
+       F(companions), F(unpublished));
 RECORD(bd::BoundaryDeclaration, F(envelope), F(dependencies), F(claims), F(forbidden),
-       F(refusal_code))
-RECORD(hd::Trace, F(provenance), F(unresolved), F(assumptions))
-RECORD(hd::Law, F(role), F(kind), F(expression))
+       F(refusal_code));
+RECORD(hd::Trace, F(provenance), F(unresolved), F(assumptions));
+RECORD(hd::Law, F(role), F(kind), F(expression));
 RECORD(hd::MessageConvergenceConstraint, F(declaration), F(gamma), F(limit), F(phase_labels),
-       F(trace), F(feature_id), F(convergence_evaluation), F(feature_boundary_identity))
+       F(trace), F(feature_id), F(convergence_evaluation), F(feature_boundary_identity));
 RECORD(hd::DimensionDynamicsCatalogue, F(entries), F(trace), F(feature_id),
-       F(scientific_evaluation))
+       F(scientific_evaluation));
 RECORD(inv::Evidence, F(object_id), F(object_type), F(statement), F(truth_conditions),
-       F(unresolved_ids))
+       F(unresolved_ids));
 RECORD(inv::RelationEvidence, F(relation_id), F(source_id), F(target_id), F(relation_type),
-       F(reference))
+       F(reference));
 RECORD(inv::DocumentaryInput, F(records), F(relations), F(root), F(catalogue_status),
-       F(assumption_id), F(request_scientific_evaluation), F(request_promotion))
+       F(assumption_id), F(request_scientific_evaluation), F(request_promotion));
 RECORD(inv::DocumentaryResult, F(feature_id), F(result_type), F(snapshot), F(preserved),
-       F(reservations))
+       F(reservations));
 RECORD(th::DeclarationMetadata, F(feature_id), F(provisional_assumption), F(proof_status),
-       F(proof_reference), F(formalization), F(scientific_status), F(snapshot))
-RECORD(th::ConservationClaim, F(axiom), F(experience), F(clauses), F(metadata))
-RECORD(th::EquationRecord, F(object_id), F(role), F(expression))
-RECORD(th::EquationCatalogue, F(records), F(metadata))
-RECORD(th::ErgodicityHypothesis, F(operator_symbol), F(condition), F(metadata))
-RECORD(th::SourcedClaim, F(identity), F(value))
-RECORD(th::CNSClaims, F(transformation), F(removals), F(metadata))
+       F(proof_reference), F(formalization), F(scientific_status), F(snapshot));
+RECORD(th::ConservationClaim, F(axiom), F(experience), F(clauses), F(metadata));
+RECORD(th::EquationRecord, F(object_id), F(role), F(expression));
+RECORD(th::EquationCatalogue, F(records), F(metadata));
+RECORD(th::ErgodicityHypothesis, F(operator_symbol), F(condition), F(metadata));
+RECORD(th::SourcedClaim, F(identity), F(value));
+RECORD(th::CNSClaims, F(transformation), F(removals), F(metadata));
 RECORD(th::TheoremDeclaration, F(object_id), F(result_id), F(statement), F(proof_status),
-       F(proof_reference), F(explicit_quantifier_count))
-RECORD(th::TheoremIndex, F(declarations), F(metadata))
-RECORD(th::ContextRelation, F(id), F(target), F(evidence))
+       F(proof_reference), F(explicit_quantifier_count));
+RECORD(th::TheoremIndex, F(declarations), F(metadata));
+RECORD(th::ContextRelation, F(id), F(target), F(evidence));
 RECORD(th::StabilityContext, F(sequence), F(limit), F(objects), F(relations), F(unresolved),
-       F(metadata))
-RECORD(th::DimensionRole, F(ordinal), F(label), F(role), F(unresolved_mapping))
-RECORD(th::SufficiencyRoles, F(roles), F(metadata))
-RECORD(th::PrinciplesRole, F(role), F(rational_coherence_label), F(metadata))
+       F(metadata));
+RECORD(th::DimensionRole, F(ordinal), F(label), F(role), F(unresolved_mapping));
+RECORD(th::SufficiencyRoles, F(roles), F(metadata));
+RECORD(th::PrinciplesRole, F(role), F(rational_coherence_label), F(metadata));
 #undef RECORD
 #undef F
 
