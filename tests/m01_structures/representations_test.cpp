@@ -204,15 +204,15 @@ void cohort_compatible() {
   assert(identical && identical.value_if()->euclidean_distance == 0.0 &&
          std::abs(identical.value_if()->cosine_similarity - 1.0) < 1e-15);
   const auto reversed = cohort_metrics(b, sig, a, sig);
-  assert(reversed && reversed.value_if()->euclidean_distance ==
-                         result.value_if()->euclidean_distance);
+  assert(reversed &&
+         reversed.value_if()->euclidean_distance == result.value_if()->euclidean_distance);
   auto incompatible = sig;
   incompatible.space.basis = "other";
   auto refused = cohort_metrics(a, sig, zero, incompatible);
-  assert(!refused && !refused.value_if() &&
-         refused.error_if()->code == ErrorCode::invalid_domain);
+  assert(!refused && !refused.value_if() && refused.error_if()->code == ErrorCode::invalid_domain);
   auto undefined = cohort_metrics(a, sig, zero, sig);
-  assert(!undefined && !undefined.value_if() && undefined.error_if()->stable_code == "ZeroCosineNorm");
+  assert(!undefined && !undefined.value_if() &&
+         undefined.error_if()->stable_code == "ZeroCosineNorm");
   incompatible = sig;
   incompatible.scalar_type = "int32";
   assert(!cohort_metrics(a, sig, b, incompatible));

@@ -225,6 +225,7 @@ if(BUILD_TESTING)
   endforeach()
 
   add_subdirectory(tests/m01_structures)
+  tllib_acceptance_metadata(m01_representations_test tests/m01_structures/representations_test.cpp)
 
   # Existing tests use assert. Keep those checks enabled in Release, only for test targets.
   foreach(_target IN ITEMS tllib_array_view_test tllib_build_smoke tllib_core_identity_test

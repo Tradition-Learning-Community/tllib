@@ -220,19 +220,22 @@ core::Result<CohortMetrics> cohort_metrics(std::span<const double> a, std::span<
   return detail::m01::cohort_metrics(a, b);
 }
 core::Result<CohortMetrics> cohort_metrics(std::span<const double> a,
-                                          const core::RepresentationSignature& left,
-                                          std::span<const double> b,
-                                          const core::RepresentationSignature& right) {
+                                           const core::RepresentationSignature& left,
+                                           std::span<const double> b,
+                                           const core::RepresentationSignature& right) {
   const auto failure = [](core::Error error) {
     error.feature_id = "TLC-FC-16-COHORT-002";
     error.provenance = std::string(generated::specs_commit);
     return error;
   };
   const auto shape = std::vector<std::size_t>{trait_order.size()};
-  if (a.size() != trait_order.size() || b.size() != trait_order.size() ||
-      left.shape != shape || right.shape != shape)
+  if (a.size() != trait_order.size() || b.size() != trait_order.size() || left.shape != shape ||
+      right.shape != shape)
     return failure(core::Error{core::ErrorCode::invalid_shape,
-                               "Exactly twelve ordered float64 coordinates required", {}, {}, {},
+                               "Exactly twelve ordered float64 coordinates required",
+                               {},
+                               {},
+                               {},
                                "InvalidTraitCoordinateCount"});
   if (left.scalar_type != "float64" || right.scalar_type != "float64")
     return failure(core::invalid("Explicit float64 representations required"));

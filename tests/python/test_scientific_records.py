@@ -331,16 +331,21 @@ class ScientificRecordsTests(unittest.TestCase):
         domain = opaque(source, b"[0,1] or continuous interval")
         reservations = [
             dict(
-                unresolved_id=key, classification="source-reservation",
-                source_reference=source, blocking_scope="scientific-resolution",
+                unresolved_id=key,
+                classification="source-reservation",
+                source_reference=source,
+                blocking_scope="scientific-resolution",
                 status="preserved_unresolved",
             )
             for key in ("TLC-UR-COHORT-001", "TLC-UR-COHORT-006")
         ]
         request = dict(
-            feature_id=fid, coordinates=coordinates, coordinate_domain_descriptor=domain,
+            feature_id=fid,
+            coordinates=coordinates,
+            coordinate_domain_descriptor=domain,
             provenance=dict(categories=[[ref(None, path, commit=SNAPSHOT)] for path in paths]),
-            reservations=reservations, canonicalization_requested=False,
+            reservations=reservations,
+            canonicalization_requested=False,
         )
         result = tllib.construct_scientific_descriptor(fid, request)
         self.assertEqual(result.feature_id, fid)
@@ -351,11 +356,18 @@ class ScientificRecordsTests(unittest.TestCase):
         self.assertIsInstance(result.fields["canonical"], bytes)
         with self.assertRaises(TypeError):
             result.fields["coordinates"][0]["payload"] = b"changed"
-        self.reject("InvalidTraitCoordinateCount", lambda: tllib.construct_scientific_descriptor(
-            fid, dict(request, coordinates=coordinates * 7)))
-        self.reject("CoordinateDomainCanonicalizationProhibited",
-                    lambda: tllib.construct_scientific_descriptor(
-                        fid, dict(request, canonicalization_requested=True)))
+        self.reject(
+            "InvalidTraitCoordinateCount",
+            lambda: tllib.construct_scientific_descriptor(
+                fid, dict(request, coordinates=coordinates * 7)
+            ),
+        )
+        self.reject(
+            "CoordinateDomainCanonicalizationProhibited",
+            lambda: tllib.construct_scientific_descriptor(
+                fid, dict(request, canonicalization_requested=True)
+            ),
+        )
 
     def test_invariant_consumers(self):
         for n, (ids, status, result_type, duplicate, unknown, promotion) in INVARIANT_CASES.items():

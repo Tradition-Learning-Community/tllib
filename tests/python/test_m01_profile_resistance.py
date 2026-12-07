@@ -33,22 +33,30 @@ class LocalProfileResistanceTests(unittest.TestCase):
         b = array("d", [4.0, 3.0] + [0.0] * 10)
         sig = dict(
             space=dict(space="S", basis="B", domain="D", unit="U", convention="C"),
-            shape=(12,), scalar_type="float64",
+            shape=(12,),
+            scalar_type="float64",
         )
         actual = tllib.cohort_metrics(a, b, left_representation=sig, right_representation=sig)
         self.assertEqual(actual, tllib.cohort_metrics(a, b))
         self.assertAlmostEqual(actual[0], math.sqrt(2.0), places=14)
         self.assertAlmostEqual(actual[1], 24.0 / 25.0, places=14)
-        self.assertEqual(tllib.cohort_metrics(
-            a, a, left_representation=sig, right_representation=sig), (0.0, 1.0))
+        self.assertEqual(
+            tllib.cohort_metrics(a, a, left_representation=sig, right_representation=sig),
+            (0.0, 1.0),
+        )
         incompatible = dict(sig, space=dict(sig["space"], basis="other"))
         with self.assertRaises(tllib.ValidationError) as err:
-            tllib.cohort_metrics(a, array("d", [0.0] * 12),
-                                 left_representation=sig, right_representation=incompatible)
+            tllib.cohort_metrics(
+                a,
+                array("d", [0.0] * 12),
+                left_representation=sig,
+                right_representation=incompatible,
+            )
         self.assertEqual(err.exception.code, "INVALID_DOMAIN")
         with self.assertRaises(tllib.ValidationError) as err:
-            tllib.cohort_metrics(a, array("d", [0.0] * 12),
-                                 left_representation=sig, right_representation=sig)
+            tllib.cohort_metrics(
+                a, array("d", [0.0] * 12), left_representation=sig, right_representation=sig
+            )
         self.assertEqual(err.exception.code, "ZeroCosineNorm")
         with self.assertRaises(TypeError):
             tllib.cohort_metrics(a, b, left_representation=sig)
