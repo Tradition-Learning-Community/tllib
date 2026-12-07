@@ -1,5 +1,5 @@
-from typing import Callable, Iterable, TypeAlias
-from dataclasses import dataclass
+from typing import Callable, Iterable, TypeAlias, TypedDict, NotRequired, Literal, Mapping
+from dataclasses import dataclass, field
 from enum import Enum
 
 __version__: str
@@ -50,6 +50,109 @@ def parse_execution_status(value: str) -> ExecutionStatus: ...
 ProviderCallback: TypeAlias = Callable[[str, str, bytes, str, str], tuple[str, bytes]]
 PayloadValidator: TypeAlias = Callable[[bytes], bool]
 
+class ResourceOwner:
+    def __init__(self, resource_id: str, owner: object, *, concurrent_reads: bool = ...) -> None: ...
+    @property
+    def resource_id(self) -> str: ...
+
+
+@dataclass(frozen=True)
+class ResourceBinding:
+    owner: ResourceOwner
+    read_allowed: bool
+    write_allowed: bool = False
+    mode: Literal["read", "write"] = "read"
+    configuration: Mapping[str, str] = field(default_factory=dict)
+    replayability: Literal["unspecified", "replayable", "non_replayable"] = "unspecified"
+
+
+@dataclass(frozen=True)
+class ResourceBindingInfo:
+    resource_id: str
+    provider_id: str
+    available: bool
+    authorized: bool
+    mode: str
+    replayability: str
+
+
+class BoundProviderContext(TypedDict):
+    resource_id: str
+    configuration: dict[str, str]
+    reference_bundle: bytes | None
+    opaque_input: bytes | None
+    external_symbol: bytes | None
+    dependency_domain: str
+
+
+BoundProviderCallback: TypeAlias = Callable[
+    [str, str, bytes, str, str, BoundProviderContext],
+    tuple[str, bytes] | tuple[str, bytes, str],
+]
+
+
+class ScientificReferenceInput(TypedDict):
+    source_path: str
+    object_id: NotRequired[str | None]
+    section: NotRequired[str | None]
+    subsection: NotRequired[str | None]
+    source_commit: NotRequired[str | None]
+    line_range: NotRequired[tuple[int, int] | None]
+
+
+class UnresolvedReferenceInput(TypedDict):
+    unresolved_id: str
+    classification: str
+    source_reference: ScientificReferenceInput
+    blocking_scope: str
+    status: Literal["preserved_unresolved", "external_provider_required"]
+
+
+class OpaqueValueInput(TypedDict):
+    semantic_type_id: str
+    payload: bytes
+    source_reference: ScientificReferenceInput
+    encoding: NotRequired[str | None]
+
+
+class OpaqueEvaluationSelection(TypedDict):
+    capability_id: str
+    resource_id: str
+    interface_version: str
+    input_contract: str
+    output_contract: str
+
+
+class SuppliedReadOnlySymbol(TypedDict):
+    domain: str
+    reference: ScientificReferenceInput
+
+
+@dataclass(frozen=True)
+class OpaqueExaminationRequest:
+    feature_id: str
+    scientific_object_refs: tuple[str | ScientificReferenceInput, ...]
+    relation_refs: tuple[str | ScientificReferenceInput, ...]
+    unresolved_refs: tuple[UnresolvedReferenceInput, ...]
+    source_provenance: dict[str, tuple[ScientificReferenceInput, ...]]
+    opaque_inputs: OpaqueValueInput | None = None
+
+
+@dataclass(frozen=True)
+class OpaqueExaminationResult:
+    feature_id: str
+    representation: str
+    evaluation_status: str
+    scientific_object_refs: tuple[str, ...]
+    relation_refs: tuple[str, ...]
+    unresolved_refs: tuple[str, ...]
+    dependencies: tuple[str, ...]
+    descriptor: bytes
+    provenance: bytes
+    provider_response: ProviderResponse | None
+    external_symbol: bytes | None
+
+
 @dataclass(frozen=True)
 class ProviderRegistration:
     capability_id: str
@@ -58,10 +161,11 @@ class ProviderRegistration:
     input_contract: str
     output_contract: str
     provenance: str
-    callback: ProviderCallback
+    callback: ProviderCallback | BoundProviderCallback
     validate_input: PayloadValidator
     validate_output: PayloadValidator
     concurrent_safe: bool = ...
+    binding: ResourceBinding | None = ...
 
 @dataclass(frozen=True)
 class ProviderRequest:
@@ -73,11 +177,16 @@ class ProviderRequest:
     specs_fingerprint: str
     correlation_id: str
     interface_version: str
+    resource_id: str = ...
+    expected_output_contract: str = ...
 
 @dataclass(frozen=True)
 class ProviderResponse:
     output_contract: str
     payload: bytes
+    resource_id: str = ...
+    provider_id: str = ...
+    evaluation_status: str | None = ...
 
 @dataclass(frozen=True)
 class BufferInfo:
@@ -98,7 +207,16 @@ class CancellationSource:
 
 class ProviderRegistry:
     def __init__(self, registrations: Iterable[ProviderRegistration]) -> None: ...
-    def has_capability(self, capability_id: str) -> bool: ...
+    def has_capability(self, capability_id: str, resource_id: str | None = ...) -> bool: ...
+    def inspect_resource(self, capability_id: str, resource_id: str) -> ResourceBindingInfo | None: ...
+    def inspect_resource_buffer(self, capability_id: str, owner: ResourceOwner) -> BufferInfo: ...
+    def examine_master_opaque(
+        self, contract_id: str, request: OpaqueExaminationRequest, *,
+        mode: Literal["unresolved", "evaluated"] = ...,
+        selection: OpaqueEvaluationSelection | None = ...,
+        symbol: SuppliedReadOnlySymbol | None = ...,
+        cancellation: CancellationSource | None = ..., timeout_ms: int | None = ...,
+    ) -> OpaqueExaminationResult: ...
     def invoke(
         self, request: ProviderRequest, *, cancellation: CancellationSource | None = ...,
         timeout_ms: int | None = ...

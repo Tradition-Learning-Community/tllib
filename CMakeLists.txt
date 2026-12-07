@@ -191,6 +191,25 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME tllib_result_ownership_test COMMAND tllib_result_ownership_test)
 
+  foreach(_resource_test IN ITEMS resource_access_test resource_binding_test master_opaque_examination_test)
+    add_executable(tllib_${_resource_test} tests/${_resource_test}.cpp)
+    target_link_libraries(tllib_${_resource_test} PRIVATE tllib::core Threads::Threads)
+    if(MSVC)
+      target_compile_options(tllib_${_resource_test} PRIVATE /W4 /WX /UNDEBUG)
+    else()
+      target_compile_options(tllib_${_resource_test} PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+    endif()
+  endforeach()
+  foreach(_case IN ITEMS rights_and_owner lease_lifetime_and_move aliases_and_independent concurrent_read_policy native_threads cancellation_and_deadline owner_destruction)
+    add_test(NAME tllib_resource_access.${_case} COMMAND tllib_resource_access_test ${_case})
+  endforeach()
+  foreach(_case IN ITEMS explicit_selection aliases_and_expiration metadata_stream_and_cancellation native_views_and_aligned_rows negative_stride_and_mutability feature_dispatch_selection)
+    add_test(NAME tllib_resource_binding.${_case} COMMAND tllib_resource_binding_test ${_case})
+  endforeach()
+  foreach(_id IN ITEMS 003 004 007 008 009 010 011 012 014)
+    add_test(NAME tllib_master_opaque.${_id} COMMAND tllib_master_opaque_examination_test TLC-FC-00-MASTER-${_id})
+  endforeach()
+
   foreach(_state_test IN ITEMS state_reference_test state_commit_test)
     add_executable(tllib_${_state_test} tests/${_state_test}.cpp)
     target_include_directories(tllib_${_state_test} PRIVATE src)
@@ -287,6 +306,12 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
         -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python"
         -p "test_provider_bridge.py" -v)
     set_tests_properties(tllib_python_provider_bridge PROPERTIES
+      ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
+
+    add_test(NAME tllib_python_m01_runtime
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
+        -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_m01_runtime.py" -v)
+    set_tests_properties(tllib_python_m01_runtime PROPERTIES
       ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
 
     # Integration-only build of the same bridge source; never install this target.
