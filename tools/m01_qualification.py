@@ -180,7 +180,11 @@ def qualify(root, specs, coverage_path, junit_path):
         dco=dco,
     )
     result["scientific_gate"] = (
-        "passed" if complete_features == 102 and len(by_id) == 44 else "incomplete"
+        "passed"
+        if complete_features == 102
+        and len(by_id) == 44
+        and all(x["status"] != "pending" for x in all_cases.values())
+        else "incomplete"
     )
     # Trailer presence is not a human attestation verification or a reception decision.
     return result

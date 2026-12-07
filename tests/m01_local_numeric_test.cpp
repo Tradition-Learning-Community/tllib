@@ -151,11 +151,21 @@ int main(int argc, char** argv) {
     scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 0., 3., 0., 0.}), 9);
     scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 0., 0., 4., 0.}), 16);
     scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 0., 0., 0., 5.}), 25);
+    if (group == "health") {
+      tllib::test::emit_acceptance("EVALUATION-016-AT-001", "m01_health");
+      tllib::test::emit_acceptance("EVALUATION-016-AT-002", "m01_health");
+      tllib::test::emit_acceptance("EVALUATION-016-AT-003", "m01_health");
+    }
   }
   if (group == "resistance" || group == "all") {
     scalar(tllib::domains::expansion::resistance_total({1., 2., 3., 4.}), 10);
-    fail(m::resistance({1., 2., 3., std::nullopt}), "ResistanceOperandUnavailable");
+    fail(tllib::domains::expansion::resistance_total({1., 2., 3., std::nullopt}),
+         "ResistanceOperandUnavailable");
     scalar(m::resistance({-1., 2., 3., 4.}), 8);
+    if (group == "resistance") {
+      tllib::test::emit_acceptance("EXP030014-A03", "m01_resistance");
+      tllib::test::emit_acceptance("EXP030014-A04", "m01_resistance");
+    }
   }
   if (group == "values" || group == "all") {
     const std::array a{0., -1.}, b{1., 0.5}, c{-1., 1.}, d{1., -1.};
@@ -189,6 +199,16 @@ int main(int argc, char** argv) {
     fail(m::elder_average(missing), "ElderDistanceProviderUnavailable");
     fail(m::elder_count_guard(0), "EmptyElderCouncil");
     guard(m::elder_count_guard(2));
+    if (group == "fidelity") {
+      tllib::test::emit_acceptance("FID006-A01", "m01_fidelity");
+      tllib::test::emit_acceptance("FID006-A02", "m01_fidelity");
+      tllib::test::emit_acceptance("FID007-A01", "m01_fidelity");
+      tllib::test::emit_acceptance("FID007-A02", "m01_fidelity");
+      tllib::test::emit_acceptance("FID008-A01", "m01_fidelity");
+      tllib::test::emit_acceptance("FID008-A02", "m01_fidelity");
+      tllib::test::emit_acceptance("FID009-A01", "m01_fidelity");
+      tllib::test::emit_acceptance("FID009-A02", "m01_fidelity");
+    }
   }
   if (group == "drift" || group == "all") {
     auto a = m::continuity({1., 4., 0.5, true});
@@ -201,10 +221,15 @@ int main(int argc, char** argv) {
     check(c && !c.value_if()->vitality_increase, "false provider predicate preserved");
     fail(m::continuity({1., 0., 0.5, true}), "ResetContinuityDenominatorZero");
     fail(m::continuity({1., 4., 0.5, std::nullopt}), "ResetContinuityProviderUnavailable");
+    fail(m::continuity_denominator_guard(0.), "ResetContinuityDenominatorZero");
     fail(m::continuity_denominator_guard(-0.), "ResetContinuityDenominatorZero");
     guard(m::continuity_denominator_guard(2));
     auto neg = m::continuity({8., 4., 0.5, true});
     check(neg && neg.value_if()->continuity == -1, "no clamp");
+    if (group == "drift") {
+      tllib::test::emit_acceptance("DRI016-A01", "m01_drift");
+      tllib::test::emit_acceptance("DRI016-A02", "m01_drift");
+    }
   }
   if (group == "replication" || group == "all") {
     const std::array<m::ReplicationRow, 2> rows{{{2., 1., 2.}, {4., 1., 4.}}};
@@ -220,6 +245,11 @@ int main(int argc, char** argv) {
     guard(m::finite_core_guard(2));
     fail(m::maximum_deviation_guard(0), "ZeroMaximumDeviation");
     guard(m::maximum_deviation_guard(2));
+    if (group == "replication") {
+      tllib::test::emit_acceptance("GP009-A01", "m01_replication");
+      tllib::test::emit_acceptance("GP010-A01", "m01_replication");
+      tllib::test::emit_acceptance("GP011-A01", "m01_replication");
+    }
   }
   check(group == "all" || group == "composition" || group == "cohort" || group == "information" ||
             group == "health" || group == "resistance" || group == "values" ||

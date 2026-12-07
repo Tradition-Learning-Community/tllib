@@ -772,6 +772,114 @@
       "result": "passed",
       "artifact": "tests/m01_reset_predicate_test.cpp",
       "ctest_name": "m01_reset_predicate"
+    },
+    {
+      "test_id": "EVALUATION-016-AT-001",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_health"
+    },
+    {
+      "test_id": "EVALUATION-016-AT-002",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_health"
+    },
+    {
+      "test_id": "EVALUATION-016-AT-003",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_health"
+    },
+    {
+      "test_id": "EXP030014-A03",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_resistance"
+    },
+    {
+      "test_id": "EXP030014-A04",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_resistance"
+    },
+    {
+      "test_id": "FID006-A01",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_fidelity"
+    },
+    {
+      "test_id": "FID006-A02",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_fidelity"
+    },
+    {
+      "test_id": "FID007-A01",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_fidelity"
+    },
+    {
+      "test_id": "FID007-A02",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_fidelity"
+    },
+    {
+      "test_id": "FID008-A01",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_fidelity"
+    },
+    {
+      "test_id": "FID008-A02",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_fidelity"
+    },
+    {
+      "test_id": "FID009-A01",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_fidelity"
+    },
+    {
+      "test_id": "FID009-A02",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_fidelity"
+    },
+    {
+      "test_id": "DRI016-A01",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_drift"
+    },
+    {
+      "test_id": "DRI016-A02",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_drift"
+    },
+    {
+      "test_id": "GP009-A01",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_replication"
+    },
+    {
+      "test_id": "GP010-A01",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_replication"
+    },
+    {
+      "test_id": "GP011-A01",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_replication"
     }
   ],
   "design_evidence": [
