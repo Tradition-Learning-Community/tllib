@@ -87,16 +87,17 @@ class ValuesTransportTests(unittest.TestCase):
             ),
             7: dict(
                 expression=entry(
-                    61, 60, "domain_expression", payload=b"U = {(s,d,c,t,e) | predicates}",
+                    61,
+                    60,
+                    "domain_expression",
+                    payload=b"U = {(s,d,c,t,e) | predicates}",
                     symbols=tuple_symbols,
                 ),
                 tuple_symbols=tuple_symbols,
                 predicates=[entry(61, 60, role) for role in tuple_symbols],
             ),
             8: dict(before=principle["value"], after=principle["value"], claim=principle),
-            9: dict(
-                perturbation=partial["value"], radius=partial["value"], claim=partial
-            ),
+            9: dict(perturbation=partial["value"], radius=partial["value"], claim=partial),
             10: dict(
                 claims=[
                     entry(3, 2, role)

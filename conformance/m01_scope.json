@@ -696,36 +696,6 @@
   ],
   "case_evidence": [
     {
-      "test_id": "TLC-FC-16-COHORT-002-AT-001",
-      "result": "passed",
-      "artifact": "tests/m01_structures/representations_test.cpp",
-      "ctest_name": "m01_cohort_compatible"
-    },
-    {
-      "test_id": "TLC-FC-16-COHORT-002-AT-002",
-      "result": "passed",
-      "artifact": "tests/m01_structures/representations_test.cpp",
-      "ctest_name": "m01_cohort_compatible"
-    },
-    {
-      "test_id": "TLC-FC-16-COHORT-002-AT-003",
-      "result": "passed",
-      "artifact": "tests/m01_structures/representations_test.cpp",
-      "ctest_name": "m01_cohort_compatible"
-    },
-    {
-      "test_id": "FAIR-017-A01",
-      "result": "passed",
-      "artifact": "tests/scientific_predicates_test.cpp",
-      "ctest_name": "DEV4-FAIR-017-A01"
-    },
-    {
-      "test_id": "FAIR-017-A02",
-      "result": "passed",
-      "artifact": "tests/scientific_predicates_test.cpp",
-      "ctest_name": "DEV4-FAIR-017-A02"
-    },
-    {
       "test_id": "ROB034-A01",
       "result": "passed",
       "artifact": "tests/scientific_predicates_test.cpp",
@@ -736,60 +706,6 @@
       "result": "passed",
       "artifact": "tests/scientific_predicates_test.cpp",
       "ctest_name": "DEV4-ROB034-A02"
-    },
-    {
-      "test_id": "GP022-A01",
-      "result": "passed",
-      "artifact": "tests/scientific_predicates_test.cpp",
-      "ctest_name": "DEV4-GP022-A01"
-    },
-    {
-      "test_id": "GP023-A01",
-      "result": "passed",
-      "artifact": "tests/scientific_predicates_test.cpp",
-      "ctest_name": "DEV4-GP023-A01"
-    },
-    {
-      "test_id": "GP024-A01",
-      "result": "passed",
-      "artifact": "tests/scientific_predicates_test.cpp",
-      "ctest_name": "DEV4-GP024-A01"
-    },
-    {
-      "test_id": "DRI015-A01",
-      "result": "passed",
-      "artifact": "tests/m01_reset_predicate_test.cpp",
-      "ctest_name": "m01_reset_predicate"
-    },
-    {
-      "test_id": "DRI015-A02",
-      "result": "passed",
-      "artifact": "tests/m01_reset_predicate_test.cpp",
-      "ctest_name": "m01_reset_predicate"
-    },
-    {
-      "test_id": "DRI015-A03",
-      "result": "passed",
-      "artifact": "tests/m01_reset_predicate_test.cpp",
-      "ctest_name": "m01_reset_predicate"
-    },
-    {
-      "test_id": "EVALUATION-016-AT-001",
-      "result": "passed",
-      "artifact": "tests/m01_local_numeric_test.cpp",
-      "ctest_name": "m01_health"
-    },
-    {
-      "test_id": "EVALUATION-016-AT-002",
-      "result": "passed",
-      "artifact": "tests/m01_local_numeric_test.cpp",
-      "ctest_name": "m01_health"
-    },
-    {
-      "test_id": "EVALUATION-016-AT-003",
-      "result": "passed",
-      "artifact": "tests/m01_local_numeric_test.cpp",
-      "ctest_name": "m01_health"
     },
     {
       "test_id": "EXP030014-A03",
