@@ -24,7 +24,7 @@ template <class T> class [[nodiscard]] Result {
   using ErrorStorage = std::shared_ptr<const Error>;
   using Storage = std::variant<T, ErrorStorage>;
 
- public:
+public:
   Result(T value) : storage_(std::in_place_index<0>, std::move(value)) {}
   Result(Error error)
       : storage_(std::in_place_index<1>, std::make_shared<const Error>(std::move(error))) {}
