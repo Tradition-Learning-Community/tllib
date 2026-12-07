@@ -6,12 +6,12 @@
 namespace tllib::test {
 class ForwardProvider final : public runtime::FeatureHandler {
 public:
-  core::Result<std::string> execute(const runtime::Invocation& inv, runtime::ProviderAccess& access,
+  core::Result<std::string> execute(const runtime::Invocation& inv, runtime::ProviderAccess& port,
                                    const runtime::ExecutionContext&) const override {
     const auto cap = providers::CapabilityId::parse("test.cap");
     if (!cap)
       return *cap.error_if();
-    auto result = access.invoke(*cap.value_if(), inv.payload);
+    auto result = port.invoke(*cap.value_if(), inv.payload);
     if (!result)
       return *result.error_if();
     return std::move(result).take_value().payload;
