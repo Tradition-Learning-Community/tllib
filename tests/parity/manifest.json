@@ -363,6 +363,70 @@
       "input": "Typed scientific records, explicit feature identity, scope and opaque bytes",
       "oracle": "Native feature-specific structural consumers and contextual examination",
       "conditions": "No provider fallback or automatic scientific verdict; immutable Python transport"
+    },
+    {
+      "python": [
+        "BoundProviderCallback",
+        "BoundProviderContext"
+      ],
+      "native": [
+        "tllib::providers::ProviderRegistry",
+        "tllib::providers::ProviderRequest"
+      ],
+      "mode": "non_normative_helper",
+      "owner": "Runtime / Python",
+      "tests": [
+        "test_m01_runtime.py::M01RuntimeTests::test_selection_expiration_and_denial",
+        "test_m01_runtime.py::M01RuntimeTests::test_opaque_modes_and_cancellation"
+      ],
+      "input": "explicit callback and resource selection metadata",
+      "oracle": "fixture callback receives explicit resource metadata; no scientific oracle",
+      "conditions": "typing and adapter only; not a direct scientific parity claim"
+    },
+    {
+      "python": [
+        "ResourceOwner",
+        "ResourceBinding",
+        "ResourceBindingInfo"
+      ],
+      "native": [
+        "tllib::runtime::resources::ResourceAccess",
+        "tllib::runtime::resources::ResourceBinding",
+        "tllib::providers::ProviderRegistry"
+      ],
+      "mode": "native_adapter",
+      "owner": "Runtime / Python",
+      "tests": [
+        "test_m01_runtime.py::M01RuntimeTests::test_selection_expiration_and_denial",
+        "test_m01_runtime.py::M01RuntimeTests::test_buffer_and_stream_metadata"
+      ],
+      "input": "explicit host owner, binding, rights and resource identity",
+      "oracle": "selection, denied access, expiry and non-consuming inspection in fixture tests",
+      "conditions": "candidate adapter; complete installed-wheel and native parity not yet qualified"
+    },
+    {
+      "python": [
+        "ScientificReferenceInput",
+        "UnresolvedReferenceInput",
+        "OpaqueValueInput",
+        "OpaqueEvaluationSelection",
+        "SuppliedReadOnlySymbol",
+        "OpaqueExaminationRequest",
+        "OpaqueExaminationResult"
+      ],
+      "native": [
+        "tllib::domains::master::OpaqueExaminationRequest",
+        "tllib::domains::master::OpaqueExaminationResult",
+        "tllib::domains::master::examine_opaque"
+      ],
+      "mode": "native_adapter",
+      "owner": "Runtime / Python",
+      "tests": [
+        "test_m01_runtime.py::M01RuntimeTests::test_opaque_modes_and_cancellation"
+      ],
+      "input": "supplied scientific references, unresolved items, opaque value and explicit selection",
+      "oracle": "fixture inspection, unavailable dependency, explicit provider and cancellation",
+      "conditions": "no scientific oracle; real resolver and PC29 integration still required"
     }
   ],
   "scientific_cases": [

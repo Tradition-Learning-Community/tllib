@@ -1,5 +1,7 @@
 #include "m01_local_numeric.hpp"
 #include <tllib/domains/drift_and_correction/continuity.hpp>
+#include <tllib/domains/cohort/trait_profile.hpp>
+#include <tllib/domains/examination.hpp>
 #include "detail/numeric/vector.hpp"
 #include <cmath>
 #include <string>
@@ -44,7 +46,9 @@ Result<bool> denominator_guard(double v, const Error& zero, const Error& invalid
 Result<CohortMetrics> cohort_metrics(Values a, Values b) {
   const auto shape = error(cohort,"InvalidTraitCoordinateCount",ErrorCode::invalid_shape);
   const auto bad = numeric_failure(cohort);
-  if (a.size() != 12 || b.size() != 12) return shape;
+  if (!domains::cohort::validate_profile_coordinates(domains::cohort::trait_profile_id, a.size()) ||
+      !domains::cohort::validate_profile_coordinates(domains::cohort::trait_profile_id, b.size()))
+    return shape;
   auto d = n::euclidean(a,b,shape,shape,bad);
   if (!d) return *d.error_if();
   auto c = n::cosine(a,b,shape,shape,error(cohort,"ZeroCosineNorm"),bad);
@@ -173,8 +177,9 @@ core::Result<ResetContinuityResult> reset_continuity(const ContinuityInputs& inp
       input.C_min,input.vitality_increase});
   if(!value)return *value.error_if();
   const auto& v=*value.value_if();
-  // Both values are finite; this is the source strict predicate, not an examination engine.
-  // Orchestration: use the common strictly_greater function once #344/#148 is integrated.
-  return ResetContinuityResult{v.continuity,v.continuity>v.minimum && v.vitality_increase};
+  // Use PC29's shared strict comparison; the reset rule remains local.
+  auto above = examination::strictly_greater(v.continuity, v.minimum);
+  if (!above) return *above.error_if();
+  return ResetContinuityResult{v.continuity, *above.value_if() && v.vitality_increase};
 }
 } // namespace tllib::domains::drift_and_correction
