@@ -88,6 +88,12 @@ Le runtime contient :
 Aucun scan magique, aucun enregistrement par effet de bord, aucun provider
 scientifique implicite, aucun appel réseau caché.
 
+## Résidence native et interactions internes
+
+L'état canonique interne du système TL réside dans le moteur C++20. La façade Python expose des références natives dont la durée de vie est contrôlée, des commandes et des observations ; elle ne maintient pas une seconde représentation faisant autorité. Les ressources externes conservent leur ownership explicite. Les interactions entre Maître, Disciple et Communauté réalisables dans le moteur doivent s'exécuter directement entre composants natifs, sans transit obligatoire par Python. Les providers Python restent des ports explicites, sollicités lorsqu'une capacité ou une ressource l'exige.
+
+L'orchestration native compose les opérations admissibles selon les contrats scientifiques ; la façade doit permettre à la fois la manipulation individuelle et les commandes de granularité appropriée. Ni la résidence native ni le regroupement ne prescrivent de synchronisation des acteurs, cohortes ou générations, et ils ne suppriment aucune observation, évaluation, régulation, condition ou annulation requise. Les primitives privées `Situation`, `SituationView` et `ChangeSet` fournissent déjà la frontière technique de stockage et de publication ; les entités et opérations scientifiques publiques restent à réaliser progressivement. Voir [BENCH03 et les règles de qualification](PERFORMANCE-GUIDANCE.md#bench03--native-residency-and-interaction-granularity).
+
 ## Performance et granularité
 
 Privilégier les traitements natifs groupés lorsque les contrats scientifiques et les frontières d'observation le permettent, sans omettre les validations, annulations ou effets requis. Réutiliser les ressources spécialisées et les buffers compatibles. Voir les [enseignements expérimentaux et règles de mesure](PERFORMANCE-GUIDANCE.md) ; aucun gain expérimental ne constitue une garantie scientifique ou de performance globale.

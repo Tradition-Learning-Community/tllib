@@ -16,3 +16,24 @@ Status: engineering guidance, not a scientific contract or acceptance threshold.
 - Treat future bulk APIs as design candidates requiring contract review and tests; do not invent scientific operators or make experimental kernels public by default.
 
 These findings inform implementation of the runtime, resources, numeric and state zones. They do not change tllib-specs, its pinned snapshot, or scientific feature coverage.
+
+## BENCH03 — Native residency and interaction granularity
+
+Evidence: [BENCH03 RUN001](../../benchmarks/notebooks/results/BENCH03-RUN001.json), test merge `fa800cf2b0564913f10c0e5e98e8d8f8bca994d0`, Linux CPython 3.13.5, five repetitions. Synthetic population of 10,000 objects, 20,000 links and 10 iterations. Identical integer update kernel for B/B2/C; exact output equivalence checked. The wheel and SDK were verified, but the population implementation and ctypes bridge are experimental, not public tllib entity APIs.
+
+| Variant | Resident median (ms) | Prepared-input E2E median (ms) | Execution + snapshot native calls |
+| --- | ---: | ---: | ---: |
+| A Pure Python | 15.864146 | 15.388276 | 0 |
+| B Native state, Python per object | 32.228575 | 31.867265 | 100011 |
+| B2 Native state, Python per iteration | 0.112069 | 0.147122 | 11 |
+| C Native state and activity orchestration | 0.110517 | 0.140742 | 2 |
+
+C is 143.54x faster than A and 291.62x faster than B in resident mode; prepared-input E2E gain vs A is 109.34x. B is slower than A despite using C++. B2 and C have similar medians and overlapping observed ranges: no evidence that maximal batching is necessary. These ratios include ctypes boundary costs, Python loops and compiler optimization opportunities; they are not predicted nanobind speedups. E2E includes setup and teardown, not conversion of the prepared inputs. Output representations differ (list versus ndarray) but values agree. Single host, no peak memory measurement. No scientific coverage or general product speed guarantee.
+
+### Implementation rules for upcoming milestones
+
+- Keep canonical internal TL identities, associations, revisions and state in the native engine. Python wrappers should reference native ownership safely; never maintain a second authoritative state. External resources may retain their own data and ownership through explicit ports.
+- Execute native-to-native interactions directly in C++; Python is a configuration, control and observation surface, not a mandatory dispatcher between Maître, Disciple and Communauté. A Python provider is invoked only where the actual resource/contract requires it.
+- Provide both individual manipulation and meaningful coarse-grained operations as contracts allow. Do not force a whole system lifetime into one call, impose synchronous cohorts or generations, or suppress scientific observations, evaluation, regulation, cancellation or required effects to reduce transitions.
+- Reuse the existing native Situation/ChangeSet publication boundary for technical state changes where appropriate; scientific qualification and read dependencies remain the caller's responsibility. Do not equate a technical batch commit with a scientific TL activity.
+- For new public entity bindings, test identity/lifetime, persistence across commands, native interaction without Python callbacks when none are required, equivalent individual/grouped results under the same admissible conditions, and required intermediate effects. Measure actual nanobind dispatch, full data transfer and memory before claiming product gains. These are design/test requirements, not assertions of already implemented scientific features.
