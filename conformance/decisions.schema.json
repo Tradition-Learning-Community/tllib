@@ -6,7 +6,8 @@
   "required": [
     "schema_version",
     "specs_commit",
-    "features"
+    "features",
+    "shared_contracts"
   ],
   "properties": {
     "schema_version": {
@@ -76,6 +77,67 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "shared_contracts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shared_contract_id",
+          "disposition",
+          "reason",
+          "evidence"
+        ],
+        "properties": {
+          "disposition": {
+            "enum": [
+              "structural",
+              "unimplemented",
+              "invalid"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "test_id",
+                "result",
+                "artifact",
+                "ctest_name"
+              ],
+              "properties": {
+                "test_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "result": {
+                  "const": "passed"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^tests/"
+                },
+                "ctest_name": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "shared_contract_id": {
+            "type": "string",
+            "pattern": "^TLC-HC-[A-Z0-9-]+$"
           }
         }
       }

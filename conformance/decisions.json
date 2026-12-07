@@ -4215,5 +4215,207 @@
       "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
       "evidence": []
     }
+  ],
+  "shared_contracts": [
+    {
+      "shared_contract_id": "TLC-HC-DESCRIPTOR-ENVELOPE",
+      "disposition": "structural",
+      "reason": "Structural carrier acceptance; only current build-bound CTest/JUnit markers can validate this decision.",
+      "evidence": [
+        {
+          "test_id": "HC-ENV-001",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-ENV-001"
+        },
+        {
+          "test_id": "HC-ENV-002",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-ENV-002"
+        },
+        {
+          "test_id": "HC-ENV-003",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-ENV-003"
+        }
+      ]
+    },
+    {
+      "shared_contract_id": "TLC-HC-FEATURE-ID",
+      "disposition": "structural",
+      "reason": "Structural carrier acceptance; only current build-bound CTest/JUnit markers can validate this decision.",
+      "evidence": [
+        {
+          "test_id": "HC-FID-001",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-FID-001"
+        },
+        {
+          "test_id": "HC-FID-002",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-FID-002"
+        },
+        {
+          "test_id": "HC-FID-003",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-FID-003"
+        }
+      ]
+    },
+    {
+      "shared_contract_id": "TLC-HC-OPAQUE-VALUE",
+      "disposition": "structural",
+      "reason": "Structural carrier acceptance; only current build-bound CTest/JUnit markers can validate this decision.",
+      "evidence": [
+        {
+          "test_id": "HC-OPA-001",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-OPA-001"
+        },
+        {
+          "test_id": "HC-OPA-002",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-OPA-002"
+        },
+        {
+          "test_id": "HC-OPA-003",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-OPA-003"
+        }
+      ]
+    },
+    {
+      "shared_contract_id": "TLC-HC-REFERENCE-COLLECTION",
+      "disposition": "structural",
+      "reason": "Structural carrier acceptance; only current build-bound CTest/JUnit markers can validate this decision.",
+      "evidence": [
+        {
+          "test_id": "HC-RCOL-001",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-RCOL-001"
+        },
+        {
+          "test_id": "HC-RCOL-002",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-RCOL-002"
+        },
+        {
+          "test_id": "HC-RCOL-003",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-RCOL-003"
+        }
+      ]
+    },
+    {
+      "shared_contract_id": "TLC-HC-SCIENTIFIC-REFERENCE",
+      "disposition": "structural",
+      "reason": "Structural carrier acceptance; only current build-bound CTest/JUnit markers can validate this decision.",
+      "evidence": [
+        {
+          "test_id": "HC-SREF-001",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-SREF-001"
+        },
+        {
+          "test_id": "HC-SREF-002",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-SREF-002"
+        },
+        {
+          "test_id": "HC-SREF-003",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-SREF-003"
+        }
+      ]
+    },
+    {
+      "shared_contract_id": "TLC-HC-STRUCTURED-ERROR",
+      "disposition": "structural",
+      "reason": "Shared error-carrier evidence only: the condition is supplied to the carrier; no Master domain detection or scientific operation is claimed.",
+      "evidence": [
+        {
+          "test_id": "HC-ERR-001",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-ERR-001"
+        },
+        {
+          "test_id": "HC-ERR-002",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-ERR-002"
+        },
+        {
+          "test_id": "HC-ERR-003",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-ERR-003"
+        }
+      ]
+    },
+    {
+      "shared_contract_id": "TLC-HC-TRACEABILITY",
+      "disposition": "structural",
+      "reason": "Structural carrier acceptance; only current build-bound CTest/JUnit markers can validate this decision.",
+      "evidence": [
+        {
+          "test_id": "HC-TRC-001",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-TRC-001"
+        },
+        {
+          "test_id": "HC-TRC-002",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-TRC-002"
+        },
+        {
+          "test_id": "HC-TRC-003",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-TRC-003"
+        }
+      ]
+    },
+    {
+      "shared_contract_id": "TLC-HC-UNRESOLVED-ITEM",
+      "disposition": "structural",
+      "reason": "Structural carrier acceptance; only current build-bound CTest/JUnit markers can validate this decision.",
+      "evidence": [
+        {
+          "test_id": "HC-UNR-001",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-UNR-001"
+        },
+        {
+          "test_id": "HC-UNR-002",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-UNR-002"
+        },
+        {
+          "test_id": "HC-UNR-003",
+          "result": "passed",
+          "artifact": "tests/shared_contracts_test.cpp",
+          "ctest_name": "HC-UNR-003"
+        }
+      ]
+    }
   ]
 }
