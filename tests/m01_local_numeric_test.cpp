@@ -35,6 +35,13 @@ int main(int argc,char** argv) {
     auto counted=[&](double x)->Result<double>{++calls;return x;};
     fail(n::compose_validated<double>(1.,rejected,counted),"FIXTURE");
     check(calls==0,"second callable not invoked");
+    auto incompatible=[]()->Result<bool>{return false;};
+    auto compatible=[]()->Result<bool>{return true;};
+    auto unavailable=[]()->Result<bool>{return fixture;};
+    fail(n::compose_checked<double>(1.,incompatible,counted,counted,fixture),"FIXTURE");
+    fail(n::compose_checked<double>(1.,unavailable,counted,counted,fixture),"FIXTURE");
+    check(calls==0,"compatibility and effects rejected before either call");
+    scalar(n::compose_checked<double>(1.,compatible,f,g,fixture),9);
   }
   if(group=="cohort"||group=="all") {
     std::array<double,12> a{},b{},z{};a[0]=3;a[1]=4;b[0]=4;b[1]=3;
