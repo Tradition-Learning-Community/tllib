@@ -45,8 +45,7 @@ private:
   }
   static Link make(const Key& key, const Value& value, Link left, Link right) {
     const int depth = 1 + std::max(height(left), height(right));
-    return std::make_shared<const Node>(
-        Node{key, value, std::move(left), std::move(right), depth});
+    return std::make_shared<const Node>(Node{key, value, std::move(left), std::move(right), depth});
   }
   static Link rotate_left(const Link& node) {
     const auto& right = node->right;

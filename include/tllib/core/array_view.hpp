@@ -38,8 +38,7 @@ class ArrayView final {
   }
   // Offset is relative to the full allocation, not to data() (the logical origin).
   // Use element_data for a checked pointer, including negative-stride views.
-  [[nodiscard]] Result<const std::byte*>
-  element_data(std::span<const std::size_t> indices) const {
+  [[nodiscard]] Result<const std::byte*> element_data(std::span<const std::size_t> indices) const {
     const auto offset = byte_offset(indices);
     if (!offset)
       return *offset.error_if();

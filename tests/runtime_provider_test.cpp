@@ -223,8 +223,8 @@ int main() {
   runtime::ExecutionContext feature_output_context{};
   feature_output_context.cancellation = feature_output_stop.token();
   runtime::Invocation feature_output_request{stopped_feature.id, "fixture.op", "in", "corr"};
-  auto feature_output = feature_output_registry.value_if()->dispatch(feature_output_request, pr,
-                                                                    feature_output_context);
+  auto feature_output = feature_output_registry.value_if()->dispatch(
+      feature_output_request, pr, feature_output_context);
   assert(is_error(feature_output, "OUTCOME_INDETERMINATE"));
   assert(feature_output.error_if()->context.at("retry") == "reconciliation_required");
 

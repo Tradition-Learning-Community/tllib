@@ -1,9 +1,9 @@
-#include "detail/state/situation.hpp"
 #include "detail/state/persistent_index.hpp"
+#include "detail/state/situation.hpp"
 #include <algorithm>
+#include <cassert>
 #include <numeric>
 #include <random>
-#include <cassert>
 #include <string>
 #include <utility>
 
