@@ -87,6 +87,10 @@ L'issue #52 coordonne la V1. Les issues #10, #11 et #12 portent respectivement l
 
 Une case d'acceptation n'est cochée qu'après production de la preuve correspondante. Une tâche n'est fermée que lorsque son périmètre est terminé.
 
+## Tester les versions de développement
+
+Les artefacts testés des contributions et de `main` sont disponibles dans GitHub Actions : [paquet C++ natif](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/native-core.yml) et [wheel Python](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/python-wheel.yml) pour Linux x86-64 (CPython 3.12 pour Python). Chaque artefact identifie le commit, la version et le snapshot ; il ne vaut pas réception scientifique. Les tests locaux ciblés et l'installation propre sont décrits dans le [quickstart](docs/v1/CONTRIBUTOR-QUICKSTART.md#tests-ciblés-et-travail-indépendant). Les versions v0.x livrent progressivement le produit vers V1 ; les recettes de milestones vérifient le périmètre cumulé, sans bloquer les contributions indépendantes.
+
 ## Contrats et gouvernance
 
 Le dépôt `tllib-specs` constitue l'autorité scientifique et normative. `tllib` consomme le snapshot publié, épinglé dans [`specs.lock.json`](specs.lock.json), sans inventer de formule ou de comportement manquant. Le référentiel de réalisation est [implementation/](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/implementation), complété par les [études de conception](https://github.com/Tradition-Learning-Community/tllib-specs/tree/ef3c7b6db8c99046011caa406bbcc9074d2f3ded/docs/pre_implementation_design).

@@ -58,7 +58,7 @@ cmake --build build/python-provider --parallel 2
 ctest --test-dir build/python-provider -R 'tllib_python_(provider_bridge|identity_parity)' --output-on-failure
 ```
 
-La CI de wheel vérifie aussi `tests/python/test_provider_bridge.py`, `test_buffers.py` (avec NumPy) et `test_parity.py` dans un environnement propre. Les fichiers `bindings/python/tllib/__init__.pyi` et `py.typed` décrivent la surface typée ; `tllib._native` maintient la source C++ de vérité. Les wrappers Python ne possèdent pas les TLC-FC. Consulter [PYTHON-WHEEL-PACKAGING.md](PYTHON-WHEEL-PACKAGING.md), [PYTHON-CXX-PARITY.md](PYTHON-CXX-PARITY.md) et [PYTHON-BUFFER-INTEROP.md](PYTHON-BUFFER-INTEROP.md).
+La CI de wheel découvre tous les `test_*.py` de `tests/python` dans un environnement propre, avec NumPy et le consommateur C++ de parité. Les nouveaux tests destinés à vérifier l'API installée suivent cette convention. Les fichiers `bindings/python/tllib/__init__.pyi` et `py.typed` décrivent la surface typée ; `tllib._native` maintient la source C++ de vérité. Les wrappers Python ne possèdent pas les TLC-FC. Consulter [PYTHON-WHEEL-PACKAGING.md](PYTHON-WHEEL-PACKAGING.md), [PYTHON-CXX-PARITY.md](PYTHON-CXX-PARITY.md) et [PYTHON-BUFFER-INTEROP.md](PYTHON-BUFFER-INTEROP.md).
 
 ## 3. Parcours tooling, snapshot et conformité
 
@@ -112,13 +112,13 @@ Exemple natif existant, sans Python ni système TL constitué :
 cmake --preset dev -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF
 cmake --build --preset dev --target tllib_message_preexistence_test
 ctest --preset dev -R '^tllib_message_preexistence_test$' --no-tests=error
-````
+```
 
 Exemple Python, après installation de la wheel compatible dans un venv, depuis la racine du clone :
 
 ```sh
 python -m unittest discover -s tests/python -p 'test_provider_bridge.py' -v
-````
+```
 
 Un prototype numérique ou oracle indépendant peut utiliser NumPy dans les tests, sans importer tllib. Le comportement scientifique de référence reste natif ; un provider Python est une ressource explicite, pas un fallback. Les tests de binding utilisent une wheel du commit compatible ou un build local de la seule extension nécessaire. Les outils et tests Python purs n'exigent pas de compilateur.
 
@@ -126,6 +126,17 @@ Chaque PR indique la commande ciblée, les dépendances et les preuves de raccor
 
 ## Installation incrémentale
 
-Le workflow [Python wheel smoke](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/python-wheel.yml) publie les wheels testées sur main pour CPython 3.12/Linux x86-64. Télécharger l'artefact du commit souhaité, extraire le ZIP et installer le fichier .whl dans un environnement propre. Aucun compilateur nécessaire pour cette wheel compatible.
+Le workflow [Python wheel smoke](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/python-wheel.yml) publie les wheels testées des PR et de main pour CPython 3.12/Linux x86-64. Télécharger l'artefact du commit souhaité, extraire le ZIP et installer le fichier .whl dans un environnement propre. Aucun compilateur nécessaire pour cette wheel compatible.
 
-À chaque réception de milestone, identifier le commit et le snapshot, conserver durablement l'artefact testé (la rétention Actions est limitée), sa provenance et les exemples réellement exécutés depuis l'installation. Les exemples suivent les fonctionnalités publiques reçues, sans simuler des fonctionnalités absentes. Voir [packaging](PYTHON-WHEEL-PACKAGING.md). La publication PyPI et la réception scientifique V1 restent distinctes.
+Le workflow [Native core C++20](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/native-core.yml) publie également le paquet C++ Release testé, sans Python, sur la même plateforme. Télécharger l'artefact, extraire le ZIP externe d'Actions, vérifier son SHA-256 avec `provenance.json`, puis extraire le paquet dans un préfixe neuf :
+
+```sh
+mkdir -p /tmp/tllib-cpp
+# Comparer cette empreinte au champ sha256 de provenance.json.
+sha256sum tllib-cpp-linux-x86_64.tar.gz
+tar -xzf tllib-cpp-linux-x86_64.tar.gz -C /tmp/tllib-cpp
+```
+
+Dans le projet consommateur C++ compatible, utiliser `find_package(tllib CONFIG REQUIRED)` et `target_link_libraries(mon_programme PRIVATE tllib::tllib)` ; configurer avec `cmake -S . -B build -DCMAKE_PREFIX_PATH=/tmp/tllib-cpp`, puis compiler. Le consommateur de référence est dans `tests/consumer/` du commit correspondant. Aucun build de tllib ni environnement Python n'est requis pour consommer ce paquet natif ; un compilateur compatible reste nécessaire pour le programme C++.
+
+À chaque réception de milestone, identifier le commit et le snapshot, conserver durablement les deux artefacts testés (la rétention Actions est limitée), leur provenance et les exemples réellement exécutés depuis l'installation. Les exemples suivent les fonctionnalités publiques reçues, sans simuler des fonctionnalités absentes. Voir [packaging](PYTHON-WHEEL-PACKAGING.md). La publication PyPI et la réception scientifique V1 restent distinctes.
