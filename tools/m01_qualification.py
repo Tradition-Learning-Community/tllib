@@ -3,6 +3,7 @@
 Input is the existing pipeline's current-commit coverage report and native JUnit.
 The immutable specifications remain the authority for acceptance and design cases.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -33,7 +34,9 @@ def dco_status(root, base, head):
     commits = git(root, "rev-list", f"{base}..{head}").splitlines()
     result = []
     for sha in commits:
-        raw = git(root, "show", "-s", "--format=%an <%ae>%n%(trailers:key=Signed-off-by,valueonly)", sha)
+        raw = git(
+            root, "show", "-s", "--format=%an <%ae>%n%(trailers:key=Signed-off-by,valueonly)", sha
+        )
         author, _, trailers = raw.partition("\n")
         signatures = [line.strip() for line in trailers.splitlines() if line.strip()]
         result.append(
