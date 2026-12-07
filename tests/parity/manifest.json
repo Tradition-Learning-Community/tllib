@@ -305,6 +305,7 @@
         "tllib::examination::inspect",
         "tllib::examination::capture_supplied",
         "tllib::examination::examine_local_predicate",
+        "tllib::examination::examine_qualified_predicate",
         "tllib::examination::check_value",
         "tllib::domains::scientific_boundaries::inspect",
         "tllib::domains::scientific_boundaries::check_boundary",

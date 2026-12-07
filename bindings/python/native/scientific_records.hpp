@@ -3,7 +3,7 @@
 #include <memory>
 #include <tuple>
 #include <type_traits>
-#include <tllib/domains/contextual_examination.hpp>
+#include <tllib/domains/qualified_examination.hpp>
 #include <tllib/domains/scientific_boundaries/boundaries.hpp>
 #include <tllib/domains/huit_dimensions/structural.hpp>
 #include <tllib/domains/invariants/structural.hpp>
@@ -57,6 +57,7 @@ ID_CODEC(core::FeatureId) ID_CODEC(core::Fingerprint) ID_CODEC(core::Version)
 ENUM_CODEC(core::ExecutionStatus,"structural_only","executable","conditionally_executable","unsupported")
 ENUM_CODEC(core::ScientificStatus,"defined","partially_defined","preserved_unresolved","external_provider_required","not_applicable")
 ENUM_CODEC(core::PackageStatus,"draft","pilot","validated","finalized","deprecated","superseded")
+ENUM_CODEC(core::OperationEffect,"pure","reads","writes","external")
 ENUM_CODEC(ex::Mode,"inspect","evaluate")
 ENUM_CODEC(ex::Conclusion,"not_examined","not_established","satisfied","refuted")
 ENUM_CODEC(ex::EvidenceKind,"supplied_result","witness_found","incomplete_search","sampled_test","finite_exhaustive","supplied_proof","opaque_result","local_predicate")
@@ -66,6 +67,10 @@ ENUM_CODEC(shared::UnresolvedStatus,"preserved_unresolved","external_provider_re
 #undef ENUM_CODEC
 #define F(x) member(#x,&T::x)
 #define RECORD(Type,...) template<> struct Fields<Type>{using T=Type;static auto members(){return std::make_tuple(__VA_ARGS__);}};
+RECORD(core::SpaceSignature,F(space),F(basis),F(domain),F(unit),F(convention))
+RECORD(core::RepresentationSignature,F(space),F(shape),F(scalar_type))
+RECORD(core::OperationPort,F(role),F(representation))
+RECORD(core::OperationContract,F(identity),F(inputs),F(parameters),F(outputs),F(effect))
 RECORD(shared::LineRange,F(start),F(end))
 RECORD(shared::ScientificReference,F(source_path),F(object_id),F(section),F(subsection),F(source_commit),F(line_range))
 template<> struct Codec<shared::OpaqueValue>{static shared::OpaqueValue read(PyObject* p){return {python_records::read<std::string>(field(p,"semantic_type_id")),read_bytes(field(p,"payload")),python_records::read<shared::ScientificReference>(field(p,"source_reference")),python_records::read<std::optional<std::string>>(field(p,"encoding"))};}static Object write(const shared::OpaqueValue& v){auto out=own(PyDict_New());put(out.get(),"semantic_type_id",text(v.semantic_type_id));put(out.get(),"payload",bytes(v.payload));put(out.get(),"source_reference",python_records::write(v.source_reference));put(out.get(),"encoding",python_records::write(v.encoding));return out;}};
@@ -134,6 +139,6 @@ inline PyObject* construct(PyObject* args,ErrorMapper mapper){try{
   return mapper(core::Error{core::ErrorCode::unavailable_capability,"Unsupported structural consumer",name,std::string(generated::specs_commit),{},"STRUCTURAL_CONSUMER_UNAVAILABLE"});
 }catch(const PythonFailure&){return nullptr;}catch(const core::Error& e){return mapper(e);}}
 inline PyObject* boundary(PyObject* args,ErrorMapper mapper){try{PyObject *id,*proposal,*actions;int execute=0;if(!PyArg_ParseTuple(args,"OOOp",&id,&proposal,&actions,&execute))return nullptr;auto feature=read<core::FeatureId>(id);if(execute)return outcome(bd::request_execution(feature),mapper);auto changes=read<std::vector<std::string>>(actions);if(proposal!=Py_None)return outcome(bd::check_boundary(feature,read<bd::DependencyBoundary>(proposal),changes),mapper);if(!changes.empty())bad("Boundary actions require an explicit proposal");return outcome(bd::inspect(feature),mapper);}catch(const PythonFailure&){return nullptr;}catch(const core::Error& e){return mapper(e);}}
-inline PyObject* examine(PyObject* args,ErrorMapper mapper){try{PyObject *request,*evidence,*scope,*method,*callback;if(!PyArg_ParseTuple(args,"OOOOO",&request,&evidence,&scope,&method,&callback))return nullptr;auto data=read<ex::Request>(request);if(evidence!=Py_None){if(callback!=Py_None||scope!=Py_None||method!=Py_None)bad("Evidence capture and evaluator invocation are separate");return outcome(ex::capture_supplied(data,read<ex::Evidence>(evidence)),mapper);}if(data.mode==ex::Mode::inspect)return outcome(ex::inspect(data),mapper);if(callback==Py_None)return outcome(ex::examine_local_predicate(data,data.scope,data.scope.rule,{}),mapper);if(!PyCallable_Check(callback))bad("Explicit evaluator must be callable");auto evaluator_scope=read<ex::Scope>(scope);auto provenance=read<shared::ScientificReference>(method);auto evaluator=[&]() -> core::Result<bool>{Object result(PyObject_CallNoArgs(callback));if(!result||!PyBool_Check(result.get())){PyErr_Clear();return core::Error{core::ErrorCode::internal_error,"Evaluator did not return a boolean",data.scope.feature.str(),data.scope.snapshot.str(),{},"EXAMINATION_EVALUATOR_FAILED"};}return result.get()==Py_True;};return outcome(ex::examine_local_predicate(data,evaluator_scope,provenance,evaluator),mapper);}catch(const PythonFailure&){return nullptr;}catch(const core::Error& e){return mapper(e);}}
+inline PyObject* examine(PyObject* args,ErrorMapper mapper){try{PyObject *request,*evidence,*scope,*method,*callback,*expected=Py_None,*actual=Py_None;if(!PyArg_ParseTuple(args,"OOOOO|OO",&request,&evidence,&scope,&method,&callback,&expected,&actual))return nullptr;auto data=read<ex::Request>(request);if(evidence!=Py_None){if(callback!=Py_None||scope!=Py_None||method!=Py_None||expected!=Py_None||actual!=Py_None)bad("Evidence capture and evaluator invocation are separate");return outcome(ex::capture_supplied(data,read<ex::Evidence>(evidence)),mapper);}if(data.mode==ex::Mode::inspect)return outcome(ex::inspect(data),mapper);if(callback==Py_None)return outcome(ex::examine_local_predicate(data,data.scope,data.scope.rule,{}),mapper);if(!PyCallable_Check(callback))bad("Explicit evaluator must be callable");auto evaluator_scope=read<ex::Scope>(scope);auto provenance=read<shared::ScientificReference>(method);auto evaluator=[&]() -> core::Result<bool>{Object result(PyObject_CallNoArgs(callback));if(!result||!PyBool_Check(result.get())){PyErr_Clear();return core::Error{core::ErrorCode::internal_error,"Evaluator did not return a boolean",data.scope.feature.str(),data.scope.snapshot.str(),{},"EXAMINATION_EVALUATOR_FAILED"};}return result.get()==Py_True;};if(expected!=Py_None||actual!=Py_None){if(expected==Py_None||actual==Py_None)bad("Both operation signatures are required");return outcome(ex::examine_qualified_predicate(data,evaluator_scope,provenance,read<core::OperationContract>(expected),read<core::OperationContract>(actual),{},evaluator),mapper);}return outcome(ex::examine_local_predicate(data,evaluator_scope,provenance,evaluator),mapper);}catch(const PythonFailure&){return nullptr;}catch(const core::Error& e){return mapper(e);}}
 inline PyObject* scientific_value(PyObject* args,ErrorMapper mapper){try{PyObject *value,*identity,*purpose;if(!PyArg_ParseTuple(args,"OOO",&value,&identity,&purpose))return nullptr;return outcome(ex::check_value(read<ex::ScientificValue>(value),read<ex::ValueIdentity>(identity),read<ex::ValuePurpose>(purpose)),mapper);}catch(const PythonFailure&){return nullptr;}catch(const core::Error& e){return mapper(e);}}
 } // namespace tllib::python_records

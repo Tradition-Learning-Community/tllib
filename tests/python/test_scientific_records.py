@@ -278,6 +278,15 @@ class ScientificRecordsTests(unittest.TestCase):
         self.reject('EXAMINATION_EXECUTION_FORBIDDEN',lambda:tllib.examine_scientific_property(structural,evaluator_scope=structural['scope'],method=ref('method'),evaluator=evaluator))
         self.assertEqual(tllib.examine_scientific_property(dict(structural,mode='inspect'),evaluator=evaluator).conclusion,'not_examined')
         self.assertEqual(calls,[1])
+        representation=dict(space=dict(space='space',basis='basis',domain='domain',unit='unit',convention='convention'),shape=(),scalar_type='bool')
+        operation=dict(identity='predicate',inputs=(),parameters=(),outputs=(dict(role='result',representation=representation),),effect='pure')
+        qualified=dict(evaluator_scope=scope,method=ref('method'),evaluator=evaluator,expected_operation=operation)
+        self.assertEqual(run(**qualified,actual_operation=operation).conclusion,'refuted')
+        with self.assertRaises(tllib.TllibError):
+            run(**qualified,actual_operation=dict(operation,identity='other'))
+        with self.assertRaises(tllib.TllibError):
+            run(**qualified,actual_operation=dict(operation,effect='writes'))
+        self.assertEqual(calls,[1,1])
         identity=dict(quantity=ref('P'),occurrence='1',context=ref('context'),unit=None)
         value=dict(identity=identity,purpose='scientific_calibration',value=None,method=ref('method'),observations=(),limits=())
         self.assertIsNone(tllib.check_scientific_value(value,identity,'scientific_calibration')['value'])

@@ -426,13 +426,15 @@ def inspect_scientific_boundary(feature: str | FeatureId, *, proposal: Scientifi
     return ScientificDescriptor(identity, _scientific_output(result))
 
 
-def examine_scientific_property(request: ExaminationRequest | Mapping[str, object], *, evidence: ExaminationEvidence | Mapping[str, object] | None = None, evaluator_scope: ExaminationScope | Mapping[str, object] | None = None, method: ScientificReferenceRecord | Mapping[str, object] | None = None, evaluator: Callable[[], bool] | None = None) -> ExaminationOutcome:
+def examine_scientific_property(request: ExaminationRequest | Mapping[str, object], *, evidence: ExaminationEvidence | Mapping[str, object] | None = None, evaluator_scope: ExaminationScope | Mapping[str, object] | None = None, method: ScientificReferenceRecord | Mapping[str, object] | None = None, evaluator: Callable[[], bool] | None = None, expected_operation: Mapping[str, object] | None = None, actual_operation: Mapping[str, object] | None = None) -> ExaminationOutcome:
     """Examine a local property in its declared scope after consumer compatibility checks.
 
     The callback is explicit, synchronous and must return an actual bool. No
     provider is discovered; supplied evidence is not automatically verified.
+    Supply both operation signatures to check compatibility in native PC11;
+    without them, the consumer is responsible for prior qualification.
     """
-    result = _native.examine_scientific_property(_scientific_input(request), _scientific_input(evidence), _scientific_input(evaluator_scope), _scientific_input(method), evaluator)
+    result = _native.examine_scientific_property(_scientific_input(request), _scientific_input(evidence), _scientific_input(evaluator_scope), _scientific_input(method), evaluator, _scientific_input(expected_operation), _scientific_input(actual_operation))
     return ExaminationOutcome(**_scientific_output(result))
 
 
