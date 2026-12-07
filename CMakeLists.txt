@@ -35,6 +35,10 @@ endif()
 install(TARGETS tllib_core tllib_native EXPORT tllibTargets
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY include/tllib DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+# Native distributions carry their license; wheel metadata handles it under scikit-build.
+if(NOT SKBUILD)
+  install(FILES LICENSE NOTICE DESTINATION ${CMAKE_INSTALL_DATADIR}/tllib)
+endif()
 install(EXPORT tllibTargets NAMESPACE tllib:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/tllib)
 configure_package_config_file(cmake/tllibConfig.cmake.in
   ${CMAKE_CURRENT_BINARY_DIR}/tllibConfig.cmake

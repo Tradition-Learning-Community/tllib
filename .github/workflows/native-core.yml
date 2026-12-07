@@ -10,6 +10,12 @@ on:
       - 'tests/consumer/**'
       - 'tests/parity/**'
       - 'tests/python/**'
+      - 'tests/*.hpp'
+      - 'tests/**/*.hpp'
+      - 'specs.lock.json'
+      - 'pyproject.toml'
+      - 'LICENSE'
+      - 'NOTICE'
       - 'CMakeLists.txt'
       - 'CMakePresets.json'
       - 'cmake/**'
@@ -25,10 +31,17 @@ on:
       - 'tests/consumer/**'
       - 'tests/parity/**'
       - 'tests/python/**'
+      - 'tests/*.hpp'
+      - 'tests/**/*.hpp'
+      - 'specs.lock.json'
+      - 'pyproject.toml'
+      - 'LICENSE'
+      - 'NOTICE'
       - 'CMakeLists.txt'
       - 'CMakePresets.json'
       - 'cmake/**'
       - '.github/workflows/native-core.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -48,13 +61,62 @@ jobs:
             consumer_src="$RUNNER_TEMP/tllib-consumer-source-$config"
             cmake -S . -B "$build" -DCMAKE_BUILD_TYPE="$config" -DBUILD_TESTING=ON -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF
             cmake --build "$build" --parallel 2
-            ctest --test-dir "$build" --output-on-failure --output-junit "$build/ctest.xml"
+            ctest --test-dir "$build" --no-tests=error --output-on-failure --output-junit "$build/ctest.xml"
             cmake --install "$build" --prefix "$prefix"
+            if [ "$config" = Release ]; then
+              mkdir -p "$RUNNER_TEMP/tllib-dist"
+              archive="$RUNNER_TEMP/tllib-dist/tllib-cpp-linux-x86_64.tar.gz"
+              tar -C "$prefix" -czf "$archive" .
+              mv "$prefix" "$prefix-original"
+              prefix="$RUNNER_TEMP/tllib-unpacked-Release"
+              mkdir -p "$prefix"
+              tar -xzf "$archive" -C "$prefix"
+              test -f "$prefix/share/tllib/LICENSE"
+              test -f "$prefix/share/tllib/NOTICE"
+            fi
             cp -R tests/consumer "$consumer_src"
             cmake -S "$consumer_src" -B "$consumer" -DCMAKE_PREFIX_PATH="$prefix" -DCMAKE_BUILD_TYPE="$config" -DBUILD_TESTING=ON
             cmake --build "$consumer" --parallel 2
-            ctest --test-dir "$consumer" --output-on-failure --output-junit "$consumer/ctest.xml"
+            ctest --test-dir "$consumer" --no-tests=error --output-on-failure --output-junit "$consumer/ctest.xml"
           done
+      - name: Record tested native package provenance
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, platform, subprocess, tomllib
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "tllib-dist"
+          archive = out / "tllib-cpp-linux-x86_64.tar.gz"
+          lock = json.loads(Path("specs.lock.json").read_text())
+          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          cache = Path("build/native-Release/CMakeCache.txt").read_text()
+          compiler = next(line.split("=", 1)[1] for line in cache.splitlines()
+                          if line.startswith("CMAKE_CXX_COMPILER:FILEPATH="))
+          manifest = {
+              "commit": os.environ["GITHUB_SHA"],
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "specs_commit": lock["commit"],
+              "catalog_sha256": lock["catalog_sha256"],
+              "version": project["version"],
+              "platform": platform.platform(),
+              "architecture": platform.machine(),
+              "configuration": "Release",
+              "compiler": subprocess.check_output([compiler, "--version"], text=True).splitlines()[0],
+              "cmake": subprocess.check_output(["cmake", "--version"], text=True).splitlines()[0],
+              "archive": archive.name,
+              "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+              "scope": "development C++ package; relocated consumer tested; not scientific milestone reception or V1 release",
+          }
+          (out / "provenance.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          PY
+      - name: Publish tested native development package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tllib-cpp-linux-x86_64-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/tllib-dist/tllib-cpp-linux-x86_64.tar.gz
+            ${{ runner.temp }}/tllib-dist/provenance.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Publish native test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -81,7 +143,14 @@ jobs:
       - name: Build native Python adapter
         run: cmake --build build/python-provider --parallel 2
       - name: Python-to-C++ provider integration
-        run: ctest --test-dir build/python-provider -R 'tllib_python_(provider_bridge|identity_parity)' --output-on-failure
+        run: ctest --test-dir build/python-provider -R '^tllib_python_' --no-tests=error --output-on-failure --output-junit build/python-provider/ctest.xml
+      - name: Publish bridge test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: python-bridge-test-evidence
+          path: build/python-provider/ctest.xml
+          if-no-files-found: warn
 
   native-sanitizers:
     runs-on: ubuntu-24.04
@@ -97,4 +166,11 @@ jobs:
           cmake --build build/sanitizers --parallel 2
           ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 \
             UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
-            ctest --test-dir build/sanitizers --output-on-failure
+            ctest --test-dir build/sanitizers --no-tests=error --output-on-failure --output-junit build/sanitizers/ctest.xml
+      - name: Publish sanitizer test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-sanitizer-test-evidence
+          path: build/sanitizers/ctest.xml
+          if-no-files-found: warn

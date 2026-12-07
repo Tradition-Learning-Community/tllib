@@ -29,13 +29,13 @@ class WorkflowScopeTests(unittest.TestCase):
     def test_core_triggers_native_wheel_and_quality(self) -> None:
         self.assertEqual(
             triggered_by("include/tllib/core/result.hpp"),
-            ["native-core.yml", "python-wheel.yml", "quality.yml"],
+            ["native-core.yml", "pinned-specs.yml", "python-wheel.yml", "quality.yml"],
         )
 
     def test_compiled_native_source_triggers_consumers(self) -> None:
         self.assertEqual(
             triggered_by("src/providers/invocation.cpp"),
-            ["native-core.yml", "python-wheel.yml", "quality.yml"],
+            ["native-core.yml", "pinned-specs.yml", "python-wheel.yml", "quality.yml"],
         )
 
     def test_python_triggers_native_bridge_wheel_and_quality(self) -> None:
@@ -50,6 +50,20 @@ class WorkflowScopeTests(unittest.TestCase):
             ["pinned-specs.yml", "quality.yml"],
         )
         self.assertEqual(triggered_by("generated/specs/feature_index.json"), ["pinned-specs.yml"])
+
+    def test_new_native_acceptance_tests_trigger_conformance(self) -> None:
+        for path in ("tests/new_numeric_test.cpp", "tests/numeric/test_case.cpp", "tests/numeric/helper.hpp"):
+            with self.subTest(path=path):
+                self.assertIn("native-core.yml", triggered_by(path))
+                self.assertIn("pinned-specs.yml", triggered_by(path))
+
+    def test_snapshot_and_parity_changes_retest_installations(self) -> None:
+        self.assertEqual(
+            triggered_by("specs.lock.json"),
+            ["native-core.yml", "pinned-specs.yml", "python-wheel.yml"],
+        )
+        self.assertIn("python-wheel.yml", triggered_by("tests/parity/manifest.json"))
+        self.assertIn("python-wheel.yml", triggered_by("tests/python/test_new_feature.py"))
 
     def test_editing_workflow_triggers_its_own_check(self) -> None:
         for name in (
