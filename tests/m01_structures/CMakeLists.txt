@@ -39,7 +39,7 @@ foreach(case IN ITEMS numeric operation expression cohort_nominal cohort_count c
   add_test(NAME m01_${case} COMMAND m01_representations_test ${case})
 endforeach()
 m01_test_target(m01_domain_test domain_test.cpp)
-foreach(case IN ITEMS 2 3 6 7)
+foreach(case IN ITEMS 1 2 3 4 5 6 7)
   add_test(NAME m01_dynamics_${case} COMMAND m01_domain_test dynamics ${case})
 endforeach()
 foreach(case IN ITEMS 1 3 4 5 6 7 8 9 10 11 12 13)
