@@ -347,6 +347,17 @@ endif()
 # DEV 4 uses the private PC12 arithmetic supplied by DEV 2.
 target_sources(tllib_native PRIVATE src/domains/reproduction.cpp)
 
+if(BUILD_TESTING)
+  add_executable(tllib_qualified_examination_test tests/qualified_examination_test.cpp)
+  target_link_libraries(tllib_qualified_examination_test PRIVATE tllib::core)
+  if(MSVC)
+    target_compile_options(tllib_qualified_examination_test PRIVATE /UNDEBUG)
+  else()
+    target_compile_options(tllib_qualified_examination_test PRIVATE -UNDEBUG)
+  endif()
+  add_test(NAME DEV4-PC29-qualified COMMAND tllib_qualified_examination_test)
+endif()
+
 # M01 DEV 4: local scientific consumers. Acceptance qualification requires integration.
 if(BUILD_TESTING)
   add_executable(tllib_scientific_predicates_test tests/scientific_predicates_test.cpp)
