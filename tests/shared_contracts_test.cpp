@@ -163,10 +163,14 @@ void run_acceptance(std::string_view id, const char* specs_root) {
     const Traceability record;
     const auto result = validate(record);
     assert(result && result.value_if()->categories.size() == 8);
-    const std::array<std::string_view, 8> expected = {
-        "scientific_sources", "mathematical_contracts", "source_irs", "finalized_irs",
-        "algorithm_specifications", "test_plans", "acceptance_oracles", "scientific_decisions"};
-    assert(Traceability::names == expected);
+    assert(Traceability::names.at(0) == "scientific_sources");
+    assert(Traceability::names.at(1) == "mathematical_contracts");
+    assert(Traceability::names.at(2) == "source_irs");
+    assert(Traceability::names.at(3) == "finalized_irs");
+    assert(Traceability::names.at(4) == "algorithm_specifications");
+    assert(Traceability::names.at(5) == "test_plans");
+    assert(Traceability::names.at(6) == "acceptance_oracles");
+    assert(Traceability::names.at(7) == "scientific_decisions");
     for (const auto& refs : result.value_if()->categories)
       assert(refs.empty());
   } else if (id == "HC-TRC-002") {
@@ -231,8 +235,8 @@ void run_acceptance(std::string_view id, const char* specs_root) {
     auto envelope = empty_envelope();
     auto first = master_source();
     first.object_id = "TLC-SO-MASTER-008";
-    const ScientificReference second{
-        "registry/math-contracts/TLC-FC-00-MASTER-005/contract.yaml", {}, {}, {}, {}, {}};
+    auto second = first;
+    second.object_id = "TLC-SO-MASTER-007";
     ReferenceCollection collection;
     collection.kind = CollectionKind::ordered_set;
     collection.members = {first, second};

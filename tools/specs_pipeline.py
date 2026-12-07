@@ -2,7 +2,8 @@
 """Offline, non-executing tllib-specs handoff verifier and deterministic structural generator.
 
 Requires an explicitly supplied, clean Git checkout at the exact commit pinned by
-specs.lock.json. Never clones, imports source artifacts or reads beyond handoff/.
+specs.lock.json. Never clones or imports source artifacts. Only handoff/ is read
+as specification input; HC-TRC-003 additionally checks one committed reference.
 """
 from __future__ import annotations
 
@@ -492,7 +493,8 @@ def junit_passes(test_results: Path | None) -> set[str]:
 
 def verify_evidence(evidence: list, accepted_ids: set[str], passed: set[str],
                     markers: dict[str, set[str]], root: Path, lock: dict,
-                    software_commit: str | None, shared: bool = False) -> tuple[list[dict], list[dict]]:
+                    software_commit: str | None, shared: bool = False,
+                    verify_git_sources: bool = False) -> tuple[list[dict], list[dict]]:
     verified, rejected = [], []
     seen: set[str] = set()
     for proof in evidence:
@@ -521,6 +523,16 @@ def verify_evidence(evidence: list, accepted_ids: set[str], passed: set[str],
         if not software_commit or not COMMIT.fullmatch(software_commit):
             reject("PROOF_COMMIT_MISSING")
             continue
+        if verify_git_sources:
+            try:
+                committed = git(root, "rev-parse", software_commit + ":" + artifact)
+                actual = git(root, "hash-object", artifact)
+            except PipelineError:
+                reject("PROOF_SOURCE_NOT_COMMITTED")
+                continue
+            if committed != actual:
+                reject("PROOF_SOURCE_NOT_COMMITTED")
+                continue
         source_sha256 = hashlib.sha256(source.read_bytes()).hexdigest()
         marker = "|".join(("TLLIB_ACCEPTANCE_V1", tid, test_name, artifact, software_commit,
                            lock["commit"], source_sha256))
@@ -551,8 +563,8 @@ def verify_traceability_acceptance(handoff: Handoff, index: dict) -> None:
         require(tracked == observed, "TRACEABILITY_REFERENCE_MISMATCH", relative, tracked, observed)
 
 def report(lock: dict, index: dict, decisions_path: Path, enforce_release: bool,
-           test_results: Path | None = None, software_commit: str | None = None
-           ) -> tuple[dict, str, int]:
+           test_results: Path | None = None, software_commit: str | None = None,
+           verify_git_sources: bool = False) -> tuple[dict, str, int]:
     decisions, diagnostics = read_decisions(decisions_path, index, lock)
     shared_decisions, shared_diagnostics = read_shared_decisions(decisions_path, index)
     diagnostics.extend(shared_diagnostics)
@@ -570,7 +582,8 @@ def report(lock: dict, index: dict, decisions_path: Path, enforce_release: bool,
         verified, rejected = [], []
         if disposition in ("covered", "structural"):
             verified, rejected = verify_evidence(evidence, accepted_ids, passed_runner_tests,
-                                                 runner_markers, implementation_root, lock, software_commit)
+                                                 runner_markers, implementation_root, lock, software_commit,
+                                                 verify_git_sources=verify_git_sources)
             passed = {proof["test_id"] for proof in verified}
             if not accepted_ids or passed != accepted_ids or rejected:
                 diagnostics.append({"code": "MISSING_ACCEPTANCE_PROOF", "feature_id": fid,
@@ -621,7 +634,8 @@ def report(lock: dict, index: dict, decisions_path: Path, enforce_release: bool,
         if disposition == "structural":
             verified, rejected = verify_evidence(evidence, accepted_ids, passed_runner_tests,
                                                  runner_markers, implementation_root, lock,
-                                                 software_commit, shared=True)
+                                                 software_commit, shared=True,
+                                                 verify_git_sources=verify_git_sources)
             passed = {proof["test_id"] for proof in verified}
             if not accepted_ids or passed != accepted_ids or rejected:
                 diagnostics.append({"code": "MISSING_SHARED_ACCEPTANCE_PROOF",
@@ -728,13 +742,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.command in ("report", "release-gate"):
             software_commit = git(root, "rev-parse", "HEAD")
             if args.test_results:
+                actual_root = Path(git(root, "rev-parse", "--show-toplevel")).resolve()
+                require(actual_root == root, "INVALID_PRODUCT_ROOT", str(root), str(root), str(actual_root))
                 changes = git(root, "status", "--porcelain", "--untracked-files=no")
                 require(not changes, "DIRTY_PRODUCT_EVIDENCE", str(root), "clean committed product",
                         changes[:200])
                 verify_traceability_acceptance(handoff, index)
             machine, markdown, status = report(lock, index, root / "conformance/decisions.json",
                                                args.command == "release-gate", args.test_results,
-                                               software_commit)
+                                               software_commit, verify_git_sources=True)
             output = args.output or root / "build/specs-report"
             output.mkdir(parents=True, exist_ok=True)
             (output / "coverage.json").write_bytes(canonical(machine))
@@ -747,7 +763,10 @@ def main(argv: list[str] | None = None) -> int:
                      "shared_contracts": [{"shared_contract_id": cid, "tests": tests}
                                           for cid, tests in sorted(index["shared_acceptance_cases"].items())]}
             (output / "acceptance_cases.json").write_bytes(canonical(cases))
-            print(f"{args.command}: {machine['feature_count']} features, {machine['decisions_count']} decisions, gate={machine['gate']}")
+            hc = machine["shared_summary"]
+            print(f"{args.command}: {machine['feature_count']} features, {machine['decisions_count']} decisions, "
+                  f"gate={machine['gate']}, HC={hc['verified_acceptances']}/{hc['acceptance_count']}, "
+                  f"HC_gate={hc['gate']}")
             return status
         print(f"{args.command}: verified {len(index['features'])} features, {len(index['domains'])} domains, {len(index['shared'])} shared contracts at {lock['commit']}")
         return 0

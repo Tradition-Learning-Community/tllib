@@ -115,6 +115,11 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME tllib_message_preexistence_test COMMAND tllib_message_preexistence_test)
 
+  # CTest defaults to 1024 bytes of output for passing tests. Keep the eight
+  # MESSAGE-002 proof markers and future grouped proof output intact.
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/CTestCustom.cmake"
+    CONTENT "set(CTEST_CUSTOM_MAXIMUM_PASSED_TEST_OUTPUT_SIZE 65536)\n")
+
   # Evidence metadata is compiled into the actual proof executables, not supplied
   # by the decisions file or by the test runner at report time.
   file(READ "${CMAKE_CURRENT_SOURCE_DIR}/specs.lock.json" _evidence_lock)

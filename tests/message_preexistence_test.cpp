@@ -238,7 +238,12 @@ int main() {
 
   // Keep the existing aggregate test; publish its eight individual evidence bindings
   // only after all normative assertions have succeeded.
-  for (const auto id : {"MSG-002-A01", "MSG-002-A02", "MSG-002-A03", "MSG-002-A04",
-                        "MSG-002-A05", "MSG-002-A06", "MSG-002-A07", "MSG-002-A08"})
-    tllib::test::emit_acceptance(id, "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A01", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A02", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A03", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A04", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A05", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A06", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A07", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A08", "tllib_message_preexistence_test");
 }
