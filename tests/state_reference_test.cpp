@@ -115,4 +115,18 @@ int main() {
   for (std::uint64_t n = original.number; n <= revision.number; ++n)
     assert(final_view.historical({individual, "branch-A", n}));
   assert(!retained.historical(revision));
+
+  // A native snapshot and its revision remain valid independently of the writer.
+  std::optional<SituationView> surviving_view;
+  RevisionView surviving_revision;
+  {
+    Situation temporary({"S"}, "temporary");
+    auto created = temporary.apply({{}, {put(individual, {}, empty)}}, {});
+    assert(created);
+    surviving_view = *created.value_if();
+    surviving_revision = *surviving_view->current(individual).value_if();
+  }
+  assert(surviving_view->current(individual));
+  surviving_view.reset();
+  assert(surviving_revision->data->provenance == "origin");
 }
