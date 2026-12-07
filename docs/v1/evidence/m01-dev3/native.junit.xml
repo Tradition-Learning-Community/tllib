@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="22"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="7025f8a100f1"
+	time="0"
+	timestamp="2026-12-07T19:55:52"
+	>
+	<testcase name="access.rights_and_owner" classname="access.rights_and_owner" time="0.0042389" status="run">
+		<properties/>
+		<system-out>rights_and_owner passed
+</system-out>
+	</testcase>
+	<testcase name="access.lease_lifetime_and_move" classname="access.lease_lifetime_and_move" time="0.00283627" status="run">
+		<properties/>
+		<system-out>lease_lifetime_and_move passed
+</system-out>
+	</testcase>
+	<testcase name="access.aliases_and_independent" classname="access.aliases_and_independent" time="0.0033434" status="run">
+		<properties/>
+		<system-out>aliases_and_independent passed
+</system-out>
+	</testcase>
+	<testcase name="access.concurrent_read_policy" classname="access.concurrent_read_policy" time="0.00366281" status="run">
+		<properties/>
+		<system-out>concurrent_read_policy passed
+</system-out>
+	</testcase>
+	<testcase name="access.native_threads" classname="access.native_threads" time="0.00367159" status="run">
+		<properties/>
+		<system-out>native_threads passed
+</system-out>
+	</testcase>
+	<testcase name="access.cancellation_and_deadline" classname="access.cancellation_and_deadline" time="0.00366705" status="run">
+		<properties/>
+		<system-out>cancellation_and_deadline passed
+</system-out>
+	</testcase>
+	<testcase name="access.owner_destruction" classname="access.owner_destruction" time="0.00362492" status="run">
+		<properties/>
+		<system-out>owner_destruction passed
+</system-out>
+	</testcase>
+	<testcase name="binding.explicit_selection" classname="binding.explicit_selection" time="0.00319424" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="binding.aliases_and_expiration" classname="binding.aliases_and_expiration" time="0.00357956" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="binding.metadata_stream_and_cancellation" classname="binding.metadata_stream_and_cancellation" time="0.00299966" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="binding.native_views_and_aligned_rows" classname="binding.native_views_and_aligned_rows" time="0.00313342" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="binding.negative_stride_and_mutability" classname="binding.negative_stride_and_mutability" time="0.00301322" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="binding.feature_dispatch_selection" classname="binding.feature_dispatch_selection" time="0.00370516" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="opaque.MASTER-003" classname="opaque.MASTER-003" time="0.00500745" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="opaque.MASTER-004" classname="opaque.MASTER-004" time="0.00814471" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="opaque.MASTER-007" classname="opaque.MASTER-007" time="0.0040208" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="opaque.MASTER-008" classname="opaque.MASTER-008" time="0.00472792" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="opaque.MASTER-009" classname="opaque.MASTER-009" time="0.00533917" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="opaque.MASTER-010" classname="opaque.MASTER-010" time="0.00607848" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="opaque.MASTER-011" classname="opaque.MASTER-011" time="0.00524541" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="opaque.MASTER-012" classname="opaque.MASTER-012" time="0.00582077" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="opaque.MASTER-014" classname="opaque.MASTER-014" time="0.00490562" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+</testsuite>

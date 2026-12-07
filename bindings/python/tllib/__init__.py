@@ -5,10 +5,11 @@ No providers are discovered, and no scientific fallback is implemented here.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 import re as _re
-from typing import Callable, Iterable, TypeAlias
+from typing import Callable, Iterable, TypeAlias, TypedDict, NotRequired, Literal, Mapping, Sequence
+from types import MappingProxyType
 
 from . import _native
 
@@ -131,6 +132,116 @@ ProviderCallback: TypeAlias = Callable[[str, str, bytes, str, str], tuple[str, b
 PayloadValidator: TypeAlias = Callable[[bytes], bool]
 
 
+class ResourceOwner:
+    """Retain an attested host resource; reuse this owner for all its aliases."""
+    __slots__ = ("_handle", "_id")
+
+    def __init__(self, resource_id: str, owner: object, *, concurrent_reads: bool = False) -> None:
+        self._handle = _native.new_resource_owner(resource_id, owner, concurrent_reads)
+        self._id = resource_id
+
+    @property
+    def resource_id(self) -> str:
+        return self._id
+
+
+@dataclass(frozen=True)
+class ResourceBinding:
+    owner: ResourceOwner
+    read_allowed: bool
+    write_allowed: bool = False
+    mode: Literal["read", "write"] = "read"
+    configuration: Mapping[str, str] = field(default_factory=dict)
+    replayability: Literal["unspecified", "replayable", "non_replayable"] = "unspecified"
+
+
+@dataclass(frozen=True)
+class ResourceBindingInfo:
+    resource_id: str
+    provider_id: str
+    available: bool
+    authorized: bool
+    mode: str
+    replayability: str
+
+
+class BoundProviderContext(TypedDict):
+    resource_id: str
+    configuration: dict[str, str]
+    reference_bundle: bytes | None
+    opaque_input: bytes | None
+    external_symbol: bytes | None
+    dependency_domain: str
+
+
+BoundProviderCallback: TypeAlias = Callable[
+    [str, str, bytes, str, str, BoundProviderContext],
+    tuple[str, bytes] | tuple[str, bytes, str],
+]
+
+
+class ScientificReferenceInput(TypedDict):
+    source_path: str
+    object_id: NotRequired[str | None]
+    section: NotRequired[str | None]
+    subsection: NotRequired[str | None]
+    source_commit: NotRequired[str | None]
+    line_range: NotRequired[tuple[int, int] | None]
+
+
+class UnresolvedReferenceInput(TypedDict):
+    unresolved_id: str
+    classification: str
+    source_reference: ScientificReferenceInput
+    blocking_scope: str
+    status: Literal["preserved_unresolved", "external_provider_required"]
+
+
+class OpaqueValueInput(TypedDict):
+    semantic_type_id: str
+    payload: bytes
+    source_reference: ScientificReferenceInput
+    encoding: NotRequired[str | None]
+
+
+class OpaqueEvaluationSelection(TypedDict):
+    capability_id: str
+    resource_id: str
+    interface_version: str
+    input_contract: str
+    output_contract: str
+
+
+class SuppliedReadOnlySymbol(TypedDict):
+    domain: str
+    reference: ScientificReferenceInput
+
+
+@dataclass(frozen=True)
+class OpaqueExaminationRequest:
+    feature_id: str
+    scientific_object_refs: tuple[str | ScientificReferenceInput, ...]
+    relation_refs: tuple[str | ScientificReferenceInput, ...]
+    unresolved_refs: tuple[UnresolvedReferenceInput, ...]
+    source_provenance: dict[str, tuple[ScientificReferenceInput, ...]]
+    opaque_inputs: OpaqueValueInput | None = None
+
+
+@dataclass(frozen=True)
+class OpaqueExaminationResult:
+    feature_id: str
+    representation: str
+    evaluation_status: str
+    scientific_object_refs: tuple[str, ...]
+    relation_refs: tuple[str, ...]
+    unresolved_refs: tuple[str, ...]
+    dependencies: tuple[str, ...]
+    descriptor: bytes
+    provenance: bytes
+    provider_response: ProviderResponse | None
+    external_symbol: bytes | None
+
+
 @dataclass(frozen=True)
 class ProviderRegistration:
     """A caller-supplied capability and its owned Python callback.
@@ -144,10 +255,11 @@ class ProviderRegistration:
     input_contract: str
     output_contract: str
     provenance: str
-    callback: ProviderCallback
+    callback: ProviderCallback | BoundProviderCallback
     validate_input: PayloadValidator
     validate_output: PayloadValidator
     concurrent_safe: bool = False
+    binding: ResourceBinding | None = None
 
 
 @dataclass(frozen=True)
@@ -162,6 +274,8 @@ class ProviderRequest:
     specs_fingerprint: str
     correlation_id: str
     interface_version: str
+    resource_id: str = ""
+    expected_output_contract: str = ""
 
 
 @dataclass(frozen=True)
@@ -170,6 +284,9 @@ class ProviderResponse:
 
     output_contract: str
     payload: bytes
+    resource_id: str = ""
+    provider_id: str = ""
+    evaluation_status: str | None = None
 
 
 
@@ -243,11 +360,54 @@ class ProviderRegistry:
                     "concurrent_safe": entry.concurrent_safe,
                 }
             )
+            binding = entry.binding
+            if binding is not None:
+                data[-1].update(
+                    resource_owner=binding.owner._handle,
+                    read_allowed=binding.read_allowed, write_allowed=binding.write_allowed,
+                    access_mode=binding.mode, replayability=binding.replayability,
+                    configuration=dict(binding.configuration),
+                )
         self._handle = _native.create_provider_registry(data)
 
-    def has_capability(self, capability_id: str) -> bool:
+    def has_capability(self, capability_id: str, resource_id: str | None = None) -> bool:
         """Inspect registration only; this does not authorize or execute a capability."""
+        if resource_id is not None:
+            return self.inspect_resource(capability_id, resource_id) is not None
         return bool(_native.registry_has_capability(self._handle, capability_id))
+
+    def inspect_resource(self, capability_id: str, resource_id: str) -> ResourceBindingInfo | None:
+        data = _native.inspect_resource_binding(self._handle, capability_id, resource_id)
+        return ResourceBindingInfo(**data) if data is not None else None
+
+    def inspect_resource_buffer(self, capability_id: str, owner: ResourceOwner) -> BufferInfo:
+        return BufferInfo(**_native.inspect_bound_buffer(self._handle, capability_id, owner._handle))
+
+    def examine_master_opaque(
+        self, contract_id: str, request: OpaqueExaminationRequest, *,
+        mode: Literal["unresolved", "evaluated"] = "unresolved",
+        selection: OpaqueEvaluationSelection | None = None,
+        symbol: SuppliedReadOnlySymbol | None = None,
+        cancellation: CancellationSource | None = None, timeout_ms: int | None = None,
+    ) -> OpaqueExaminationResult:
+        """Examine supplied references, never construct or qualify a Master."""
+        if not isinstance(request, OpaqueExaminationRequest):
+            raise TypeError("request must be OpaqueExaminationRequest")
+        if cancellation is not None and not isinstance(cancellation, CancellationSource):
+            raise TypeError("cancellation must be CancellationSource or None")
+        result = _native.examine_master_opaque(
+            self._handle,
+            {"contract_id": contract_id, "feature_id": request.feature_id, "mode": mode,
+             "scientific_object_refs": request.scientific_object_refs,
+             "relation_refs": request.relation_refs, "unresolved_refs": request.unresolved_refs,
+             "source_provenance": request.source_provenance, "opaque_inputs": request.opaque_inputs,
+             "selection": selection, "symbol": symbol},
+            {"source": cancellation._source if cancellation is not None else None,
+             "timeout_ms": timeout_ms},
+        )
+        if result["provider_response"] is not None:
+            result["provider_response"] = ProviderResponse(*result["provider_response"])
+        return OpaqueExaminationResult(**result)
 
     def invoke(
         self,
@@ -276,6 +436,8 @@ class ProviderRegistry:
                 "specs_fingerprint": request.specs_fingerprint,
                 "correlation_id": request.correlation_id,
                 "interface_version": request.interface_version,
+                "resource_id": request.resource_id,
+                "expected_output_contract": request.expected_output_contract,
             },
             {"source": cancellation._source if cancellation is not None else None,
              "timeout_ms": timeout_ms},
@@ -283,7 +445,218 @@ class ProviderRegistry:
         return ProviderResponse(*result)
 
 
+def system_health(
+    cohesion: float | None, diversity: float | None, resilience: float | None,
+    adaptability: float | None, synergy: float | None,
+    cohesion_weight: float | None, diversity_weight: float | None,
+    resilience_weight: float | None, adaptability_weight: float | None,
+    synergy_weight: float | None,
+) -> float:
+    """Evaluate EVALUATION-016 on ten supplied compatible float64 scalars.
+
+    None denotes a missing operand and is rejected by the native contract.
+    No component, coefficient, normalization or health classification is inferred.
+    """
+    return _native.system_health(
+        cohesion, diversity, resilience, adaptability, synergy,
+        cohesion_weight, diversity_weight, resilience_weight,
+        adaptability_weight, synergy_weight,
+    )
+
+
+def cohort_metrics(a: object, b: object) -> tuple[float, float]:
+    """Calculate metrics on two already validated compatible native float64 buffers."""
+    return _native.cohort_metrics(a, b)
+
+
+def resistance_total(cultural: float | None, social: float | None,
+                     political: float | None, economic: float | None) -> float:
+    """Sum four supplied compatible source components, without normalization."""
+    return _native.resistance_total(cultural, social, political, economic)
+
+
+def assess_fairness_017(value: float) -> bool:
+    """Execute the corresponding native local scientific operation."""
+    return _native.assess_fairness_017(value)
+
+
+def evaluate_robustness_034(value: float) -> bool:
+    """Execute the corresponding native local scientific operation."""
+    return _native.evaluate_robustness_034(value)
+
+
+def reproduction_rate(new_transmitters: int, transmitters_at_t: int) -> float:
+    """Execute the corresponding native local scientific operation."""
+    return _native.reproduction_rate(new_transmitters, transmitters_at_t)
+
+
+def reproduction_regime(rate: float) -> str:
+    """Execute the corresponding native local scientific operation."""
+    return _native.reproduction_regime(rate)
+
+
+def critical_reproduction_threshold(sigma_R_squared: float | None, expected_R: float | None, f_rho_kappa: float | None) -> float:
+    """Execute the corresponding native local scientific operation."""
+    return _native.critical_reproduction_threshold(sigma_R_squared, expected_R, f_rho_kappa)
+
+
+class ScientificReferenceRecord(TypedDict):
+    source_path: str
+    object_id: str | None
+    section: str | None
+    subsection: str | None
+    source_commit: str | None
+    line_range: Mapping[str, int] | None
+
+
+class OpaqueScientificRecord(TypedDict):
+    semantic_type_id: str
+    payload: bytes
+    source_reference: ScientificReferenceRecord
+    encoding: str | None
+
+
+class ExaminationScope(TypedDict):
+    feature: str
+    snapshot: str
+    contract_version: str
+    subject: ScientificReferenceRecord
+    property: ScientificReferenceRecord
+    rule: ScientificReferenceRecord
+    domain: ScientificReferenceRecord
+    occurrence: str
+    revision: str | None
+
+
+class ExaminationRequest(TypedDict):
+    scope: ExaminationScope
+    execution_status: str
+    mode: Literal['inspect', 'evaluate']
+    property: OpaqueScientificRecord
+
+
+class ExaminationEvidence(TypedDict):
+    scope: ExaminationScope
+    kind: str
+    method: ScientificReferenceRecord
+    content: OpaqueScientificRecord | None
+    reported_predicate: bool | None
+    observations: Sequence[ScientificReferenceRecord]
+    limits: Sequence[OpaqueScientificRecord]
+
+
+class ScientificValueIdentity(TypedDict):
+    quantity: ScientificReferenceRecord
+    occurrence: str
+    context: ScientificReferenceRecord
+    unit: str | None
+
+
+class ScientificValueRecord(TypedDict):
+    identity: ScientificValueIdentity
+    purpose: str
+    value: OpaqueScientificRecord | None
+    method: ScientificReferenceRecord | None
+    observations: Sequence[ScientificReferenceRecord]
+    limits: Sequence[OpaqueScientificRecord]
+
+
+class ScientificDependencyBoundary(TypedDict):
+    confirmed: Sequence[int]
+    unresolved: Sequence[int]
+    nonproven: Sequence[int]
+    runtime: Sequence[int]
+    downstream: Sequence[int]
+    companions: Sequence[int]
+    unpublished: Sequence[int]
+
+
+@dataclass(frozen=True)
+class ScientificDescriptor:
+    """Read-only transport of a structural result; never a scientific verdict."""
+    feature_id: str
+    fields: Mapping[str, object]
+
+
+@dataclass(frozen=True)
+class ExaminationOutcome:
+    scope: Mapping[str, object]
+    property: Mapping[str, object]
+    conclusion: Literal['not_examined', 'not_established', 'satisfied', 'refuted']
+    evidence: Mapping[str, object] | None
+
+
+def _scientific_input(value: object) -> object:
+    # Structural copying only. No parsing of scientific content or numeric fallback.
+    if isinstance(value, Mapping):
+        return {key: _scientific_input(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return tuple(_scientific_input(item) for item in value)
+    return value
+
+
+def _scientific_output(value: object) -> object:
+    if isinstance(value, dict):
+        return MappingProxyType({key: _scientific_output(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_scientific_output(item) for item in value)
+    return value
+
+
+def construct_scientific_descriptor(feature: str | FeatureId, request: Mapping[str, object]) -> ScientificDescriptor:
+    """Construct a contract-specific structural result through its native consumer."""
+    identity = str(feature)
+    result = _native.construct_scientific_descriptor(identity, _scientific_input(request))
+    return ScientificDescriptor(identity, _scientific_output(result))
+
+
+def inspect_scientific_boundary(feature: str | FeatureId, *, proposal: ScientificDependencyBoundary | Mapping[str, object] | None = None, actions: Sequence[str] = (), execute: bool = False) -> ScientificDescriptor:
+    """Inspect a source boundary or check an explicit proposal; execution is refused."""
+    identity = str(feature)
+    result = _native.inspect_scientific_boundary(identity, _scientific_input(proposal), tuple(actions), execute)
+    return ScientificDescriptor(identity, _scientific_output(result))
+
+
+def examine_scientific_property(request: ExaminationRequest | Mapping[str, object], *, evidence: ExaminationEvidence | Mapping[str, object] | None = None, evaluator_scope: ExaminationScope | Mapping[str, object] | None = None, method: ScientificReferenceRecord | Mapping[str, object] | None = None, evaluator: Callable[[], bool] | None = None, expected_operation: Mapping[str, object] | None = None, actual_operation: Mapping[str, object] | None = None) -> ExaminationOutcome:
+    """Examine a local property in its declared scope after consumer compatibility checks.
+
+    The callback is explicit, synchronous and must return an actual bool. No
+    provider is discovered; supplied evidence is not automatically verified.
+    Supply both operation signatures to check compatibility in native PC11;
+    without them, the consumer is responsible for prior qualification.
+    """
+    result = _native.examine_scientific_property(_scientific_input(request), _scientific_input(evidence), _scientific_input(evaluator_scope), _scientific_input(method), evaluator, _scientific_input(expected_operation), _scientific_input(actual_operation))
+    return ExaminationOutcome(**_scientific_output(result))
+
+
+def check_scientific_value(value: ScientificValueRecord | Mapping[str, object], expected: ScientificValueIdentity | Mapping[str, object], purpose: str) -> Mapping[str, object]:
+    """Preserve a compatible supplied value, including an absent value."""
+    return _scientific_output(_native.check_scientific_value(_scientific_input(value), _scientific_input(expected), purpose))
+
+
 __all__ = [
+    "cohort_metrics",
+    "resistance_total",
+    "system_health",
+    "ScientificReferenceRecord",
+    "OpaqueScientificRecord",
+    "ExaminationScope",
+    "ExaminationRequest",
+    "ExaminationEvidence",
+    "ScientificValueIdentity",
+    "ScientificValueRecord",
+    "ScientificDependencyBoundary",
+    "ScientificDescriptor",
+    "ExaminationOutcome",
+    "construct_scientific_descriptor",
+    "inspect_scientific_boundary",
+    "examine_scientific_property",
+    "check_scientific_value",
+    "assess_fairness_017",
+    "evaluate_robustness_034",
+    "reproduction_rate",
+    "reproduction_regime",
+    "critical_reproduction_threshold",
     "BufferInfo",
     "NativeBuildInfo",
     "native_build_info",
@@ -302,6 +675,18 @@ __all__ = [
     "CancellationSource",
     "PayloadValidator",
     "ProviderCallback",
+    "BoundProviderCallback",
+    "BoundProviderContext",
+    "ResourceOwner",
+    "ResourceBinding",
+    "ResourceBindingInfo",
+    "ScientificReferenceInput",
+    "UnresolvedReferenceInput",
+    "OpaqueValueInput",
+    "OpaqueEvaluationSelection",
+    "SuppliedReadOnlySymbol",
+    "OpaqueExaminationRequest",
+    "OpaqueExaminationResult",
     "ProviderRegistration",
     "ProviderRegistry",
     "ProviderRequest",

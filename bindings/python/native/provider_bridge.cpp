@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdint>
 #include <limits>
+#include <initializer_list>
 #include <memory>
 #include <nanobind/nanobind.h>
 #include <new>
@@ -14,9 +15,15 @@
 #include <string_view>
 #include <tllib/build_info.hpp>
 #include <tllib/core/array_view.hpp>
+#include <tllib/domains/evaluation/health.hpp>
+#include <tllib/domains/cohort/metrics.hpp>
+#include <tllib/domains/expansion/resistance.hpp>
+#include <tllib/domains/master/opaque_examination.hpp>
 #include <tllib/providers/provider.hpp>
 #include <tllib/runtime/execution_context.hpp>
 #include <utility>
+#include "scientific_scalars.hpp"
+#include "scientific_records.hpp"
 
 #ifdef TLLIB_TEST_NATIVE_CONSUMER
 #include "native_provider_consumer.hpp"
@@ -139,13 +146,14 @@ Error callback_failure(){
     "Python provider callback failed; reconcile effects before retry",
     {},{},{{"retry","reconciliation_required"}},"OUTCOME_INDETERMINATE"};
 }
+PyObject* bound_request_info(const p::ProviderRequest& request);
 class PythonProvider final: public p::Provider {
  public:
-  explicit PythonProvider(Callable callback):callback_(std::move(callback)){}
+  explicit PythonProvider(Callable callback,bool bound=false):callback_(std::move(callback)),bound_(bound){}
   Result<p::ProviderResponse> invoke(const p::ProviderRequest& req,
                                       const r::ExecutionContext&) const override {
     GIL gil;
-    OwnedPyObject args(PyTuple_New(5));
+    OwnedPyObject args(PyTuple_New(bound_?6:5));
     if (!args) {
       PyErr_Clear();
       return callback_failure();
@@ -178,17 +186,23 @@ class PythonProvider final: public p::Provider {
         return callback_failure();
       }
     }
+    if(bound_) {
+      OwnedPyObject metadata(bound_request_info(req));
+      if(!metadata || PyTuple_SetItem(args.get(),5,metadata.release())<0){PyErr_Clear();return callback_failure();}
+    }
     OwnedPyObject result(PyObject_CallObject(callback_->get(), args.get()));
     if (!result) {
       PyErr_Clear();
       return callback_failure();
     }
-    const bool tuple = PyTuple_Check(result.get()) && PyTuple_Size(result.get()) == 2;
+    const auto count=PyTuple_Check(result.get())?PyTuple_Size(result.get()):0;
+    const bool tuple=count==2 || (bound_ && count==3);
     const bool valid = tuple && PyUnicode_Check(PyTuple_GetItem(result.get(), 0)) &&
-                       PyBytes_Check(PyTuple_GetItem(result.get(), 1));
+                       PyBytes_Check(PyTuple_GetItem(result.get(), 1)) &&
+                       (count!=3 || PyUnicode_Check(PyTuple_GetItem(result.get(),2)));
     if (!valid) {
       return Error{tllib::core::ErrorCode::invalid_argument,
-                   "Python provider must return (output_contract: str, payload: bytes)",
+                   "Python provider must return contract and bytes; bound evaluators may add their status",
                    {},
                    {},
                    {},
@@ -205,10 +219,17 @@ class PythonProvider final: public p::Provider {
     std::string output_contract(str, static_cast<std::size_t>(size));
     std::string output_payload(PyBytes_AsString(bytes),
                                static_cast<std::size_t>(PyBytes_Size(bytes)));
-    return p::ProviderResponse{std::move(output_contract), std::move(output_payload)};
+    p::ProviderResponse response{std::move(output_contract),std::move(output_payload)};
+    if(count==3){
+      Py_ssize_t n=0;const char* status=PyUnicode_AsUTF8AndSize(PyTuple_GetItem(result.get(),2),&n);
+      if(!status){PyErr_Clear();return callback_failure();}
+      response.evaluation_status=std::string(status,static_cast<std::size_t>(n));
+    }
+    return response;
   }
  private:
   Callable callback_;
+  bool bound_;
 };
 p::PayloadValidator validator(Callable callback) {
   return [callback = std::move(callback)](std::string_view payload) -> bool {
@@ -233,13 +254,13 @@ PyObject* set_error(const Error& error){
   const std::string stable=error.stable_code.value_or("");
   PyObject* target=error_class;
   const char* category="internal";
-  if(stable=="PROVIDER_REQUIRED") {target=provider_required_class;category="provider_required";}
+  if(stable=="PROVIDER_REQUIRED" || stable=="CriticalThresholdProviderUnavailable" || stable=="MASTER_OPAQUE_PROVIDER_REQUIRED") {target=provider_required_class;category="provider_required";}
   else if(stable=="OUTCOME_INDETERMINATE"){target=indeterminate_outcome_class;category="indeterminate_outcome";}
   else if(stable=="CANCELLED" || stable=="TIMEOUT"){target=cancelled_error_class;category="cancelled";}
   else if(stable=="PROVIDER_INCOMPATIBLE" || error.code==tllib::core::ErrorCode::unsupported_version) {
     target=incompatible_specs_class;category="incompatible_specs";
   }
-  else if(stable.starts_with("PROVIDER_") || stable=="INVALID_PROVIDER_OUTPUT" || stable=="INVALID_PROVIDER_INPUT"){
+  else if(stable.starts_with("PROVIDER_") || stable=="INVALID_PROVIDER_OUTPUT" || stable=="INVALID_PROVIDER_INPUT" || stable=="MASTER_OPAQUE_PROVIDER_FAILURE"){
     target=provider_execution_class;category="provider_execution";
   }
   else if(error.code==tllib::core::ErrorCode::unavailable_capability) {
@@ -353,6 +374,9 @@ void cancellation_destroy(PyObject* capsule) {
   else
     PyErr_Clear();
 }
+#include "resource_bridge.hpp"
+#include "master_examination_bridge.hpp"
+
 PyObject* create_registry(PyObject*, PyObject* args) {
   PyObject* items = nullptr;
   if (!PyArg_ParseTuple(args, "O", &items))
@@ -403,10 +427,12 @@ PyObject* create_registry(PyObject*, PyObject* args) {
         .provenance = std::move(provenance),
         .concurrent_safe = safety == Py_True,
     };
-    auto impl = std::make_shared<PythonProvider>(std::move(callback));
+    std::optional<rs::ResourceBinding> binding;
+    if(!parse_binding(item,binding))return nullptr;
+    auto impl = std::make_shared<PythonProvider>(std::move(callback),binding.has_value());
     auto in = validator(std::move(input_check));
     auto out = validator(std::move(output_check));
-    auto inserted = builder.add({std::move(desc), std::move(impl), std::move(in), std::move(out)});
+    auto inserted = builder.add({std::move(desc), std::move(impl), std::move(in), std::move(out),std::move(binding)});
     if (!inserted)
       return set_error(*inserted.error_if());
   }
@@ -456,26 +482,10 @@ PyObject* invoke(PyObject*,PyObject* args){
   if(!fingerprint)return set_error(*fingerprint.error_if());
   p::ProviderRequest req{*fid.value_if(),*cap.value_if(),std::move(operation),
     std::move(input_contract),std::move(payload),std::move(snapshot),std::move(correlation)};
+  if(PyDict_GetItemString(request,"resource_id") && !text_field(request,"resource_id",req.resource_id))return nullptr;
+  if(PyDict_GetItemString(request,"expected_output_contract") && !text_field(request,"expected_output_contract",req.expected_output_contract))return nullptr;
   r::ExecutionContext context;
-  PyObject* token=PyDict_GetItemString(settings,"source");
-  if(token && token!=Py_None){
-    auto* source =
-        checked_capsule<r::CancellationSource>(token, cancellation_capsule, &cancellation_cookie);
-    if(!source)return nullptr;
-    context.cancellation=source->token();
-  }
-  PyObject* timeout=PyDict_GetItemString(settings,"timeout_ms");
-  if(timeout && timeout!=Py_None){
-    if(!PyLong_Check(timeout) || PyBool_Check(timeout)){
-      PyErr_SetString(PyExc_TypeError,"timeout_ms must be a nonnegative integer");return nullptr;
-    }
-    const long long ms=PyLong_AsLongLong(timeout);
-    if(PyErr_Occurred())return nullptr;
-    if(ms<0 || ms>86400000LL){
-      PyErr_SetString(PyExc_ValueError,"timeout_ms out of range 0..86400000");return nullptr;
-    }
-    context.deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(ms);
-  }
+  if(!context_from_settings(settings,context))return nullptr;
   std::optional<Result<p::ProviderResponse>> response;
   // Only native code runs without the GIL. PythonProvider and Python validators reacquire it.
   try {
@@ -487,15 +497,7 @@ PyObject* invoke(PyObject*,PyObject* args){
     response.emplace(callback_failure());
   }
   if(!*response)return set_error(*response->error_if());
-  const auto& value=*response->value_if();
-  PyObject* contract=PyUnicode_FromStringAndSize(value.output_contract.data(),
-    static_cast<Py_ssize_t>(value.output_contract.size()));
-  PyObject* bytes=PyBytes_FromStringAndSize(value.payload.data(),
-    static_cast<Py_ssize_t>(value.payload.size()));
-  if(!contract || !bytes){Py_XDECREF(contract);Py_XDECREF(bytes);return nullptr;}
-  PyObject* pair=PyTuple_Pack(2,contract,bytes);
-  Py_DECREF(contract);Py_DECREF(bytes);
-  return pair;
+  return provider_response_tuple(*response->value_if(),!req.resource_id.empty());
 }
 // No C++ exception may cross the CPython extension boundary.
 using NativeEntry=PyObject* (*)(PyObject*,PyObject*);
@@ -517,6 +519,9 @@ PyObject* safe_invoke(PyObject* self,PyObject* args){return guarded(invoke,self,
 PyObject* safe_new_source(PyObject* self,PyObject* args){return guarded(new_source,self,args);}
 PyObject* safe_request_stop(PyObject* self,PyObject* args){return guarded(request_stop,self,args);}
 PyObject* safe_inspect_buffer(PyObject* self,PyObject* args){return guarded(inspect_buffer,self,args);}
+PyObject* safe_new_resource_owner(PyObject* self,PyObject* args){return guarded(new_resource_owner,self,args);}
+PyObject* safe_inspect_resource_binding(PyObject* self,PyObject* args){return guarded(inspect_resource_binding,self,args);}
+PyObject* safe_inspect_bound_buffer(PyObject* self,PyObject* args){return guarded(inspect_bound_buffer,self,args);}
 PyObject* safe_same_buffer_start(PyObject* self,PyObject* args){return guarded(same_buffer_start,self,args);}
 PyObject* native_version(PyObject*, PyObject*) {
   const auto version = tllib::native_build_info().version;
@@ -666,7 +671,78 @@ PyObject* same_buffer_start(PyObject*,PyObject* args){
   Py_RETURN_FALSE;
 }
 
+#include "m01_health.inc"
+#include "m01_profile_resistance.inc"
+
+PyObject* bind_assess_fairness_017(PyObject*,PyObject* args) {
+  return tllib::python_scientific::fairness(args,set_error);
+}
+PyObject* safe_assess_fairness_017(PyObject* self,PyObject* args) {
+  return guarded(bind_assess_fairness_017,self,args);
+}
+PyObject* bind_evaluate_robustness_034(PyObject*,PyObject* args) {
+  return tllib::python_scientific::robustness(args,set_error);
+}
+PyObject* safe_evaluate_robustness_034(PyObject* self,PyObject* args) {
+  return guarded(bind_evaluate_robustness_034,self,args);
+}
+PyObject* bind_reproduction_rate(PyObject*,PyObject* args) {
+  return tllib::python_scientific::reproduction_rate(args,set_error);
+}
+PyObject* safe_reproduction_rate(PyObject* self,PyObject* args) {
+  return guarded(bind_reproduction_rate,self,args);
+}
+PyObject* bind_reproduction_regime(PyObject*,PyObject* args) {
+  return tllib::python_scientific::reproduction_regime(args,set_error);
+}
+PyObject* safe_reproduction_regime(PyObject* self,PyObject* args) {
+  return guarded(bind_reproduction_regime,self,args);
+}
+PyObject* bind_critical_reproduction_threshold(PyObject*,PyObject* args) {
+  return tllib::python_scientific::critical_reproduction_threshold(args,set_error);
+}
+PyObject* safe_critical_reproduction_threshold(PyObject* self,PyObject* args) {
+  return guarded(bind_critical_reproduction_threshold,self,args);
+}
+
+PyObject* bind_construct_scientific_descriptor(PyObject*,PyObject* args) {
+  return tllib::python_records::construct(args,set_error);
+}
+PyObject* safe_construct_scientific_descriptor(PyObject* self,PyObject* args) {
+  return guarded(bind_construct_scientific_descriptor,self,args);
+}
+PyObject* bind_inspect_scientific_boundary(PyObject*,PyObject* args) {
+  return tllib::python_records::boundary(args,set_error);
+}
+PyObject* safe_inspect_scientific_boundary(PyObject* self,PyObject* args) {
+  return guarded(bind_inspect_scientific_boundary,self,args);
+}
+PyObject* bind_examine_scientific_property(PyObject*,PyObject* args) {
+  return tllib::python_records::examine(args,set_error);
+}
+PyObject* safe_examine_scientific_property(PyObject* self,PyObject* args) {
+  return guarded(bind_examine_scientific_property,self,args);
+}
+PyObject* bind_check_scientific_value(PyObject*,PyObject* args) {
+  return tllib::python_records::scientific_value(args,set_error);
+}
+PyObject* safe_check_scientific_value(PyObject* self,PyObject* args) {
+  return guarded(bind_check_scientific_value,self,args);
+}
+
 PyMethodDef methods[]={
+  {"cohort_metrics",safe_m01_cohort,METH_VARARGS,"Evaluate metrics on supplied compatible profiles."},
+  {"resistance_total",safe_m01_resistance,METH_VARARGS,"Evaluate the four-term resistance sum."},
+  {"system_health",safe_m01_health,METH_VARARGS,"Evaluate the native five-term health expression."},
+  {"construct_scientific_descriptor",safe_construct_scientific_descriptor,METH_VARARGS,"Native contract-scoped scientific record."},
+  {"inspect_scientific_boundary",safe_inspect_scientific_boundary,METH_VARARGS,"Native contract-scoped scientific record."},
+  {"examine_scientific_property",safe_examine_scientific_property,METH_VARARGS,"Native contract-scoped scientific record."},
+  {"check_scientific_value",safe_check_scientific_value,METH_VARARGS,"Native contract-scoped scientific record."},
+  {"assess_fairness_017",safe_assess_fairness_017,METH_VARARGS,"Native local scientific operation."},
+  {"evaluate_robustness_034",safe_evaluate_robustness_034,METH_VARARGS,"Native local scientific operation."},
+  {"reproduction_rate",safe_reproduction_rate,METH_VARARGS,"Native local scientific operation."},
+  {"reproduction_regime",safe_reproduction_regime,METH_VARARGS,"Native local scientific operation."},
+  {"critical_reproduction_threshold",safe_critical_reproduction_threshold,METH_VARARGS,"Native local scientific operation."},
   {"canonical_feature_id",safe_canonical_feature_id,METH_VARARGS,"Parse via native C++ FeatureId Result."},
   {"canonical_domain_id",safe_canonical_domain_id,METH_VARARGS,"Parse via native C++ DomainId Result."},
   {"canonical_execution_status",safe_canonical_execution_status,METH_VARARGS,"Parse via native C++ ExecutionStatus Result."},
@@ -675,6 +751,9 @@ PyMethodDef methods[]={
   {"native_version",native_version,METH_NOARGS,"Version of the compiled C++ package."},
   {"create_provider_registry",safe_create_registry,METH_VARARGS,"Freeze explicit native provider registrations."},
   {"invoke_provider",safe_invoke,METH_VARARGS,"Invoke native provider with structured errors."},
+  {"new_resource_owner",safe_new_resource_owner,METH_VARARGS,"Create an explicit host resource owner."},
+  {"inspect_resource_binding",safe_inspect_resource_binding,METH_VARARGS,"Inspect resource metadata without invocation."},
+  {"inspect_bound_buffer",safe_inspect_bound_buffer,METH_VARARGS,"Inspect the resource buffer under its owner lease."},
   {"new_cancellation_source",safe_new_source,METH_NOARGS,"Create cooperative cancellation source."},
   {"request_stop",safe_request_stop,METH_VARARGS,"Request cooperative cancellation."},
   {nullptr,nullptr,0,nullptr}
@@ -807,6 +886,13 @@ NB_MODULE(_native, module) {
   module.def("native_build_info", &linked_build_info);
   module.def("registry_has_capability", &registry_has_capability);
   module.def("cancellation_requested", &cancellation_requested);
+  module.def("examine_master_opaque", [](nb::handle registry,nb::dict request,nb::dict settings){
+    OwnedPyObject args(PyTuple_Pack(3,registry.ptr(),request.ptr(),settings.ptr()));
+    if(!args)throw nb::python_error();
+    PyObject* result=guarded(examine_master_native,nullptr,args.get());
+    if(!result)throw nb::python_error();
+    return nb::steal<nb::object>(result);
+  });
 #ifdef TLLIB_TEST_NATIVE_CONSUMER
   module.def("_test_dispatch_provider", &test_dispatch_provider);
 #endif

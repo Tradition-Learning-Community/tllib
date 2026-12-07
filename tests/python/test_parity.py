@@ -118,6 +118,35 @@ class IdentityParity(unittest.TestCase):
         )
         self.assertEqual(invalid.returncode, 2)
 
+    def test_scientific_scalar_parity(self):
+        root = Path(__file__).resolve().parents[2]
+        manifest = json.loads((root / "tests/parity/manifest.json").read_text(encoding="utf-8"))
+        cli = os.environ.get("TLLIB_PARITY_EXECUTABLE")
+        for case in manifest["scientific_cases"]:
+            with self.subTest(case=case):
+                args = [float("nan") if x == "nan" else x for x in case["args"]]
+                if "error" in case:
+                    with self.assertRaises(TllibError) as error:
+                        getattr(tllib, case["name"])(*args)
+                    self.assertEqual(error.exception.code, case["error"])
+                    expected = "ERROR\t" + case["error"]
+                else:
+                    result = getattr(tllib, case["name"])(*args)
+                    self.assertEqual(result, case["expect"])
+                    self.assertIs(type(result), type(case["expect"]))
+                    if isinstance(result, bool):
+                        expected = "OK\t" + str(result).lower()
+                    elif isinstance(result, float):
+                        expected = "OK\t" + format(result, ".17g")
+                    else:
+                        expected = "OK\t" + result
+                if cli:
+                    command = [cli, case["name"]] + [
+                        "none" if x is None else str(x) for x in case["args"]
+                    ]
+                    actual = subprocess.check_output(command, text=True).strip()
+                    self.assertEqual(actual, expected)
+
     def test_manifest_public_surface_inventory(self):
         root = Path(__file__).resolve().parents[2]
         data = json.loads((root / "tests/parity/manifest.json").read_text(encoding="utf-8"))

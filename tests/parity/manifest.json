@@ -259,6 +259,211 @@
       "input": "typing aliases and explicit callback",
       "oracle": "export and callable integration; no separate scientific operation",
       "conditions": "typing helper; no direct parity claim"
+    },
+    {
+      "python": [
+        "system_health"
+      ],
+      "native": [
+        "tllib::domains::evaluation::system_health"
+      ],
+      "mode": "direct_cpp_python",
+      "owner": "Core / Python",
+      "tests": [
+        "test_m01_health.py::HealthExpressionTests::test_exact_named_terms",
+        "test_m01_health.py::HealthExpressionTests::test_missing_operand",
+        "test_m01_health.py::HealthExpressionTests::test_cpp_python_parity"
+      ],
+      "input": "ten compatible named float64 operands, or explicit missing operand",
+      "oracle": "EVALUATION-016 exact five-term fixtures and native CLI error/provenance",
+      "conditions": "native CLI and Python module built against the same locked catalogue"
+    },
+    {
+      "python": [
+        "cohort_metrics",
+        "resistance_total"
+      ],
+      "native": [
+        "tllib::domains::cohort::cohort_metrics",
+        "tllib::domains::expansion::resistance_total"
+      ],
+      "mode": "native_adapter",
+      "owner": "Core / Python",
+      "tests": [
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_profile_metrics",
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_profile_errors",
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_resistance"
+      ],
+      "input": "caller-validated compatible native float64 profiles and four supplied source resistance operands",
+      "oracle": "independent arithmetic fixtures and structured errors",
+      "conditions": "no scientific compatibility inferred; complete descriptor/provenance and direct CLI parity to be reconciled"
+    },
+    {
+      "python": [
+        "assess_fairness_017",
+        "evaluate_robustness_034",
+        "reproduction_rate",
+        "reproduction_regime",
+        "critical_reproduction_threshold"
+      ],
+      "native": [
+        "tllib::domains::fairness::assess_fairness_017",
+        "tllib::domains::robustness::evaluate_robustness_034",
+        "tllib::domains::generational_propagation::reproduction_rate",
+        "tllib::domains::generational_propagation::reproduction_regime",
+        "tllib::domains::generational_propagation::critical_reproduction_threshold"
+      ],
+      "mode": "direct_cpp_python",
+      "owner": "DEV 4 / Scientific contracts",
+      "tests": [
+        "test_parity.py::IdentityParity::test_scientific_scalar_parity"
+      ],
+      "input": "scientific_cases",
+      "oracle": "locked FAIRNESS-017, ROBUSTNESS-034, GP022–024 local contracts",
+      "conditions": "native CLI and installed extension; no provider fallback"
+    },
+    {
+      "python": [
+        "ScientificReferenceRecord",
+        "OpaqueScientificRecord",
+        "ExaminationScope",
+        "ExaminationRequest",
+        "ExaminationEvidence",
+        "ScientificValueIdentity",
+        "ScientificValueRecord",
+        "ScientificDependencyBoundary",
+        "ScientificDescriptor",
+        "ExaminationOutcome",
+        "construct_scientific_descriptor",
+        "inspect_scientific_boundary",
+        "examine_scientific_property",
+        "check_scientific_value"
+      ],
+      "native": [
+        "tllib::examination::inspect",
+        "tllib::examination::capture_supplied",
+        "tllib::examination::examine_local_predicate",
+        "tllib::examination::examine_qualified_predicate",
+        "tllib::examination::check_value",
+        "tllib::domains::scientific_boundaries::inspect",
+        "tllib::domains::scientific_boundaries::check_boundary",
+        "tllib::python_records::construct"
+      ],
+      "mode": "native_adapter",
+      "owner": "DEV 4 / Scientific contracts",
+      "tests": [
+        "test_parity.py::IdentityParity::test_manifest_public_surface_inventory",
+        "test_parity.py::IdentityParity::test_public_stubs_match_exported_symbols",
+        "test_scientific_records.py::ScientificRecordsTests::test_invariant_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_dimension_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_boundary_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_theorem_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_contextual_examination_and_value"
+      ],
+      "input": "Typed scientific records, explicit feature identity, scope and opaque bytes",
+      "oracle": "Native feature-specific structural consumers and contextual examination",
+      "conditions": "No provider fallback or automatic scientific verdict; immutable Python transport"
+    }
+  ],
+  "scientific_cases": [
+    {
+      "name": "assess_fairness_017",
+      "args": [
+        0.6
+      ],
+      "expect": false
+    },
+    {
+      "name": "assess_fairness_017",
+      "args": [
+        0.6000000000000001
+      ],
+      "expect": true
+    },
+    {
+      "name": "assess_fairness_017",
+      "args": [
+        "nan"
+      ],
+      "error": "EXAMINATION_UNORDERED_VALUES"
+    },
+    {
+      "name": "evaluate_robustness_034",
+      "args": [
+        0.75
+      ],
+      "expect": false
+    },
+    {
+      "name": "evaluate_robustness_034",
+      "args": [
+        0.7500000000000001
+      ],
+      "expect": true
+    },
+    {
+      "name": "reproduction_rate",
+      "args": [
+        3,
+        2
+      ],
+      "expect": 1.5
+    },
+    {
+      "name": "reproduction_rate",
+      "args": [
+        1,
+        0
+      ],
+      "error": "ZeroTransmitterPopulation"
+    },
+    {
+      "name": "reproduction_regime",
+      "args": [
+        0.5
+      ],
+      "expect": "decline"
+    },
+    {
+      "name": "reproduction_regime",
+      "args": [
+        1
+      ],
+      "expect": "fragile_stability"
+    },
+    {
+      "name": "reproduction_regime",
+      "args": [
+        2
+      ],
+      "expect": "expansion"
+    },
+    {
+      "name": "critical_reproduction_threshold",
+      "args": [
+        3,
+        2,
+        3
+      ],
+      "expect": 5.5
+    },
+    {
+      "name": "critical_reproduction_threshold",
+      "args": [
+        4,
+        0,
+        3
+      ],
+      "error": "ZeroExpectedReproduction"
+    },
+    {
+      "name": "critical_reproduction_threshold",
+      "args": [
+        4,
+        2,
+        null
+      ],
+      "error": "CriticalThresholdProviderUnavailable"
     }
   ]
 }
