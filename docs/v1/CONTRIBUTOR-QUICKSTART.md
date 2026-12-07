@@ -101,3 +101,31 @@ La dernière commande requiert les versions d'outillage documentées dans [QUALI
 5. Fermer une issue seulement lorsque tous ses critères d'acceptation sont satisfaits, en citant PR, commit et contrôles. Une PR partielle ne ferme pas le ticket.
 
 **Périmètre des vérifications documentées (6 décembre 2026, [intégration des fondations](https://github.com/Tradition-Learning-Community/tllib/commit/44b5059a352eb6dbb857dd91447917178d438634))** : GitHub Actions a vérifié la compilation native, le consommateur CMake, la wheel CPython 3.12, la parité structurelle, les tests négatifs de specs, la conformité et la qualité sur Linux. La preuve de MESSAGE-002 est structurelle ; le périmètre ne qualifie ni Windows/macOS ni l'ensemble des TLC-FC. Toute plateforme non testée reste indiquée « non vérifiée ».
+
+## Tests ciblés et travail indépendant
+
+Avant de coder, convenir des entrées, sorties, erreurs et interfaces nécessaires à la contribution. Utiliser les types communs disponibles ; si une frontière manque, la convenir avec son responsable et utiliser un double limité aux tests. Ne pas créer une seconde API ou un moteur scientifique de substitution. Une preuve avec double ne vaut pas réception du raccord réel.
+
+Exemple natif existant, sans Python ni système TL constitué :
+
+```sh
+cmake --preset dev -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF
+cmake --build --preset dev --target tllib_message_preexistence_test
+ctest --preset dev -R '^tllib_message_preexistence_test$' --no-tests=error
+````
+
+Exemple Python, après installation de la wheel compatible dans un venv, depuis la racine du clone :
+
+```sh
+python -m unittest discover -s tests/python -p 'test_provider_bridge.py' -v
+````
+
+Un prototype numérique ou oracle indépendant peut utiliser NumPy dans les tests, sans importer tllib. Le comportement scientifique de référence reste natif ; un provider Python est une ressource explicite, pas un fallback. Les tests de binding utilisent une wheel du commit compatible ou un build local de la seule extension nécessaire. Les outils et tests Python purs n'exigent pas de compilateur.
+
+Chaque PR indique la commande ciblée, les dépendances et les preuves de raccord encore nécessaires. Avant réception, intégrer les tests au CTest ou aux suites Python pertinentes et vérifier les consommateurs réels. Les doubles et prototypes ne sont pas distribués dans la wheel.
+
+## Installation incrémentale
+
+Le workflow [Python wheel smoke](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/python-wheel.yml) publie les wheels testées sur main pour CPython 3.12/Linux x86-64. Télécharger l'artefact du commit souhaité, extraire le ZIP et installer le fichier .whl dans un environnement propre. Aucun compilateur nécessaire pour cette wheel compatible.
+
+À chaque réception de milestone, identifier le commit et le snapshot, conserver durablement l'artefact testé (la rétention Actions est limitée), sa provenance et les exemples réellement exécutés depuis l'installation. Les exemples suivent les fonctionnalités publiques reçues, sans simuler des fonctionnalités absentes. Voir [packaging](PYTHON-WHEEL-PACKAGING.md). La publication PyPI et la réception scientifique V1 restent distinctes.

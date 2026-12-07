@@ -22,3 +22,9 @@ Le numéro `0.1.0` est un numéro de préparation SemVer 0.x, **pas** une
 garantie de stabilité ABI ni une publication V1 scientifique.
 Le build C++ autonome continue de fonctionner avec l'option Python OFF.
 Aucun téléchargement réseau n'est déclenché par le build CMake ordinaire.
+
+## Artefacts de développement et réception incrémentale
+
+Le workflow Python wheel smoke construit, installe et teste la wheel sur Ubuntu 24.04 x86-64 / CPython 3.12. Sur main, il publie le fichier .whl et provenance.json (commit, snapshot, hash catalogue, version, plateforme, SHA-256 de la wheel). Le workflow peut également être déclenché manuellement sur main. Les artefacts Actions sont conservés 90 jours ; ils ne constituent pas une release publique durable.
+
+Pour chaque milestone reçu (#330–#339), archiver durablement les artefacts du commit reçu et leurs preuves, sous une référence de livraison unique (milestone + commit), sans réétiqueter une wheel existante. Réutiliser la version produit déclarée ; ne pas confondre le numéro du milestone avec une version SemVer ou une preuve scientifique. Fournir un exemple exécutable pour chaque nouvelle surface publique reçue et les commandes d'installation C++/Python compatibles. Ne publier sur PyPI que sur décision explicite. Windows et macOS exigent leurs propres builds et tests avant annonce de support.

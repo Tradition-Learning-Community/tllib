@@ -48,6 +48,8 @@ Dépôt d'autorité : tllib pour code/outillage ; tllib-specs pour science
 | --- | --- | --- |
 | (non exécuté / sans objet / commande exacte) | | |
 
+- Test ciblé reproductible, dépendances minimales et doubles éventuels (tests uniquement) :
+- Raccord réel testé ou preuve restante :
 - Acceptances couvertes, cas positifs et négatifs / comportements interdits :
 - Parité C++/Python si applicable :
 - Artefact externe installé si packaging :
