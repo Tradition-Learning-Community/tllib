@@ -1,0 +1,101 @@
+name: Milestone 00 technical measurements
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/milestone00/**'
+      - '.github/workflows/milestone-native-measurements.yml'
+  workflow_dispatch:
+    inputs:
+      artifact_commit:
+        description: Tested product commit (both packages)
+        required: true
+        default: '16ca1758a2b29cd91d50fc4fb9241c1fe15891e5'
+      native_run:
+        description: Native core workflow run ID
+        required: true
+        default: '47759077176'
+      wheel_run:
+        description: Python wheel workflow run ID
+        required: true
+        default: '47759077289'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  measures:
+    runs-on: ubuntu-24.04
+    env:
+      ARTIFACT_COMMIT: ${{ inputs.artifact_commit || '16ca1758a2b29cd91d50fc4fb9241c1fe15891e5' }}
+      NATIVE_RUN: ${{ inputs.native_run || '47759077176' }}
+      WHEEL_RUN: ${{ inputs.wheel_run || '47759077289' }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Obtain already tested packages from the same product commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/native" "$RUNNER_TEMP/wheel" "$RUNNER_TEMP/measurements"
+          gh run download "$NATIVE_RUN" -R "$GITHUB_REPOSITORY" -n "tllib-cpp-linux-x86_64-$ARTIFACT_COMMIT" -D "$RUNNER_TEMP/native"
+          gh run download "$WHEEL_RUN" -R "$GITHUB_REPOSITORY" -n "tllib-linux-x86_64-cp312-$ARTIFACT_COMMIT" -D "$RUNNER_TEMP/wheel"
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          target = root / "measurements"
+          manifests = []
+          for kind, key in (("native", "archive"), ("wheel", "wheel")):
+              location = root / kind
+              manifest = json.loads((location / "provenance.json").read_text())
+              assert manifest["commit"] == os.environ["ARTIFACT_COMMIT"]
+              name = manifest[key]
+              assert Path(name).name == name
+              assert hashlib.sha256((location / name).read_bytes()).hexdigest() == manifest["sha256"]
+              manifests.append(manifest)
+          a, b = manifests
+          for key in ("commit", "specs_commit", "catalog_sha256", "version"):
+              assert a[key] == b[key], key
+          (target / "package-provenance.json").write_text(json.dumps(manifests, indent=2))
+          PY
+      - name: Measure native package and installed wheel in clean directories
+        shell: bash
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/measurements"
+          prefix="$RUNNER_TEMP/measure-prefix"
+          mkdir "$prefix"
+          tar -xzf "$RUNNER_TEMP/native/"*.tar.gz -C "$prefix"
+          {
+            echo "benchmark_sha=$GITHUB_SHA"
+            echo "artifact_commit=$ARTIFACT_COMMIT"
+            uname -a
+            lscpu
+            g++ --version
+            cmake --version
+            python --version
+          } > "$out/environment.txt"
+          g++ -std=c++20 -O3 -UNDEBUG -Wall -Wextra -Wpedantic -Werror \
+            -I"$prefix/include" benchmarks/milestone00/native_bench.cpp \
+            benchmarks/milestone00/native_bench_inspect.cpp "$prefix/lib/libtllib_native.a" -o "$RUNNER_TEMP/native-bench"
+          "$RUNNER_TEMP/native-bench" | tee "$out/native.csv"
+          python -m venv "$RUNNER_TEMP/measure-venv"
+          py="$RUNNER_TEMP/measure-venv/bin/python"
+          "$py" -m pip install --no-index --no-deps "$RUNNER_TEMP/wheel/"*.whl
+          snapshot=$("$py" -c 'import json,sys; print(json.load(open(sys.argv[1]))["specs_commit"])' "$RUNNER_TEMP/wheel/provenance.json")
+          catalog=$("$py" -c 'import json,sys; print(json.load(open(sys.argv[1]))["catalog_sha256"])' "$RUNNER_TEMP/wheel/provenance.json")
+          cd "$RUNNER_TEMP"
+          "$py" -I "$GITHUB_WORKSPACE/benchmarks/milestone00/python_bench.py" \
+            --commit "$ARTIFACT_COMMIT" --snapshot "$snapshot" --catalog-sha256 "$catalog" | tee "$out/python.json"
+      - name: Retain raw technical measurements
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: milestone00-technical-measurements
+          path: ${{ runner.temp }}/measurements
+          if-no-files-found: error
+          retention-days: 90
