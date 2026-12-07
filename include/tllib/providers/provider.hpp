@@ -142,16 +142,18 @@ class ProviderRegistry {
       const bool output_valid = slot.registration.output_validator(data.payload);
       // A validator may execute externally after the provider has had effects.
       // Cancellation/expiry at this safe point must not publish false success.
-      if(auto e=context.after_external_call()) {
-        e->feature_id=request.feature_id.str();e->provenance=request.specs_fingerprint;
+      if (auto e = context.after_external_call()) {
+        e->feature_id = request.feature_id.str();
+        e->provenance = request.specs_fingerprint;
         return *e;
       }
       if (!output_valid)
         return fail("INVALID_PROVIDER_OUTPUT", "Provider response failed declared validation");
       return data;
     } catch (...) {
-      auto error = fail("OUTCOME_INDETERMINATE",
-                        "Provider callback threw; external effects are unknown and require reconciliation");
+      const char* message = "Provider callback threw; external effects are unknown "
+                            "and require reconciliation";
+      auto error = fail("OUTCOME_INDETERMINATE", message);
       error.context.emplace("retry", "reconciliation_required");
       return error;
     }
