@@ -155,7 +155,9 @@ class PythonProvider final: public p::Provider {
     const auto& payload = req.payload;
     const auto& correlation = req.correlation_id;
     const auto& fingerprint = req.specs_fingerprint;
-    const auto length = [](std::string_view value) { return static_cast<Py_ssize_t>(value.size()); };
+    const auto length = [](std::string_view value) {
+      return static_cast<Py_ssize_t>(value.size());
+    };
     std::array<OwnedPyObject, 5> parts;
     parts[0].reset(PyUnicode_FromStringAndSize(fid.data(), length(fid)));
     parts[1].reset(PyUnicode_FromStringAndSize(operation.data(), length(operation)));
@@ -364,16 +366,21 @@ PyObject* create_registry(PyObject*, PyObject* args) {
     }
     std::string cid, version, id, input, output, provenance;
     Callable callback, input_check, output_check;
-    if (!text_field(item, "capability_id", cid) ||
-        !text_field(item, "interface_version", version) ||
-        !text_field(item, "provider_id", id) || !text_field(item, "input_contract", input) ||
-        !text_field(item, "output_contract", output) ||
-        !text_field(item, "provenance", provenance) ||
-        !callable_field(item, "callback", callback) ||
-        !callable_field(item, "validate_input", input_check) ||
-        !callable_field(item, "validate_output", output_check)) {
+    const auto text = [&](const char* key, std::string& value) {
+      return text_field(item, key, value);
+    };
+    if (!text("capability_id", cid) || !text("interface_version", version))
       return nullptr;
-    }
+    if (!text("provider_id", id) || !text("input_contract", input))
+      return nullptr;
+    if (!text("output_contract", output) || !text("provenance", provenance))
+      return nullptr;
+    if (!callable_field(item, "callback", callback))
+      return nullptr;
+    if (!callable_field(item, "validate_input", input_check))
+      return nullptr;
+    if (!callable_field(item, "validate_output", output_check))
+      return nullptr;
     PyObject* safety = PyDict_GetItemString(item, "concurrent_safe");
     if (safety && !PyBool_Check(safety)) {
       PyErr_SetString(PyExc_TypeError, "concurrent_safe must be bool");
@@ -383,13 +390,19 @@ PyObject* create_registry(PyObject*, PyObject* args) {
     auto ver = tllib::core::Version::parse(version);
     if (!cap || !ver)
       return set_error(!cap ? *cap.error_if() : *ver.error_if());
-    p::ProviderRegistration registration{
-        {*cap.value_if(), *ver.value_if(), std::move(id), std::move(input), std::move(output),
-         std::move(provenance), safety == Py_True},
-        std::make_shared<PythonProvider>(std::move(callback)),
-        validator(std::move(input_check)),
-        validator(std::move(output_check))};
-    auto inserted = builder.add(std::move(registration));
+    p::ProviderDescriptor desc{
+        .capability = *cap.value_if(),
+        .interface_version = *ver.value_if(),
+        .provider_id = std::move(id),
+        .input_contract = std::move(input),
+        .output_contract = std::move(output),
+        .provenance = std::move(provenance),
+        .concurrent_safe = safety == Py_True,
+    };
+    auto impl = std::make_shared<PythonProvider>(std::move(callback));
+    auto in = validator(std::move(input_check));
+    auto out = validator(std::move(output_check));
+    auto inserted = builder.add({std::move(desc), std::move(impl), std::move(in), std::move(out)});
     if (!inserted)
       return set_error(*inserted.error_if());
   }
@@ -709,8 +722,8 @@ bool cancellation_requested(nb::handle owner) {
 // Python arguments stay alive until the native worker has finished and the
 // GIL is held again. No pointer, alternate provider registry or token is exported.
 nb::object test_dispatch_provider(nb::object registry_owner, nb::object source_owner) {
-  auto* registry =
-      checked_capsule<p::ProviderRegistry>(registry_owner.ptr(), registry_capsule, &registry_cookie);
+  auto* registry = checked_capsule<p::ProviderRegistry>(registry_owner.ptr(), registry_capsule,
+                                                        &registry_cookie);
   if (!registry)
     throw nb::python_error();
   auto* source = checked_capsule<r::CancellationSource>(source_owner.ptr(), cancellation_capsule,

@@ -155,7 +155,8 @@ class NativeConsumerIntegration(unittest.TestCase):
         for bad in [object(), registry._handle, foreign_source]:
             with self.subTest(handle="source"), self.assertRaises(TypeError):
                 _native._test_dispatch_provider(registry._handle, bad)
-        self.assertEqual(_native._test_dispatch_provider(registry._handle, source._source), b"out\x00")
+        response = _native._test_dispatch_provider(registry._handle, source._source)
+        self.assertEqual(response, b"out\x00")
 
 
 if __name__ == "__main__":

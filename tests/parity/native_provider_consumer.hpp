@@ -6,21 +6,21 @@
 namespace tllib::test {
 class ForwardProvider final : public runtime::FeatureHandler {
 public:
-  core::Result<std::string> execute(const runtime::Invocation& invocation,
-                                   runtime::ProviderAccess& access,
+  core::Result<std::string> execute(const runtime::Invocation& inv, runtime::ProviderAccess& access,
                                    const runtime::ExecutionContext&) const override {
     const auto cap = providers::CapabilityId::parse("test.cap");
     if (!cap)
       return *cap.error_if();
-    auto result = access.invoke(*cap.value_if(), invocation.payload);
+    auto result = access.invoke(*cap.value_if(), inv.payload);
     if (!result)
       return *result.error_if();
     return std::move(result).take_value().payload;
   }
 };
 
-inline core::Result<std::string> dispatch_provider_fixture(const providers::ProviderRegistry& registry,
-                                                         const runtime::ExecutionContext& context) {
+inline core::Result<std::string>
+dispatch_provider_fixture(const providers::ProviderRegistry& registry,
+                          const runtime::ExecutionContext& context) {
   // Synthetic identity and contracts for the transport test only.
   const auto fid = core::FeatureId::parse("TLC-FC-99-FIXTURE-001");
   const auto domain = core::DomainId::parse("fixture");
