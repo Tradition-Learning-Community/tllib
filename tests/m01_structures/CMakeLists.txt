@@ -57,3 +57,13 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR AND EXISTS "${CMAKE_CURREN
     TLLIB_EVIDENCE_SOURCE_SHA256="${message_test_hash}")
   add_test(NAME m01_message_preexistence_regression COMMAND m01_message_preexistence_regression)
 endif()
+
+m01_test_target(m01_model_test model_test.cpp)
+foreach(case IN ITEMS 3 4 5 8)
+  add_test(NAME m01_disciple_${case} COMMAND m01_model_test disciple ${case})
+endforeach()
+foreach(case IN ITEMS 3 4)
+  add_test(NAME m01_community_${case} COMMAND m01_model_test community ${case})
+endforeach()
+add_test(NAME m01_huit_6 COMMAND m01_model_test huit 6)
+add_test(NAME m01_invariants_6 COMMAND m01_model_test invariants 6)
