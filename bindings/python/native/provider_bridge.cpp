@@ -235,7 +235,8 @@ class PythonProvider final: public p::Provider {
        response.evaluation_status = std::string(status, static_cast<std::size_t>(n));
      }
      return response;
-  }
+   }
+
  private:
   Callable callback_;
   bool bound_;
@@ -389,8 +390,10 @@ void cancellation_destroy(PyObject* capsule) {
   else
     PyErr_Clear();
 }
-#include "master_examination_bridge.hpp"
 #include "resource_bridge.hpp"
+
+// The examination adapter uses the resource and response codecs above.
+#include "master_examination_bridge.hpp"
 
 PyObject* create_registry(PyObject*, PyObject* args) {
   PyObject* items = nullptr;

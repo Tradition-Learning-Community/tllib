@@ -227,7 +227,10 @@ template <class T, std::size_t N> struct Codec<std::array<T, N>> {
     }                                                                                              \
   };
 ID_CODEC(core::FeatureId)
-ID_CODEC(core::Fingerprint) ID_CODEC(core::Version)
+
+ID_CODEC(core::Fingerprint)
+
+ID_CODEC(core::Version)
 #undef ID_CODEC
 #define ENUM_CODEC(T, ...)                                                                         \
   template <> struct Codec<T> {                                                                    \

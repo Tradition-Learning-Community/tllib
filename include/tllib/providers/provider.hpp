@@ -271,7 +271,7 @@ class ProviderRegistry {
    static core::Error failure(std::string code, std::string message) {
      return {
          core::ErrorCode::unavailable_capability, std::move(message), {}, {}, {}, std::move(code)};
-  }
+   }
   std::map<Key, Slot, KeyLess> slots_;
 };
 
