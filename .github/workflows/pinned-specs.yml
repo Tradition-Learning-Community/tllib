@@ -116,7 +116,7 @@ jobs:
         run: python3 tools/specs_pipeline.py check-generated --specs pinned-specs
       - name: Execute registered native tests and record trusted JUnit
         run: |
-          cmake -S . -B build/native-acceptance -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF
+          cmake -S . -B build/native-acceptance -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF -DTLLIB_HC_SPECS_DIR="$GITHUB_WORKSPACE/pinned-specs"
           cmake --build build/native-acceptance --parallel 2
           ctest --test-dir build/native-acceptance --no-tests=error --output-on-failure --output-junit "$GITHUB_WORKSPACE/build/native-acceptance/test-results.xml"
       - name: Create deterministic coverage reports and enforce complete decisions

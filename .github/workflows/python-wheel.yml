@@ -2,6 +2,8 @@ name: Python wheel smoke
 on:
   pull_request:
     paths:
+      - 'benchmarks/milestone00/**'
+      - '.github/workflows/milestone-native-measurements.yml'
       - 'pyproject.toml'
       - 'CMakeLists.txt'
       - 'cmake/**'
@@ -14,6 +16,7 @@ on:
       - 'specs.lock.json'
       - 'LICENSE'
       - 'NOTICE'
+      - 'licenses/**'
       - '.github/workflows/python-wheel.yml'
   push:
     branches: [main]
@@ -30,6 +33,7 @@ on:
       - 'specs.lock.json'
       - 'LICENSE'
       - 'NOTICE'
+      - 'licenses/**'
       - '.github/workflows/python-wheel.yml'
   workflow_dispatch:
 permissions:
@@ -90,7 +94,13 @@ jobs:
           assert len(wheels) == 1
           wheel = wheels[0]
           with ZipFile(wheel) as archive:
-              metadata = BytesParser().parsebytes(archive.read(next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))))
+              metadata_path = next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
+              metadata = BytesParser().parsebytes(archive.read(metadata_path))
+              license_root = metadata_path.rsplit("/", 1)[0] + "/licenses/"
+              assert metadata["License-Expression"] == "Apache-2.0 AND BSD-3-Clause AND MIT"
+              for name in ("LICENSE", "NOTICE", "licenses/nanobind-LICENSE.txt", "licenses/robin-map-LICENSE.txt"):
+                  assert name in metadata.get_all("License-File", []), name
+                  assert archive.read(license_root + name) == Path(name).read_bytes(), name
           lock = json.loads(Path("specs.lock.json").read_text())
           manifest = {
               "commit": os.environ["GITHUB_SHA"],

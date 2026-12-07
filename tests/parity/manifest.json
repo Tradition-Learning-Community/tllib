@@ -1,6 +1,7 @@
 {
   "schema": "tllib.foundation.parity.v1",
-  "native_snapshot": "07439babd59c657354e3200ed24c55e2e3eeb72c",
+  "native_snapshot": "8d45656a9384c437bc972e0414735e2b689617c2",
+  "catalog_sha256": "97162403570e220861b6583c6d3c851a8e1d7fe387dd9792a0264c27daae4b54",
   "cases": [
     {
       "kind": "feature",
@@ -97,5 +98,163 @@
       "kind": "structural_status",
       "tlc_fc": null
     }
-  }
+  },
+  "surfaces": [
+    {
+      "python": [
+        "FeatureId",
+        "DomainId",
+        "ExecutionStatus",
+        "parse_execution_status"
+      ],
+      "native": [
+        "tllib::core::FeatureId::parse",
+        "tllib::core::DomainId::parse",
+        "tllib::core::parse_execution_status"
+      ],
+      "mode": "direct_cpp_python",
+      "owner": "Core / Python",
+      "tests": [
+        "test_parity.py::IdentityParity::test_manifest_cpp_python",
+        "test_parity.py::IdentityParity::test_structural_types_are_immutable_hashable"
+      ],
+      "input": "cases in manifest",
+      "oracle": "canonical value or stable error in cases",
+      "conditions": "native CLI and locked catalogue"
+    },
+    {
+      "python": [
+        "NativeBuildInfo",
+        "native_build_info",
+        "__version__"
+      ],
+      "native": [
+        "tllib::native_build_info"
+      ],
+      "mode": "direct_cpp_python",
+      "owner": "Core / Python",
+      "tests": [
+        "test_parity.py::IdentityParity::test_manifest_cpp_python",
+        "test_provider_bridge.py::NativeProviderTests::test_native_build_provenance"
+      ],
+      "input": "compiled product",
+      "oracle": "same version, snapshot, catalogue digest and count",
+      "conditions": "native CLI and installed wheel"
+    },
+    {
+      "python": [
+        "BufferInfo",
+        "inspect_buffer"
+      ],
+      "native": [
+        "tllib::core::ArrayView::create",
+        "tllib::core::ArrayView::create_mutable"
+      ],
+      "mode": "native_adapter",
+      "owner": "Data / Python",
+      "tests": [
+        "test_buffers.py::BufferTests::test_stdlib_buffer_is_observed_without_copy",
+        "test_buffers.py::BufferTests::test_structured_rejection_of_unsafe_objects",
+        "test_buffers.py::BufferTests::test_optional_numpy_contiguous_f_readonly_and_lifetime"
+      ],
+      "input": "contiguous and sliced CPU buffers, invalid dtype, released exporter",
+      "oracle": "metadata, no hidden copy, NON_CONTIGUOUS_BUFFER, no dangling view (AF13-T25/T26)",
+      "conditions": "NumPy required for NumPy case; native strided view separately AF13-T24"
+    },
+    {
+      "python": [
+        "ProviderRegistration",
+        "ProviderRequest",
+        "ProviderResponse",
+        "ProviderRegistry"
+      ],
+      "native": [
+        "tllib::providers::ProviderRegistration",
+        "tllib::providers::ProviderRequest",
+        "tllib::providers::ProviderResponse",
+        "tllib::providers::ProviderRegistry::Builder::add",
+        "tllib::providers::ProviderRegistry::find",
+        "tllib::providers::invoke_registered"
+      ],
+      "mode": "native_adapter",
+      "owner": "Runtime / Python",
+      "tests": [
+        "test_provider_bridge.py::NativeProviderTests::test_real_native_call_and_bytes",
+        "test_provider_bridge.py::NativeProviderTests::test_absent_and_version_mismatch",
+        "test_provider_bridge.py::NativeProviderTests::test_duplicate_and_invalid_registration",
+        "test_provider_bridge.py::NativeProviderTests::test_input_and_output_validation",
+        "_native_consumer_integration.py::NativeConsumerIntegration::test_owner_retains_callback_for_cpp_created_thread"
+      ],
+      "input": "explicit registration, bytes including NUL, missing or incompatible provider",
+      "oracle": "exact response, stable rejection, callback retained (AF13-T28)",
+      "conditions": "technical fixtures, not a scientific provider"
+    },
+    {
+      "python": [
+        "CancellationSource"
+      ],
+      "native": [
+        "tllib::runtime::CancellationSource",
+        "tllib::runtime::ExecutionContext"
+      ],
+      "mode": "native_adapter",
+      "owner": "Runtime / Python",
+      "tests": [
+        "test_provider_bridge.py::NativeProviderTests::test_same_registry_and_token_across_adapters",
+        "test_provider_bridge.py::NativeProviderTests::test_cancelled_before_call",
+        "test_provider_bridge.py::NativeProviderTests::test_cancel_during_output_validation_is_indeterminate",
+        "_native_consumer_integration.py::NativeConsumerIntegration::test_cross_adapter_busy_and_stop_during_native_callback"
+      ],
+      "input": "shared token, stop before/during callback",
+      "oracle": "CANCELLED or OUTCOME_INDETERMINATE, no duplicate invocation",
+      "conditions": "technical shared-state fixture"
+    },
+    {
+      "python": [
+        "TllibError",
+        "ValidationError",
+        "FeatureUnavailableError",
+        "ProviderRequiredError",
+        "ProviderExecutionError",
+        "IncompatibleSpecsError",
+        "CancelledError",
+        "IndeterminateOutcomeError"
+      ],
+      "native": [
+        "tllib::core::Error",
+        "tllib::core::Result",
+        "set_error"
+      ],
+      "mode": "native_adapter",
+      "owner": "Core / Python",
+      "tests": [
+        "test_parity.py::IdentityParity::test_public_stubs_match_exported_symbols",
+        "test_parity.py::IdentityParity::test_structural_types_are_immutable_hashable",
+        "test_provider_bridge.py::NativeProviderTests::test_absent_and_version_mismatch",
+        "test_provider_bridge.py::NativeProviderTests::test_callback_exception_has_no_secret_leakage"
+      ],
+      "input": "invalid identity and provider errors",
+      "oracle": "stable code, context, provenance; export/type check distinct from exercised mapping",
+      "conditions": "not every exception class is necessarily raised by current public operations"
+    },
+    {
+      "python": [
+        "ProviderCallback",
+        "PayloadValidator"
+      ],
+      "native": [
+        "tllib::providers::Provider::invoke",
+        "tllib::providers::PayloadValidator"
+      ],
+      "mode": "non_normative_helper",
+      "owner": "Python",
+      "tests": [
+        "test_parity.py::IdentityParity::test_public_stubs_match_exported_symbols",
+        "test_provider_bridge.py::NativeProviderTests::test_real_native_call_and_bytes"
+      ],
+      "input": "typing aliases and explicit callback",
+      "oracle": "export and callable integration; no separate scientific operation",
+      "conditions": "typing helper; no direct parity claim"
+    }
+  ]
 }

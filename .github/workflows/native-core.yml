@@ -2,6 +2,8 @@ name: Native core C++20
 on:
   pull_request:
     paths:
+      - 'benchmarks/milestone00/**'
+      - '.github/workflows/milestone-native-measurements.yml'
       - 'include/tllib/**'
       - 'src/**'
       - 'bindings/python/**'
@@ -55,13 +57,23 @@ jobs:
         shell: bash
         run: |
           for config in Debug Release; do
-            build="$GITHUB_WORKSPACE/build/native-$config"
+            if [ "$config" = Debug ]; then
+              preset=dev
+            else
+              preset=release
+            fi
+            build="$GITHUB_WORKSPACE/build/$preset"
             prefix="$RUNNER_TEMP/tllib-install-$config"
             consumer="$RUNNER_TEMP/tllib-consumer-$config"
             consumer_src="$RUNNER_TEMP/tllib-consumer-source-$config"
-            cmake -S . -B "$build" -DCMAKE_BUILD_TYPE="$config" -DBUILD_TESTING=ON -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF
-            cmake --build "$build" --parallel 2
-            ctest --test-dir "$build" --no-tests=error --output-on-failure --output-junit "$build/ctest.xml"
+            cmake --preset "$preset" -DBUILD_TESTING=ON -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF
+            cmake --build --preset "$preset" --parallel 2
+            if [ "$preset" = dev ]; then
+              ctest --preset dev --no-tests=error --output-junit "$build/ctest.xml"
+            else
+              ctest --test-dir "$build" --no-tests=error --output-on-failure --output-junit "$build/ctest.xml"
+            fi
+            test -s "$build/ctest.xml"
             cmake --install "$build" --prefix "$prefix"
             if [ "$config" = Release ]; then
               mkdir -p "$RUNNER_TEMP/tllib-dist"
@@ -78,6 +90,7 @@ jobs:
             cmake -S "$consumer_src" -B "$consumer" -DCMAKE_PREFIX_PATH="$prefix" -DCMAKE_BUILD_TYPE="$config" -DBUILD_TESTING=ON
             cmake --build "$consumer" --parallel 2
             ctest --test-dir "$consumer" --no-tests=error --output-on-failure --output-junit "$consumer/ctest.xml"
+            test -s "$consumer/ctest.xml"
           done
       - name: Record tested native package provenance
         run: |
@@ -88,7 +101,7 @@ jobs:
           archive = out / "tllib-cpp-linux-x86_64.tar.gz"
           lock = json.loads(Path("specs.lock.json").read_text())
           project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
-          cache = Path("build/native-Release/CMakeCache.txt").read_text()
+          cache = Path("build/release/CMakeCache.txt").read_text()
           compiler = next(line.split("=", 1)[1] for line in cache.splitlines()
                           if line.startswith("CMAKE_CXX_COMPILER:FILEPATH="))
           manifest = {
@@ -123,7 +136,8 @@ jobs:
         with:
           name: native-test-evidence
           path: |
-            build/native-*/ctest.xml
+            build/dev/ctest.xml
+            build/release/ctest.xml
             ${{ runner.temp }}/tllib-consumer-*/ctest.xml
           if-no-files-found: error
 
@@ -143,14 +157,16 @@ jobs:
       - name: Build native Python adapter
         run: cmake --build build/python-provider --parallel 2
       - name: Python-to-C++ provider integration
-        run: ctest --test-dir build/python-provider -R '^tllib_python_' --no-tests=error --output-on-failure --output-junit build/python-provider/ctest.xml
+        run: |
+          ctest --test-dir build/python-provider -R '^tllib_python_' --no-tests=error --output-on-failure --output-junit "$GITHUB_WORKSPACE/build/python-provider/ctest.xml"
+          test -s "$GITHUB_WORKSPACE/build/python-provider/ctest.xml"
       - name: Publish bridge test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: python-bridge-test-evidence
-          path: build/python-provider/ctest.xml
-          if-no-files-found: warn
+          path: ${{ github.workspace }}/build/python-provider/ctest.xml
+          if-no-files-found: error
 
   native-sanitizers:
     runs-on: ubuntu-24.04
@@ -166,11 +182,12 @@ jobs:
           cmake --build build/sanitizers --parallel 2
           ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 \
             UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
-            ctest --test-dir build/sanitizers --no-tests=error --output-on-failure --output-junit build/sanitizers/ctest.xml
+            ctest --test-dir build/sanitizers --no-tests=error --output-on-failure --output-junit "$GITHUB_WORKSPACE/build/sanitizers/ctest.xml"
+          test -s "$GITHUB_WORKSPACE/build/sanitizers/ctest.xml"
       - name: Publish sanitizer test evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: native-sanitizer-test-evidence
-          path: build/sanitizers/ctest.xml
-          if-no-files-found: warn
+          path: ${{ github.workspace }}/build/sanitizers/ctest.xml
+          if-no-files-found: error

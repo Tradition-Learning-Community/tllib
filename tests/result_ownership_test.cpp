@@ -1,5 +1,7 @@
 #include <cassert>
 #include <memory>
+#include <stdexcept>
+#include <string>
 #include <tllib/core/result.hpp>
 #include <utility>
 
@@ -16,6 +18,21 @@ struct Tracked {
     ++destructions;
   }
   int& destructions;
+};
+struct ThrowingValue {
+  explicit ThrowingValue(int n) : value(n) {}
+  ThrowingValue(const ThrowingValue& other) : value(other.value) {
+    if (fail)
+      throw std::runtime_error("copy");
+  }
+  ThrowingValue(ThrowingValue&& other) : value(other.value) {
+    if (fail)
+      throw std::runtime_error("move");
+  }
+  ThrowingValue& operator=(const ThrowingValue&) = default;
+  ThrowingValue& operator=(ThrowingValue&&) = default;
+  static inline bool fail = false;
+  int value;
 };
 } // namespace
 
@@ -35,6 +52,10 @@ int main() {
 
   Result<int> copyable(42);
   assert(std::move(copyable).take_value() == 42);
+  const Result<std::string> original(std::string{"copiable"});
+  auto copy = original;
+  assert(std::move(copy).take_value() == "copiable");
+  assert(original && *original.value_if() == "copiable" && !original.error_if());
   Result<std::unique_ptr<Tracked>> failed(Error{ErrorCode::invalid_domain,
                                                 "incompatible",
                                                 "TLC-FC-00-MASTER-003",
@@ -48,9 +69,36 @@ int main() {
   } catch (const std::bad_variant_access&) {
     const auto* error = failed.error_if();
     assert(error && error->stable_code == "INCOMPATIBLE_DOMAIN");
+    assert(error->code == ErrorCode::invalid_domain && error->message == "incompatible");
     assert(error->feature_id == "TLC-FC-00-MASTER-003");
     assert(error->provenance == "snapshot" && error->context.at("reason") == "test");
   }
   assert(destructions == 1);
+  const Error prior = *failed.error_if();
+  Result<ThrowingValue> target(prior);
+  Result<ThrowingValue> source(ThrowingValue{7});
+  ThrowingValue::fail = true;
+  for (const bool move : {false, true}) {
+    try {
+      if (move)
+        target = std::move(source);
+      else
+        target = source;
+      return 1;
+    } catch (const std::runtime_error&) {
+      assert(!target.has_value() && !target.value_if());
+      const auto* error = target.error_if();
+      assert(error && error->code == prior.code && error->message == prior.message);
+      assert(error->feature_id == prior.feature_id && error->provenance == prior.provenance);
+      assert(error->context == prior.context && error->stable_code == prior.stable_code);
+    }
+  }
+  ThrowingValue::fail = false;
+  target = source;
+  assert(target && target.value_if()->value == 7 && !target.error_if());
+  target = Result<ThrowingValue>(prior);
+  assert(!target && target.error_if()->stable_code == prior.stable_code);
+  target = std::move(source);
+  assert(target && target.value_if()->value == 7);
   return 0;
 }

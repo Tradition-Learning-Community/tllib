@@ -65,9 +65,23 @@ class WorkflowScopeTests(unittest.TestCase):
         self.assertIn("python-wheel.yml", triggered_by("tests/parity/manifest.json"))
         self.assertIn("python-wheel.yml", triggered_by("tests/python/test_new_feature.py"))
 
+    def test_measurement_changes_build_both_packages(self) -> None:
+        for path in (
+            "benchmarks/milestone00/native_bench.cpp",
+            "benchmarks/milestone00/python_bench.py",
+            ".github/workflows/milestone-native-measurements.yml",
+        ):
+            with self.subTest(path=path):
+                workflows = triggered_by(path)
+                self.assertIn("milestone-native-measurements.yml", workflows)
+                self.assertIn("native-core.yml", workflows)
+                self.assertIn("python-wheel.yml", workflows)
+        self.assertIn("quality.yml", triggered_by("benchmarks/milestone00/python_bench.py"))
+
     def test_editing_workflow_triggers_its_own_check(self) -> None:
         for name in (
             "binder-spike.yml",
+            "milestone-native-measurements.yml",
             "native-core.yml",
             "pinned-specs.yml",
             "python-wheel.yml",

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tomllib
 import unittest
 
 import tllib
@@ -38,6 +39,26 @@ class IdentityParity(unittest.TestCase):
         if not executable or not manifest:
             self.skipTest("CMake sets both paths when running installed parity CTest")
         manifest_data=json.loads(Path(manifest).read_text(encoding="utf-8"))
+        # The source checkout provides only the expected lock and product metadata.
+        # Both observed provenances must come from the compiled native library.
+        root = Path(__file__).resolve().parents[2]
+        lock = json.loads((root / "specs.lock.json").read_text(encoding="utf-8"))
+        version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+        info = tllib.native_build_info()
+        self.assertEqual(manifest_data["schema"], "tllib.foundation.parity.v1")
+        self.assertEqual(manifest_data["native_snapshot"], lock["commit"])
+        self.assertEqual(manifest_data["catalog_sha256"], lock["catalog_sha256"])
+        self.assertEqual(info.specs_commit, lock["commit"])
+        self.assertEqual(info.catalog_sha256, lock["catalog_sha256"])
+        self.assertEqual(info.version, version)
+        self.assertEqual(tllib.__version__, version)
+        self.assertGreater(info.catalog_feature_count, 0)
+        cpp_provenance = subprocess.run(
+            [executable, "--provenance"], check=True, text=True, capture_output=True
+        ).stdout.rstrip("\n").split("\t")
+        self.assertEqual(cpp_provenance, [
+            version, lock["commit"], lock["catalog_sha256"], str(info.catalog_feature_count)
+        ])
         cases=manifest_data["cases"]
         symbols=manifest_data["symbols"]
         self.assertEqual(set(symbols),{case["kind"] for case in cases})
@@ -55,6 +76,32 @@ class IdentityParity(unittest.TestCase):
                 py=python_outcome(case)
                 self.assertEqual(cpp,case["expected"])
                 self.assertEqual(py,cpp)
+
+    def test_manifest_public_surface_inventory(self):
+        root = Path(__file__).resolve().parents[2]
+        data = json.loads((root / "tests/parity/manifest.json").read_text(encoding="utf-8"))
+        seen = set()
+        for surface in data["surfaces"]:
+            self.assertTrue(surface["native"])
+            self.assertIn(surface["mode"], {
+                "direct_cpp_python", "native_adapter", "non_normative_helper"
+            })
+            for key in ("owner", "input", "oracle", "conditions", "tests"):
+                self.assertTrue(surface[key])
+            for name in surface["python"]:
+                self.assertNotIn(name, seen)
+                seen.add(name)
+                self.assertTrue(hasattr(tllib, name))
+            for reference in surface["tests"]:
+                filename, cls, method = reference.split("::")
+                tree = ast.parse((root / "tests/python" / filename).read_text(encoding="utf-8"))
+                self.assertTrue(any(
+                    isinstance(node, ast.ClassDef) and node.name == cls
+                    and any(isinstance(item, ast.FunctionDef) and item.name == method
+                            for item in node.body)
+                    for node in tree.body
+                ), reference)
+        self.assertEqual(seen, set(tllib.__all__))
 
     def test_public_stubs_match_exported_symbols(self):
         stub_path=Path(tllib.__file__).with_name("__init__.pyi")

@@ -63,12 +63,14 @@ class BufferTests(unittest.TestCase):
         self.assertEqual(copied.shape, (2, 2))
         self.assertEqual(copied.layout, "row_major")
         self.assertTrue(copied.zero_copy)  # Inspection itself never creates another copy.
+        self.assertTrue(_native.same_buffer_start(explicit, memoryview(explicit)))
         np.testing.assert_array_equal(explicit, other[:, ::2])
         with self.assertRaises(TllibError) as invalid:
             inspect_buffer(np.array([1], dtype=np.float32))
         self.assertEqual(invalid.exception.code, "UNSUPPORTED_DTYPE")
         owned = np.array([1, 2], dtype=np.int32)
         weak = weakref.ref(owned)
+        metadata = inspect_buffer(owned)
         view = memoryview(owned)
         del owned
         gc.collect()
@@ -77,6 +79,13 @@ class BufferTests(unittest.TestCase):
         del view
         gc.collect()
         self.assertIsNone(weak())
+        # AF13-T26: the metadata itself remains usable after the exporter dies.
+        self.assertEqual(metadata.dtype, "int32")
+        self.assertEqual(metadata.shape, (2,))
+        self.assertEqual(metadata.strides, (4,))
+        self.assertEqual(metadata.nbytes, 8)
+        self.assertTrue(metadata.zero_copy)
+        self.assertFalse(hasattr(metadata, "address"))
 
 
 if __name__ == "__main__":
