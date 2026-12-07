@@ -314,7 +314,12 @@
       "owner": "DEV 4 / Scientific contracts",
       "tests": [
         "test_parity.py::IdentityParity::test_manifest_public_surface_inventory",
-        "test_parity.py::IdentityParity::test_public_stubs_match_exported_symbols"
+        "test_parity.py::IdentityParity::test_public_stubs_match_exported_symbols",
+        "test_scientific_records.py::ScientificRecordsTests::test_invariant_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_dimension_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_boundary_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_theorem_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_contextual_examination_and_value"
       ],
       "input": "Typed scientific records, explicit feature identity, scope and opaque bytes",
       "oracle": "Native feature-specific structural consumers and contextual examination",

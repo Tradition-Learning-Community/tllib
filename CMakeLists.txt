@@ -289,6 +289,12 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
     set_tests_properties(tllib_python_provider_bridge PROPERTIES
       ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
 
+    add_test(NAME tllib_python_scientific_records
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
+        -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_scientific_records.py" -v)
+    set_tests_properties(tllib_python_scientific_records PROPERTIES
+      ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
+
     # Integration-only build of the same bridge source; never install this target.
     # A separate Python process loads only this _native, not both extensions.
     if(NOT SKBUILD)

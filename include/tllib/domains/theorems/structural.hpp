@@ -84,12 +84,15 @@ struct EquationSpec { std::string_view id, role; std::size_t first,last; };
 inline Result<EquationCatalogue> equations(std::string_view n, const std::vector<EquationRecord>& records,
     const std::vector<EquationSpec>& specs, bool dynamics) {
   std::set<std::string> ids, roles;
+  for (const auto& record : records)
+    if (!ids.insert(record.object_id).second) return error(n,dynamics?"DUPLICATE_SCIENTIFIC_OBJECT":"DUPLICATE_EQUATION_ROLE");
+  for (const auto& record : records) {
+    if (record.role.empty()) return error(n,dynamics?"UNKNOWN_DYNAMICS_ROLE":"MISSING_EQUATION_ROLE");
+    if (!roles.insert(record.role).second) return error(n,dynamics?"UNKNOWN_DYNAMICS_ROLE":"DUPLICATE_EQUATION_ROLE");
+  }
   for (const auto& record : records) {
     auto spec = std::find_if(specs.begin(),specs.end(),[&](const auto& s){return record.object_id == object(s.id);});
     if (spec == specs.end()) return error(n,dynamics?"MISSING_DYNAMICS_EQUATION":"UNKNOWN_EQUATION_OBJECT");
-    if (!ids.insert(record.object_id).second) return error(n,dynamics?"DUPLICATE_SCIENTIFIC_OBJECT":"DUPLICATE_EQUATION_ROLE");
-    if (record.role.empty()) return error(n,dynamics?"UNKNOWN_DYNAMICS_ROLE":"MISSING_EQUATION_ROLE");
-    if (!roles.insert(record.role).second) return error(n,dynamics?"UNKNOWN_DYNAMICS_ROLE":"DUPLICATE_EQUATION_ROLE");
     if (record.role != spec->role) return error(n,dynamics?"UNKNOWN_DYNAMICS_ROLE":"MISSING_EQUATION_ROLE");
     if (!source(record.expression,spec->first,spec->last)) return error(n,dynamics?"MISSING_DYNAMICS_EQUATION":"MISSING_SOURCE_REFERENCE");
   }
