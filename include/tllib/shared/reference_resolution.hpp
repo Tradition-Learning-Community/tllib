@@ -9,13 +9,14 @@ using DocumentaryResolver = std::function<Result<OpaqueValue>(const ScientificRe
 
 [[nodiscard]] inline Result<OpaqueValue>
 resolve_documentary_reference(const ScientificReference& reference,
-                             const DocumentaryResolver& resolver,
-                             const runtime::ExecutionContext& context = {}) {
+                              const DocumentaryResolver& resolver,
+                              const runtime::ExecutionContext& context = {}) {
   if (auto error = reference.validate())
     return *error;
   if (!resolver)
-    return Error{core::ErrorCode::unavailable_capability, "Documentary resolver unavailable",
-                 {}, {}, {}, "REFERENCE_RESOLVER_UNAVAILABLE"};
+    return Error{
+        core::ErrorCode::unavailable_capability, "Documentary resolver unavailable", {}, {}, {},
+        "REFERENCE_RESOLVER_UNAVAILABLE"};
   if (auto error = context.check())
     return *error;
   try {
@@ -26,12 +27,12 @@ resolve_documentary_reference(const ScientificReference& reference,
       return *error;
     const auto& target = *resolved.value_if();
     if (target.validate() || target.source_reference != reference)
-      return Error{core::ErrorCode::invalid_domain, "Resolved source reference differs",
-                   {}, {}, {}, "REFERENCE_RESOLUTION_MISMATCH"};
+      return Error{core::ErrorCode::invalid_domain, "Resolved source reference differs", {}, {}, {},
+                   "REFERENCE_RESOLUTION_MISMATCH"};
     return resolved;
   } catch (...) {
-    return Error{core::ErrorCode::internal_error, "Documentary resolver failed",
-                 {}, {}, {}, "REFERENCE_RESOLVER_FAILED"};
+    return Error{core::ErrorCode::internal_error, "Documentary resolver failed", {}, {}, {},
+                 "REFERENCE_RESOLVER_FAILED"};
   }
 }
 } // namespace tllib::shared

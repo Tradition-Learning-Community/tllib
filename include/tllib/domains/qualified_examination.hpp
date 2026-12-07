@@ -66,8 +66,8 @@ struct ResolvedScope {
       return annotate(core::invalid("Resolved local predicate must be pure"));
     std::array<shared::OpaqueValue, 5> resolved;
     const std::array<const shared::ScientificReference*, 5> references{
-        &request.scope.subject, &request.scope.property, &request.scope.rule,
-        &request.scope.domain, &method};
+        &request.scope.subject, &request.scope.property, &request.scope.rule, &request.scope.domain,
+        &method};
     for (std::size_t i = 0; i < references.size(); ++i) {
       auto value = shared::resolve_documentary_reference(*references[i], resolver, context);
       if (!value)

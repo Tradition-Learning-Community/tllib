@@ -55,8 +55,9 @@ compose_qualified(Input&& input, const core::OperationContract& expected_first,
     return *link.error_if();
   if (auto error = context.check())
     return *error;
-  auto intermediate = core::invoke_local_pure<Intermediate>(
-      expected_first, actual_first, context, std::forward<First>(first), std::forward<Input>(input));
+  auto intermediate =
+      core::invoke_local_pure<Intermediate>(expected_first, actual_first, context,
+                                            std::forward<First>(first), std::forward<Input>(input));
   if (!intermediate)
     return *intermediate.error_if();
   return core::invoke_local_pure<Output>(expected_second, actual_second, context,

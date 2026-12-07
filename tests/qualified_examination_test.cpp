@@ -81,8 +81,8 @@ int main() {
     return false;
   };
   auto resolve = [&](const shared::DocumentaryResolver& adapter) {
-    return examine_resolved_predicate(request, request.scope, method, expected, actual, {},
-                                      adapter, resolved_evaluator);
+    return examine_resolved_predicate(request, request.scope, method, expected, actual, {}, adapter,
+                                      resolved_evaluator);
   };
   auto result = resolve(resolver);
   assert(result && result.value_if()->conclusion == Conclusion::refuted && resolutions == 5 &&
@@ -109,7 +109,8 @@ int main() {
   actual = expected;
   request.mode = Mode::inspect;
   auto resolved_inspection = resolve(resolver);
-  assert(resolved_inspection && resolved_inspection.value_if()->conclusion == Conclusion::not_examined &&
+  assert(resolved_inspection &&
+         resolved_inspection.value_if()->conclusion == Conclusion::not_examined &&
          resolutions == 5 && evaluations == 1);
   request.mode = Mode::evaluate;
   tllib::test::emit_acceptance("AF15-T05", "DEV4-PC29-qualified");

@@ -78,17 +78,30 @@ def qualify(root, specs, coverage_path, junit_path):
             raise ValueError(f"Modified acceptance source: {relative}")
         cases = unique(load(source)["tests"], "test_id")
         entry = catalogue[fid]
-        if entry["execution_status"] != row["execution_status"] or set(cases) != set(entry["acceptance_ids"]):
+        if entry["execution_status"] != row["execution_status"] or set(cases) != set(
+            entry["acceptance_ids"]
+        ):
             raise ValueError(f"Source/coverage mismatch: {fid}")
         for tid, case in cases.items():
             if tid in all_cases:
                 raise ValueError(f"Duplicate acceptance: {tid}")
             all_cases[tid] = dict(
-                feature_id=fid, issue=row["issue"], source=relative, category=case["category"],
-                expected=case["expect"], status="pending",
+                feature_id=fid,
+                issue=row["issue"],
+                source=relative,
+                category=case["category"],
+                expected=case["expect"],
+                status="pending",
             )
         verified, rejected = verify_evidence(
-            entry["evidence"], set(cases), passed, markers, root, lock, head, verify_git_sources=True
+            entry["evidence"],
+            set(cases),
+            passed,
+            markers,
+            root,
+            lock,
+            head,
+            verify_git_sources=True,
         )
         if rejected:
             raise ValueError(f"Rejected catalogue evidence: {rejected}")
@@ -97,7 +110,13 @@ def qualify(root, specs, coverage_path, junit_path):
     if len(all_cases) != 621:
         raise ValueError("Unexpected acceptance count")
     additional, rejected = verify_evidence(
-        scope["case_evidence"], set(all_cases), passed, markers, root, lock, head,
+        scope["case_evidence"],
+        set(all_cases),
+        passed,
+        markers,
+        root,
+        lock,
+        head,
         verify_git_sources=True,
     )
     if rejected:
@@ -119,7 +138,13 @@ def qualify(root, specs, coverage_path, junit_path):
     if set(definitions) != set(design):
         raise ValueError("Design scope differs from locked source")
     design_proofs, rejected = verify_evidence(
-        scope["design_evidence"], set(design), passed, markers, root, lock, head,
+        scope["design_evidence"],
+        set(design),
+        passed,
+        markers,
+        root,
+        lock,
+        head,
         verify_git_sources=True,
     )
     if rejected:
@@ -134,18 +159,29 @@ def qualify(root, specs, coverage_path, junit_path):
         catalogue[fid]["disposition"] in ("structural", "covered") for fid in obligations
     )
     result = dict(
-        schema_version="1.0", tllib_commit=head, specs_commit=snapshot,
+        schema_version="1.0",
+        tllib_commit=head,
+        specs_commit=snapshot,
         test_results_sha256=coverage["test_results_sha256"],
-        features_total=len(obligations), features_qualified=complete_features,
+        features_total=len(obligations),
+        features_qualified=complete_features,
         acceptance_total=len(all_cases),
-        acceptance_catalogue_verified=sum(x["status"] == "verified_catalogue" for x in all_cases.values()),
-        acceptance_case_only_verified=sum(x["status"] == "verified_case_only" for x in all_cases.values()),
-        design_total=len(design), design_verified=len(by_id),
+        acceptance_catalogue_verified=sum(
+            x["status"] == "verified_catalogue" for x in all_cases.values()
+        ),
+        acceptance_case_only_verified=sum(
+            x["status"] == "verified_case_only" for x in all_cases.values()
+        ),
+        design_total=len(design),
+        design_verified=len(by_id),
         dco_missing=sum(x["status"] != "author_trailer_present" for x in dco),
         acceptances=[dict(test_id=key, **value) for key, value in sorted(all_cases.items())],
-        design=[value for _, value in sorted(design.items())], dco=dco,
+        design=[value for _, value in sorted(design.items())],
+        dco=dco,
     )
-    result["scientific_gate"] = "passed" if complete_features == 102 and len(by_id) == 44 else "incomplete"
+    result["scientific_gate"] = (
+        "passed" if complete_features == 102 and len(by_id) == 44 else "incomplete"
+    )
     # Trailer presence is not a human attestation verification or a reception decision.
     return result
 
@@ -158,7 +194,9 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
     args = parser.parse_args()
-    result = qualify(Path(__file__).resolve().parents[1], args.specs.resolve(), args.coverage, args.test_results)
+    result = qualify(
+        Path(__file__).resolve().parents[1], args.specs.resolve(), args.coverage, args.test_results
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
@@ -168,9 +206,10 @@ def main():
         f"{result['design_verified']}/44 design; DCO missing={result['dco_missing']}; "
         f"gate={result['scientific_gate']}"
     )
-    return int(args.require_complete and (
-        result["scientific_gate"] != "passed" or result["dco_missing"] != 0
-    ))
+    return int(
+        args.require_complete
+        and (result["scientific_gate"] != "passed" or result["dco_missing"] != 0)
+    )
 
 
 if __name__ == "__main__":

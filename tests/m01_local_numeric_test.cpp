@@ -60,13 +60,15 @@ int main(int argc, char** argv) {
 
     const tllib::core::RepresentationSignature signature{
         {"S", "basis", "domain", "unit", "convention"}, {}, "float64"};
-    const tllib::core::OperationContract f_contract{
-        "f", {{"input", signature}}, {}, {{"output", signature}}, tllib::core::OperationEffect::pure};
+    const tllib::core::OperationContract f_contract{"f",
+                                                    {{"input", signature}},
+                                                    {},
+                                                    {{"output", signature}},
+                                                    tllib::core::OperationEffect::pure};
     auto g_contract = f_contract;
     g_contract.identity = "g";
     const auto compose = [&](const auto& left, const auto& right, auto&& f_fn, auto&& g_fn) {
-      return n::compose_qualified<double, double>(1.0, left, left, right, right, {},
-                                                  f_fn, g_fn);
+      return n::compose_qualified<double, double>(1.0, left, left, right, right, {}, f_fn, g_fn);
     };
     scalar(compose(f_contract, g_contract, f, g), 9);
     scalar(compose(g_contract, f_contract, g, f), 5);
@@ -84,8 +86,8 @@ int main(int argc, char** argv) {
     check(!compose(f_contract, wrong, counted, counted) && calls == 0, "domain mismatch");
     wrong = g_contract;
     wrong.identity = "different";
-    check(!n::compose_qualified<double, double>(1.0, f_contract, f_contract, g_contract,
-                                               wrong, {}, counted, counted) &&
+    check(!n::compose_qualified<double, double>(1.0, f_contract, f_contract, g_contract, wrong, {},
+                                                counted, counted) &&
               calls == 0,
           "actual operation mismatch");
     if (group == "composition") {
