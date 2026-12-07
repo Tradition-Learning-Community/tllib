@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <concepts>
 #include <functional>
 #include <optional>
@@ -89,6 +90,9 @@ inline std::optional<core::Error> validate_request(const Request& request) {
     return failure;
   if (request.property.validate() || request.property.source_reference != request.scope.property)
     return error(request.scope, core::ErrorCode::invalid_argument, "Property reference differs",
+                 "EXAMINATION_INCOMPATIBLE_SCOPE");
+  if (request.scope.contract_version.str() != shared::contract_version)
+    return error(request.scope, core::ErrorCode::unsupported_version, "Contract version differs",
                  "EXAMINATION_INCOMPATIBLE_SCOPE");
   if (request.scope.snapshot.str() != generated::specs_commit)
     return error(request.scope, core::ErrorCode::unsupported_version, "Snapshot differs",

@@ -283,6 +283,42 @@
       "input": "scientific_cases",
       "oracle": "locked FAIRNESS-017, ROBUSTNESS-034, GP022–024 local contracts",
       "conditions": "native CLI and installed extension; no provider fallback"
+    },
+    {
+      "python": [
+        "ScientificReferenceRecord",
+        "OpaqueScientificRecord",
+        "ExaminationScope",
+        "ExaminationRequest",
+        "ExaminationEvidence",
+        "ScientificValueIdentity",
+        "ScientificValueRecord",
+        "ScientificDependencyBoundary",
+        "ScientificDescriptor",
+        "ExaminationOutcome",
+        "construct_scientific_descriptor",
+        "inspect_scientific_boundary",
+        "examine_scientific_property",
+        "check_scientific_value"
+      ],
+      "native": [
+        "tllib::examination::inspect",
+        "tllib::examination::capture_supplied",
+        "tllib::examination::examine_local_predicate",
+        "tllib::examination::check_value",
+        "tllib::domains::scientific_boundaries::inspect",
+        "tllib::domains::scientific_boundaries::check_boundary",
+        "tllib::python_records::construct"
+      ],
+      "mode": "native_adapter",
+      "owner": "DEV 4 / Scientific contracts",
+      "tests": [
+        "test_parity.py::IdentityParity::test_manifest_public_surface_inventory",
+        "test_parity.py::IdentityParity::test_public_stubs_match_exported_symbols"
+      ],
+      "input": "Typed scientific records, explicit feature identity, scope and opaque bytes",
+      "oracle": "Native feature-specific structural consumers and contextual examination",
+      "conditions": "No provider fallback or automatic scientific verdict; immutable Python transport"
     }
   ],
   "scientific_cases": [

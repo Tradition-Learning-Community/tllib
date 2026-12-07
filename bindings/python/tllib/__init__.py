@@ -8,7 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 import re as _re
-from typing import Callable, Iterable, TypeAlias
+from typing import Callable, Iterable, TypeAlias, TypedDict, Literal, Mapping, Sequence
+from types import MappingProxyType
 
 from . import _native
 
@@ -308,7 +309,153 @@ def critical_reproduction_threshold(sigma_R_squared: float | None, expected_R: f
     return _native.critical_reproduction_threshold(sigma_R_squared, expected_R, f_rho_kappa)
 
 
+class ScientificReferenceRecord(TypedDict):
+    source_path: str
+    object_id: str | None
+    section: str | None
+    subsection: str | None
+    source_commit: str | None
+    line_range: Mapping[str, int] | None
+
+
+class OpaqueScientificRecord(TypedDict):
+    semantic_type_id: str
+    payload: bytes
+    source_reference: ScientificReferenceRecord
+    encoding: str | None
+
+
+class ExaminationScope(TypedDict):
+    feature: str
+    snapshot: str
+    contract_version: str
+    subject: ScientificReferenceRecord
+    property: ScientificReferenceRecord
+    rule: ScientificReferenceRecord
+    domain: ScientificReferenceRecord
+    occurrence: str
+    revision: str | None
+
+
+class ExaminationRequest(TypedDict):
+    scope: ExaminationScope
+    execution_status: str
+    mode: Literal['inspect', 'evaluate']
+    property: OpaqueScientificRecord
+
+
+class ExaminationEvidence(TypedDict):
+    scope: ExaminationScope
+    kind: str
+    method: ScientificReferenceRecord
+    content: OpaqueScientificRecord | None
+    reported_predicate: bool | None
+    observations: Sequence[ScientificReferenceRecord]
+    limits: Sequence[OpaqueScientificRecord]
+
+
+class ScientificValueIdentity(TypedDict):
+    quantity: ScientificReferenceRecord
+    occurrence: str
+    context: ScientificReferenceRecord
+    unit: str | None
+
+
+class ScientificValueRecord(TypedDict):
+    identity: ScientificValueIdentity
+    purpose: str
+    value: OpaqueScientificRecord | None
+    method: ScientificReferenceRecord | None
+    observations: Sequence[ScientificReferenceRecord]
+    limits: Sequence[OpaqueScientificRecord]
+
+
+class ScientificDependencyBoundary(TypedDict):
+    confirmed: Sequence[int]
+    unresolved: Sequence[int]
+    nonproven: Sequence[int]
+    runtime: Sequence[int]
+    downstream: Sequence[int]
+    companions: Sequence[int]
+    unpublished: Sequence[int]
+
+
+@dataclass(frozen=True)
+class ScientificDescriptor:
+    """Read-only transport of a structural result; never a scientific verdict."""
+    feature_id: str
+    fields: Mapping[str, object]
+
+
+@dataclass(frozen=True)
+class ExaminationOutcome:
+    scope: Mapping[str, object]
+    property: Mapping[str, object]
+    conclusion: Literal['not_examined', 'not_established', 'satisfied', 'refuted']
+    evidence: Mapping[str, object] | None
+
+
+def _scientific_input(value: object) -> object:
+    # Structural copying only. No parsing of scientific content or numeric fallback.
+    if isinstance(value, Mapping):
+        return {key: _scientific_input(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return tuple(_scientific_input(item) for item in value)
+    return value
+
+
+def _scientific_output(value: object) -> object:
+    if isinstance(value, dict):
+        return MappingProxyType({key: _scientific_output(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_scientific_output(item) for item in value)
+    return value
+
+
+def construct_scientific_descriptor(feature: str | FeatureId, request: Mapping[str, object]) -> ScientificDescriptor:
+    """Construct a contract-specific structural result through its native consumer."""
+    identity = str(feature)
+    result = _native.construct_scientific_descriptor(identity, _scientific_input(request))
+    return ScientificDescriptor(identity, _scientific_output(result))
+
+
+def inspect_scientific_boundary(feature: str | FeatureId, *, proposal: ScientificDependencyBoundary | Mapping[str, object] | None = None, actions: Sequence[str] = (), execute: bool = False) -> ScientificDescriptor:
+    """Inspect a source boundary or check an explicit proposal; execution is refused."""
+    identity = str(feature)
+    result = _native.inspect_scientific_boundary(identity, _scientific_input(proposal), tuple(actions), execute)
+    return ScientificDescriptor(identity, _scientific_output(result))
+
+
+def examine_scientific_property(request: ExaminationRequest | Mapping[str, object], *, evidence: ExaminationEvidence | Mapping[str, object] | None = None, evaluator_scope: ExaminationScope | Mapping[str, object] | None = None, method: ScientificReferenceRecord | Mapping[str, object] | None = None, evaluator: Callable[[], bool] | None = None) -> ExaminationOutcome:
+    """Examine a local property in its declared scope after consumer compatibility checks.
+
+    The callback is explicit, synchronous and must return an actual bool. No
+    provider is discovered; supplied evidence is not automatically verified.
+    """
+    result = _native.examine_scientific_property(_scientific_input(request), _scientific_input(evidence), _scientific_input(evaluator_scope), _scientific_input(method), evaluator)
+    return ExaminationOutcome(**_scientific_output(result))
+
+
+def check_scientific_value(value: ScientificValueRecord | Mapping[str, object], expected: ScientificValueIdentity | Mapping[str, object], purpose: str) -> Mapping[str, object]:
+    """Preserve a compatible supplied value, including an absent value."""
+    return _scientific_output(_native.check_scientific_value(_scientific_input(value), _scientific_input(expected), purpose))
+
+
 __all__ = [
+    "ScientificReferenceRecord",
+    "OpaqueScientificRecord",
+    "ExaminationScope",
+    "ExaminationRequest",
+    "ExaminationEvidence",
+    "ScientificValueIdentity",
+    "ScientificValueRecord",
+    "ScientificDependencyBoundary",
+    "ScientificDescriptor",
+    "ExaminationOutcome",
+    "construct_scientific_descriptor",
+    "inspect_scientific_boundary",
+    "examine_scientific_property",
+    "check_scientific_value",
     "assess_fairness_017",
     "evaluate_robustness_034",
     "reproduction_rate",

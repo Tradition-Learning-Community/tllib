@@ -18,6 +18,7 @@
 #include <tllib/runtime/execution_context.hpp>
 #include <utility>
 #include "scientific_scalars.hpp"
+#include "scientific_records.hpp"
 
 #ifdef TLLIB_TEST_NATIVE_CONSUMER
 #include "native_provider_consumer.hpp"
@@ -698,7 +699,36 @@ PyObject* safe_critical_reproduction_threshold(PyObject* self,PyObject* args) {
   return guarded(bind_critical_reproduction_threshold,self,args);
 }
 
+PyObject* bind_construct_scientific_descriptor(PyObject*,PyObject* args) {
+  return tllib::python_records::construct(args,set_error);
+}
+PyObject* safe_construct_scientific_descriptor(PyObject* self,PyObject* args) {
+  return guarded(bind_construct_scientific_descriptor,self,args);
+}
+PyObject* bind_inspect_scientific_boundary(PyObject*,PyObject* args) {
+  return tllib::python_records::boundary(args,set_error);
+}
+PyObject* safe_inspect_scientific_boundary(PyObject* self,PyObject* args) {
+  return guarded(bind_inspect_scientific_boundary,self,args);
+}
+PyObject* bind_examine_scientific_property(PyObject*,PyObject* args) {
+  return tllib::python_records::examine(args,set_error);
+}
+PyObject* safe_examine_scientific_property(PyObject* self,PyObject* args) {
+  return guarded(bind_examine_scientific_property,self,args);
+}
+PyObject* bind_check_scientific_value(PyObject*,PyObject* args) {
+  return tllib::python_records::scientific_value(args,set_error);
+}
+PyObject* safe_check_scientific_value(PyObject* self,PyObject* args) {
+  return guarded(bind_check_scientific_value,self,args);
+}
+
 PyMethodDef methods[]={
+  {"construct_scientific_descriptor",safe_construct_scientific_descriptor,METH_VARARGS,"Native contract-scoped scientific record."},
+  {"inspect_scientific_boundary",safe_inspect_scientific_boundary,METH_VARARGS,"Native contract-scoped scientific record."},
+  {"examine_scientific_property",safe_examine_scientific_property,METH_VARARGS,"Native contract-scoped scientific record."},
+  {"check_scientific_value",safe_check_scientific_value,METH_VARARGS,"Native contract-scoped scientific record."},
   {"assess_fairness_017",safe_assess_fairness_017,METH_VARARGS,"Native local scientific operation."},
   {"evaluate_robustness_034",safe_evaluate_robustness_034,METH_VARARGS,"Native local scientific operation."},
   {"reproduction_rate",safe_reproduction_rate,METH_VARARGS,"Native local scientific operation."},
