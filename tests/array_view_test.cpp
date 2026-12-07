@@ -28,9 +28,14 @@ int main(){
   const std::array<std::ptrdiff_t,2> reverse{-24,-8};
   auto d=ArrayView::create(bytes,40,DType::float64,shape,reverse);
   assert(d && *d.value_if()->byte_offset(idx).value_if()==0);
+  assert(d.value_if()->data() == bytes.data() + 40);
+  assert(*d.value_if()->element_data(idx).value_if() == bytes.data());
+  assert(!d.value_if()->mutable_element_data(idx));
+  assert(*a.value_if()->mutable_element_data(idx).value_if() == bytes.data() + 40);
   assert(!ArrayView::create(bytes,0,DType::float64,shape,reverse));
   const std::array<std::size_t,2> badidx{2,0};
   assert(!a.value_if()->byte_offset(badidx));
+  assert(!a.value_if()->element_data(badidx));
   const std::array<std::size_t,2> huge{std::numeric_limits<std::size_t>::max(),2};
   assert(!ArrayView::create(bytes,0,DType::float64,huge,row));
   assert(!ArrayView::create(bytes,0,static_cast<DType>(200),shape,row));

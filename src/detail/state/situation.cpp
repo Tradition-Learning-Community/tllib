@@ -1,6 +1,8 @@
 #include "situation.hpp"
 #include "persistent_index.hpp"
+#include <cstddef>
 #include <limits>
+#include <memory_resource>
 #include <set>
 #include <stdexcept>
 #include <string_view>
@@ -92,13 +94,13 @@ core::Result<RevisionView> SituationView::historical(const RevisionRef& ref) con
 Situation::Situation(SystemId system, std::string revision_authority) {
   if (!valid_key(system.key) || !valid_key(revision_authority))
     throw std::invalid_argument("System and revision authority keys must be nonempty");
-  index_ = std::make_shared<const SituationView::Index>(
-      SituationView::Index{std::move(system), std::move(revision_authority), 0, {}});
+  index_.store(std::make_shared<const SituationView::Index>(
+                   SituationView::Index{std::move(system), std::move(revision_authority), 0, {}}),
+               std::memory_order_release);
 }
 
 SituationView Situation::inspect() const {
-  const std::lock_guard lock(mutex_);
-  return SituationView(index_);
+  return SituationView(index_.load(std::memory_order_acquire));
 }
 
 core::Result<SituationView> Situation::apply(const ChangeSet& set,
@@ -108,7 +110,8 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
   const std::lock_guard lock(mutex_);
   if (const auto error = context.check())
     return *error;
-  const auto& before = *index_;
+  const auto base = index_.load(std::memory_order_acquire);
+  const auto& before = *base;
   const auto check_read = [&before](const ReadDependency& read) -> std::optional<Error> {
     if (!valid_ref(read.target, before.system))
       return failure("STATE_INVALID_REFERENCE", "Invalid or out-of-scope dependency");
@@ -124,12 +127,16 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
   for (const auto& read : set.reads)
     if (const auto error = check_read(read))
       return *error;
-  std::set<InstanceId> touched;
+  // Scratch storage is scoped to this publication; borrowed keys remain in set.
+  alignas(std::max_align_t) std::byte scratch_buffer[4096];
+  std::pmr::monotonic_buffer_resource scratch(scratch_buffer, sizeof(scratch_buffer));
+  const auto less = [](const InstanceId* lhs, const InstanceId* rhs) { return *lhs < *rhs; };
+  std::pmr::set<const InstanceId*, decltype(less)> touched(less, &scratch);
   for (const auto& change : set.changes) {
     const auto& ref = change.dependency.target;
     if (const auto error = check_read(change.dependency))
       return *error;
-    if (!touched.insert(ref.id).second)
+    if (!touched.insert(&ref.id).second)
       return failure("STATE_DUPLICATE_CHANGE", "A batch may update each instance once");
     if (change.dependency.expected && !before.histories.find(ref.id)->latest->data)
       return failure("STATE_ASSOCIATION_RETIRED", "A retired identity cannot be reused");
@@ -140,8 +147,10 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
       return failure("STATE_INVALID_RETIREMENT", "Only a current association can be retired");
     }
   }
+  if (const auto error = context.check())
+    return *error;
   if (set.changes.empty())
-    return SituationView(index_);
+    return SituationView(base);
   if (before.publication == std::numeric_limits<std::uint64_t>::max())
     return failure("STATE_REVISION_OVERFLOW", "Publication counter exhausted");
 
@@ -167,8 +176,9 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
   ++next->publication;
   if (const auto error = context.check())
     return *error;
-  index_ = std::move(next);
-  return SituationView(index_);
+  std::shared_ptr<const SituationView::Index> published = std::move(next);
+  index_.store(published, std::memory_order_release);
+  return SituationView(std::move(published));
 }
 
 } // namespace tllib::detail::state

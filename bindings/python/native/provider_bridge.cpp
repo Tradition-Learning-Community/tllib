@@ -547,8 +547,12 @@ PyObject* inspect_buffer(PyObject*,PyObject* args) {
   const auto& b=lease.buffer;
   if(b.ndim<1 || b.ndim>2 || !b.shape)
     return fail("Only 1D/2D numeric buffers are supported","INVALID_SHAPE");
-  if(b.len<0 || b.itemsize<=0)
-    return fail("Invalid buffer size","INVALID_BUFFER");
+  if (b.len < 0 || b.itemsize <= 0 || (b.len > 0 && !b.buf))
+    return fail("Invalid buffer size or missing storage", "INVALID_BUFFER");
+  if (b.suboffsets)
+    for (int i = 0; i < b.ndim; ++i)
+      if (b.suboffsets[i] >= 0)
+        return fail("Indirect buffers are not supported", "INVALID_BUFFER");
   if(PyBuffer_IsContiguous(&lease.buffer,'A')!=1)
     return fail("Buffer is not contiguous; explicit user copy is required","NON_CONTIGUOUS_BUFFER");
   tllib::core::DType dtype{};
@@ -587,6 +591,19 @@ PyObject* inspect_buffer(PyObject*,PyObject* args) {
   }
   const std::size_t rank=static_cast<std::size_t>(b.ndim);
   const std::size_t nbytes=static_cast<std::size_t>(b.len);
+  // A contiguous export must describe exactly its logical byte extent.
+  std::size_t logical = static_cast<std::size_t>(b.itemsize);
+  if (shape[0] == 0 || (rank == 2 && shape[1] == 0)) {
+    logical = 0;
+  } else {
+    for (std::size_t i = 0; i < rank; ++i) {
+      if (logical > std::numeric_limits<std::size_t>::max() / shape[i])
+        return fail("Buffer size overflow", "SHAPE_OVERFLOW");
+      logical *= shape[i];
+    }
+  }
+  if (logical != nbytes)
+    return fail("Buffer byte length differs from shape", "INVALID_BUFFER");
   tllib::core::Result<tllib::core::ArrayView> checked =
       b.readonly ? tllib::core::ArrayView::create(
         std::span<const std::byte>(reinterpret_cast<const std::byte*>(b.buf),nbytes),

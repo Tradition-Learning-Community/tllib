@@ -36,6 +36,25 @@ class ArrayView final {
     if (!writable_)return Error{ErrorCode::invalid_argument,"View is read only",{},{},{},"READ_ONLY_BUFFER"};
     return writable_+origin_;
   }
+  // Offset is relative to the full allocation, not to data() (the logical origin).
+  // Use element_data for a checked pointer, including negative-stride views.
+  [[nodiscard]] Result<const std::byte*>
+  element_data(std::span<const std::size_t> indices) const {
+    const auto offset = byte_offset(indices);
+    if (!offset)
+      return *offset.error_if();
+    return allocation_.data() + *offset.value_if();
+  }
+  [[nodiscard]] Result<std::byte*>
+  mutable_element_data(std::span<const std::size_t> indices) const {
+    if (!writable_)
+      return Error{ErrorCode::invalid_argument, "View is read only", {}, {}, {},
+                   "READ_ONLY_BUFFER"};
+    const auto offset = byte_offset(indices);
+    if (!offset)
+      return *offset.error_if();
+    return writable_ + *offset.value_if();
+  }
   [[nodiscard]] Result<std::size_t> byte_offset(std::span<const std::size_t> indices) const {
     if(indices.size()!=rank_ || empty_)
       return Error{ErrorCode::out_of_range,"Invalid index rank or empty view",{},{},{},"BUFFER_OUT_OF_RANGE"};
