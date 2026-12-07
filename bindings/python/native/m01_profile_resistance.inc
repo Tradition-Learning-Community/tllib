@@ -26,8 +26,12 @@ tllib::core::Result<std::span<const double>> m01_profile_buffer(const BufferLeas
   return std::span<const double>{reinterpret_cast<const double*>(checked.value_if()->data()),12};
 }
 PyObject* m01_cohort_impl(PyObject*,PyObject* args) {
-  PyObject *a=nullptr,*b=nullptr;
-  if(!PyArg_ParseTuple(args,"OO",&a,&b))return nullptr;
+  PyObject *a=nullptr,*b=nullptr,*left_signature=Py_None,*right_signature=Py_None;
+  if(!PyArg_ParseTuple(args,"OO|OO",&a,&b,&left_signature,&right_signature))return nullptr;
+  if ((left_signature == Py_None) != (right_signature == Py_None)) {
+    PyErr_SetString(PyExc_TypeError,"Supply both representation signatures or neither");
+    return nullptr;
+  }
   BufferLease left(a);
   if(!left.held)PyErr_Clear();
   auto x=m01_profile_buffer(left);
@@ -36,9 +40,22 @@ PyObject* m01_cohort_impl(PyObject*,PyObject* args) {
   if(!right.held)PyErr_Clear();
   auto y=m01_profile_buffer(right);
   if(!y)return set_error(*y.error_if());
-  auto r=tllib::domains::cohort::cohort_metrics(*x.value_if(),*y.value_if());
-  if(!r)return set_error(*r.error_if());
-  return Py_BuildValue("(dd)",r.value_if()->euclidean_distance,r.value_if()->cosine_similarity);
+  auto calculate = [&]() -> tllib::core::Result<tllib::domains::cohort::CohortMetrics> {
+    if (left_signature == Py_None)
+      return tllib::domains::cohort::cohort_metrics(*x.value_if(),*y.value_if());
+    auto ls = tllib::python_records::read<tllib::core::RepresentationSignature>(left_signature);
+    auto rs = tllib::python_records::read<tllib::core::RepresentationSignature>(right_signature);
+    return tllib::domains::cohort::cohort_metrics(*x.value_if(),ls,*y.value_if(),rs);
+  };
+  try {
+    auto r=calculate();
+    if(!r)return set_error(*r.error_if());
+    return Py_BuildValue("(dd)",r.value_if()->euclidean_distance,r.value_if()->cosine_similarity);
+  } catch (const tllib::python_records::PythonFailure&) {
+    return nullptr;
+  } catch (const Error& error) {
+    return set_error(error);
+  }
 }
 PyObject* safe_m01_cohort(PyObject* self,PyObject* args){return guarded(m01_cohort_impl,self,args);}
 PyObject* m01_resistance_impl(PyObject*,PyObject* args){

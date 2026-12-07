@@ -464,9 +464,20 @@ def system_health(
     )
 
 
-def cohort_metrics(a: object, b: object) -> tuple[float, float]:
-    """Calculate metrics on two already validated compatible native float64 buffers."""
-    return _native.cohort_metrics(a, b)
+def cohort_metrics(
+    a: object, b: object, *, left_representation: Mapping[str, object] | None = None,
+    right_representation: Mapping[str, object] | None = None,
+) -> tuple[float, float]:
+    """Calculate on validated float64 buffers; optionally check explicit representations natively.
+
+    Without signatures the caller remains responsible for compatibility.
+    Supplying both signatures checks their declared space, basis, domain,
+    unit, convention, shape and scalar representation before arithmetic.
+    Neither path resolves the scientific source's coordinate-domain ambiguity.
+    """
+    return _native.cohort_metrics(
+        a, b, _scientific_input(left_representation), _scientific_input(right_representation)
+    )
 
 
 def resistance_total(cultural: float | None, social: float | None,

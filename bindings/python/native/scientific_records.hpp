@@ -1,6 +1,7 @@
 #pragma once
 #include <Python.h>
 #include <memory>
+#include <tllib/domains/cohort/trait_profile.hpp>
 #include <tllib/domains/huit_dimensions/structural.hpp>
 #include <tllib/domains/invariants/structural.hpp>
 #include <tllib/domains/qualified_examination.hpp>
@@ -301,6 +302,9 @@ template <> struct Codec<shared::OpaqueValue> {
 RECORD(shared::Traceability, F(categories));
 RECORD(shared::UnresolvedItem, F(unresolved_id), F(classification), F(source_reference),
        F(blocking_scope), F(status));
+RECORD(domains::cohort::TraitProfileEvidence, F(feature_id), F(coordinates),
+       F(coordinate_domain_descriptor), F(provenance), F(reservations),
+       F(canonicalization_requested));
 template <> struct Codec<std::variant<std::string, shared::ScientificReference>> {
   using T = std::variant<std::string, shared::ScientificReference>;
   static T read(PyObject* p) {
@@ -381,6 +385,14 @@ inline PyObject* construct(PyObject* args, ErrorMapper mapper) {
       return nullptr;
     auto feature = read<core::FeatureId>(id);
     const auto& name = feature.str();
+    if (name == domains::cohort::trait_profile_id) {
+      auto profile = checked(domains::cohort::TraitProfile::create(
+          read<domains::cohort::TraitProfileEvidence>(request)));
+      auto result = write(profile.evidence());
+      put(result.get(), "descriptor", write(checked(profile.descriptor())));
+      put(result.get(), "canonical", bytes(profile.canonical()));
+      return result.release();
+    }
     if (name.starts_with("TLC-FC-04-INVARIANTS-")) {
       const auto data = read<inv::DocumentaryInput>(request);
       using Fn = core::Result<inv::DocumentaryResult> (*)(const inv::DocumentaryInput&);

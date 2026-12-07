@@ -1049,9 +1049,28 @@
     },
     {
       "feature_id": "TLC-FC-16-COHORT-001",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Native source-faithful structural profile with three individually bound acceptance cases; valid only with current build-bound JUnit evidence.",
+      "evidence": [
+        {
+          "test_id": "TLC-FC-16-COHORT-001-AT-001",
+          "result": "passed",
+          "artifact": "tests/m01_structures/representations_test.cpp",
+          "ctest_name": "m01_cohort_nominal"
+        },
+        {
+          "test_id": "TLC-FC-16-COHORT-001-AT-002",
+          "result": "passed",
+          "artifact": "tests/m01_structures/representations_test.cpp",
+          "ctest_name": "m01_cohort_count"
+        },
+        {
+          "test_id": "TLC-FC-16-COHORT-001-AT-003",
+          "result": "passed",
+          "artifact": "tests/m01_structures/representations_test.cpp",
+          "ctest_name": "m01_cohort_preserve"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-16-COHORT-002",

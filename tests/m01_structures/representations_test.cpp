@@ -1,7 +1,12 @@
 #include <cassert>
+#ifdef TLLIB_EVIDENCE_COMMIT
+#include "../acceptance_evidence.hpp"
+#endif
+#include <cmath>
 #include <string_view>
 #include <tllib/core/numeric_representation.hpp>
 #include <tllib/core/operation_contract.hpp>
+#include <tllib/domains/cohort/metrics.hpp>
 #include <tllib/domains/cohort/trait_profile.hpp>
 #include <tllib/shared/expression.hpp>
 using namespace tllib::core;
@@ -141,6 +146,10 @@ void cohort_nominal() {
   assert(v->evidence().coordinate_domain_descriptor.canonical() ==
          e.coordinate_domain_descriptor.canonical());
   assert(v->evidence().reservations.size() == 2);
+  for (std::size_t i = 0; i < e.reservations.size(); ++i)
+    assert(v->evidence().reservations[i].canonical() == e.reservations[i].canonical());
+  assert(v->evidence().provenance.canonical() == e.provenance.canonical());
+  assert(v->source_space_declaration() == "T_cog tensor T_aff tensor T_beh tensor T_mot ~ R^12");
   auto descriptor = v->descriptor();
   assert(descriptor && descriptor.value_if()->execution_status == ExecutionStatus::structural_only);
   auto b = v->canonical();
@@ -153,7 +162,7 @@ void cohort_count() {
     auto e = profile();
     e.coordinates.resize(n);
     auto r = TraitProfile::create(std::move(e));
-    assert(!r && r.error_if()->stable_code == "InvalidTraitCoordinateCount");
+    assert(!r && !r.value_if() && r.error_if()->stable_code == "InvalidTraitCoordinateCount");
   }
   auto e = profile();
   e.feature_id = "TLC-FC-16-COHORT-002";
@@ -179,6 +188,36 @@ void cohort_preserve() {
   auto r2 = TraitProfile::from_wire(b);
   assert(r2 && r2.value_if()->coordinates()[2].payload == e.coordinates[2].payload);
 }
+// A numeric representation is supplied separately from the opaque COHORT-001 record.
+#ifndef TLLIB_M01_STRUCTURES_STANDALONE
+void cohort_compatible() {
+  std::array<double, 12> a{}, b{}, zero{};
+  a[0] = 3.0;
+  a[1] = 4.0;
+  b[0] = 4.0;
+  b[1] = 3.0;
+  const RepresentationSignature sig{space(), {12}, "float64"};
+  const auto result = cohort_metrics(a, sig, b, sig);
+  assert(result && std::abs(result.value_if()->euclidean_distance - std::sqrt(2.0)) < 1e-15);
+  assert(std::abs(result.value_if()->cosine_similarity - 24.0 / 25.0) < 1e-15);
+  const auto identical = cohort_metrics(a, sig, a, sig);
+  assert(identical && identical.value_if()->euclidean_distance == 0.0 &&
+         std::abs(identical.value_if()->cosine_similarity - 1.0) < 1e-15);
+  const auto reversed = cohort_metrics(b, sig, a, sig);
+  assert(reversed && reversed.value_if()->euclidean_distance ==
+                         result.value_if()->euclidean_distance);
+  auto incompatible = sig;
+  incompatible.space.basis = "other";
+  auto refused = cohort_metrics(a, sig, zero, incompatible);
+  assert(!refused && !refused.value_if() &&
+         refused.error_if()->code == ErrorCode::invalid_domain);
+  auto undefined = cohort_metrics(a, sig, zero, sig);
+  assert(!undefined && !undefined.value_if() && undefined.error_if()->stable_code == "ZeroCosineNorm");
+  incompatible = sig;
+  incompatible.scalar_type = "int32";
+  assert(!cohort_metrics(a, sig, b, incompatible));
+}
+#endif
 } // namespace
 int main(int argc, char** argv) {
   assert(argc == 2);
@@ -189,12 +228,25 @@ int main(int argc, char** argv) {
     operation();
   else if (c == "expression")
     expression();
-  else if (c == "cohort_nominal")
+  else if (c == "cohort_nominal") {
     cohort_nominal();
-  else if (c == "cohort_count")
+#ifdef TLLIB_EVIDENCE_COMMIT
+    tllib::test::emit_acceptance("TLC-FC-16-COHORT-001-AT-001", "m01_cohort_nominal");
+#endif
+  } else if (c == "cohort_count") {
     cohort_count();
-  else if (c == "cohort_preserve")
+#ifdef TLLIB_EVIDENCE_COMMIT
+    tllib::test::emit_acceptance("TLC-FC-16-COHORT-001-AT-002", "m01_cohort_count");
+#endif
+  } else if (c == "cohort_preserve") {
     cohort_preserve();
-  else
+#ifdef TLLIB_EVIDENCE_COMMIT
+    tllib::test::emit_acceptance("TLC-FC-16-COHORT-001-AT-003", "m01_cohort_preserve");
+#endif
+#ifndef TLLIB_M01_STRUCTURES_STANDALONE
+  } else if (c == "cohort_compatible") {
+    cohort_compatible();
+#endif
+  } else
     return 1;
 }

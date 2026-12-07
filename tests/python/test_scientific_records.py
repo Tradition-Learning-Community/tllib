@@ -314,6 +314,49 @@ class ScientificRecordsTests(unittest.TestCase):
     def construct(self, domain, n, request):
         return tllib.construct_scientific_descriptor(feature(domain, n), request).fields
 
+    def test_cohort_profile(self):
+        fid = "TLC-FC-16-COHORT-001"
+        paths = (
+            "maths/16-cohort/cohort.md",
+            f"registry/math-contracts/{fid}/contract.yaml",
+            f"registry/ir/{fid}/ir.yaml",
+            f"registry/optimized-ir/cohort/{fid}/ir.yaml",
+            f"registry/algorithms/cohort/{fid}/algorithm.yaml",
+            f"registry/test-plans/{fid}/test-plan.yaml",
+            f"registry/oracles/cohort/{fid}/oracle.yaml",
+            "registry/domain-finalization/cohort/feature-status.yaml",
+        )
+        source = ref(None, paths[0], commit=SNAPSHOT)
+        coordinates = [opaque(source, bytes([i, 0, 255])) for i in range(12)]
+        domain = opaque(source, b"[0,1] or continuous interval")
+        reservations = [
+            dict(
+                unresolved_id=key, classification="source-reservation",
+                source_reference=source, blocking_scope="scientific-resolution",
+                status="preserved_unresolved",
+            )
+            for key in ("TLC-UR-COHORT-001", "TLC-UR-COHORT-006")
+        ]
+        request = dict(
+            feature_id=fid, coordinates=coordinates, coordinate_domain_descriptor=domain,
+            provenance=dict(categories=[[ref(None, path, commit=SNAPSHOT)] for path in paths]),
+            reservations=reservations, canonicalization_requested=False,
+        )
+        result = tllib.construct_scientific_descriptor(fid, request)
+        self.assertEqual(result.feature_id, fid)
+        self.assertEqual(result.fields["coordinates"], tuple(coordinates))
+        self.assertEqual(result.fields["coordinate_domain_descriptor"], domain)
+        self.assertEqual(result.fields["reservations"], tuple(reservations))
+        self.assertEqual(result.fields["descriptor"]["execution_status"], "structural_only")
+        self.assertIsInstance(result.fields["canonical"], bytes)
+        with self.assertRaises(TypeError):
+            result.fields["coordinates"][0]["payload"] = b"changed"
+        self.reject("InvalidTraitCoordinateCount", lambda: tllib.construct_scientific_descriptor(
+            fid, dict(request, coordinates=coordinates * 7)))
+        self.reject("CoordinateDomainCanonicalizationProhibited",
+                    lambda: tllib.construct_scientific_descriptor(
+                        fid, dict(request, canonicalization_requested=True)))
+
     def test_invariant_consumers(self):
         for n, (ids, status, result_type, duplicate, unknown, promotion) in INVARIANT_CASES.items():
             with self.subTest(feature=n):

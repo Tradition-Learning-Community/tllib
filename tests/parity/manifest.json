@@ -292,7 +292,8 @@
       "tests": [
         "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_profile_metrics",
         "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_profile_errors",
-        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_resistance"
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_resistance",
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_explicit_representation"
       ],
       "input": "caller-validated compatible native float64 profiles and four supplied source resistance operands",
       "oracle": "independent arithmetic fixtures and structured errors",
@@ -347,7 +348,8 @@
         "tllib::examination::check_value",
         "tllib::domains::scientific_boundaries::inspect",
         "tllib::domains::scientific_boundaries::check_boundary",
-        "tllib::python_records::construct"
+        "tllib::python_records::construct",
+        "tllib::domains::cohort::TraitProfile"
       ],
       "mode": "native_adapter",
       "owner": "DEV 4 / Scientific contracts",
@@ -358,7 +360,8 @@
         "test_scientific_records.py::ScientificRecordsTests::test_dimension_consumers",
         "test_scientific_records.py::ScientificRecordsTests::test_boundary_consumers",
         "test_scientific_records.py::ScientificRecordsTests::test_theorem_consumers",
-        "test_scientific_records.py::ScientificRecordsTests::test_contextual_examination_and_value"
+        "test_scientific_records.py::ScientificRecordsTests::test_contextual_examination_and_value",
+        "test_scientific_records.py::ScientificRecordsTests::test_cohort_profile"
       ],
       "input": "Typed scientific records, explicit feature identity, scope and opaque bytes",
       "oracle": "Native feature-specific structural consumers and contextual examination",
