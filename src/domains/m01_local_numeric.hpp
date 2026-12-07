@@ -4,16 +4,18 @@
 #include <span>
 #include "tllib/core/result.hpp"
 #include "tllib/domains/evaluation/health.hpp"
+#include <tllib/domains/cohort/metrics.hpp>
+#include <tllib/domains/expansion/resistance.hpp>
 // Private arithmetic consumers: compatible operands and provider results are supplied.
 namespace tllib::detail::m01 {
 using core::Result;
 using Scalar = std::optional<double>;
 using Values = std::span<const double>;
-struct CohortMetrics { double euclidean_distance; double cosine_similarity; };
+using CohortMetrics = tllib::domains::cohort::CohortMetrics;
 [[nodiscard]] Result<CohortMetrics> cohort_metrics(Values a, Values b);
 using HealthInputs = tllib::domains::evaluation::HealthInputs;
 [[nodiscard]] Result<double> health(const HealthInputs& input);
-struct ResistanceInputs { Scalar cultural, social, political, economic; };
+using ResistanceInputs = tllib::domains::expansion::ResistanceInputs;
 [[nodiscard]] Result<double> resistance(const ResistanceInputs& input);
 [[nodiscard]] Result<bool> matrix_structure(std::size_t order, std::span<const Values> rows);
 [[nodiscard]] Result<bool> artifact_count_guard(std::size_t count);

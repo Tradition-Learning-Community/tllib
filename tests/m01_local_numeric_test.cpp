@@ -38,7 +38,7 @@ int main(int argc,char** argv) {
   }
   if(group=="cohort"||group=="all") {
     std::array<double,12> a{},b{},z{};a[0]=3;a[1]=4;b[0]=4;b[1]=3;
-    auto r=m::cohort_metrics(a,b);check(r && std::abs(r.value_if()->euclidean_distance-std::sqrt(2.))<1e-15,"COHORT-002 distance");
+    auto r=tllib::domains::cohort::cohort_metrics(a,b);check(r && std::abs(r.value_if()->euclidean_distance-std::sqrt(2.))<1e-15,"COHORT-002 distance");
     check(std::abs(r.value_if()->cosine_similarity-24./25.)<1e-15,"COHORT-002 cosine");
     auto reverse=m::cohort_metrics(b,a);check(reverse && reverse.value_if()->euclidean_distance==r.value_if()->euclidean_distance,"symmetry");
     auto same=m::cohort_metrics(a,a);check(same && same.value_if()->euclidean_distance==0 && std::abs(same.value_if()->cosine_similarity-1)<1e-15,"identical");
@@ -71,7 +71,7 @@ int main(int argc,char** argv) {
     scalar(tllib::domains::evaluation::system_health({1.,2.,3.,4.,5.,0.,0.,0.,0.,5.}),25);
   }
   if(group=="resistance"||group=="all") {
-    scalar(m::resistance({1.,2.,3.,4.}),10);
+    scalar(tllib::domains::expansion::resistance_total({1.,2.,3.,4.}),10);
     fail(m::resistance({1.,2.,3.,std::nullopt}),"ResistanceOperandUnavailable");
     scalar(m::resistance({-1.,2.,3.,4.}),8);
   }

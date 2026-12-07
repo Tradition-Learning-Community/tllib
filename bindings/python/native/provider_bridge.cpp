@@ -15,6 +15,8 @@
 #include <tllib/build_info.hpp>
 #include <tllib/core/array_view.hpp>
 #include <tllib/domains/evaluation/health.hpp>
+#include <tllib/domains/cohort/metrics.hpp>
+#include <tllib/domains/expansion/resistance.hpp>
 #include <tllib/providers/provider.hpp>
 #include <tllib/runtime/execution_context.hpp>
 #include <utility>
@@ -668,8 +670,11 @@ PyObject* same_buffer_start(PyObject*,PyObject* args){
 }
 
 #include "m01_health.inc"
+#include "m01_profile_resistance.inc"
 
 PyMethodDef methods[]={
+  {"cohort_metrics",safe_m01_cohort,METH_VARARGS,"Evaluate metrics on supplied compatible profiles."},
+  {"resistance_total",safe_m01_resistance,METH_VARARGS,"Evaluate the four-term resistance sum."},
   {"system_health",safe_m01_health,METH_VARARGS,"Evaluate the native five-term health expression."},
   {"canonical_feature_id",safe_canonical_feature_id,METH_VARARGS,"Parse via native C++ FeatureId Result."},
   {"canonical_domain_id",safe_canonical_domain_id,METH_VARARGS,"Parse via native C++ DomainId Result."},

@@ -1,4 +1,5 @@
 #include "m01_local_numeric.hpp"
+#include <tllib/domains/drift_and_correction/continuity.hpp>
 #include "detail/numeric/vector.hpp"
 #include <cmath>
 #include <string>
@@ -153,3 +154,27 @@ core::Result<double> system_health(const HealthInputs& input) {
   return detail::m01::health(input);
 }
 } // namespace tllib::domains::evaluation
+
+namespace tllib::domains::cohort {
+core::Result<CohortMetrics> cohort_metrics(std::span<const double> a, std::span<const double> b) {
+  return detail::m01::cohort_metrics(a,b);
+}
+} // namespace tllib::domains::cohort
+
+namespace tllib::domains::expansion {
+core::Result<double> resistance_total(const ResistanceInputs& input) {
+  return detail::m01::resistance(input);
+}
+} // namespace tllib::domains::expansion
+
+namespace tllib::domains::drift_and_correction {
+core::Result<ResetContinuityResult> reset_continuity(const ContinuityInputs& input) {
+  auto value=detail::m01::continuity({input.projection_change_norm,input.projection_X_norm,
+      input.C_min,input.vitality_increase});
+  if(!value)return *value.error_if();
+  const auto& v=*value.value_if();
+  // Both values are finite; this is the source strict predicate, not an examination engine.
+  // Orchestration: use the common strictly_greater function once #344/#148 is integrated.
+  return ResetContinuityResult{v.continuity,v.continuity>v.minimum && v.vitality_increase};
+}
+} // namespace tllib::domains::drift_and_correction

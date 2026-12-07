@@ -302,7 +302,20 @@ def system_health(
     )
 
 
+def cohort_metrics(a: object, b: object) -> tuple[float, float]:
+    """Calculate metrics on two already validated compatible native float64 buffers."""
+    return _native.cohort_metrics(a, b)
+
+
+def resistance_total(cultural: float | None, social: float | None,
+                     political: float | None, economic: float | None) -> float:
+    """Sum four supplied compatible source components, without normalization."""
+    return _native.resistance_total(cultural, social, political, economic)
+
+
 __all__ = [
+    "cohort_metrics",
+    "resistance_total",
     "system_health",
     "BufferInfo",
     "NativeBuildInfo",

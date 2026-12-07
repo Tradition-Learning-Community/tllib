@@ -297,6 +297,12 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
     set_tests_properties(tllib_python_m01_health PROPERTIES
       ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python;TLLIB_M01_HEALTH_CLI=$<TARGET_FILE:tllib_m01_health_cli>")
 
+    add_test(NAME tllib_python_m01_profile_resistance
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
+        -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_m01_profile_resistance.py" -v)
+    set_tests_properties(tllib_python_m01_profile_resistance PROPERTIES
+      ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
+
     # Integration-only build of the same bridge source; never install this target.
     # A separate Python process loads only this _native, not both extensions.
     if(NOT SKBUILD)

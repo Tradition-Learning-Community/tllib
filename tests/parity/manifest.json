@@ -277,6 +277,26 @@
       "input": "ten compatible named float64 operands, or explicit missing operand",
       "oracle": "EVALUATION-016 exact five-term fixtures and native CLI error/provenance",
       "conditions": "native CLI and Python module built against the same locked catalogue"
+    },
+    {
+      "python": [
+        "cohort_metrics",
+        "resistance_total"
+      ],
+      "native": [
+        "tllib::domains::cohort::cohort_metrics",
+        "tllib::domains::expansion::resistance_total"
+      ],
+      "mode": "native_adapter",
+      "owner": "Core / Python",
+      "tests": [
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_profile_metrics",
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_profile_errors",
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_resistance"
+      ],
+      "input": "caller-validated compatible native float64 profiles and four supplied source resistance operands",
+      "oracle": "independent arithmetic fixtures and structured errors",
+      "conditions": "no scientific compatibility inferred; complete descriptor/provenance and direct CLI parity to be reconciled"
     }
   ]
 }
