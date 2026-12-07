@@ -108,7 +108,8 @@ class ScientificRecordsTests(unittest.TestCase):
         for n, (ids, status, result_type, duplicate, unknown, promotion) in INVARIANT_CASES.items():
             with self.subTest(feature=n):
                 request = invariant_input(n)
-                run = lambda x: self.construct('04-INVARIANTS', n, x)
+                def run(x):
+                    return self.construct('04-INVARIANTS', n, x)
                 output = run(request)
                 self.assertEqual(output['result_type'], result_type)
                 self.assertEqual(output['snapshot'], SNAPSHOT)
@@ -145,7 +146,8 @@ class ScientificRecordsTests(unittest.TestCase):
         value = hd(11, 77, 84)
         request = dict(declaration=value, phase_labels=('germination', 'crystallisation', 'stabilisation'),
                        gamma=value, limit=value, trace=trace_for(2, (value,)), execute=False)
-        run = lambda x: self.construct('03-HUIT-DIMENSIONS-DE-TL', 2, x)
+        def run(x):
+            return self.construct('03-HUIT-DIMENSIONS-DE-TL', 2, x)
         out = run(request)
         self.assertEqual(out['phase_labels'], request['phase_labels'])
         self.assertEqual(out['convergence_evaluation'], 'unresolved')
@@ -162,7 +164,8 @@ class ScientificRecordsTests(unittest.TestCase):
             ('lived_experience_evolution_law', 'OpaqueDifferentialLaw', 115, 258, 260),
         )]
         request = dict(laws=laws, trace=trace_for(5, [law['expression'] for law in laws]), execute=False, invented_semantics=False)
-        run = lambda x: self.construct('03-HUIT-DIMENSIONS-DE-TL', 5, x)
+        def run(x):
+            return self.construct('03-HUIT-DIMENSIONS-DE-TL', 5, x)
         out = run(request)
         self.assertEqual(set(out['entries']), {law['role'] for law in laws})
         self.assertEqual(out['scientific_evaluation'], 'not_performed')
@@ -186,7 +189,8 @@ class ScientificRecordsTests(unittest.TestCase):
         for domain, n, confirmed, unresolved, count, code in cases:
             identity = feature(domain, n)
             with self.subTest(feature=identity):
-                run = lambda **kwargs: tllib.inspect_scientific_boundary(identity, **kwargs).fields
+                def run(**kwargs):
+                    return tllib.inspect_scientific_boundary(identity, **kwargs).fields
                 out = run(); deps = out['dependencies']; envelope = out['envelope']
                 self.assertEqual(envelope['feature_id'], identity)
                 self.assertEqual(envelope['execution_status'], 'structural_only')
@@ -210,7 +214,8 @@ class ScientificRecordsTests(unittest.TestCase):
                 if domain == '35-FIDELITY-TO-INVARIANT-CORE': self.assertEqual(deps['companions'], (32,))
 
     def test_theorem_consumers(self):
-        c = lambda n, x: self.construct('06-THEOREMS', n, x)
+        def c(n, x):
+            return self.construct('06-THEOREMS', n, x)
         request = dict(axiom=opaque(ref('axiom')), experience=theorem(11,141,144), clauses=('bounded-energy','controlled-variation','stationary-law'))
         out = c(1,request); self.assertEqual(out['axiom']['payload'], BINARY); self.assertEqual(out['metadata']['proof_status'],'partial')
         self.reject('MISSING_AXIOM_REFERENCE',lambda:c(1,dict(request,axiom=None)))
@@ -263,7 +268,8 @@ class ScientificRecordsTests(unittest.TestCase):
         request=dict(scope=scope,execution_status='executable',mode='evaluate',property=opaque(ref('property')))
         calls=[]
         def evaluator(): calls.append(1);return False
-        run=lambda **kwargs:tllib.examine_scientific_property(request,**kwargs)
+        def run(**kwargs):
+            return tllib.examine_scientific_property(request,**kwargs)
         out=run(evaluator_scope=scope,method=ref('method'),evaluator=evaluator)
         self.assertEqual(out.conclusion,'refuted');self.assertEqual(out.evidence['reported_predicate'],False);self.assertEqual(calls,[1])
         self.assertEqual(run(evaluator_scope=scope,method=ref('method'),evaluator=lambda:True).conclusion,'satisfied')

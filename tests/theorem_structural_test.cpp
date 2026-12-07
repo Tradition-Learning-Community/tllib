@@ -13,8 +13,17 @@ int main(int argc,char** argv) {
     assert(!assemble_experiential_conservation_claim(opaque(),opaque(),{"bounded-energy","stationary-law"}));
   } else if(n=="002" || n=="003") {
     bool dynamics=n=="002";
-    std::vector<EquationRecord> records=dynamics?std::vector<EquationRecord>{{detail::object("027"),"trajectory",opaque(109,111)},{detail::object("028"),"identity-wave",opaque(118,120)},{detail::object("030"),"receptivity",opaque(133,135)}}:
-        std::vector<EquationRecord>{{detail::object("016"),"stability-bound",opaque(24,26)},{detail::object("017"),"emergence-probability",opaque(35,37)},{detail::object("026"),"trajectory-convergence",opaque(102,104)},{detail::object("029"),"wave-speed",opaque(122,124)}};
+    std::vector<EquationRecord> records;
+    if (dynamics) {
+      records.push_back({detail::object("027"), "trajectory", opaque(109,111)});
+      records.push_back({detail::object("028"), "identity-wave", opaque(118,120)});
+      records.push_back({detail::object("030"), "receptivity", opaque(133,135)});
+    } else {
+      records.push_back({detail::object("016"), "stability-bound", opaque(24,26)});
+      records.push_back({detail::object("017"), "emergence-probability", opaque(35,37)});
+      records.push_back({detail::object("026"), "trajectory-convergence", opaque(102,104)});
+      records.push_back({detail::object("029"), "wave-speed", opaque(122,124)});
+    }
     auto run=dynamics?register_theorem_dynamics_equations:catalogue_explicit_theorem_equations;
     auto result=run(records); assert(result && result.value_if()->records.size()==records.size());
     assert(result.value_if()->records[0].expression.canonical()==records[0].expression.canonical());

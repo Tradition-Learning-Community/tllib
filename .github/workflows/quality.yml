@@ -64,6 +64,57 @@ jobs:
         if: failure()
         run: |
           git diff --name-only --diff-filter=A -z HEAD^ HEAD -- '*.py' | xargs -0 -r ruff format --diff
+      - name: Export M01 source and reviewable formatter corrections
+        if: failure() && github.ref == 'refs/heads/integration/milestone-01-fundamentals'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git bundle create "$RUNNER_TEMP/m01-source.bundle" HEAD
+          git bundle verify "$RUNNER_TEMP/m01-source.bundle"
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import json
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("tools").resolve()))
+          import quality_check as gate
+          root = Path.cwd()
+          base = "cca5b059af04b713be3fd309e4dbc4c57005563b"
+          def blob(data):
+              return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+          for status, path in gate.modified(root, base):
+              original = (root / path).read_bytes()
+              if path.endswith(".py"):
+                  if status != "A":
+                      continue
+                  subprocess.run(["ruff", "format", "--config", "ruff.toml", path], check=True)
+              else:
+                  ranges = gate.changed_lines(root, base, path)
+                  if not ranges:
+                      continue
+                  subprocess.run(["clang-format", "-i", *ranges, path], check=True)
+              formatted = (root / path).read_bytes()
+              if formatted == original:
+                  continue
+              data = base64.b64encode(formatted).decode()
+              chunks = [data[i:i+3000] for i in range(0, len(data), 3000)]
+              for i, chunk in enumerate(chunks):
+                  print("M01FMT " + json.dumps([path, blob(original), blob(formatted), i, len(chunks), chunk], separators=(",", ":")), flush=True)
+          PY
+          git diff --binary > "$RUNNER_TEMP/m01-format.patch"
+      - name: Retain M01 diagnostic source and format patch
+        if: failure() && github.ref == 'refs/heads/integration/milestone-01-fundamentals'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: m01-diagnostic-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/m01-source.bundle
+            ${{ runner.temp }}/m01-format.patch
+          retention-days: 7
+          if-no-files-found: error
       - name: Check impact-aware quality scope with synthetic Git changes
         run: python3 -m unittest discover -s tests/quality -p 'test_*.py' -v
       - name: Analyze existing real C++ translation unit
