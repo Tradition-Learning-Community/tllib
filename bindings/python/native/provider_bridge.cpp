@@ -131,7 +131,7 @@ bool payload_field(PyObject* dict,const char* key,std::string& output){
     PyErr_Format(PyExc_TypeError,"%s must be bytes",key);
     return false;
   }
-  output.assign(PyBytes_AsString(item),static_cast<std::size_t>(PyBytes_Size(item)));
+  output.assign(PyBytes_AsString(item), static_cast<std::size_t>(PyBytes_Size(item)));
   return true;
 }
 Error callback_failure(){
@@ -602,8 +602,17 @@ PyObject* inspect_buffer(PyObject*,PyObject* args) {
     PyObject* dim=PyLong_FromSize_t(shape[static_cast<std::size_t>(i)]);
     PyObject* step=PyLong_FromLongLong(static_cast<long long>(strides[static_cast<std::size_t>(i)]));
     if(!dim || !step){Py_XDECREF(dim);Py_XDECREF(step);Py_DECREF(dimensions);Py_DECREF(steps);return nullptr;}
-    if(PyTuple_SetItem(dimensions,i,dim)<0){Py_DECREF(step);Py_DECREF(dimensions);Py_DECREF(steps);return nullptr;}
-    if(PyTuple_SetItem(steps,i,step)<0){Py_DECREF(dimensions);Py_DECREF(steps);return nullptr;}
+    if (PyTuple_SetItem(dimensions, i, dim) < 0) {
+      Py_DECREF(step);
+      Py_DECREF(dimensions);
+      Py_DECREF(steps);
+      return nullptr;
+    }
+    if (PyTuple_SetItem(steps, i, step) < 0) {
+      Py_DECREF(dimensions);
+      Py_DECREF(steps);
+      return nullptr;
+    }
   }
   PyObject* result=PyDict_New();
   if(!result){Py_DECREF(dimensions);Py_DECREF(steps);return nullptr;}

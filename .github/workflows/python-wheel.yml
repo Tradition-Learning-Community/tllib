@@ -190,7 +190,7 @@ jobs:
       - name: Install isolated packaging tools
         run: python -m pip install 'scikit-build-core>=0.11,<1' nanobind==2.15.0 build
       - name: Build local wheel through CMake
-        run: python -m build --wheel --no-isolation -Cwheel.py-api=cp312 -Ccmake.define.TLLIB_PYTHON_STABLE_ABI=ON
+        run: python -m build --wheel --no-isolation --config-setting=wheel.py-api=cp312 --config-setting=cmake.define.TLLIB_PYTHON_STABLE_ABI=ON
       - name: Audit stable ABI symbols
         run: |
           python -m pip install abi3audit

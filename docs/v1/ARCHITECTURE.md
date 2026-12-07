@@ -88,6 +88,10 @@ Le runtime contient :
 Aucun scan magique, aucun enregistrement par effet de bord, aucun provider
 scientifique implicite, aucun appel réseau caché.
 
+## Performance et granularité
+
+Privilégier les traitements natifs groupés lorsque les contrats scientifiques et les frontières d'observation le permettent, sans omettre les validations, annulations ou effets requis. Réutiliser les ressources spécialisées et les buffers compatibles. Voir les [enseignements expérimentaux et règles de mesure](PERFORMANCE-GUIDANCE.md) ; aucun gain expérimental ne constitue une garantie scientifique ou de performance globale.
+
 ## Erreurs et concurrence
 
 - erreurs attendues : `Result<T>` + erreur structurée ;
