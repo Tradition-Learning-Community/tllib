@@ -228,6 +228,7 @@ if(BUILD_TESTING)
   tllib_acceptance_metadata(m01_representations_test tests/m01_structures/representations_test.cpp)
   tllib_acceptance_metadata(m01_composition_temporal_test tests/m01_structures/composition_temporal_test.cpp)
   tllib_acceptance_metadata(tllib_m01_reset_predicate_test tests/m01_reset_predicate_test.cpp)
+  tllib_acceptance_metadata(tllib_m01_local_numeric_test tests/m01_local_numeric_test.cpp)
 
   # Existing tests use assert. Keep those checks enabled in Release, only for test targets.
   foreach(_target IN ITEMS tllib_array_view_test tllib_build_smoke tllib_core_identity_test
@@ -393,6 +394,7 @@ target_sources(tllib_native PRIVATE src/domains/reproduction.cpp)
 
 if(BUILD_TESTING)
   add_executable(tllib_qualified_examination_test tests/qualified_examination_test.cpp)
+  tllib_acceptance_metadata(tllib_qualified_examination_test tests/qualified_examination_test.cpp)
   target_link_libraries(tllib_qualified_examination_test PRIVATE tllib::core)
   if(MSVC)
     target_compile_options(tllib_qualified_examination_test PRIVATE /UNDEBUG)

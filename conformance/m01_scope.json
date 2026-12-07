@@ -840,6 +840,30 @@
       "result": "passed",
       "artifact": "tests/contextual_examination_test.cpp",
       "ctest_name": "PC29-context-evidence_kinds"
+    },
+    {
+      "test_id": "AF12-T11",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_composition"
+    },
+    {
+      "test_id": "AF12-T12",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_composition"
+    },
+    {
+      "test_id": "AF14-T09",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_composition"
+    },
+    {
+      "test_id": "AF15-T05",
+      "result": "passed",
+      "artifact": "tests/qualified_examination_test.cpp",
+      "ctest_name": "DEV4-PC29-qualified"
     }
   ]
 }

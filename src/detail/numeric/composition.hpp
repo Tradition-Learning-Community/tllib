@@ -1,4 +1,5 @@
 #pragma once
+#include "tllib/core/operation_contract.hpp"
 #include "tllib/core/result.hpp"
 #include <functional>
 #include <utility>
@@ -26,5 +27,40 @@ template <class Output, class Input, class Check, class First, class Second>
     return incompatible;
   return compose_validated<Output>(std::forward<Input>(input), std::forward<First>(first),
                                    std::forward<Second>(second));
+}
+
+// Explicitly typed unary pure composition. Parameterized or multi-port operations need
+// their own binding; neither the kernel nor the declarations silently bind parameters.
+template <class Output, class Intermediate, class Input, class First, class Second>
+[[nodiscard]] core::Result<Output>
+compose_qualified(Input&& input, const core::OperationContract& expected_first,
+                  const core::OperationContract& actual_first,
+                  const core::OperationContract& expected_second,
+                  const core::OperationContract& actual_second,
+                  const runtime::ExecutionContext& context, First&& first, Second&& second) {
+  auto first_match = core::require_operation_signature(expected_first, actual_first);
+  if (!first_match)
+    return *first_match.error_if();
+  auto second_match = core::require_operation_signature(expected_second, actual_second);
+  if (!second_match)
+    return *second_match.error_if();
+  for (const auto* contract : {&expected_first, &expected_second}) {
+    if (contract->effect != core::OperationEffect::pure || contract->inputs.size() != 1 ||
+        contract->outputs.size() != 1 || !contract->parameters.empty())
+      return core::invalid("Pure unary composition requires bound single-port operations");
+  }
+  auto link = core::require_same_representation(expected_first.outputs[0].representation,
+                                                expected_second.inputs[0].representation);
+  if (!link)
+    return *link.error_if();
+  if (auto error = context.check())
+    return *error;
+  auto intermediate = core::invoke_local_pure<Intermediate>(
+      expected_first, actual_first, context, std::forward<First>(first), std::forward<Input>(input));
+  if (!intermediate)
+    return *intermediate.error_if();
+  return core::invoke_local_pure<Output>(expected_second, actual_second, context,
+                                         std::forward<Second>(second),
+                                         std::move(intermediate).take_value());
 }
 } // namespace tllib::detail::numeric

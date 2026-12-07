@@ -1,3 +1,4 @@
+#include "acceptance_evidence.hpp"
 #include "detail/numeric/composition.hpp"
 #include "detail/numeric/information.hpp"
 #include "detail/numeric/vector.hpp"
@@ -56,6 +57,42 @@ int main(int argc, char** argv) {
     fail(n::compose_checked<double>(1., unavailable, counted, counted, fixture), "FIXTURE");
     check(calls == 0, "compatibility and effects rejected before either call");
     scalar(n::compose_checked<double>(1., compatible, f, g, fixture), 9);
+
+    const tllib::core::RepresentationSignature signature{
+        {"S", "basis", "domain", "unit", "convention"}, {}, "float64"};
+    const tllib::core::OperationContract f_contract{
+        "f", {{"input", signature}}, {}, {{"output", signature}}, tllib::core::OperationEffect::pure};
+    auto g_contract = f_contract;
+    g_contract.identity = "g";
+    const auto compose = [&](const auto& left, const auto& right, auto&& f_fn, auto&& g_fn) {
+      return n::compose_qualified<double, double>(1.0, left, left, right, right, {},
+                                                  f_fn, g_fn);
+    };
+    scalar(compose(f_contract, g_contract, f, g), 9);
+    scalar(compose(g_contract, f_contract, g, f), 5);
+    auto wrong = g_contract;
+    wrong.inputs[0].representation.space.basis = "different";
+    check(!compose(f_contract, wrong, counted, counted) && calls == 0, "basis mismatch");
+    wrong = g_contract;
+    wrong.inputs[0].representation.shape = {1};
+    check(!compose(f_contract, wrong, counted, counted) && calls == 0, "shape mismatch");
+    wrong = g_contract;
+    wrong.effect = tllib::core::OperationEffect::writes;
+    check(!compose(f_contract, wrong, counted, counted) && calls == 0, "effect mismatch");
+    wrong = g_contract;
+    wrong.inputs[0].representation.space.domain = "other";
+    check(!compose(f_contract, wrong, counted, counted) && calls == 0, "domain mismatch");
+    wrong = g_contract;
+    wrong.identity = "different";
+    check(!n::compose_qualified<double, double>(1.0, f_contract, f_contract, g_contract,
+                                               wrong, {}, counted, counted) &&
+              calls == 0,
+          "actual operation mismatch");
+    if (group == "composition") {
+      tllib::test::emit_acceptance("AF12-T11", "m01_composition");
+      tllib::test::emit_acceptance("AF12-T12", "m01_composition");
+      tllib::test::emit_acceptance("AF14-T09", "m01_composition");
+    }
   }
   if (group == "cohort" || group == "all") {
     std::array<double, 12> a{}, b{}, z{};
