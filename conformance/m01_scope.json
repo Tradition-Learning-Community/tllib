@@ -1,0 +1,845 @@
+{
+  "schema_version": "1.0",
+  "milestone": 10,
+  "reception_issue": 331,
+  "base_commit": "cca5b059af04b713be3fd309e4dbc4c57005563b",
+  "specs_commit": "8d45656a9384c437bc972e0414735e2b689617c2",
+  "obligations": [
+    {
+      "feature_id": "TLC-FC-00-MASTER-003",
+      "issue": 53,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-00-MASTER-004",
+      "issue": 55,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-00-MASTER-007",
+      "issue": 55,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-00-MASTER-008",
+      "issue": 55,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-00-MASTER-009",
+      "issue": 55,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-00-MASTER-010",
+      "issue": 55,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-00-MASTER-011",
+      "issue": 55,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-00-MASTER-012",
+      "issue": 55,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-00-MASTER-014",
+      "issue": 55,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-01-DISCIPLE-003",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-01-DISCIPLE-004",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-01-DISCIPLE-005",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-01-DISCIPLE-008",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-02-COMMUNITY-003",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-02-COMMUNITY-004",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-03-HUIT-DIMENSIONS-DE-TL-002",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-03-HUIT-DIMENSIONS-DE-TL-005",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-03-HUIT-DIMENSIONS-DE-TL-006",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-04-INVARIANTS-001",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-04-INVARIANTS-002",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-04-INVARIANTS-003",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-04-INVARIANTS-004",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-04-INVARIANTS-005",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-04-INVARIANTS-006",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-04-INVARIANTS-007",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-04-INVARIANTS-008",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-04-INVARIANTS-010",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-001",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-002",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-003",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-004",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-005",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-006",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-007",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-06-THEOREMS-001",
+      "issue": 359,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-06-THEOREMS-002",
+      "issue": 359,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-06-THEOREMS-003",
+      "issue": 359,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-06-THEOREMS-004",
+      "issue": 359,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-06-THEOREMS-005",
+      "issue": 359,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-06-THEOREMS-006",
+      "issue": 359,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-06-THEOREMS-007",
+      "issue": 359,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-06-THEOREMS-008",
+      "issue": 359,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-06-THEOREMS-009",
+      "issue": 359,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-07-MESSAGE-002",
+      "issue": 81,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-001",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-003",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-004",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-005",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-006",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-007",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-008",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-009",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-010",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-011",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-012",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-013",
+      "issue": 360,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-018",
+      "issue": 90,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-10-VIRTUES-005",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-11-CAPACITIES-005",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-11-CAPACITIES-006",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-12-COMPETENCIES-004",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-12-COMPETENCIES-005",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-16-COHORT-001",
+      "issue": 358,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-16-COHORT-002",
+      "issue": 119,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-039",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-040",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-041",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-042",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-043",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-044",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-064",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-18-EVALUATION-016",
+      "issue": 140,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-20-ROBUSTNESS-034",
+      "issue": 148,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-21-FAIRNESS-017",
+      "issue": 148,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-21-FAIRNESS-018",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-003",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-004",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-008",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-009",
+      "issue": 170,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-010",
+      "issue": 170,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-011",
+      "issue": 170,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-012",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-013",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-022",
+      "issue": 361,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-023",
+      "issue": 361,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-024",
+      "issue": 361,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-028",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-30-EXPANSION-003",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-30-EXPANSION-013",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-30-EXPANSION-014",
+      "issue": 231,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-30-EXPANSION-015",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-30-EXPANSION-016",
+      "issue": 296,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-30-EXPANSION-029",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-31-INSTITUTIONALIZATION-037",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-32-DRIFT-AND-CORRECTION-015",
+      "issue": 162,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-32-DRIFT-AND-CORRECTION-016",
+      "issue": 162,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-32-DRIFT-AND-CORRECTION-018",
+      "issue": 295,
+      "execution_status": "structural_only"
+    },
+    {
+      "feature_id": "TLC-FC-35-FIDELITY-TO-INVARIANT-CORE-006",
+      "issue": 157,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-35-FIDELITY-TO-INVARIANT-CORE-007",
+      "issue": 157,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-35-FIDELITY-TO-INVARIANT-CORE-008",
+      "issue": 157,
+      "execution_status": "conditionally_executable"
+    },
+    {
+      "feature_id": "TLC-FC-35-FIDELITY-TO-INVARIANT-CORE-009",
+      "issue": 157,
+      "execution_status": "executable"
+    },
+    {
+      "feature_id": "TLC-FC-35-FIDELITY-TO-INVARIANT-CORE-018",
+      "issue": 295,
+      "execution_status": "structural_only"
+    }
+  ],
+  "design": [
+    {
+      "id": "AF11-T05",
+      "issue": 288
+    },
+    {
+      "id": "AF11-T10",
+      "issue": 288
+    },
+    {
+      "id": "AF11-T12",
+      "issue": 288
+    },
+    {
+      "id": "AF11-T19",
+      "issue": 289
+    },
+    {
+      "id": "AF11-T23",
+      "issue": 344
+    },
+    {
+      "id": "AF12-T01",
+      "issue": 358
+    },
+    {
+      "id": "AF12-T02",
+      "issue": 119
+    },
+    {
+      "id": "AF12-T03",
+      "issue": 119
+    },
+    {
+      "id": "AF12-T04",
+      "issue": 342
+    },
+    {
+      "id": "AF12-T05",
+      "issue": 342
+    },
+    {
+      "id": "AF12-T06",
+      "issue": 342
+    },
+    {
+      "id": "AF12-T08",
+      "issue": 344
+    },
+    {
+      "id": "AF12-T10",
+      "issue": 344
+    },
+    {
+      "id": "AF12-T11",
+      "issue": 343
+    },
+    {
+      "id": "AF12-T12",
+      "issue": 343
+    },
+    {
+      "id": "AF12-T14",
+      "issue": 343
+    },
+    {
+      "id": "AF12-T15",
+      "issue": 343
+    },
+    {
+      "id": "AF12-T16",
+      "issue": 343
+    },
+    {
+      "id": "AF12-T22",
+      "issue": 119
+    },
+    {
+      "id": "AF12-T31",
+      "issue": 345
+    },
+    {
+      "id": "AF13-T05",
+      "issue": 289
+    },
+    {
+      "id": "AF13-T06",
+      "issue": 289
+    },
+    {
+      "id": "AF13-T07",
+      "issue": 289
+    },
+    {
+      "id": "AF13-T08",
+      "issue": 342
+    },
+    {
+      "id": "AF13-T09",
+      "issue": 289
+    },
+    {
+      "id": "AF13-T14",
+      "issue": 289
+    },
+    {
+      "id": "AF13-T16",
+      "issue": 53
+    },
+    {
+      "id": "AF13-T18",
+      "issue": 289
+    },
+    {
+      "id": "AF13-T19",
+      "issue": 343
+    },
+    {
+      "id": "AF13-T20",
+      "issue": 157
+    },
+    {
+      "id": "AF13-T27",
+      "issue": 345
+    },
+    {
+      "id": "AF13-T29",
+      "issue": 289
+    },
+    {
+      "id": "AF13-T30",
+      "issue": 289
+    },
+    {
+      "id": "AF14-T09",
+      "issue": 343
+    },
+    {
+      "id": "AF14-T41",
+      "issue": 289
+    },
+    {
+      "id": "AF15-T05",
+      "issue": 344
+    },
+    {
+      "id": "AF15-T08",
+      "issue": 344
+    },
+    {
+      "id": "AF15-T09",
+      "issue": 344
+    },
+    {
+      "id": "AF15-T11",
+      "issue": 359
+    },
+    {
+      "id": "AF15-T41",
+      "issue": 148
+    },
+    {
+      "id": "AF16-T02",
+      "issue": 288
+    },
+    {
+      "id": "AF16-T03",
+      "issue": 289
+    },
+    {
+      "id": "AF16-T23",
+      "issue": 289
+    },
+    {
+      "id": "AF16-T31",
+      "issue": 162
+    }
+  ],
+  "case_evidence": [
+    {
+      "test_id": "TLC-FC-16-COHORT-002-AT-001",
+      "result": "passed",
+      "artifact": "tests/m01_structures/representations_test.cpp",
+      "ctest_name": "m01_cohort_compatible"
+    },
+    {
+      "test_id": "TLC-FC-16-COHORT-002-AT-002",
+      "result": "passed",
+      "artifact": "tests/m01_structures/representations_test.cpp",
+      "ctest_name": "m01_cohort_compatible"
+    },
+    {
+      "test_id": "TLC-FC-16-COHORT-002-AT-003",
+      "result": "passed",
+      "artifact": "tests/m01_structures/representations_test.cpp",
+      "ctest_name": "m01_cohort_compatible"
+    },
+    {
+      "test_id": "FAIR-017-A01",
+      "result": "passed",
+      "artifact": "tests/scientific_predicates_test.cpp",
+      "ctest_name": "DEV4-FAIR-017-A01"
+    },
+    {
+      "test_id": "FAIR-017-A02",
+      "result": "passed",
+      "artifact": "tests/scientific_predicates_test.cpp",
+      "ctest_name": "DEV4-FAIR-017-A02"
+    },
+    {
+      "test_id": "ROB034-A01",
+      "result": "passed",
+      "artifact": "tests/scientific_predicates_test.cpp",
+      "ctest_name": "DEV4-ROB034-A01"
+    },
+    {
+      "test_id": "ROB034-A02",
+      "result": "passed",
+      "artifact": "tests/scientific_predicates_test.cpp",
+      "ctest_name": "DEV4-ROB034-A02"
+    },
+    {
+      "test_id": "GP022-A01",
+      "result": "passed",
+      "artifact": "tests/scientific_predicates_test.cpp",
+      "ctest_name": "DEV4-GP022-A01"
+    },
+    {
+      "test_id": "GP023-A01",
+      "result": "passed",
+      "artifact": "tests/scientific_predicates_test.cpp",
+      "ctest_name": "DEV4-GP023-A01"
+    },
+    {
+      "test_id": "GP024-A01",
+      "result": "passed",
+      "artifact": "tests/scientific_predicates_test.cpp",
+      "ctest_name": "DEV4-GP024-A01"
+    },
+    {
+      "test_id": "DRI015-A01",
+      "result": "passed",
+      "artifact": "tests/m01_reset_predicate_test.cpp",
+      "ctest_name": "m01_reset_predicate"
+    },
+    {
+      "test_id": "DRI015-A02",
+      "result": "passed",
+      "artifact": "tests/m01_reset_predicate_test.cpp",
+      "ctest_name": "m01_reset_predicate"
+    },
+    {
+      "test_id": "DRI015-A03",
+      "result": "passed",
+      "artifact": "tests/m01_reset_predicate_test.cpp",
+      "ctest_name": "m01_reset_predicate"
+    }
+  ],
+  "design_evidence": [
+    {
+      "test_id": "AF12-T01",
+      "result": "passed",
+      "artifact": "tests/m01_structures/representations_test.cpp",
+      "ctest_name": "m01_cohort_cardinality"
+    },
+    {
+      "test_id": "AF12-T02",
+      "result": "passed",
+      "artifact": "tests/m01_structures/representations_test.cpp",
+      "ctest_name": "m01_cohort_compatible"
+    },
+    {
+      "test_id": "AF12-T03",
+      "result": "passed",
+      "artifact": "tests/m01_structures/representations_test.cpp",
+      "ctest_name": "m01_cohort_compatible"
+    },
+    {
+      "test_id": "AF12-T04",
+      "result": "passed",
+      "artifact": "tests/m01_structures/representations_test.cpp",
+      "ctest_name": "m01_cohort_compatible"
+    },
+    {
+      "test_id": "AF12-T05",
+      "result": "passed",
+      "artifact": "tests/m01_structures/composition_temporal_test.cpp",
+      "ctest_name": "m01_products"
+    },
+    {
+      "test_id": "AF12-T06",
+      "result": "passed",
+      "artifact": "tests/m01_structures/composition_temporal_test.cpp",
+      "ctest_name": "m01_finite_join"
+    },
+    {
+      "test_id": "AF15-T41",
+      "result": "passed",
+      "artifact": "tests/scientific_predicates_test.cpp",
+      "ctest_name": "DEV4-FAIR-017-A02"
+    },
+    {
+      "test_id": "AF16-T31",
+      "result": "passed",
+      "artifact": "tests/m01_reset_predicate_test.cpp",
+      "ctest_name": "m01_reset_predicate"
+    },
+    {
+      "test_id": "AF11-T23",
+      "result": "passed",
+      "artifact": "tests/contextual_examination_test.cpp",
+      "ctest_name": "PC29-context-forbidden"
+    },
+    {
+      "test_id": "AF15-T08",
+      "result": "passed",
+      "artifact": "tests/contextual_examination_test.cpp",
+      "ctest_name": "PC29-context-evidence_kinds"
+    },
+    {
+      "test_id": "AF15-T09",
+      "result": "passed",
+      "artifact": "tests/contextual_examination_test.cpp",
+      "ctest_name": "PC29-context-evidence_kinds"
+    }
+  ]
+}

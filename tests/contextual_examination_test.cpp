@@ -1,3 +1,4 @@
+#include "acceptance_evidence.hpp"
 #include <cassert>
 #include <stdexcept>
 #include <string_view>
@@ -55,6 +56,7 @@ int main(int argc, char** argv) {
     const auto spoofed = examine_local_predicate(req, req.scope, ref("method"), evaluator);
     assert(!spoofed && spoofed.error_if()->stable_code == "EXAMINATION_INCOMPATIBLE_SCOPE");
     assert(calls == 0);
+    tllib::test::emit_acceptance("AF11-T23", "PC29-context-forbidden");
   } else if (test == "false_and_true") {
     const auto result = examine_local_predicate(req, req.scope, ref("method"), evaluator);
     assert(result && result.value_if()->conclusion == Conclusion::refuted);
@@ -117,6 +119,8 @@ int main(int argc, char** argv) {
     assert(result && result.value_if()->conclusion == Conclusion::not_established);
     incomplete.scope.domain = ref("different-domain");
     assert(!capture_supplied(req, incomplete));
+    tllib::test::emit_acceptance("AF15-T08", "PC29-context-evidence_kinds");
+    tllib::test::emit_acceptance("AF15-T09", "PC29-context-evidence_kinds");
   } else if (test == "value_provenance") {
     ScientificValue value{{ref("quantity"), "occurrence-1", ref("context"), "unit"},
                           ValuePurpose::scientific_calibration,

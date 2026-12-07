@@ -244,8 +244,23 @@ int main(int argc, char** argv) {
     tllib::test::emit_acceptance("TLC-FC-16-COHORT-001-AT-003", "m01_cohort_preserve");
 #endif
 #ifndef TLLIB_M01_STRUCTURES_STANDALONE
+  } else if (c == "cohort_cardinality") {
+    cohort_nominal();
+    cohort_count();
+    cohort_preserve();
+#ifdef TLLIB_EVIDENCE_COMMIT
+    tllib::test::emit_acceptance("AF12-T01", "m01_cohort_cardinality");
+#endif
   } else if (c == "cohort_compatible") {
     cohort_compatible();
+#ifdef TLLIB_EVIDENCE_COMMIT
+    tllib::test::emit_acceptance("TLC-FC-16-COHORT-002-AT-001", "m01_cohort_compatible");
+    tllib::test::emit_acceptance("TLC-FC-16-COHORT-002-AT-002", "m01_cohort_compatible");
+    tllib::test::emit_acceptance("TLC-FC-16-COHORT-002-AT-003", "m01_cohort_compatible");
+    tllib::test::emit_acceptance("AF12-T02", "m01_cohort_compatible");
+    tllib::test::emit_acceptance("AF12-T03", "m01_cohort_compatible");
+    tllib::test::emit_acceptance("AF12-T04", "m01_cohort_compatible");
+#endif
 #endif
   } else
     return 1;

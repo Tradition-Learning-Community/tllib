@@ -226,6 +226,8 @@ if(BUILD_TESTING)
 
   add_subdirectory(tests/m01_structures)
   tllib_acceptance_metadata(m01_representations_test tests/m01_structures/representations_test.cpp)
+  tllib_acceptance_metadata(m01_composition_temporal_test tests/m01_structures/composition_temporal_test.cpp)
+  tllib_acceptance_metadata(tllib_m01_reset_predicate_test tests/m01_reset_predicate_test.cpp)
 
   # Existing tests use assert. Keep those checks enabled in Release, only for test targets.
   foreach(_target IN ITEMS tllib_array_view_test tllib_build_smoke tllib_core_identity_test
@@ -403,6 +405,7 @@ endif()
 # M01 DEV 4: local scientific consumers. Acceptance qualification requires integration.
 if(BUILD_TESTING)
   add_executable(tllib_scientific_predicates_test tests/scientific_predicates_test.cpp)
+  tllib_acceptance_metadata(tllib_scientific_predicates_test tests/scientific_predicates_test.cpp)
   target_link_libraries(tllib_scientific_predicates_test PRIVATE tllib::tllib)
   if(MSVC)
     target_compile_options(tllib_scientific_predicates_test PRIVATE /W4 /WX /UNDEBUG)
@@ -416,6 +419,7 @@ endif()
 
 if(BUILD_TESTING)
   add_executable(tllib_contextual_examination_test tests/contextual_examination_test.cpp)
+  tllib_acceptance_metadata(tllib_contextual_examination_test tests/contextual_examination_test.cpp)
   target_link_libraries(tllib_contextual_examination_test PRIVATE tllib::core)
   if(MSVC)
     target_compile_options(tllib_contextual_examination_test PRIVATE /W4 /WX /UNDEBUG)

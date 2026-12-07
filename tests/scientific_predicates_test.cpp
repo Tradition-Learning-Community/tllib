@@ -1,3 +1,4 @@
+#include "acceptance_evidence.hpp"
 #include <cassert>
 #include <cmath>
 #include <limits>
@@ -23,16 +24,21 @@ int main(int argc, char** argv) {
   const std::string_view test = argv[1];
   if (test == "FAIR-017-A01") {
     assert(value(assess_fairness_017(0.61)));
+    tllib::test::emit_acceptance("FAIR-017-A01", "DEV4-FAIR-017-A01");
   } else if (test == "FAIR-017-A02") {
     assert(!value(assess_fairness_017(0.6)));
     assert(!value(assess_fairness_017(std::nextafter(0.6, 0.0))));
     assert(value(assess_fairness_017(std::nextafter(0.6, 1.0))));
+    tllib::test::emit_acceptance("FAIR-017-A02", "DEV4-FAIR-017-A02");
+    tllib::test::emit_acceptance("AF15-T41", "DEV4-FAIR-017-A02");
   } else if (test == "ROB034-A01") {
     assert(value(evaluate_robustness_034(0.7500001)));
+    tllib::test::emit_acceptance("ROB034-A01", "DEV4-ROB034-A01");
   } else if (test == "ROB034-A02") {
     assert(!value(evaluate_robustness_034(0.75)));
     assert(!value(evaluate_robustness_034(std::nextafter(0.75, 0.0))));
     assert(value(evaluate_robustness_034(std::nextafter(0.75, 1.0))));
+    tllib::test::emit_acceptance("ROB034-A02", "DEV4-ROB034-A02");
   } else if (test == "ROB034-A03-interface") {
     static_assert(!std::is_invocable_v<decltype(evaluate_robustness_034), double, double>);
     static_assert(!std::is_invocable_v<decltype(assess_fairness_017), double, double>);
@@ -56,14 +62,17 @@ int main(int argc, char** argv) {
     constexpr std::uint64_t precise = 1ULL << 53;
     assert(!reproduction_rate(precise + 1, precise));
     assert(value(reproduction_rate(precise * 2, precise)) == 2.0);
+    tllib::test::emit_acceptance("GP022-A01", "DEV4-GP022-A01");
   } else if (test == "GP023-A01") {
     assert(value(reproduction_regime(std::nextafter(1.0, 0.0))) == ReproductionRegime::decline);
     assert(value(reproduction_regime(1.0)) == ReproductionRegime::fragile_stability);
     assert(value(reproduction_regime(std::nextafter(1.0, 2.0))) == ReproductionRegime::expansion);
+    tllib::test::emit_acceptance("GP023-A01", "DEV4-GP023-A01");
   } else if (test == "GP024-A01") {
     assert(value(critical_reproduction_threshold(4.0, 2.0, 3.0)) == 7.0);
     assert(value(critical_reproduction_threshold(0.0, 2.0, 3.0)) == 1.0);
     assert(value(critical_reproduction_threshold(4.0, 2.0, 0.0)) == 1.0);
+    tllib::test::emit_acceptance("GP024-A01", "DEV4-GP024-A01");
   } else if (test == "GP024-refusals") {
     for (const auto& result : {critical_reproduction_threshold({}, 2.0, 3.0),
                                critical_reproduction_threshold(4.0, {}, 3.0),

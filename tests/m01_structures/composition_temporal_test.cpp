@@ -1,3 +1,6 @@
+#ifdef TLLIB_EVIDENCE_COMMIT
+#include "../acceptance_evidence.hpp"
+#endif
 #include <array>
 #include <cassert>
 #include <limits>
@@ -28,6 +31,9 @@ int main(int argc, char** argv) {
     assert(!coordinate_count(TensorProduct{{max, 2}}));
     auto zero = coordinate_count(TensorProduct{{max, 2, 0}});
     assert(zero && *zero.value_if() == 0);
+#ifdef TLLIB_EVIDENCE_COMMIT
+    tllib::test::emit_acceptance("AF12-T05", "m01_products");
+#endif
   } else if (name == "compatibility") {
     const SpaceSignature space{"space/A", "basis/1", "domain/A", "unit/1", "convention/A"};
     const RepresentationSignature a{space, {2, 2}, "float64"};
@@ -79,6 +85,9 @@ int main(int argc, char** argv) {
           return true;
         });
     assert(!rejected && calls == 0);
+#ifdef TLLIB_EVIDENCE_COMMIT
+    tllib::test::emit_acceptance("AF12-T06", "m01_finite_join");
+#endif
   } else if (name == "time") {
     const TimePoint m1{{TimeKind::monotonic, "clock-A/tick"}, 10},
         m2{{TimeKind::monotonic, "clock-A/tick"}, 20}, c1{{TimeKind::civil, "UTC/second"}, 100},

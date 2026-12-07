@@ -1,3 +1,4 @@
+#include "acceptance_evidence.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <string_view>
@@ -22,4 +23,8 @@ int main() {
   auto e = reset_continuity({1., 4., 0.5, std::nullopt});
   check(!e && e.error_if()->stable_code == "ResetContinuityProviderUnavailable",
         "missing final provider quantity");
+  tllib::test::emit_acceptance("DRI015-A01", "m01_reset_predicate");
+  tllib::test::emit_acceptance("DRI015-A02", "m01_reset_predicate");
+  tllib::test::emit_acceptance("DRI015-A03", "m01_reset_predicate");
+  tllib::test::emit_acceptance("AF16-T31", "m01_reset_predicate");
 }

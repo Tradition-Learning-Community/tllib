@@ -121,6 +121,9 @@ jobs:
           ctest --test-dir build/native-acceptance --no-tests=error --output-on-failure --output-junit "$GITHUB_WORKSPACE/build/native-acceptance/test-results.xml"
       - name: Create deterministic coverage reports and enforce complete decisions
         run: python3 tools/specs_pipeline.py report --specs pinned-specs --output build/specs-report --test-results build/native-acceptance/test-results.xml
+      - name: Report each M01 normative acceptance and design evidence
+        if: github.ref == 'refs/heads/integration/milestone-01-fundamentals'
+        run: python3 tools/m01_qualification.py --specs pinned-specs --coverage build/specs-report/coverage.json --test-results build/native-acceptance/test-results.xml --output build/specs-report/m01-qualification.json
       - name: Verify two independent generations are byte-identical
         run: |
           mkdir -p "$RUNNER_TEMP/gen1" "$RUNNER_TEMP/gen2"
@@ -164,6 +167,7 @@ jobs:
             build/native-acceptance/test-results.xml
             build/specs-report/coverage.json
             build/specs-report/coverage.md
+            build/specs-report/m01-qualification.json
             build/specs-report/acceptance_cases.json
             build/specs-release/coverage.json
             build/migration-1/migration.json
