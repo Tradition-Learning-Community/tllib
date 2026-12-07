@@ -98,6 +98,14 @@ L'orchestration native compose les opérations admissibles selon les contrats sc
 
 Privilégier les traitements natifs groupés lorsque les contrats scientifiques et les frontières d'observation le permettent, sans omettre les validations, annulations ou effets requis. Réutiliser les ressources spécialisées et les buffers compatibles. Voir les [enseignements expérimentaux et règles de mesure](PERFORMANCE-GUIDANCE.md) ; aucun gain expérimental ne constitue une garantie scientifique ou de performance globale.
 
+## Stockage, mémoire et publication
+
+Le stockage privé utilise un index AVL persistant à partage structurel pour les instances et leurs révisions. Une publication copie les chemins modifiés, non l'index entier ni tous les historiques. Pour une modification, le coût d'indexation est O(log N + log R), hors validation et contenu de la révision (N instances, R révisions de l'instance) ; la lecture historique devient O(log N + log R). Les vues anciennes partagent les nœuds immuables et conservent leurs révisions. Le nombre de révisions conservées et de snapshots vivants continue à influer sur la mémoire : aucune purge scientifique implicite.
+
+La lecture de snapshot utilise une publication atomique de shared_ptr ; elle ne prend pas le mutex des écrivains (l'implémentation standard n'est pas nécessairement lock-free). Les écrivains restent sérialisés, valident leurs dépendances et publient en une seule fois. Les clés de détection des doublons sont empruntées au ChangeSet pendant l'appel et les allocations temporaires utilisent une ressource PMR locale à repli standard ; aucun pointeur de cette arène ne survit à la publication.
+
+ArrayView reste une vue empruntée : son propriétaire doit garantir la durée de vie, la stabilité et les accès à l'allocation. Les accesseurs element_data et mutable_element_data contrôlent l'index et calculent l'adresse depuis la base de l'allocation, même avec strides négatifs pour la lecture. byte_offset est relatif à cette base, data désigne l'origine logique. Les leases Python restent synchrones, sans rétention de pointeur après PyBuffer_Release. Une future référence Python durable devra conserver un propriétaire natif ou résoudre une identité stable ; aucune adresse brute ni vue empruntée ne doit être conservée sans garantie de durée de vie. Le transport bytes des providers demeure explicite ; les grandes ressources nécessitent leurs propres contrats d'accès, pas une conversion implicite en bytes.
+
 ## Erreurs et concurrence
 
 - erreurs attendues : `Result<T>` + erreur structurée ;

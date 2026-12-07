@@ -44,6 +44,11 @@ on:
       - 'cmake/**'
       - '.github/workflows/native-core.yml'
   workflow_dispatch:
+    inputs:
+      thread_sanitizer:
+        description: 'Run opt-in native ThreadSanitizer qualification'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -276,4 +281,41 @@ jobs:
         with:
           name: native-sanitizer-test-evidence
           path: ${{ github.workspace }}/build/sanitizers/ctest.xml
+          if-no-files-found: error
+
+  native-ipo:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Qualify optional native Release IPO
+        run: |
+          cmake -S . -B build/ipo -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DTLLIB_ENABLE_IPO=ON -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF
+          cmake --build build/ipo --parallel 2
+          ctest --test-dir build/ipo --no-tests=error --output-on-failure --output-junit "$GITHUB_WORKSPACE/build/ipo/ctest.xml"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: native-ipo-test-evidence
+          path: build/ipo/ctest.xml
+          if-no-files-found: error
+
+  native-thread-sanitizer:
+    if: github.event_name == 'workflow_dispatch' && inputs.thread_sanitizer
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Qualify native concurrency with ThreadSanitizer
+        run: |
+          cmake -S . -B build/tsan -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTLLIB_ENABLE_TSAN=ON -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF
+          cmake --build build/tsan --parallel 2
+          TSAN_OPTIONS=halt_on_error=1 ctest --test-dir build/tsan --no-tests=error --output-on-failure --output-junit "$GITHUB_WORKSPACE/build/tsan/ctest.xml"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: native-tsan-test-evidence
+          path: build/tsan/ctest.xml
           if-no-files-found: error
