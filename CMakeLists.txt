@@ -344,10 +344,13 @@ if(BUILD_TESTING)
   endforeach()
 endif()
 
+# DEV 4 uses the private PC12 arithmetic supplied by DEV 2.
+target_sources(tllib_native PRIVATE src/domains/reproduction.cpp)
+
 # M01 DEV 4: local scientific consumers. Acceptance qualification requires integration.
 if(BUILD_TESTING)
   add_executable(tllib_scientific_predicates_test tests/scientific_predicates_test.cpp)
-  target_link_libraries(tllib_scientific_predicates_test PRIVATE tllib::core)
+  target_link_libraries(tllib_scientific_predicates_test PRIVATE tllib::tllib)
   if(MSVC)
     target_compile_options(tllib_scientific_predicates_test PRIVATE /W4 /WX /UNDEBUG)
   else()

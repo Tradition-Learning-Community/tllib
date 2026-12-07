@@ -6,6 +6,7 @@
 #include <tllib/domains/generational_propagation/reproduction.hpp>
 #include <tllib/domains/robustness/health_threshold.hpp>
 #include <type_traits>
+#include <tllib/generated/feature_metadata.hpp>
 
 using tllib::domains::fairness::assess_fairness_017;
 using tllib::domains::robustness::evaluate_robustness_034;
@@ -39,8 +40,12 @@ int main(int argc, char** argv) {
     assert(value(assess_fairness_017(0.7)));
   } else if (test == "unordered") {
     const auto nan = std::numeric_limits<double>::quiet_NaN();
-    assert(!assess_fairness_017(nan));
-    assert(!evaluate_robustness_034(nan));
+    const auto fairness = assess_fairness_017(nan);
+    const auto robustness = evaluate_robustness_034(nan);
+    assert(!fairness && fairness.error_if()->feature_id == "TLC-FC-21-FAIRNESS-017");
+    assert(!robustness && robustness.error_if()->feature_id == "TLC-FC-20-ROBUSTNESS-034");
+    assert(fairness.error_if()->provenance == tllib::generated::specs_commit);
+    assert(robustness.error_if()->provenance == tllib::generated::specs_commit);
     assert(!reproduction_regime(nan));
   } else if (test == "GP022-A01") {
     const auto failed = reproduction_rate(4, 0);
@@ -48,6 +53,9 @@ int main(int argc, char** argv) {
     assert(failed.error_if()->stable_code == "ZeroTransmitterPopulation");
     assert(value(reproduction_rate(0, 4)) == 0.0);
     assert(value(reproduction_rate(3, 4)) == 0.75);
+    constexpr std::uint64_t precise = 1ULL << 53;
+    assert(!reproduction_rate(precise+1,precise));
+    assert(value(reproduction_rate(precise*2,precise)) == 2.0);
   } else if (test == "GP023-A01") {
     assert(value(reproduction_regime(std::nextafter(1.0, 0.0))) == ReproductionRegime::decline);
     assert(value(reproduction_regime(1.0)) == ReproductionRegime::fragile_stability);
