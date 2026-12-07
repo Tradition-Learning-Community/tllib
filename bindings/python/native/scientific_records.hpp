@@ -2,6 +2,7 @@
 #include <Python.h>
 #include <memory>
 #include <tllib/domains/cohort/trait_profile.hpp>
+#include <tllib/domains/dynamics/structural.hpp>
 #include <tllib/domains/huit_dimensions/structural.hpp>
 #include <tllib/domains/invariants/structural.hpp>
 #include <tllib/domains/qualified_examination.hpp>
@@ -382,6 +383,7 @@ template <class T> T get(PyObject* input, const char* name) {
   return read<T>(field(input, name));
 }
 #include "m01_values_records.inc"
+#include "m01_dynamics_records.inc"
 // One native transport for structural operations; scientific semantics stay in their typed C++
 // consumers.
 inline PyObject* construct(PyObject* args, ErrorMapper mapper) {
@@ -399,6 +401,8 @@ inline PyObject* construct(PyObject* args, ErrorMapper mapper) {
       put(result.get(), "canonical", bytes(profile.canonical()));
       return result.release();
     }
+    if (name.starts_with("TLC-FC-05-DYNAMICS-"))
+      return construct_dynamics(name, request, mapper);
     if (name.starts_with("TLC-FC-09-VALUES-"))
       return construct_values(name, request, mapper);
     if (name.starts_with("TLC-FC-04-INVARIANTS-")) {

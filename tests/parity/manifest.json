@@ -350,7 +350,14 @@
         "tllib::domains::scientific_boundaries::check_boundary",
         "tllib::python_records::construct",
         "tllib::domains::cohort::TraitProfile",
-        "tllib::domains::values::ValueSymbolicRecord"
+        "tllib::domains::values::ValueSymbolicRecord",
+        "tllib::domains::dynamics::UnevaluatedPredicateSet",
+        "tllib::domains::dynamics::DynamicsBundle",
+        "tllib::domains::dynamics::UnevaluatedStochasticEquation",
+        "tllib::domains::dynamics::UnevaluatedIntegralExpression",
+        "tllib::domains::dynamics::UnevaluatedOperatorApplication",
+        "tllib::domains::dynamics::StateCandidateRecord",
+        "tllib::domains::dynamics::UnclassifiedStateEvolutionNode"
       ],
       "mode": "native_adapter",
       "owner": "DEV 4 / Scientific contracts",
@@ -363,7 +370,8 @@
         "test_scientific_records.py::ScientificRecordsTests::test_theorem_consumers",
         "test_scientific_records.py::ScientificRecordsTests::test_contextual_examination_and_value",
         "test_scientific_records.py::ScientificRecordsTests::test_cohort_profile",
-        "test_m01_values.py::ValuesTransportTests::test_native_factories"
+        "test_m01_values.py::ValuesTransportTests::test_native_factories",
+        "test_m01_dynamics.py::DynamicsTransportTests::test_native_factories"
       ],
       "input": "Typed scientific records, explicit feature identity, scope and opaque bytes",
       "oracle": "Native feature-specific structural consumers and contextual examination",
