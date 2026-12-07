@@ -1,5 +1,6 @@
 #pragma once
 #include <tllib/shared/source_record.hpp>
+#include <iterator>
 
 namespace tllib::domains::values {
 using shared::SourceEntry;using shared::SymbolTable;
@@ -27,6 +28,22 @@ inline bool trace_valid(const shared::Traceability& trace,unsigned n){
 }
 inline bool source_pair(const SourceEntry& e,unsigned object,unsigned relation){
   return e.source_object==source_id("SO",object)&&e.source_relation==source_id("SR",relation)&&shared::valid_source_entry(e,science_path);
+}
+// Minimal textual framing check for the source-specific expression carriers.
+// No grammar, name resolution, simplification or scientific parsing is performed.
+inline bool expression_shape(std::string_view expression){
+  std::vector<char> closing;bool equal=false,left=false,right=false;
+  for(char c:expression){
+    if(c=='\0'||(static_cast<unsigned char>(c)<32&&c!='\n'&&c!='\r'&&c!='\t'))return false;
+    if(c=='(')closing.push_back(')');else if(c=='[')closing.push_back(']');else if(c=='{')closing.push_back('}');
+    else if(c==')'||c==']'||c=='}'){
+      if(closing.empty()||closing.back()!=c)return false;
+      closing.pop_back();
+    }
+    else if(c=='=')equal=true;
+    else if(c!=' '&&c!='\n'&&c!='\r'&&c!='\t'){if(equal)right=true;else left=true;}
+  }
+  return equal&&left&&right&&closing.empty();
 }
 struct RoleBinding {std::string_view role;unsigned object,relation;};
 inline std::optional<core::Error> check_roles(unsigned n,std::span<const SourceEntry> entries,
@@ -151,6 +168,58 @@ class ValueSymbolicRecord final {
     if(auto e=detail::check_roles(n,descriptors,roles,"MISSING_OPERATOR_ROLE","DUPLICATE_OPERATOR_ROLE","DESCRIPTOR_SOURCE_MISMATCH"))return *e;
     return make(n,"ValueOperatorRegistry",{"operator_signatures","numeric_representation","return_semantics"},std::move(descriptors),{},std::move(trace));
   }
+  [[nodiscard]] static core::Result<ValueSymbolicRecord> compile_axiomatic_dynamics_expression(
+      SourceEntry expression,shared::Traceability trace,bool execute=false){
+    constexpr unsigned n=5;
+    if(execute)return detail::unsupported(n);
+    if(expression.value.payload.empty())return detail::error(n,"EMPTY_EXPRESSION","Empty symbolic expression");
+    if(expression.source_object!=detail::source_id("SO",102))return detail::error(n,"UNEXPECTED_SOURCE_OBJECT","Unexpected axiomatic dynamics source");
+    if(!detail::source_pair(expression,102,101)||!detail::expression_shape(expression.value.payload))
+      return detail::error(n,"EXPRESSION_PARSE_ERROR","Invalid structural equation carrier");
+    return make(n,"AxiomaticDynamicsExpressionNode",{"axiomatic_dynamics_classification","evaluation_semantics"},{std::move(expression)},{},std::move(trace));
+  }
+  [[nodiscard]] static core::Result<ValueSymbolicRecord> compile_validity_domain_membership_ast(
+      SourceEntry expression,std::vector<std::string> tuple_symbols,std::vector<SourceEntry> predicates,
+      shared::Traceability trace,bool execute=false){
+    constexpr unsigned n=7;
+    if(execute)return detail::unsupported(n);
+    const std::vector<std::string> expected{"s","d","c","t","e"};
+    for(const auto& id:expected)if(std::find(tuple_symbols.begin(),tuple_symbols.end(),id)==tuple_symbols.end())
+      return detail::error(n,"MISSING_TUPLE_COMPONENT","Missing tuple symbol");
+    if(tuple_symbols!=expected||!detail::source_pair(expression,61,60)||!detail::expression_shape(expression.value.payload)||expression.role!="domain_expression")
+      return detail::error(n,"EXPRESSION_PARSE_ERROR","Invalid validity-domain expression or tuple shape");
+    std::set<std::string> roles;
+    for(const auto& p:predicates){
+      if(std::find(expected.begin(),expected.end(),p.role)==expected.end()||!detail::source_pair(p,61,60)||!roles.insert(p.role).second)
+        return detail::error(n,"UNKNOWN_MEMBERSHIP_PREDICATE","Invalid source predicate identity");
+      if(p.value.payload.empty())return detail::error(n,"EXPRESSION_PARSE_ERROR","Empty predicate expression");
+    }
+    if(roles.size()!=expected.size())return detail::error(n,"UNKNOWN_MEMBERSHIP_PREDICATE","Missing source predicate");
+    if(!expression.symbol_references.empty()&&expression.symbol_references!=tuple_symbols)return detail::error(n,"EXPRESSION_PARSE_ERROR","Tuple references differ from the supplied tuple");
+    expression.symbol_references=std::move(tuple_symbols);
+    std::vector<SourceEntry> entries;entries.reserve(1+predicates.size());entries.push_back(std::move(expression));
+    for(auto& p:predicates)entries.push_back(std::move(p));
+    return make(n,"ValidityDomainMembershipAst",{"carrier_set_definitions","membership_evaluation_policy"},std::move(entries),{},std::move(trace));
+  }
+  [[nodiscard]] static core::Result<ValueSymbolicRecord> declare_value_space_structure(
+      std::vector<SourceEntry> spaces,std::vector<SourceEntry> edges,shared::Traceability trace,bool execute=false){
+    constexpr unsigned n=12;
+    if(execute)return detail::unsupported(n);
+    if(spaces.empty())return detail::error(n,"EDGE_ENDPOINT_MISSING","At least one source space is required");
+    std::set<std::string> space_ids,edge_ids;
+    for(const auto& space:spaces){
+      if(space.role!="space"||!detail::source_pair(space,37,36))return detail::error(n,"UNKNOWN_STRUCTURE_EDGE","Invalid source space declaration");
+      if(!space_ids.insert(space.identity).second)return detail::error(n,"DUPLICATE_SPACE_IDENTIFIER","Repeated space identity");
+    }
+    for(const auto& edge:edges){
+      if((edge.role!="containment"&&edge.role!="association")||!detail::source_pair(edge,37,36)||!edge_ids.insert(edge.identity).second)
+        return detail::error(n,"UNKNOWN_STRUCTURE_EDGE","Unknown or repeated declared edge");
+      if(edge.symbol_references.size()!=2||!space_ids.contains(edge.symbol_references[0])||!space_ids.contains(edge.symbol_references[1]))
+        return detail::error(n,"EDGE_ENDPOINT_MISSING","Missing edge endpoint");
+    }
+    for(auto& edge:edges)spaces.push_back(std::move(edge));
+    return make(n,"ValueSpaceStructure",{"space_dimensions","topology_and_metric","edge_semantics"},std::move(spaces),{},std::move(trace));
+  }
   [[nodiscard]] static core::Result<ValueSymbolicRecord> from_wire(std::string_view bytes,std::string_view feature){
     auto decoded=shared::detail::read_source_record(bytes,feature);if(!decoded)return *decoded.error_if();
     auto record=std::move(decoded).take_value();auto& entries=record.entries;auto& symbols=record.symbols;auto& trace=record.provenance;
@@ -166,6 +235,18 @@ class ValueSymbolicRecord final {
       if(feature==detail::feature_id(10))return assemble_essential_property_predicates(std::move(entries),std::move(trace));
       if(feature==detail::feature_id(11))return declare_quantitative_measure_catalog(std::move(entries),std::move(trace));
       if(feature==detail::feature_id(13))return bind_value_function_operator_descriptors(std::move(entries),std::move(trace));
+      if(feature==detail::feature_id(5)&&entries.size()==1)return compile_axiomatic_dynamics_expression(std::move(entries.front()),std::move(trace));
+      if(feature==detail::feature_id(7)&&!entries.empty()){
+        auto expression=std::move(entries.front());auto tuple=expression.symbol_references;
+        entries.erase(entries.begin());
+        return compile_validity_domain_membership_ast(std::move(expression),std::move(tuple),std::move(entries),std::move(trace));
+      }
+      if(feature==detail::feature_id(12)){
+        auto first_edge=std::find_if(entries.begin(),entries.end(),[](const auto& e){return e.role!="space";});
+        std::vector<SourceEntry> edges(std::make_move_iterator(first_edge),std::make_move_iterator(entries.end()));
+        entries.erase(first_edge,entries.end());
+        return declare_value_space_structure(std::move(entries),std::move(edges),std::move(trace));
+      }
       return core::invalid("Unsupported or malformed value source record");
     };
     return shared::detail::verify_roundtrip(reconstruct(),bytes);

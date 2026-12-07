@@ -42,7 +42,7 @@ m01_test_target(m01_domain_test domain_test.cpp)
 foreach(case IN ITEMS 2 3 6 7)
   add_test(NAME m01_dynamics_${case} COMMAND m01_domain_test dynamics ${case})
 endforeach()
-foreach(case IN ITEMS 1 3 4 6 8 9 10 11 13)
+foreach(case IN ITEMS 1 3 4 5 6 7 8 9 10 11 12 13)
   add_test(NAME m01_values_${case} COMMAND m01_domain_test values ${case})
 endforeach()
 
