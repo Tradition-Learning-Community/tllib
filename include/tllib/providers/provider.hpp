@@ -149,7 +149,7 @@ class ProviderRegistry {
       }
       if (!output_valid)
         return fail("INVALID_PROVIDER_OUTPUT", "Provider response failed declared validation");
-      return data;
+      return std::move(response).take_value();
     } catch (...) {
       const char* message = "Provider callback threw; external effects are unknown "
                             "and require reconciliation";

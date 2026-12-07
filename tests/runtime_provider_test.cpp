@@ -208,6 +208,26 @@ int main() {
   auto bad_output_registry=bad_output_builder.freeze();
   runtime::Invocation bad_output_req{wrong_output.id,"fixture.op","in","corr"};
   assert(is_error(bad_output_registry.value_if()->dispatch(bad_output_req,pr,ctx),"INVALID_FEATURE_OUTPUT"));
+  // Feature output validation is an external safe point just like provider validation.
+  runtime::CancellationSource feature_output_stop;
+  auto stopped_feature = feature_impl("TLC-FC-16-COHORT-014", core::ExecutionStatus::executable,
+                                      std::make_shared<EchoHandler>());
+  stopped_feature.output_validator = [&](std::string_view) {
+    feature_output_stop.request_stop();
+    return true;
+  };
+  runtime::FeatureRegistry::Builder feature_output_builder(snapshot());
+  assert(feature_output_builder.add(stopped_feature));
+  auto feature_output_registry = feature_output_builder.freeze();
+  assert(feature_output_registry);
+  runtime::ExecutionContext feature_output_context{};
+  feature_output_context.cancellation = feature_output_stop.token();
+  runtime::Invocation feature_output_request{stopped_feature.id, "fixture.op", "in", "corr"};
+  auto feature_output = feature_output_registry.value_if()->dispatch(feature_output_request, pr,
+                                                                    feature_output_context);
+  assert(is_error(feature_output, "OUTCOME_INDETERMINATE"));
+  assert(feature_output.error_if()->context.at("retry") == "reconciliation_required");
+
   auto skip=feature_impl("TLC-FC-16-COHORT-007",core::ExecutionStatus::conditionally_executable,std::make_shared<ConditionalHandler>(false));
   runtime::FeatureRegistry::Builder skip_builder(snapshot());assert(skip_builder.add(skip));
   auto skip_registry=skip_builder.freeze();
