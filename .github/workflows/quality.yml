@@ -15,7 +15,7 @@ on:
       - 'cmake/**'
       - '.github/workflows/quality.yml'
   push:
-    branches: [main]
+    branches: [main, integration/milestone-01-fundamentals]
     paths:
       - 'tools/**'
       - 'benchmarks/**'
@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -53,7 +53,13 @@ jobs:
           fi
           clang-tidy-18 --version
       - name: Lint touched Python and format touched C++ lines without mass rewrite
-        run: python3 tools/quality_check.py --base HEAD^
+        shell: bash
+        run: |
+          base=HEAD^
+          if [ "$GITHUB_REF" = "refs/heads/integration/milestone-01-fundamentals" ]; then
+            base=$(git merge-base HEAD cca5b059af04b713be3fd309e4dbc4c57005563b)
+          fi
+          python3 tools/quality_check.py --base "$base"
       - name: Display exact formatter fixes when quality gate fails
         if: failure()
         run: |

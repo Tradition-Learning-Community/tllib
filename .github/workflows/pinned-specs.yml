@@ -22,7 +22,7 @@ on:
       - 'include/tllib/generated/**'
       - '.github/workflows/pinned-specs.yml'
   push:
-    branches: [main]
+    branches: [main, integration/milestone-01-fundamentals]
     paths:
       - 'specs.lock.json'
       - 'tools/specs_pipeline.py'
