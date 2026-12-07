@@ -61,10 +61,10 @@ struct Evidence {
 // A successful transport is distinct from satisfaction of a condition.
 // Supplied evidence, even a proof label, is not independently verified here.
 struct ExaminationResult {
-  Scope scope;
-  shared::OpaqueValue property;
-  Conclusion conclusion;
-  std::optional<Evidence> evidence;
+  const Scope scope;
+  const shared::OpaqueValue property;
+  const Conclusion conclusion;
+  const std::optional<Evidence> evidence;
 };
 
 namespace detail {

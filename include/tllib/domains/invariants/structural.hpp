@@ -29,9 +29,14 @@ struct DocumentaryInput {
   bool request_scientific_evaluation{false}, request_promotion{false};
 };
 struct DocumentaryResult {
-  std::string feature_id, result_type, snapshot;
-  DocumentaryInput preserved;
-  std::vector<std::string> reservations;
+  const std::string feature_id, result_type, snapshot;
+  const DocumentaryInput preserved;
+  const std::vector<std::string> reservations;
+  [[nodiscard]] const Evidence* find_object(std::string_view id) const & noexcept {
+    for (const auto& record : preserved.records) if (record.object_id == id) return &record;
+    return nullptr;
+  }
+  const Evidence* find_object(std::string_view) const && = delete;
 };
 namespace detail {
 inline constexpr std::string_view source_path="maths/04-invariants/invariants.md";
@@ -52,7 +57,7 @@ inline unsigned number(std::string_view id,std::string_view prefix,unsigned max)
 inline bool ref(const shared::ScientificReference& ref,unsigned n) {
   if(n<1||n>objects.size()||ref.validate()) return false;
   const auto& row=objects[n-1];
-  return ref.source_path==source_path && ref.source_commit==source_commit && ref.line_range==shared::LineRange{row.first,row.last} && (!ref.object_id || ref.object_id==object_id(n));
+  return ref.source_path==source_path && (ref.source_commit==source_commit || ref.source_commit==generated::specs_commit) && ref.line_range==shared::LineRange{row.first,row.last} && (!ref.object_id || ref.object_id==object_id(n));
 }
 inline std::set<unsigned> numbers(std::string_view input) {
   std::istringstream stream{std::string(input)};std::set<unsigned> result;for(unsigned n;stream>>n;)result.insert(n);return result;

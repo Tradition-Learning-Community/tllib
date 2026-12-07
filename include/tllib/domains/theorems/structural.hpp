@@ -33,7 +33,8 @@ inline DeclarationMetadata metadata(std::string_view n, std::string status, std:
 }
 inline bool source(const ScientificReference& r, std::size_t start, std::size_t end) {
   return !r.validate() && r.source_path == "maths/06-theorems/theorems.md" &&
-         r.line_range && *r.line_range == shared::LineRange{start,end};
+         r.line_range && *r.line_range == shared::LineRange{start,end} &&
+         (r.source_commit == generated::specs_commit || r.source_commit == "68a4d4c728bab655631543b3e1788d4f0da31e8e");
 }
 inline bool source(const OpaqueValue& v, std::size_t start, std::size_t end) {
   return !v.validate() && source(v.source_reference,start,end);
@@ -45,13 +46,13 @@ inline std::string unresolved(std::string_view n) { return "TLC-UT-THEOREMS-" + 
 } // namespace detail
 
 struct ConservationClaim {
-  ScientificReference axiom;
-  OpaqueValue experience;
-  std::vector<std::string> clauses;
-  DeclarationMetadata metadata;
+  const OpaqueValue axiom;
+  const OpaqueValue experience;
+  const std::vector<std::string> clauses;
+  const DeclarationMetadata metadata;
 };
 [[nodiscard]] inline Result<ConservationClaim> assemble_experiential_conservation_claim(
-    std::optional<ScientificReference> axiom, const OpaqueValue& experience,
+    std::optional<OpaqueValue> axiom, const OpaqueValue& experience,
     const std::vector<std::string>& clauses) {
   if (!axiom || axiom->validate()) return detail::error("001","MISSING_AXIOM_REFERENCE");
   const std::set<std::string> required{"bounded-energy","controlled-variation","stationary-law"};
@@ -65,8 +66,18 @@ struct EquationRecord {
   OpaqueValue expression;
 };
 struct EquationCatalogue {
-  std::vector<EquationRecord> records;
-  DeclarationMetadata metadata;
+  const std::vector<EquationRecord> records;
+  const DeclarationMetadata metadata;
+  [[nodiscard]] const EquationRecord* find_object(std::string_view id) const & noexcept {
+    for (const auto& record : records) if (record.object_id == id) return &record;
+    return nullptr;
+  }
+  const EquationRecord* find_object(std::string_view) const && = delete;
+  [[nodiscard]] const EquationRecord* find_role(std::string_view role) const & noexcept {
+    for (const auto& record : records) if (record.role == role) return &record;
+    return nullptr;
+  }
+  const EquationRecord* find_role(std::string_view) const && = delete;
 };
 namespace detail {
 struct EquationSpec { std::string_view id, role; std::size_t first,last; };
@@ -94,8 +105,8 @@ inline Result<EquationCatalogue> equations(std::string_view n, const std::vector
 }
 
 struct ErgodicityHypothesis {
-  OpaqueValue operator_symbol, condition;
-  DeclarationMetadata metadata;
+  const OpaqueValue operator_symbol, condition;
+  const DeclarationMetadata metadata;
 };
 [[nodiscard]] inline Result<ErgodicityHypothesis> construct_transmission_ergodicity_hypothesis(
     const std::optional<OpaqueValue>& op, const std::optional<OpaqueValue>& condition) {
@@ -108,9 +119,9 @@ struct ErgodicityHypothesis {
 
 struct SourcedClaim { std::string identity; OpaqueValue value; };
 struct CNSClaims {
-  SourcedClaim transformation;
-  std::map<std::string,SourcedClaim> removals;
-  DeclarationMetadata metadata;
+  const SourcedClaim transformation;
+  const std::map<std::string,SourcedClaim> removals;
+  const DeclarationMetadata metadata;
 };
 [[nodiscard]] inline Result<CNSClaims> register_cns_operator_claims(
     const std::optional<SourcedClaim>& transformation, const std::map<std::string,SourcedClaim>& removals) {
@@ -133,8 +144,8 @@ struct TheoremDeclaration {
   std::optional<std::size_t> explicit_quantifier_count;
 };
 struct TheoremIndex {
-  std::vector<TheoremDeclaration> declarations;
-  DeclarationMetadata metadata;
+  const std::vector<TheoremDeclaration> declarations;
+  const DeclarationMetadata metadata;
   [[nodiscard]] Result<TheoremDeclaration> lookup(std::string_view object_id) const {
     for (const auto& declaration : declarations)
       if (declaration.object_id == object_id) return declaration;
@@ -162,11 +173,11 @@ struct TheoremIndex {
 
 struct ContextRelation { std::string id, target; OpaqueValue evidence; };
 struct StabilityContext {
-  OpaqueValue sequence, limit;
-  std::map<std::string,OpaqueValue> objects;
-  std::vector<ContextRelation> relations;
-  std::vector<std::string> unresolved;
-  DeclarationMetadata metadata;
+  const OpaqueValue sequence, limit;
+  const std::map<std::string,OpaqueValue> objects;
+  const std::vector<ContextRelation> relations;
+  const std::vector<std::string> unresolved;
+  const DeclarationMetadata metadata;
 };
 [[nodiscard]] inline Result<StabilityContext> construct_community_stability_state(
     const std::optional<OpaqueValue>& sequence, const std::optional<OpaqueValue>& limit,
@@ -189,7 +200,7 @@ struct StabilityContext {
 }
 
 struct DimensionRole { std::size_t ordinal; std::string label; OpaqueValue role; std::string unresolved_mapping; };
-struct SufficiencyRoles { std::vector<DimensionRole> roles; DeclarationMetadata metadata; };
+struct SufficiencyRoles { const std::vector<DimensionRole> roles; const DeclarationMetadata metadata; };
 [[nodiscard]] inline Result<SufficiencyRoles> assemble_eight_dimension_sufficiency_roles(std::vector<DimensionRole> roles) {
   constexpr std::array<std::string_view,8> labels{"Message","Principles","Values","Virtues","Capacities","Competencies","Practice","Lived Experience"};
   const std::set<std::string> required{detail::unresolved("001"),detail::unresolved("005"),detail::unresolved("007"),detail::unresolved("008"),detail::unresolved("009"),detail::unresolved("010"),detail::unresolved("011"),detail::unresolved("012")};
@@ -204,12 +215,12 @@ struct SufficiencyRoles { std::vector<DimensionRole> roles; DeclarationMetadata 
   std::sort(roles.begin(),roles.end(),[](const auto& a,const auto& b){return a.ordinal<b.ordinal;});
   return SufficiencyRoles{std::move(roles),detail::metadata("008","unevaluated","PROOF-THEOREMS-003","partial")};
 }
-struct PrinciplesRole { DimensionRole role; std::string rational_coherence_label; DeclarationMetadata metadata; };
-[[nodiscard]] inline Result<PrinciplesRole> construct_principles_role_descriptor(DimensionRole role, std::string rational_coherence_label) {
+struct PrinciplesRole { const DimensionRole role; const OpaqueValue rational_coherence_label; const DeclarationMetadata metadata; };
+[[nodiscard]] inline Result<PrinciplesRole> construct_principles_role_descriptor(DimensionRole role, OpaqueValue rational_coherence_label) {
   if (role.label!="Principles") return detail::error("009","WRONG_DIMENSION_LABEL");
   if (role.ordinal!=2) return detail::error("009","WRONG_SOURCE_ORDINAL");
   if (role.unresolved_mapping!=detail::unresolved("006")) return detail::error("009","MISSING_PRINCIPLES_UNRESOLVED");
-  if (!detail::source(role.role,82,82) || rational_coherence_label.empty()) return detail::error("009","MISSING_SOURCE_REFERENCE");
+  if (!detail::source(role.role,82,82) || !detail::source(rational_coherence_label,82,82)) return detail::error("009","MISSING_SOURCE_REFERENCE");
   return PrinciplesRole{std::move(role),std::move(rational_coherence_label),detail::metadata("009","unevaluated","PROOF-THEOREMS-003","partial")};
 }
 } // namespace tllib::domains::theorems

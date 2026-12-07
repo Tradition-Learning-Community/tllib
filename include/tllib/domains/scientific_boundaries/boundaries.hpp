@@ -16,11 +16,11 @@ struct DependencyBoundary {
   friend bool operator==(const DependencyBoundary&, const DependencyBoundary&) = default;
 };
 struct BoundaryDeclaration {
-  shared::DescriptorEnvelope envelope;
-  DependencyBoundary dependencies;
-  std::vector<shared::OpaqueValue> claims;
-  std::vector<std::string> forbidden;
-  std::string refusal_code;
+  const shared::DescriptorEnvelope envelope;
+  const DependencyBoundary dependencies;
+  const std::vector<shared::OpaqueValue> claims;
+  const std::vector<std::string> forbidden;
+  const std::string refusal_code;
 };
 
 namespace detail {

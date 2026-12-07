@@ -7,10 +7,10 @@ OpaqueValue opaque(std::size_t a=20,std::size_t b=20) {
 int main(int argc,char** argv) {
   assert(argc==2); const std::string n=argv[1];
   if(n=="001") {
-    auto claim=assemble_experiential_conservation_claim(opaque().source_reference,opaque(),{"bounded-energy","controlled-variation","stationary-law"});
+    auto claim=assemble_experiential_conservation_claim(opaque(),opaque(),{"bounded-energy","controlled-variation","stationary-law"});
     assert(claim && claim.value_if()->metadata.proof_status=="partial" && claim.value_if()->experience.payload.size()==2);
     assert(!assemble_experiential_conservation_claim({},opaque(),{}));
-    assert(!assemble_experiential_conservation_claim(opaque().source_reference,opaque(),{"bounded-energy","stationary-law"}));
+    assert(!assemble_experiential_conservation_claim(opaque(),opaque(),{"bounded-energy","stationary-law"}));
   } else if(n=="002" || n=="003") {
     bool dynamics=n=="002";
     std::vector<EquationRecord> records=dynamics?std::vector<EquationRecord>{{detail::object("027"),"trajectory",opaque(109,111)},{detail::object("028"),"identity-wave",opaque(118,120)},{detail::object("030"),"receptivity",opaque(133,135)}}:
@@ -18,6 +18,8 @@ int main(int argc,char** argv) {
     auto run=dynamics?register_theorem_dynamics_equations:catalogue_explicit_theorem_equations;
     auto result=run(records); assert(result && result.value_if()->records.size()==records.size());
     assert(result.value_if()->records[0].expression.canonical()==records[0].expression.canonical());
+    assert(result.value_if()->find_object(records[0].object_id) && result.value_if()->find_role(records[0].role));
+    assert(!result.value_if()->find_object("unknown") && !result.value_if()->find_role("unknown"));
     auto bad=records;bad.pop_back();assert(!run(bad));bad=records;bad[0].role=bad[1].role;assert(!run(bad));bad=records;bad[0].object_id=bad[1].object_id;assert(!run(bad));
   } else if(n=="004") {
     auto h=construct_transmission_ergodicity_hypothesis(opaque(),opaque());assert(h && h.value_if()->metadata.scientific_status=="hypothesis_not_verified");
@@ -51,6 +53,6 @@ int main(int argc,char** argv) {
     std::reverse(roles.begin(),roles.end());auto result=assemble_eight_dimension_sufficiency_roles(roles);assert(result && result.value_if()->roles[0].ordinal==1);
     auto bad=roles;bad.pop_back();assert(!assemble_eight_dimension_sufficiency_roles(bad));bad=roles;bad[0].ordinal=bad[1].ordinal;assert(!assemble_eight_dimension_sufficiency_roles(bad));bad=roles;bad[0].unresolved_mapping="unknown";assert(!assemble_eight_dimension_sufficiency_roles(bad));
   } else if(n=="009") {
-    DimensionRole p{2,"Principles",opaque(82,82),detail::unresolved("006")};assert(construct_principles_role_descriptor(p,"rational coherence"));p.label="Values";assert(!construct_principles_role_descriptor(p,"rational coherence"));p.label="Principles";p.ordinal=3;assert(!construct_principles_role_descriptor(p,"rational coherence"));p.ordinal=2;p.unresolved_mapping="";assert(!construct_principles_role_descriptor(p,"rational coherence"));
+    DimensionRole p{2,"Principles",opaque(82,82),detail::unresolved("006")};assert(construct_principles_role_descriptor(p,opaque(82,82)));p.label="Values";assert(!construct_principles_role_descriptor(p,opaque(82,82)));p.label="Principles";p.ordinal=3;assert(!construct_principles_role_descriptor(p,opaque(82,82)));p.ordinal=2;p.unresolved_mapping="";assert(!construct_principles_role_descriptor(p,opaque(82,82)));
   } else assert(false);
 }

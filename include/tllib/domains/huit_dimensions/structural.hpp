@@ -20,7 +20,7 @@ inline std::string feature(std::string_view n){return "TLC-FC-03-HUIT-DIMENSIONS
 inline core::Error failure(std::string_view n,std::string_view code){std::string stable="FAIL_HUIT_"+std::string(n)+"_"+std::string(code);return {core::ErrorCode::invalid_argument,stable,feature(n),std::string(generated::specs_commit),{},stable};}
 inline std::string object(std::string_view n){return "TLC-SO-HUIT-DIMENSIONS-DE-TL-"+std::string(n);}
 inline bool source(const shared::OpaqueValue& value,std::string_view id,std::size_t first,std::size_t last) {
-  return !value.validate()&&value.source_reference.source_path=="maths/03-huit-dimensions-de-tl/huit-dimensions-de-tl.md"&&value.source_reference.source_commit=="68a4d4c728bab655631543b3e1788d4f0da31e8e"&&value.source_reference.object_id==object(id)&&value.source_reference.line_range==shared::LineRange{first,last};
+  return !value.validate()&&value.source_reference.source_path=="maths/03-huit-dimensions-de-tl/huit-dimensions-de-tl.md"&&(value.source_reference.source_commit=="68a4d4c728bab655631543b3e1788d4f0da31e8e" || value.source_reference.source_commit==generated::specs_commit)&&value.source_reference.object_id==object(id)&&value.source_reference.line_range==shared::LineRange{first,last};
 }
 inline std::set<std::string> reservations(std::string_view n){std::set<std::string> result;for(auto suffix:{"TYPE","SIGNATURE","UNITS","ORDER","AGGREGATION","NUMERICS","ORACLE","BOUNDARY"}) result.insert("TLC-UNRES-HUIT-"+std::string(n)+"-"+suffix);if(n=="002")result.insert("TLC-UNRES-HUIT-002-IDENTITY");return result;}
 inline bool trace(const Trace& trace,std::string_view n) {
@@ -28,7 +28,7 @@ inline bool trace(const Trace& trace,std::string_view n) {
 }
 inline bool traced(const Trace& trace,const shared::ScientificReference& ref) {const auto& sources=trace.provenance.categories[0];return std::find(sources.begin(),sources.end(),ref)!=sources.end();}
 } // namespace detail
-struct MessageConvergenceConstraint {shared::OpaqueValue declaration, gamma, limit;std::vector<std::string> phase_labels;Trace trace;std::string feature_id{"TLC-FC-03-HUIT-DIMENSIONS-DE-TL-002"};std::string convergence_evaluation{"unresolved"},feature_boundary_identity{"unresolved"};};
+struct MessageConvergenceConstraint {const shared::OpaqueValue declaration, gamma, limit;const std::vector<std::string> phase_labels;const Trace trace;const std::string feature_id{"TLC-FC-03-HUIT-DIMENSIONS-DE-TL-002"};const std::string convergence_evaluation{"unresolved"},feature_boundary_identity{"unresolved"};};
 [[nodiscard]] inline core::Result<MessageConvergenceConstraint> build_message_convergence_constraint(
     const shared::OpaqueValue& declaration,const std::vector<std::string>& phases,const shared::OpaqueValue& gamma,const shared::OpaqueValue& limit,const Trace& trace,bool execute=false) {
   if(execute)return detail::failure("002","SCIENTIFIC_INVENTION");
@@ -38,7 +38,7 @@ struct MessageConvergenceConstraint {shared::OpaqueValue declaration, gamma, lim
   return MessageConvergenceConstraint{declaration,gamma,limit,phases,trace};
 }
 struct Law {std::string role,kind;shared::OpaqueValue expression;};
-struct DimensionDynamicsCatalogue {std::map<std::string,Law> entries;Trace trace;std::string feature_id{"TLC-FC-03-HUIT-DIMENSIONS-DE-TL-005"};std::string scientific_evaluation{"not_performed"};};
+struct DimensionDynamicsCatalogue {const std::map<std::string,Law> entries;const Trace trace;const std::string feature_id{"TLC-FC-03-HUIT-DIMENSIONS-DE-TL-005"};const std::string scientific_evaluation{"not_performed"};};
 [[nodiscard]] inline core::Result<DimensionDynamicsCatalogue> index_dimension_dynamics_laws(const std::vector<Law>& laws,const Trace& trace,bool execute=false,bool invented_semantics=false) {
   if(invented_semantics)return detail::failure("005","SCIENTIFIC_INVENTION");
   if(execute||laws.size()!=4)return detail::failure("005","OPERATION");
