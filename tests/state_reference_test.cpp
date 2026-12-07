@@ -1,4 +1,8 @@
 #include "detail/state/situation.hpp"
+#include "detail/state/persistent_index.hpp"
+#include <algorithm>
+#include <numeric>
+#include <random>
 #include <cassert>
 #include <string>
 #include <utility>
@@ -15,6 +19,32 @@ Change put(const InstanceRef& target, std::optional<RevisionRef> expected, Recor
 } // namespace
 
 int main() {
+  // Sorted and shuffled keys exercise both rotation directions and replacement.
+  PersistentIndex<int, int> index;
+  std::vector<int> keys(2048);
+  std::iota(keys.begin(), keys.end(), 0);
+  for (int key : keys)
+    index.insert_or_assign(key, key);
+  const auto snapshot = index;
+  std::mt19937 rng(372);
+  std::shuffle(keys.begin(), keys.end(), rng);
+  for (int key : keys)
+    assert(index.find(key) && *index.find(key) == key);
+  index.insert_or_assign(1024, -1);
+  assert(*index.find(1024) == -1 && *snapshot.find(1024) == 1024);
+  std::size_t shared = 0;
+  for (int key : keys)
+    if (index.find(key) == snapshot.find(key))
+      ++shared;
+  // Structural test, not a timing threshold: a single replacement shares most nodes.
+  assert(shared > 2000);
+  PersistentIndex<int, int> shuffled;
+  for (int key : keys)
+    shuffled.insert_or_assign(key, key * 2);
+  for (int key : keys)
+    assert(shuffled.find(key) && *shuffled.find(key) == key * 2);
+  assert(!shuffled.find(-1));
+
   const auto individual = ref("S", InstanceKind::individual, "one");
   const auto other = ref("S", InstanceKind::individual, "two");
   const auto object = ref("S", InstanceKind::object, "one");
@@ -69,4 +99,20 @@ int main() {
   assert(retired.value_if()->historical(relation_revision->ref));
   assert(retired.value_if()->current(individual) && retired.value_if()->current(object));
   assert(!state.apply({{}, {put(link, {}, relation)}}, {}));
+
+  // Retained snapshots and old revisions survive a long sequence of publications.
+  auto retained = state.inspect();
+  auto revision = (*retained.current(individual).value_if())->ref;
+  const auto original = revision;
+  for (int i = 0; i < 1024; ++i) {
+    auto published = state.apply({{}, {put(individual, revision, modified)}}, {});
+    assert(published);
+    revision = (*published.value_if()->current(individual).value_if())->ref;
+  }
+  const auto final_view = state.inspect();
+  assert(revision.number == original.number + 1024);
+  assert((*retained.current(individual).value_if())->ref == original);
+  for (std::uint64_t n = original.number; n <= revision.number; ++n)
+    assert(final_view.historical({individual, "branch-A", n}));
+  assert(!retained.historical(revision));
 }

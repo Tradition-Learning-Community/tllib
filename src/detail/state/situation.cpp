@@ -1,4 +1,5 @@
 #include "situation.hpp"
+#include "persistent_index.hpp"
 #include <limits>
 #include <set>
 #include <stdexcept>
@@ -9,7 +10,10 @@ namespace tllib::detail::state {
 namespace {
 using core::Error;
 using core::ErrorCode;
-using History = std::vector<RevisionView>;
+struct History {
+  PersistentIndex<std::uint64_t, RevisionView> revisions;
+  RevisionView latest;
+};
 
 Error failure(std::string code, std::string message) {
   return {ErrorCode::invalid_argument, std::move(message), {}, {}, {}, std::move(code)};
@@ -50,7 +54,7 @@ struct SituationView::Index {
   SystemId system;
   std::string authority;
   std::uint64_t publication = 0;
-  std::map<InstanceId, std::shared_ptr<const History>> histories;
+  PersistentIndex<InstanceId, History> histories;
 };
 
 SituationView::SituationView(std::shared_ptr<const Index> index) : index_(std::move(index)) {}
@@ -64,10 +68,10 @@ core::Result<RevisionView> SituationView::current(const InstanceRef& ref) const 
     return failure("STATE_SCOPE_MISMATCH", "Reference is outside the selected system");
   if (!valid_ref(ref, index_->system))
     return failure("STATE_INVALID_REFERENCE", "Invalid local instance reference");
-  const auto it = index_->histories.find(ref.id);
-  if (it == index_->histories.end())
+  const auto* history = index_->histories.find(ref.id);
+  if (!history)
     return failure("STATE_INSTANCE_ABSENT", "Key is absent from the local index");
-  const auto& revision = it->second->back();
+  const auto& revision = history->latest;
   if (!revision->data)
     return failure("STATE_ASSOCIATION_RETIRED", "Association is no longer current");
   return revision;
@@ -78,10 +82,11 @@ core::Result<RevisionView> SituationView::historical(const RevisionRef& ref) con
     return failure("STATE_SCOPE_MISMATCH", "Revision is outside the selected authority");
   if (!valid_ref(ref.target, index_->system))
     return failure("STATE_INVALID_REFERENCE", "Invalid local instance reference");
-  const auto it = index_->histories.find(ref.target.id);
-  if (it == index_->histories.end() || ref.number == 0 || ref.number > it->second->size())
+  const auto* history = index_->histories.find(ref.target.id);
+  const auto* revision = history ? history->revisions.find(ref.number) : nullptr;
+  if (!revision)
     return failure("STATE_REVISION_UNAVAILABLE", "Requested revision is not retained");
-  return (*it->second)[static_cast<std::size_t>(ref.number - 1)];
+  return *revision;
 }
 
 Situation::Situation(SystemId system, std::string revision_authority) {
@@ -101,15 +106,17 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
   if (const auto error = context.check())
     return *error;
   const std::lock_guard lock(mutex_);
+  if (const auto error = context.check())
+    return *error;
   const auto& before = *index_;
   const auto check_read = [&before](const ReadDependency& read) -> std::optional<Error> {
     if (!valid_ref(read.target, before.system))
       return failure("STATE_INVALID_REFERENCE", "Invalid or out-of-scope dependency");
-    const auto it = before.histories.find(read.target.id);
+    const auto* history = before.histories.find(read.target.id);
     if (!read.expected) {
-      if (it != before.histories.end())
+      if (history)
         return failure("STATE_REVISION_CONFLICT", "Expected an unallocated key");
-    } else if (it == before.histories.end() || it->second->back()->ref != *read.expected) {
+    } else if (!history || history->latest->ref != *read.expected) {
       return failure("STATE_REVISION_CONFLICT", "Relevant revision has changed");
     }
     return {};
@@ -124,7 +131,7 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
       return *error;
     if (!touched.insert(ref.id).second)
       return failure("STATE_DUPLICATE_CHANGE", "A batch may update each instance once");
-    if (change.dependency.expected && !before.histories.at(ref.id)->back()->data)
+    if (change.dependency.expected && !before.histories.find(ref.id)->latest->data)
       return failure("STATE_ASSOCIATION_RETIRED", "A retired identity cannot be reused");
     if (change.replacement) {
       if (!valid_data(*change.replacement, ref))
@@ -138,22 +145,24 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
   if (before.publication == std::numeric_limits<std::uint64_t>::max())
     return failure("STATE_REVISION_OVERFLOW", "Publication counter exhausted");
 
-  // The first in-memory implementation copies metadata indices and shares
-  // immutable revisions. It never copies model/resource payloads. All allocations
-  // and validation precede the single publication; no callback runs under lock.
+  // Each private persistent index copies only changed paths; old views keep
+  // their immutable roots. All allocations precede the single publication.
+  // Model/resource payloads are not copied and no callback runs under lock.
   auto next = std::make_shared<SituationView::Index>(before);
   for (const auto& change : set.changes) {
     const auto& ref = change.dependency.target;
-    const auto it = before.histories.find(ref.id);
-    auto history = it == before.histories.end() ? std::make_shared<History>()
-                                                : std::make_shared<History>(*it->second);
-    if (history->size() == std::numeric_limits<std::uint64_t>::max())
+    if (const auto error = context.check())
+      return *error;
+    const auto* previous = before.histories.find(ref.id);
+    History history = previous ? *previous : History{};
+    const auto number = history.latest ? history.latest->ref.number : 0;
+    if (number == std::numeric_limits<std::uint64_t>::max())
       return failure("STATE_REVISION_OVERFLOW", "Instance revision counter exhausted");
-    const RevisionRef revision_ref{ref, before.authority,
-                                   static_cast<std::uint64_t>(history->size()) + 1};
+    const RevisionRef revision_ref{ref, before.authority, number + 1};
     auto revision = std::make_shared<const Revision>(Revision{revision_ref, change.replacement});
-    history->push_back(std::move(revision));
-    next->histories.insert_or_assign(ref.id, std::move(history));
+    history.revisions.insert_or_assign(revision_ref.number, revision);
+    history.latest = std::move(revision);
+    next->histories.insert_or_assign(ref.id, history);
   }
   ++next->publication;
   if (const auto error = context.check())
