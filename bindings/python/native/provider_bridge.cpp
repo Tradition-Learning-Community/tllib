@@ -548,13 +548,20 @@ PyObject* inspect_buffer(PyObject*,PyObject* args) {
   if(PyBuffer_IsContiguous(&lease.buffer,'A')!=1)
     return fail("Buffer is not contiguous; explicit user copy is required","NON_CONTIGUOUS_BUFFER");
   tllib::core::DType dtype{};
-  const std::string_view format=b.format?b.format:"";
-  const char* dtype_name=nullptr;
-  if((format=="i" || format=="@i" || format=="=i") && b.itemsize==4) {
-    dtype=tllib::core::DType::int32;dtype_name="int32";
-  }else if((format=="d" || format=="@d" || format=="=d") && b.itemsize==8) {
-    dtype=tllib::core::DType::float64;dtype_name="float64";
-  }else return fail("Unsupported or non-native numeric buffer dtype","UNSUPPORTED_DTYPE");
+  std::string_view format = b.format ? b.format : "";
+  // Native byte order, including the standard-size spelling. PEP 3118
+  // signed long is four bytes on Windows (LLP64), but not on LP64.
+  if (!format.empty() && (format.front() == '@' || format.front() == '='))
+    format.remove_prefix(1);
+  const char* dtype_name = nullptr;
+  if ((format == "i" || format == "l") && b.itemsize == 4) {
+    dtype = tllib::core::DType::int32;
+    dtype_name = "int32";
+  } else if (format == "d" && b.itemsize == 8) {
+    dtype = tllib::core::DType::float64;
+    dtype_name = "float64";
+  } else
+    return fail("Unsupported or non-native numeric buffer dtype", "UNSUPPORTED_DTYPE");
   std::array<std::size_t,2> shape{};
   std::array<std::ptrdiff_t,2> strides{};
   for(int i=0;i<b.ndim;++i){

@@ -23,6 +23,7 @@ template <class T> class [[nodiscard]] Result {
   // remain inline. Copying an error handle preserves the source after a move.
   using ErrorStorage = std::shared_ptr<const Error>;
   using Storage = std::variant<T, ErrorStorage>;
+
  public:
   Result(T value) : storage_(std::in_place_index<0>, std::move(value)) {}
   Result(Error error)

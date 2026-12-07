@@ -206,6 +206,7 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
     target_compile_options(_native PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endif()
   set_target_properties(_native PROPERTIES
+    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python/tllib/$<0:>"
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python/tllib/$<0:>"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python/tllib/$<0:>")
   install(TARGETS _native LIBRARY DESTINATION tllib RUNTIME DESTINATION tllib)
@@ -257,6 +258,7 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
       endif()
       set_target_properties(tllib_native_consumer_test PROPERTIES
         OUTPUT_NAME "_native"
+        ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib/$<0:>"
         LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib/$<0:>"
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib/$<0:>")
       file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib")
