@@ -203,6 +203,8 @@ if(BUILD_TESTING)
     add_test(NAME tllib_${_state_test} COMMAND tllib_${_state_test})
   endforeach()
 
+  add_subdirectory(tests/m01_structures)
+
   # Existing tests use assert. Keep those checks enabled in Release, only for test targets.
   foreach(_target IN ITEMS tllib_array_view_test tllib_build_smoke tllib_core_identity_test
       tllib_shared_contracts_test tllib_message_preexistence_test tllib_runtime_provider_test tllib_result_ownership_test)
