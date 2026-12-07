@@ -18,6 +18,12 @@
 #include <tllib/runtime/execution_context.hpp>
 #include <utility>
 
+#ifdef TLLIB_TEST_NATIVE_CONSUMER
+#include <exception>
+#include <thread>
+#include "native_provider_consumer.hpp"
+#endif
+
 namespace {
 using tllib::core::Error;
 using tllib::core::Result;
@@ -86,6 +92,12 @@ struct GIL {
  private:
   PyGILState_STATE state_;
 };
+// Local owned CPython references; these scopes always hold the GIL.
+struct PyDecref {
+  void operator()(PyObject* value) const noexcept { Py_DECREF(value); }
+};
+using OwnedPyObject = std::unique_ptr<PyObject, PyDecref>;
+
 bool text_field(PyObject* dict,const char* key,std::string& output){
   PyObject* item=PyDict_GetItemString(dict,key);
   if(!item || !PyUnicode_Check(item)){
@@ -131,43 +143,40 @@ class PythonProvider final: public p::Provider {
   Result<p::ProviderResponse> invoke(const p::ProviderRequest& req,
                                       const r::ExecutionContext&) const override {
     GIL gil;
-    PyObject* args=PyTuple_New(5);
+    OwnedPyObject args(PyTuple_New(5));
     if(!args){PyErr_Clear();return callback_failure();}
-    PyObject* parts[]={
-      PyUnicode_FromStringAndSize(req.feature_id.str().data(),static_cast<Py_ssize_t>(req.feature_id.str().size())),
-      PyUnicode_FromStringAndSize(req.operation_id.data(),static_cast<Py_ssize_t>(req.operation_id.size())),
-      PyBytes_FromStringAndSize(req.payload.data(),static_cast<Py_ssize_t>(req.payload.size())),
-      PyUnicode_FromStringAndSize(req.correlation_id.data(),static_cast<Py_ssize_t>(req.correlation_id.size())),
-      PyUnicode_FromStringAndSize(req.specs_fingerprint.data(),static_cast<Py_ssize_t>(req.specs_fingerprint.size()))
+    std::array<OwnedPyObject,5> parts{
+      OwnedPyObject(PyUnicode_FromStringAndSize(req.feature_id.str().data(),static_cast<Py_ssize_t>(req.feature_id.str().size()))),
+      OwnedPyObject(PyUnicode_FromStringAndSize(req.operation_id.data(),static_cast<Py_ssize_t>(req.operation_id.size()))),
+      OwnedPyObject(PyBytes_FromStringAndSize(req.payload.data(),static_cast<Py_ssize_t>(req.payload.size()))),
+      OwnedPyObject(PyUnicode_FromStringAndSize(req.correlation_id.data(),static_cast<Py_ssize_t>(req.correlation_id.size()))),
+      OwnedPyObject(PyUnicode_FromStringAndSize(req.specs_fingerprint.data(),static_cast<Py_ssize_t>(req.specs_fingerprint.size())))
     };
-    for(int i=0;i<5;++i) {
-      if(!parts[i]) {
-        for(int j=0;j<5;++j)Py_XDECREF(parts[j]);
-        Py_DECREF(args);PyErr_Clear();return callback_failure();
-      }
-      PyTuple_SET_ITEM(args,i,parts[i]); // steals reference
+    // Validate every allocation before transferring any reference into the tuple.
+    // Partial construction must not decref references already stolen by a tuple.
+    for(const auto& part : parts) {
+      if(!part){PyErr_Clear();return callback_failure();}
     }
-    PyObject* result=PyObject_CallObject(callback_->get(),args);
-    Py_DECREF(args);
+    for(std::size_t i=0;i<parts.size();++i)
+      PyTuple_SET_ITEM(args.get(),static_cast<Py_ssize_t>(i),parts[i].release());
+    OwnedPyObject result(PyObject_CallObject(callback_->get(),args.get()));
     if(!result){PyErr_Clear();return callback_failure();}
-    const bool valid=PyTuple_Check(result) && PyTuple_GET_SIZE(result)==2 &&
-      PyUnicode_Check(PyTuple_GET_ITEM(result,0)) && PyBytes_Check(PyTuple_GET_ITEM(result,1));
+    const bool valid=PyTuple_Check(result.get()) && PyTuple_GET_SIZE(result.get())==2 &&
+      PyUnicode_Check(PyTuple_GET_ITEM(result.get(),0)) && PyBytes_Check(PyTuple_GET_ITEM(result.get(),1));
     if(!valid){
-      Py_DECREF(result);
       return Error{tllib::core::ErrorCode::invalid_argument,
         "Python provider must return (output_contract: str, payload: bytes)",
         {},{},{},"INVALID_PROVIDER_OUTPUT"};
     }
-    PyObject* label=PyTuple_GET_ITEM(result,0);
-    PyObject* bytes=PyTuple_GET_ITEM(result,1);
+    PyObject* label=PyTuple_GET_ITEM(result.get(),0);
+    PyObject* bytes=PyTuple_GET_ITEM(result.get(),1);
     Py_ssize_t size=0;
     const char* str=PyUnicode_AsUTF8AndSize(label,&size);
-    if(!str){Py_DECREF(result);PyErr_Clear();return callback_failure();}
-    p::ProviderResponse response{
+    if(!str){PyErr_Clear();return callback_failure();}
+    return p::ProviderResponse{
       std::string(str,static_cast<std::size_t>(size)),
       std::string(PyBytes_AS_STRING(bytes),static_cast<std::size_t>(PyBytes_GET_SIZE(bytes)))};
-    Py_DECREF(result);
-    return response;
+
   }
  private:
   Callable callback_;
@@ -175,16 +184,12 @@ class PythonProvider final: public p::Provider {
 p::PayloadValidator validator(Callable callback){
   return [callback=std::move(callback)](std::string_view payload)->bool {
     GIL gil;
-    PyObject* arg=PyBytes_FromStringAndSize(payload.data(),static_cast<Py_ssize_t>(payload.size()));
+    OwnedPyObject arg(PyBytes_FromStringAndSize(payload.data(),static_cast<Py_ssize_t>(payload.size())));
     if(!arg){PyErr_Clear();return false;}
-    PyObject* answer=PyObject_CallOneArg(callback->get(),arg);
-    Py_DECREF(arg);
+    OwnedPyObject answer(PyObject_CallOneArg(callback->get(),arg.get()));
     if(!answer){PyErr_Clear();return false;}
     // Boolean contract: never silently coerce arbitrary Python objects.
-    const bool valid=PyBool_Check(answer);
-    const bool accepted=valid && answer==Py_True;
-    Py_DECREF(answer);
-    return accepted;
+    return PyBool_Check(answer.get()) && answer.get()==Py_True;
   };
 }
 PyObject* set_error(const Error& error){
@@ -315,14 +320,14 @@ void cancellation_destroy(PyObject* capsule) {
 PyObject* create_registry(PyObject*,PyObject* args){
   PyObject* items=nullptr;
   if(!PyArg_ParseTuple(args,"O",&items))return nullptr;
-  PyObject* seq=PySequence_Fast(items,"registrations must be a finite sequence");
+  OwnedPyObject seq(PySequence_Fast(items,"registrations must be a finite sequence"));
   if(!seq)return nullptr;
   p::ProviderRegistry::Builder builder;
-  const Py_ssize_t count=PySequence_Fast_GET_SIZE(seq);
+  const Py_ssize_t count=PySequence_Fast_GET_SIZE(seq.get());
   for(Py_ssize_t i=0;i<count;++i){
-    PyObject* item=PySequence_Fast_GET_ITEM(seq,i);
+    PyObject* item=PySequence_Fast_GET_ITEM(seq.get(),i);
     if(!PyDict_Check(item)){
-      Py_DECREF(seq);PyErr_SetString(PyExc_TypeError,"registration must be a dict");return nullptr;
+      PyErr_SetString(PyExc_TypeError,"registration must be a dict");return nullptr;
     }
     std::string cid,version,id,input,output,provenance;
     Callable callback,input_check,output_check;
@@ -332,16 +337,16 @@ PyObject* create_registry(PyObject*,PyObject* args){
       !callable_field(item,"callback",callback) ||
       !callable_field(item,"validate_input",input_check) ||
       !callable_field(item,"validate_output",output_check)){
-      Py_DECREF(seq);return nullptr;
+      return nullptr;
     }
     PyObject* safety=PyDict_GetItemString(item,"concurrent_safe");
     if(safety && !PyBool_Check(safety)){
-      Py_DECREF(seq);PyErr_SetString(PyExc_TypeError,"concurrent_safe must be bool");return nullptr;
+      PyErr_SetString(PyExc_TypeError,"concurrent_safe must be bool");return nullptr;
     }
     auto cap=p::CapabilityId::parse(cid);
     auto ver=tllib::core::Version::parse(version);
     if(!cap || !ver){
-      Py_DECREF(seq);return set_error(!cap?*cap.error_if():*ver.error_if());
+      return set_error(!cap?*cap.error_if():*ver.error_if());
     }
     p::ProviderRegistration registration{{
       *cap.value_if(),*ver.value_if(),std::move(id),std::move(input),std::move(output),
@@ -349,9 +354,8 @@ PyObject* create_registry(PyObject*,PyObject* args){
       std::make_shared<PythonProvider>(std::move(callback)),
       validator(std::move(input_check)),validator(std::move(output_check))};
     auto inserted=builder.add(std::move(registration));
-    if(!inserted){Py_DECREF(seq);return set_error(*inserted.error_if());}
+    if(!inserted){return set_error(*inserted.error_if());}
   }
-  Py_DECREF(seq);
   auto frozen=builder.freeze();
   if(!frozen)return set_error(*frozen.error_if());
   return make_capsule(std::make_unique<p::ProviderRegistry>(std::move(frozen).take_value()),
@@ -661,6 +665,47 @@ bool cancellation_requested(nb::handle owner) {
     throw nb::python_error();
   return source->token().stop_requested();
 }
+
+#ifdef TLLIB_TEST_NATIVE_CONSUMER
+// Compiled only into the non-installable integration-test extension. Owning
+// Python arguments stay alive until the native worker has finished and the
+// GIL is held again. No pointer, alternate provider registry or token is exported.
+nb::object test_dispatch_provider(nb::object registry_owner, nb::object source_owner) {
+  auto* registry = checked_capsule<p::ProviderRegistry>(
+      registry_owner.ptr(), registry_capsule, &registry_cookie);
+  if (!registry) throw nb::python_error();
+  auto* source = checked_capsule<r::CancellationSource>(
+      source_owner.ptr(), cancellation_capsule, &cancellation_cookie);
+  if (!source) throw nb::python_error();
+  r::ExecutionContext context;
+  context.cancellation = source->token();
+  std::optional<Result<std::string>> response;
+  std::exception_ptr failure;
+  {
+    nb::gil_scoped_release release;
+    // Exercise callbacks and validators from a genuine C++-created thread.
+    // The thread is an explicit test harness, not production scheduling.
+    std::thread worker([&] {
+      try {
+        response.emplace(tllib::test::dispatch_provider_fixture(*registry, context));
+      } catch (...) {
+        failure = std::current_exception();
+      }
+    });
+    worker.join();
+  }
+  if (failure) std::rethrow_exception(failure);
+  if (!response) throw std::logic_error("Native integration test did not return a result");
+  if (!*response) {
+    set_error(*response->error_if());
+    throw nb::python_error();
+  }
+  const auto& value = *response->value_if();
+  PyObject* bytes = PyBytes_FromStringAndSize(value.data(), static_cast<Py_ssize_t>(value.size()));
+  if (!bytes) throw nb::python_error();
+  return nb::steal<nb::object>(bytes);
+}
+#endif
 } // namespace
 
 NB_MODULE(_native, module) {
@@ -668,4 +713,7 @@ NB_MODULE(_native, module) {
   module.def("native_build_info", &linked_build_info);
   module.def("registry_has_capability", &registry_has_capability);
   module.def("cancellation_requested", &cancellation_requested);
+#ifdef TLLIB_TEST_NATIVE_CONSUMER
+  module.def("_test_dispatch_provider", &test_dispatch_provider);
+#endif
 }

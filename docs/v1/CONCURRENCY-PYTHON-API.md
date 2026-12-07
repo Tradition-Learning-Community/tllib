@@ -73,3 +73,7 @@ spécifiques sur CPython et au minimum tests TSan ou équivalents pertinents.
 
 Référence technique nanobind :
 https://nanobind.readthedocs.io/en/latest/free_threaded.html .
+
+## Preuve d'intégration inter-adaptateurs (#341)
+
+La cible de test `tllib_native_consumer_test` compile le même bridge dans une extension `_native` non installée, chargée seule par un processus de test distinct. Le point d'entrée de fixture est exclu de la cible de production et de la wheel ; aucun registre de providers ni état d'annulation supplémentaire n'est créé. La fixture sans science appelle le `FeatureRegistry::dispatch` et le `ProviderAccess` existants avec le registre emprunté de la capsule propriétaire et le token de la source empruntée. Le worker C++ de test est explicite ; les propriétaires Python restent vivants jusqu'à la fin de l'appel. Le CTest `tllib_python_native_consumer` doit couvrir la conservation du callback, le GIL sur un thread C++ réel, la même garde de concurrence, l'annulation et les capsules incompatibles. Les autres tests utilisent l'extension de production. La preuve est technique, pas une exécution TLC-FC. Le contrôle d'annulation après validation de sortie évite de déclarer un succès après un effet externe possible ; le retry nécessite une réconciliation. Aucun support des sous-interpréteurs, de la finalisation concurrente de l'interpréteur ou de la concurrence sur une ressource mutable partagée entre capacités n'est ajouté.

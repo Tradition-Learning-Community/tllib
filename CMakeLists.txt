@@ -184,5 +184,36 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
         -p "test_provider_bridge.py" -v)
     set_tests_properties(tllib_python_provider_bridge PROPERTIES
       ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
+
+    # Integration-only build of the same bridge source; never install this target.
+    # A separate Python process loads only this _native, not both extensions.
+    if(NOT SKBUILD)
+      nanobind_add_module(tllib_native_consumer_test bindings/python/native/provider_bridge.cpp)
+      target_compile_definitions(tllib_native_consumer_test PRIVATE TLLIB_TEST_NATIVE_CONSUMER=1)
+      target_include_directories(tllib_native_consumer_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/parity")
+      target_link_libraries(tllib_native_consumer_test PRIVATE tllib::tllib Threads::Threads)
+      target_compile_features(tllib_native_consumer_test PRIVATE cxx_std_20)
+      if(MSVC)
+        target_compile_options(tllib_native_consumer_test PRIVATE /W4 /WX)
+      else()
+        target_compile_options(tllib_native_consumer_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
+      endif()
+      set_target_properties(tllib_native_consumer_test PROPERTIES
+        OUTPUT_NAME "_native"
+        LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib")
+      file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib")
+      foreach(_file IN ITEMS __init__.py __init__.pyi py.typed)
+        configure_file(
+          "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/${_file}"
+          "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib/${_file}" COPYONLY)
+      endforeach()
+      add_test(NAME tllib_python_native_consumer
+        COMMAND "${Python_EXECUTABLE}" -m unittest discover
+          -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python"
+          -p "_native_consumer_integration.py" -v)
+      set_tests_properties(tllib_python_native_consumer PROPERTIES
+        ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python-integration"
+        TIMEOUT 60)
+    endif()
   endif()
 endif()
