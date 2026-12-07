@@ -14,6 +14,7 @@
 #include <string_view>
 #include <tllib/build_info.hpp>
 #include <tllib/core/array_view.hpp>
+#include <tllib/domains/evaluation/health.hpp>
 #include <tllib/providers/provider.hpp>
 #include <tllib/runtime/execution_context.hpp>
 #include <utility>
@@ -666,7 +667,10 @@ PyObject* same_buffer_start(PyObject*,PyObject* args){
   Py_RETURN_FALSE;
 }
 
+#include "m01_health.inc"
+
 PyMethodDef methods[]={
+  {"system_health",safe_m01_health,METH_VARARGS,"Evaluate the native five-term health expression."},
   {"canonical_feature_id",safe_canonical_feature_id,METH_VARARGS,"Parse via native C++ FeatureId Result."},
   {"canonical_domain_id",safe_canonical_domain_id,METH_VARARGS,"Parse via native C++ DomainId Result."},
   {"canonical_execution_status",safe_canonical_execution_status,METH_VARARGS,"Parse via native C++ ExecutionStatus Result."},

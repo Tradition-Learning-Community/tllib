@@ -1,0 +1,73 @@
+#include <array>
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
+#include <limits>
+#include <string_view>
+#include "detail/numeric/reduction.hpp"
+namespace n=tllib::detail::numeric;
+using tllib::core::Error;
+using tllib::core::ErrorCode;
+using tllib::core::Result;
+namespace {
+const Error invalid{ErrorCode::out_of_range,"test numeric failure",{},"fixture",{},"TEST_NUMERIC"};
+const Error zero{ErrorCode::invalid_argument,"test zero",{},"fixture",{},"TEST_ZERO"};
+const Error empty{ErrorCode::invalid_argument,"test empty",{},"fixture",{},"TEST_EMPTY"};
+const Error mismatch{ErrorCode::invalid_shape,"test mismatch",{},"fixture",{},"TEST_SHAPE"};
+void check(bool passed,std::string_view label){if(!passed){std::cerr<<label<<'\n';std::exit(1);}}
+void value(const Result<double>& r,double expected){check(r&&*r.value_if()==expected,"unexpected result");}
+void failure(const Result<double>& r,const Error& e){
+  check(!r&&!r.value_if()&&r.error_if()&&r.error_if()->code==e.code&&
+      r.error_if()->stable_code==e.stable_code&&r.error_if()->provenance==e.provenance,"unexpected error or partial result");
+}
+}
+int main(int argc,char** argv){
+  const std::string_view group=argc==2?argv[1]:"all";
+  const auto max=std::numeric_limits<double>::max(),nan=std::numeric_limits<double>::quiet_NaN(),inf=std::numeric_limits<double>::infinity();
+  if(group=="scalar"||group=="all"){
+    value(n::add(1,2,invalid),3);
+    value(n::subtract(2,3,invalid),-1);
+    value(n::multiply(-2,3,invalid),-6);
+    value(n::divide_nonzero(2,4,zero,invalid),0.5);
+    value(n::divide_nonzero(2,-4,zero,invalid),-0.5);
+    failure(n::divide_nonzero(1,0,zero,invalid),zero);
+    failure(n::divide_nonzero(1,-0.,zero,invalid),zero);
+    failure(n::divide_nonzero(max,0.5,zero,invalid),invalid);
+    value(n::divide_nonzero(1e-200,1e-200,zero,invalid),1);
+    failure(n::add(max,max,invalid),invalid);
+    failure(n::subtract(-max,max,invalid),invalid);
+    failure(n::multiply(max,2,invalid),invalid);
+    failure(n::add(nan,1,invalid),invalid);
+    failure(n::multiply(1,inf,invalid),invalid);
+    value(n::exponential(0,invalid),1);
+    failure(n::exponential(1000,invalid),invalid);
+    failure(n::exponential(inf,invalid),invalid);
+    const auto ratio=n::divide_nonzero(4,2,zero,invalid);
+    check(static_cast<bool>(ratio),"ratio");
+    const auto product=n::multiply(*ratio.value_if(),0.5,invalid);
+    check(static_cast<bool>(product),"product");
+    value(n::add(1,*product.value_if(),invalid),2);
+  }
+  if(group=="reduction"||group=="all"){
+    const std::array a{1.,2.,3.,4.},weights{2.,3.,4.,5.},z{0.,0.,0.,0.};
+    const std::array ordered{1e16,-1e16,1.},reversed{1e16,1.,-1e16},candidates{3.,1.,2.};
+    const std::array bad{1.,nan},overflow{max,max},elder{2.,4.};
+    value(n::sum_nonempty(a,empty,invalid),10);
+    value(n::sum_nonempty(ordered,empty,invalid),1);
+    value(n::sum_nonempty(reversed,empty,invalid),0);
+    value(n::weighted_sum_nonempty(a,weights,mismatch,empty,invalid),40);
+    value(n::weighted_sum_nonempty(a,z,mismatch,empty,invalid),0);
+    failure(n::weighted_sum_nonempty(a,elder,mismatch,empty,invalid),mismatch);
+    failure(n::weighted_sum_nonempty({},{},mismatch,empty,invalid),empty);
+    failure(n::sum_nonempty({},empty,invalid),empty);
+    failure(n::sum_nonempty(bad,empty,invalid),invalid);
+    failure(n::sum_nonempty(overflow,empty,invalid),invalid);
+    value(n::minimum_nonempty(candidates,empty,invalid),1);
+    failure(n::minimum_nonempty({},empty,invalid),empty);
+    failure(n::minimum_nonempty(bad,empty,invalid),invalid);
+    value(n::mean_nonempty(elder,empty,invalid),3);
+    failure(n::mean_nonempty({},empty,invalid),empty);
+    failure(n::mean_nonempty(overflow,empty,invalid),invalid);
+  }
+  check(group=="scalar"||group=="reduction"||group=="all","unknown group");
+}

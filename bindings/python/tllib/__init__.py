@@ -283,7 +283,27 @@ class ProviderRegistry:
         return ProviderResponse(*result)
 
 
+def system_health(
+    cohesion: float | None, diversity: float | None, resilience: float | None,
+    adaptability: float | None, synergy: float | None,
+    cohesion_weight: float | None, diversity_weight: float | None,
+    resilience_weight: float | None, adaptability_weight: float | None,
+    synergy_weight: float | None,
+) -> float:
+    """Evaluate EVALUATION-016 on ten supplied compatible float64 scalars.
+
+    None denotes a missing operand and is rejected by the native contract.
+    No component, coefficient, normalization or health classification is inferred.
+    """
+    return _native.system_health(
+        cohesion, diversity, resilience, adaptability, synergy,
+        cohesion_weight, diversity_weight, resilience_weight,
+        adaptability_weight, synergy_weight,
+    )
+
+
 __all__ = [
+    "system_health",
     "BufferInfo",
     "NativeBuildInfo",
     "native_build_info",

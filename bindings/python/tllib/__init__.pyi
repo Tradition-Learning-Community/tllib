@@ -103,3 +103,11 @@ class ProviderRegistry:
         self, request: ProviderRequest, *, cancellation: CancellationSource | None = ...,
         timeout_ms: int | None = ...
     ) -> ProviderResponse: ...
+
+def system_health(
+    cohesion: float | None, diversity: float | None, resilience: float | None,
+    adaptability: float | None, synergy: float | None,
+    cohesion_weight: float | None, diversity_weight: float | None,
+    resilience_weight: float | None, adaptability_weight: float | None,
+    synergy_weight: float | None,
+) -> float: ...

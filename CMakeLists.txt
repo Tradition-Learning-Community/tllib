@@ -57,6 +57,8 @@ else()
   target_compile_options(tllib_native PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
+include(cmake/M01Numerics.cmake)
+
 install(TARGETS tllib_core tllib_native EXPORT tllibTargets
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY include/tllib DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
@@ -288,6 +290,12 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
         -p "test_provider_bridge.py" -v)
     set_tests_properties(tllib_python_provider_bridge PROPERTIES
       ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
+
+    add_test(NAME tllib_python_m01_health
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
+        -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_m01_health.py" -v)
+    set_tests_properties(tllib_python_m01_health PROPERTIES
+      ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python;TLLIB_M01_HEALTH_CLI=$<TARGET_FILE:tllib_m01_health_cli>")
 
     # Integration-only build of the same bridge source; never install this target.
     # A separate Python process loads only this _native, not both extensions.
