@@ -6,12 +6,16 @@ build-backend = "scikit_build_core.build"
 name = "tllib"
 version = "0.1.0"
 description = "Tradition Learning C++20 runtime and typed Python facade (foundation only)"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.11,<3.15"
 license = "Apache-2.0 AND BSD-3-Clause AND MIT"
 license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
 authors = [{name = "Tradition Learning Community ASBL"}]
 classifiers = [
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: Implementation :: CPython",
   "Programming Language :: C++",
 ]

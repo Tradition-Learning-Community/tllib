@@ -131,7 +131,7 @@ bool payload_field(PyObject* dict,const char* key,std::string& output){
     PyErr_Format(PyExc_TypeError,"%s must be bytes",key);
     return false;
   }
-  output.assign(PyBytes_AS_STRING(item),static_cast<std::size_t>(PyBytes_GET_SIZE(item)));
+  output.assign(PyBytes_AsString(item),static_cast<std::size_t>(PyBytes_Size(item)));
   return true;
 }
 Error callback_failure(){
@@ -172,16 +172,20 @@ class PythonProvider final: public p::Provider {
         return callback_failure();
       }
     }
-    for (std::size_t i = 0; i < parts.size(); ++i)
-      PyTuple_SET_ITEM(args.get(), static_cast<Py_ssize_t>(i), parts[i].release());
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+      if (PyTuple_SetItem(args.get(), static_cast<Py_ssize_t>(i), parts[i].release()) < 0) {
+        PyErr_Clear();
+        return callback_failure();
+      }
+    }
     OwnedPyObject result(PyObject_CallObject(callback_->get(), args.get()));
     if (!result) {
       PyErr_Clear();
       return callback_failure();
     }
-    const bool tuple = PyTuple_Check(result.get()) && PyTuple_GET_SIZE(result.get()) == 2;
-    const bool valid = tuple && PyUnicode_Check(PyTuple_GET_ITEM(result.get(), 0)) &&
-                       PyBytes_Check(PyTuple_GET_ITEM(result.get(), 1));
+    const bool tuple = PyTuple_Check(result.get()) && PyTuple_Size(result.get()) == 2;
+    const bool valid = tuple && PyUnicode_Check(PyTuple_GetItem(result.get(), 0)) &&
+                       PyBytes_Check(PyTuple_GetItem(result.get(), 1));
     if (!valid) {
       return Error{tllib::core::ErrorCode::invalid_argument,
                    "Python provider must return (output_contract: str, payload: bytes)",
@@ -190,8 +194,8 @@ class PythonProvider final: public p::Provider {
                    {},
                    "INVALID_PROVIDER_OUTPUT"};
     }
-    PyObject* label = PyTuple_GET_ITEM(result.get(), 0);
-    PyObject* bytes = PyTuple_GET_ITEM(result.get(), 1);
+    PyObject* label = PyTuple_GetItem(result.get(), 0);
+    PyObject* bytes = PyTuple_GetItem(result.get(), 1);
     Py_ssize_t size = 0;
     const char* str = PyUnicode_AsUTF8AndSize(label, &size);
     if (!str) {
@@ -199,8 +203,8 @@ class PythonProvider final: public p::Provider {
       return callback_failure();
     }
     std::string output_contract(str, static_cast<std::size_t>(size));
-    std::string output_payload(PyBytes_AS_STRING(bytes),
-                               static_cast<std::size_t>(PyBytes_GET_SIZE(bytes)));
+    std::string output_payload(PyBytes_AsString(bytes),
+                               static_cast<std::size_t>(PyBytes_Size(bytes)));
     return p::ProviderResponse{std::move(output_contract), std::move(output_payload)};
   }
  private:
@@ -215,7 +219,7 @@ p::PayloadValidator validator(Callable callback) {
       PyErr_Clear();
       return false;
     }
-    OwnedPyObject answer(PyObject_CallOneArg(callback->get(), arg.get()));
+    OwnedPyObject answer(PyObject_CallFunctionObjArgs(callback->get(), arg.get(), nullptr));
     if (!answer) {
       PyErr_Clear();
       return false;
@@ -353,13 +357,13 @@ PyObject* create_registry(PyObject*, PyObject* args) {
   PyObject* items = nullptr;
   if (!PyArg_ParseTuple(args, "O", &items))
     return nullptr;
-  OwnedPyObject seq(PySequence_Fast(items, "registrations must be a finite sequence"));
+  OwnedPyObject seq(PySequence_Tuple(items));
   if (!seq)
     return nullptr;
   p::ProviderRegistry::Builder builder;
-  const Py_ssize_t count = PySequence_Fast_GET_SIZE(seq.get());
+  const Py_ssize_t count = PyTuple_Size(seq.get());
   for (Py_ssize_t i = 0; i < count; ++i) {
-    PyObject* item = PySequence_Fast_GET_ITEM(seq.get(), i);
+    PyObject* item = PyTuple_GetItem(seq.get(), i);
     if (!PyDict_Check(item)) {
       PyErr_SetString(PyExc_TypeError, "registration must be a dict");
       return nullptr;
@@ -598,7 +602,8 @@ PyObject* inspect_buffer(PyObject*,PyObject* args) {
     PyObject* dim=PyLong_FromSize_t(shape[static_cast<std::size_t>(i)]);
     PyObject* step=PyLong_FromLongLong(static_cast<long long>(strides[static_cast<std::size_t>(i)]));
     if(!dim || !step){Py_XDECREF(dim);Py_XDECREF(step);Py_DECREF(dimensions);Py_DECREF(steps);return nullptr;}
-    PyTuple_SET_ITEM(dimensions,i,dim);PyTuple_SET_ITEM(steps,i,step);
+    if(PyTuple_SetItem(dimensions,i,dim)<0){Py_DECREF(step);Py_DECREF(dimensions);Py_DECREF(steps);return nullptr;}
+    if(PyTuple_SetItem(steps,i,step)<0){Py_DECREF(dimensions);Py_DECREF(steps);return nullptr;}
   }
   PyObject* result=PyDict_New();
   if(!result){Py_DECREF(dimensions);Py_DECREF(steps);return nullptr;}
