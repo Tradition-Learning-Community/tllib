@@ -17,6 +17,7 @@
 #include <tllib/providers/provider.hpp>
 #include <tllib/runtime/execution_context.hpp>
 #include <utility>
+#include "scientific_scalars.hpp"
 
 #ifdef TLLIB_TEST_NATIVE_CONSUMER
 #include "native_provider_consumer.hpp"
@@ -233,7 +234,7 @@ PyObject* set_error(const Error& error){
   const std::string stable=error.stable_code.value_or("");
   PyObject* target=error_class;
   const char* category="internal";
-  if(stable=="PROVIDER_REQUIRED") {target=provider_required_class;category="provider_required";}
+  if(stable=="PROVIDER_REQUIRED" || stable=="CriticalThresholdProviderUnavailable") {target=provider_required_class;category="provider_required";}
   else if(stable=="OUTCOME_INDETERMINATE"){target=indeterminate_outcome_class;category="indeterminate_outcome";}
   else if(stable=="CANCELLED" || stable=="TIMEOUT"){target=cancelled_error_class;category="cancelled";}
   else if(stable=="PROVIDER_INCOMPATIBLE" || error.code==tllib::core::ErrorCode::unsupported_version) {
@@ -666,7 +667,43 @@ PyObject* same_buffer_start(PyObject*,PyObject* args){
   Py_RETURN_FALSE;
 }
 
+PyObject* bind_assess_fairness_017(PyObject*,PyObject* args) {
+  return tllib::python_scientific::fairness(args,set_error);
+}
+PyObject* safe_assess_fairness_017(PyObject* self,PyObject* args) {
+  return guarded(bind_assess_fairness_017,self,args);
+}
+PyObject* bind_evaluate_robustness_034(PyObject*,PyObject* args) {
+  return tllib::python_scientific::robustness(args,set_error);
+}
+PyObject* safe_evaluate_robustness_034(PyObject* self,PyObject* args) {
+  return guarded(bind_evaluate_robustness_034,self,args);
+}
+PyObject* bind_reproduction_rate(PyObject*,PyObject* args) {
+  return tllib::python_scientific::reproduction_rate(args,set_error);
+}
+PyObject* safe_reproduction_rate(PyObject* self,PyObject* args) {
+  return guarded(bind_reproduction_rate,self,args);
+}
+PyObject* bind_reproduction_regime(PyObject*,PyObject* args) {
+  return tllib::python_scientific::reproduction_regime(args,set_error);
+}
+PyObject* safe_reproduction_regime(PyObject* self,PyObject* args) {
+  return guarded(bind_reproduction_regime,self,args);
+}
+PyObject* bind_critical_reproduction_threshold(PyObject*,PyObject* args) {
+  return tllib::python_scientific::critical_reproduction_threshold(args,set_error);
+}
+PyObject* safe_critical_reproduction_threshold(PyObject* self,PyObject* args) {
+  return guarded(bind_critical_reproduction_threshold,self,args);
+}
+
 PyMethodDef methods[]={
+  {"assess_fairness_017",safe_assess_fairness_017,METH_VARARGS,"Native local scientific operation."},
+  {"evaluate_robustness_034",safe_evaluate_robustness_034,METH_VARARGS,"Native local scientific operation."},
+  {"reproduction_rate",safe_reproduction_rate,METH_VARARGS,"Native local scientific operation."},
+  {"reproduction_regime",safe_reproduction_regime,METH_VARARGS,"Native local scientific operation."},
+  {"critical_reproduction_threshold",safe_critical_reproduction_threshold,METH_VARARGS,"Native local scientific operation."},
   {"canonical_feature_id",safe_canonical_feature_id,METH_VARARGS,"Parse via native C++ FeatureId Result."},
   {"canonical_domain_id",safe_canonical_domain_id,METH_VARARGS,"Parse via native C++ DomainId Result."},
   {"canonical_execution_status",safe_canonical_execution_status,METH_VARARGS,"Parse via native C++ ExecutionStatus Result."},

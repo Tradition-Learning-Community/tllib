@@ -283,7 +283,37 @@ class ProviderRegistry:
         return ProviderResponse(*result)
 
 
+def assess_fairness_017(value: float) -> bool:
+    """Execute the corresponding native local scientific operation."""
+    return _native.assess_fairness_017(value)
+
+
+def evaluate_robustness_034(value: float) -> bool:
+    """Execute the corresponding native local scientific operation."""
+    return _native.evaluate_robustness_034(value)
+
+
+def reproduction_rate(new_transmitters: int, transmitters_at_t: int) -> float:
+    """Execute the corresponding native local scientific operation."""
+    return _native.reproduction_rate(new_transmitters, transmitters_at_t)
+
+
+def reproduction_regime(rate: float) -> str:
+    """Execute the corresponding native local scientific operation."""
+    return _native.reproduction_regime(rate)
+
+
+def critical_reproduction_threshold(sigma_R_squared: float | None, expected_R: float | None, f_rho_kappa: float | None) -> float:
+    """Execute the corresponding native local scientific operation."""
+    return _native.critical_reproduction_threshold(sigma_R_squared, expected_R, f_rho_kappa)
+
+
 __all__ = [
+    "assess_fairness_017",
+    "evaluate_robustness_034",
+    "reproduction_rate",
+    "reproduction_regime",
+    "critical_reproduction_threshold",
     "BufferInfo",
     "NativeBuildInfo",
     "native_build_info",

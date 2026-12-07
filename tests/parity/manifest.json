@@ -259,6 +259,131 @@
       "input": "typing aliases and explicit callback",
       "oracle": "export and callable integration; no separate scientific operation",
       "conditions": "typing helper; no direct parity claim"
+    },
+    {
+      "python": [
+        "assess_fairness_017",
+        "evaluate_robustness_034",
+        "reproduction_rate",
+        "reproduction_regime",
+        "critical_reproduction_threshold"
+      ],
+      "native": [
+        "tllib::domains::fairness::assess_fairness_017",
+        "tllib::domains::robustness::evaluate_robustness_034",
+        "tllib::domains::generational_propagation::reproduction_rate",
+        "tllib::domains::generational_propagation::reproduction_regime",
+        "tllib::domains::generational_propagation::critical_reproduction_threshold"
+      ],
+      "mode": "direct_cpp_python",
+      "owner": "DEV 4 / Scientific contracts",
+      "tests": [
+        "test_parity.py::IdentityParity::test_scientific_scalar_parity"
+      ],
+      "input": "scientific_cases",
+      "oracle": "locked FAIRNESS-017, ROBUSTNESS-034, GP022–024 local contracts",
+      "conditions": "native CLI and installed extension; no provider fallback"
+    }
+  ],
+  "scientific_cases": [
+    {
+      "name": "assess_fairness_017",
+      "args": [
+        0.6
+      ],
+      "expect": false
+    },
+    {
+      "name": "assess_fairness_017",
+      "args": [
+        0.6000000000000001
+      ],
+      "expect": true
+    },
+    {
+      "name": "assess_fairness_017",
+      "args": [
+        "nan"
+      ],
+      "error": "EXAMINATION_UNORDERED_VALUES"
+    },
+    {
+      "name": "evaluate_robustness_034",
+      "args": [
+        0.75
+      ],
+      "expect": false
+    },
+    {
+      "name": "evaluate_robustness_034",
+      "args": [
+        0.7500000000000001
+      ],
+      "expect": true
+    },
+    {
+      "name": "reproduction_rate",
+      "args": [
+        3,
+        2
+      ],
+      "expect": 1.5
+    },
+    {
+      "name": "reproduction_rate",
+      "args": [
+        1,
+        0
+      ],
+      "error": "ZeroTransmitterPopulation"
+    },
+    {
+      "name": "reproduction_regime",
+      "args": [
+        0.5
+      ],
+      "expect": "decline"
+    },
+    {
+      "name": "reproduction_regime",
+      "args": [
+        1
+      ],
+      "expect": "fragile_stability"
+    },
+    {
+      "name": "reproduction_regime",
+      "args": [
+        2
+      ],
+      "expect": "expansion"
+    },
+    {
+      "name": "critical_reproduction_threshold",
+      "args": [
+        3,
+        2,
+        3
+      ],
+      "expect": 5.5
+    },
+    {
+      "name": "critical_reproduction_threshold",
+      "args": [
+        4,
+        0,
+        3
+      ],
+      "error": "ZeroExpectedReproduction"
+    },
+    {
+      "name": "critical_reproduction_threshold",
+      "args": [
+        4,
+        2,
+        null
+      ],
+      "error": "CriticalThresholdProviderUnavailable"
     }
   ]
 }
