@@ -1,5 +1,10 @@
 """C++/Python structural parity: same machine-readable manifest and native results."""
 import ast
+import contextlib
+import importlib.metadata
+import io
+import re
+import sys
 import json
 import os
 from pathlib import Path
@@ -76,6 +81,42 @@ class IdentityParity(unittest.TestCase):
                 py=python_outcome(case)
                 self.assertEqual(cpp,case["expected"])
                 self.assertEqual(py,cpp)
+
+    def test_version_and_diagnostics(self):
+        info = tllib.native_build_info()
+        self.assertEqual(tllib.get_version(), info.version)
+        self.assertEqual(tllib.__version__, info.version)
+        release = re.match(r"^(\d+)\.(\d+)\.(\d+)", info.version)
+        self.assertIsNotNone(release)
+        self.assertEqual(tllib.VERSION, tuple(map(int, release.groups())))
+        try:
+            installed = importlib.metadata.version("tllib")
+        except importlib.metadata.PackageNotFoundError:
+            pass  # A CMake build tree does not have distribution metadata.
+        else:
+            self.assertEqual(installed, info.version)
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            tllib.show_config()
+        report = stream.getvalue()
+        for value in (info.version, info.specs_commit, info.catalog_sha256,
+                      str(info.catalog_feature_count), "not coverage"):
+            self.assertIn(value, report)
+        for args, expected in (
+            (["--version"], info.version + "\n"),
+            (["--info"], report),
+        ):
+            with self.subTest(args=args):
+                cli = subprocess.run(
+                    [sys.executable, "-m", "tllib", *args],
+                    check=True, capture_output=True, text=True,
+                )
+                self.assertEqual(cli.stdout, expected)
+        invalid = subprocess.run(
+            [sys.executable, "-m", "tllib", "--unknown"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(invalid.returncode, 2)
 
     def test_manifest_public_surface_inventory(self):
         root = Path(__file__).resolve().parents[2]

@@ -213,12 +213,13 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
   if(NOT SKBUILD)
     install(FILES
       "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/__init__.py"
+      "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/__main__.py"
       "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/__init__.pyi"
       "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/py.typed"
       DESTINATION tllib)
   endif()
   file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python/tllib")
-  foreach(_file IN ITEMS __init__.py __init__.pyi py.typed)
+  foreach(_file IN ITEMS __init__.py __main__.py __init__.pyi py.typed)
     configure_file(
       "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/${_file}"
       "${CMAKE_CURRENT_BINARY_DIR}/python/tllib/${_file}" COPYONLY)
@@ -262,7 +263,7 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
         LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib/$<0:>"
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib/$<0:>")
       file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib")
-      foreach(_file IN ITEMS __init__.py __init__.pyi py.typed)
+      foreach(_file IN ITEMS __init__.py __main__.py __init__.pyi py.typed)
         configure_file(
           "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/${_file}"
           "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib/${_file}" COPYONLY)

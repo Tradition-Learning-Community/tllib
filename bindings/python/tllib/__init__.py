@@ -7,12 +7,23 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+import re as _re
 from typing import Callable, Iterable, TypeAlias
 
 from . import _native
 
 TllibError = _native.TllibError
 __version__: str = _native.native_version()
+# Numeric release components; the full version string retains any suffix.
+_version_match = _re.match(r"^(\d+)\.(\d+)\.(\d+)", __version__)
+if _version_match is None:
+    raise RuntimeError("Invalid native tllib version")
+VERSION: tuple[int, int, int] = tuple(map(int, _version_match.groups()))
+
+
+def get_version() -> str:
+    """Return the full version of the installed native library."""
+    return __version__
 
 
 @dataclass(frozen=True)
@@ -28,6 +39,20 @@ class NativeBuildInfo:
 def native_build_info() -> NativeBuildInfo:
     """Read provenance from the compiled C++ library."""
     return NativeBuildInfo(**_native.native_build_info())
+
+def show_config() -> None:
+    """Print native provenance and the current Python runtime environment."""
+    import platform
+
+    info = native_build_info()
+    print("Tradition Learning Library")
+    print(f"Version: {info.version}")
+    print(f"Python: {platform.python_implementation()} {platform.python_version()}")
+    print(f"Platform: {platform.system()} {platform.machine()}")
+    print(f"Specs commit: {info.specs_commit}")
+    print(f"Catalog SHA-256: {info.catalog_sha256}")
+    print(f"Catalog features (not coverage): {info.catalog_feature_count}")
+
 
 # Native errors are constructed with one assignment per structured field.
 # Once set by C++, publicly documented fields cannot be reassigned or deleted.
@@ -283,4 +308,7 @@ __all__ = [
     "ProviderResponse",
     "TllibError",
     "__version__",
+    "VERSION",
+    "get_version",
+    "show_config",
 ]

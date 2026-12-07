@@ -126,7 +126,10 @@
       "python": [
         "NativeBuildInfo",
         "native_build_info",
-        "__version__"
+        "__version__",
+        "VERSION",
+        "get_version",
+        "show_config"
       ],
       "native": [
         "tllib::native_build_info"
@@ -135,10 +138,11 @@
       "owner": "Core / Python",
       "tests": [
         "test_parity.py::IdentityParity::test_manifest_cpp_python",
-        "test_provider_bridge.py::NativeProviderTests::test_native_build_provenance"
+        "test_provider_bridge.py::NativeProviderTests::test_native_build_provenance",
+        "test_parity.py::IdentityParity::test_version_and_diagnostics"
       ],
       "input": "compiled product",
-      "oracle": "same version, snapshot, catalogue digest and count",
+      "oracle": "same version, snapshot, catalogue digest and count; numeric release tuple and diagnostic CLI derived from the native version and provenance",
       "conditions": "native CLI and installed wheel"
     },
     {

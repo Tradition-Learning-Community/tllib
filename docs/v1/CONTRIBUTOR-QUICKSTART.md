@@ -60,6 +60,15 @@ ctest --test-dir build/python-provider -R 'tllib_python_(provider_bridge|identit
 
 La CI de wheel découvre tous les `test_*.py` de `tests/python` dans un environnement propre, avec NumPy et le consommateur C++ de parité. Les nouveaux tests destinés à vérifier l'API installée suivent cette convention. Les fichiers `bindings/python/tllib/__init__.pyi` et `py.typed` décrivent la surface typée ; `tllib._native` maintient la source C++ de vérité. Les wrappers Python ne possèdent pas les TLC-FC. Consulter [PYTHON-WHEEL-PACKAGING.md](PYTHON-WHEEL-PACKAGING.md), [PYTHON-CXX-PARITY.md](PYTHON-CXX-PARITY.md) et [PYTHON-BUFFER-INTEROP.md](PYTHON-BUFFER-INTEROP.md).
 
+### Diagnostic du package installé
+
+`python -m tllib --version` affiche la version du moteur natif ;
+`python -m tllib --info` appelle `tllib.show_config()` et affiche sa provenance
+ainsi que l'environnement Python courant. En Python, `tllib.get_version()`
+et `tllib.__version__` renvoient la version complète, et `tllib.VERSION`
+ses trois composantes numériques. Le nombre de fonctionnalités du catalogue
+ne représente pas une couverture scientifique.
+
 ## 3. Parcours tooling, snapshot et conformité
 
 Un checkout **local, propre et exactement au SHA du lock** de `tllib-specs` doit être fourni ; les outils ne téléchargent ni ne mettent à jour la science. Le checkout dans l'exemple est en lecture seule :
