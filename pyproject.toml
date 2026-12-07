@@ -7,8 +7,8 @@ name = "tllib"
 version = "0.1.0"
 description = "Tradition Learning C++20 runtime and typed Python facade (foundation only)"
 requires-python = ">=3.12,<3.13"
-license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
+license = "Apache-2.0 AND BSD-3-Clause AND MIT"
+license-files = ["LICENSE", "NOTICE", "licenses/*.txt"]
 authors = [{name = "Tradition Learning Community ASBL"}]
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -18,7 +18,7 @@ classifiers = [
 [tool.scikit-build]
 cmake.version = ">=3.27"
 wheel.packages = ["bindings/python/tllib"]
-sdist.include = ["CMakeLists.txt", "cmake/**", "include/**", "src/**", "bindings/**", "README.md", "LICENSE", "NOTICE"]
+sdist.include = ["CMakeLists.txt", "cmake/**", "include/**", "src/**", "bindings/**", "README.md", "LICENSE", "NOTICE", "licenses/**"]
 
 [tool.scikit-build.cmake.define]
 TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE = "ON"
