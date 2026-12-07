@@ -1,6 +1,7 @@
 {
   "schema": "tllib.foundation.parity.v1",
-  "native_snapshot": "07439babd59c657354e3200ed24c55e2e3eeb72c",
+  "native_snapshot": "8d45656a9384c437bc972e0414735e2b689617c2",
+  "catalog_sha256": "97162403570e220861b6583c6d3c851a8e1d7fe387dd9792a0264c27daae4b54",
   "cases": [
     {
       "kind": "feature",
