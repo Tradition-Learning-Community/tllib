@@ -152,7 +152,7 @@ int main() {
   assert(output_registry);
   runtime::ExecutionContext output_context{};
   output_context.cancellation = output_stop.token();
-  auto output_cancelled = output_registry.value_if()->invoke(direct, {1,0,0}, output_context);
+  auto output_cancelled = output_registry.value_if()->invoke(direct, {1, 0, 0}, output_context);
   assert(is_error(output_cancelled, "OUTCOME_INDETERMINATE"));
   assert(output_cancelled.error_if()->context.at("retry") == "reconciliation_required");
   assert(completed_provider->calls == 1);

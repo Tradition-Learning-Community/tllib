@@ -1,4 +1,5 @@
 """Private cross-adapter integration. Run only through tllib_python_native_consumer."""
+
 import ctypes
 from dataclasses import replace
 import gc
@@ -42,10 +43,16 @@ class NativeConsumerIntegration(unittest.TestCase):
         caller = threading.get_ident()
         self.assertEqual(_native._test_dispatch_provider(handle, source._source), b"out\x00")
         self.assertEqual(len(calls), 1)
-        self.assertEqual(calls[0][0], (
-            FIXTURE.feature_id, FIXTURE.operation_id, FIXTURE.payload,
-            FIXTURE.correlation_id, FIXTURE.specs_fingerprint,
-        ))
+        self.assertEqual(
+            calls[0][0],
+            (
+                FIXTURE.feature_id,
+                FIXTURE.operation_id,
+                FIXTURE.payload,
+                FIXTURE.correlation_id,
+                FIXTURE.specs_fingerprint,
+            ),
+        )
         self.assertNotEqual(calls[0][1], caller)
         self.assertTrue(source.request_stop())
         self.assertTrue(source.stop_requested())
@@ -139,12 +146,9 @@ class NativeConsumerIntegration(unittest.TestCase):
         capsule_new.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_void_p]
         capsule_new.restype = ctypes.py_object
         unrelated = ctypes.c_int(0)
-        foreign_registry = capsule_new(
-            ctypes.addressof(unrelated), b"tllib.native.ProviderRegistry.v1", None
-        )
-        foreign_source = capsule_new(
-            ctypes.addressof(unrelated), b"tllib.native.CancellationSource.v1", None
-        )
+        address = ctypes.addressof(unrelated)
+        foreign_registry = capsule_new(address, b"tllib.native.ProviderRegistry.v1", None)
+        foreign_source = capsule_new(address, b"tllib.native.CancellationSource.v1", None)
         for bad in [object(), source._source, foreign_registry]:
             with self.subTest(handle="registry"), self.assertRaises(TypeError):
                 _native._test_dispatch_provider(bad, source._source)

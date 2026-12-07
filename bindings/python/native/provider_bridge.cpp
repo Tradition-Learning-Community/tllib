@@ -19,9 +19,9 @@
 #include <utility>
 
 #ifdef TLLIB_TEST_NATIVE_CONSUMER
+#include "native_provider_consumer.hpp"
 #include <exception>
 #include <thread>
-#include "native_provider_consumer.hpp"
 #endif
 
 namespace {
@@ -94,7 +94,9 @@ struct GIL {
 };
 // Local owned CPython references; these scopes always hold the GIL.
 struct PyDecref {
-  void operator()(PyObject* value) const noexcept { Py_DECREF(value); }
+  void operator()(PyObject* value) const noexcept {
+    Py_DECREF(value);
+  }
 };
 using OwnedPyObject = std::unique_ptr<PyObject, PyDecref>;
 
@@ -144,52 +146,80 @@ class PythonProvider final: public p::Provider {
                                       const r::ExecutionContext&) const override {
     GIL gil;
     OwnedPyObject args(PyTuple_New(5));
-    if(!args){PyErr_Clear();return callback_failure();}
-    std::array<OwnedPyObject,5> parts{
-      OwnedPyObject(PyUnicode_FromStringAndSize(req.feature_id.str().data(),static_cast<Py_ssize_t>(req.feature_id.str().size()))),
-      OwnedPyObject(PyUnicode_FromStringAndSize(req.operation_id.data(),static_cast<Py_ssize_t>(req.operation_id.size()))),
-      OwnedPyObject(PyBytes_FromStringAndSize(req.payload.data(),static_cast<Py_ssize_t>(req.payload.size()))),
-      OwnedPyObject(PyUnicode_FromStringAndSize(req.correlation_id.data(),static_cast<Py_ssize_t>(req.correlation_id.size()))),
-      OwnedPyObject(PyUnicode_FromStringAndSize(req.specs_fingerprint.data(),static_cast<Py_ssize_t>(req.specs_fingerprint.size())))
-    };
+    if (!args) {
+      PyErr_Clear();
+      return callback_failure();
+    }
+    const auto& fid = req.feature_id.str();
+    const auto& operation = req.operation_id;
+    const auto& payload = req.payload;
+    const auto& correlation = req.correlation_id;
+    const auto& fingerprint = req.specs_fingerprint;
+    const auto length = [](std::string_view value) { return static_cast<Py_ssize_t>(value.size()); };
+    std::array<OwnedPyObject, 5> parts;
+    parts[0].reset(PyUnicode_FromStringAndSize(fid.data(), length(fid)));
+    parts[1].reset(PyUnicode_FromStringAndSize(operation.data(), length(operation)));
+    parts[2].reset(PyBytes_FromStringAndSize(payload.data(), length(payload)));
+    parts[3].reset(PyUnicode_FromStringAndSize(correlation.data(), length(correlation)));
+    parts[4].reset(PyUnicode_FromStringAndSize(fingerprint.data(), length(fingerprint)));
     // Validate every allocation before transferring any reference into the tuple.
     // Partial construction must not decref references already stolen by a tuple.
-    for(const auto& part : parts) {
-      if(!part){PyErr_Clear();return callback_failure();}
+    for (const auto& part : parts) {
+      if (!part) {
+        PyErr_Clear();
+        return callback_failure();
+      }
     }
-    for(std::size_t i=0;i<parts.size();++i)
-      PyTuple_SET_ITEM(args.get(),static_cast<Py_ssize_t>(i),parts[i].release());
-    OwnedPyObject result(PyObject_CallObject(callback_->get(),args.get()));
-    if(!result){PyErr_Clear();return callback_failure();}
-    const bool valid=PyTuple_Check(result.get()) && PyTuple_GET_SIZE(result.get())==2 &&
-      PyUnicode_Check(PyTuple_GET_ITEM(result.get(),0)) && PyBytes_Check(PyTuple_GET_ITEM(result.get(),1));
-    if(!valid){
+    for (std::size_t i = 0; i < parts.size(); ++i)
+      PyTuple_SET_ITEM(args.get(), static_cast<Py_ssize_t>(i), parts[i].release());
+    OwnedPyObject result(PyObject_CallObject(callback_->get(), args.get()));
+    if (!result) {
+      PyErr_Clear();
+      return callback_failure();
+    }
+    const bool tuple = PyTuple_Check(result.get()) && PyTuple_GET_SIZE(result.get()) == 2;
+    const bool valid = tuple && PyUnicode_Check(PyTuple_GET_ITEM(result.get(), 0)) &&
+                       PyBytes_Check(PyTuple_GET_ITEM(result.get(), 1));
+    if (!valid) {
       return Error{tllib::core::ErrorCode::invalid_argument,
-        "Python provider must return (output_contract: str, payload: bytes)",
-        {},{},{},"INVALID_PROVIDER_OUTPUT"};
+                   "Python provider must return (output_contract: str, payload: bytes)",
+                   {},
+                   {},
+                   {},
+                   "INVALID_PROVIDER_OUTPUT"};
     }
-    PyObject* label=PyTuple_GET_ITEM(result.get(),0);
-    PyObject* bytes=PyTuple_GET_ITEM(result.get(),1);
-    Py_ssize_t size=0;
-    const char* str=PyUnicode_AsUTF8AndSize(label,&size);
-    if(!str){PyErr_Clear();return callback_failure();}
-    return p::ProviderResponse{
-      std::string(str,static_cast<std::size_t>(size)),
-      std::string(PyBytes_AS_STRING(bytes),static_cast<std::size_t>(PyBytes_GET_SIZE(bytes)))};
-
+    PyObject* label = PyTuple_GET_ITEM(result.get(), 0);
+    PyObject* bytes = PyTuple_GET_ITEM(result.get(), 1);
+    Py_ssize_t size = 0;
+    const char* str = PyUnicode_AsUTF8AndSize(label, &size);
+    if (!str) {
+      PyErr_Clear();
+      return callback_failure();
+    }
+    std::string output_contract(str, static_cast<std::size_t>(size));
+    std::string output_payload(PyBytes_AS_STRING(bytes),
+                               static_cast<std::size_t>(PyBytes_GET_SIZE(bytes)));
+    return p::ProviderResponse{std::move(output_contract), std::move(output_payload)};
   }
  private:
   Callable callback_;
 };
-p::PayloadValidator validator(Callable callback){
-  return [callback=std::move(callback)](std::string_view payload)->bool {
+p::PayloadValidator validator(Callable callback) {
+  return [callback = std::move(callback)](std::string_view payload) -> bool {
     GIL gil;
-    OwnedPyObject arg(PyBytes_FromStringAndSize(payload.data(),static_cast<Py_ssize_t>(payload.size())));
-    if(!arg){PyErr_Clear();return false;}
-    OwnedPyObject answer(PyObject_CallOneArg(callback->get(),arg.get()));
-    if(!answer){PyErr_Clear();return false;}
+    const auto size = static_cast<Py_ssize_t>(payload.size());
+    OwnedPyObject arg(PyBytes_FromStringAndSize(payload.data(), size));
+    if (!arg) {
+      PyErr_Clear();
+      return false;
+    }
+    OwnedPyObject answer(PyObject_CallOneArg(callback->get(), arg.get()));
+    if (!answer) {
+      PyErr_Clear();
+      return false;
+    }
     // Boolean contract: never silently coerce arbitrary Python objects.
-    return PyBool_Check(answer.get()) && answer.get()==Py_True;
+    return PyBool_Check(answer.get()) && answer.get() == Py_True;
   };
 }
 PyObject* set_error(const Error& error){
@@ -317,47 +347,55 @@ void cancellation_destroy(PyObject* capsule) {
   else
     PyErr_Clear();
 }
-PyObject* create_registry(PyObject*,PyObject* args){
-  PyObject* items=nullptr;
-  if(!PyArg_ParseTuple(args,"O",&items))return nullptr;
-  OwnedPyObject seq(PySequence_Fast(items,"registrations must be a finite sequence"));
-  if(!seq)return nullptr;
+PyObject* create_registry(PyObject*, PyObject* args) {
+  PyObject* items = nullptr;
+  if (!PyArg_ParseTuple(args, "O", &items))
+    return nullptr;
+  OwnedPyObject seq(PySequence_Fast(items, "registrations must be a finite sequence"));
+  if (!seq)
+    return nullptr;
   p::ProviderRegistry::Builder builder;
-  const Py_ssize_t count=PySequence_Fast_GET_SIZE(seq.get());
-  for(Py_ssize_t i=0;i<count;++i){
-    PyObject* item=PySequence_Fast_GET_ITEM(seq.get(),i);
-    if(!PyDict_Check(item)){
-      PyErr_SetString(PyExc_TypeError,"registration must be a dict");return nullptr;
-    }
-    std::string cid,version,id,input,output,provenance;
-    Callable callback,input_check,output_check;
-    if(!text_field(item,"capability_id",cid) || !text_field(item,"interface_version",version) ||
-      !text_field(item,"provider_id",id) || !text_field(item,"input_contract",input) ||
-      !text_field(item,"output_contract",output) || !text_field(item,"provenance",provenance) ||
-      !callable_field(item,"callback",callback) ||
-      !callable_field(item,"validate_input",input_check) ||
-      !callable_field(item,"validate_output",output_check)){
+  const Py_ssize_t count = PySequence_Fast_GET_SIZE(seq.get());
+  for (Py_ssize_t i = 0; i < count; ++i) {
+    PyObject* item = PySequence_Fast_GET_ITEM(seq.get(), i);
+    if (!PyDict_Check(item)) {
+      PyErr_SetString(PyExc_TypeError, "registration must be a dict");
       return nullptr;
     }
-    PyObject* safety=PyDict_GetItemString(item,"concurrent_safe");
-    if(safety && !PyBool_Check(safety)){
-      PyErr_SetString(PyExc_TypeError,"concurrent_safe must be bool");return nullptr;
+    std::string cid, version, id, input, output, provenance;
+    Callable callback, input_check, output_check;
+    if (!text_field(item, "capability_id", cid) ||
+        !text_field(item, "interface_version", version) ||
+        !text_field(item, "provider_id", id) || !text_field(item, "input_contract", input) ||
+        !text_field(item, "output_contract", output) ||
+        !text_field(item, "provenance", provenance) ||
+        !callable_field(item, "callback", callback) ||
+        !callable_field(item, "validate_input", input_check) ||
+        !callable_field(item, "validate_output", output_check)) {
+      return nullptr;
     }
-    auto cap=p::CapabilityId::parse(cid);
-    auto ver=tllib::core::Version::parse(version);
-    if(!cap || !ver){
-      return set_error(!cap?*cap.error_if():*ver.error_if());
+    PyObject* safety = PyDict_GetItemString(item, "concurrent_safe");
+    if (safety && !PyBool_Check(safety)) {
+      PyErr_SetString(PyExc_TypeError, "concurrent_safe must be bool");
+      return nullptr;
     }
-    p::ProviderRegistration registration{{
-      *cap.value_if(),*ver.value_if(),std::move(id),std::move(input),std::move(output),
-      std::move(provenance),safety==Py_True},
-      std::make_shared<PythonProvider>(std::move(callback)),
-      validator(std::move(input_check)),validator(std::move(output_check))};
-    auto inserted=builder.add(std::move(registration));
-    if(!inserted){return set_error(*inserted.error_if());}
+    auto cap = p::CapabilityId::parse(cid);
+    auto ver = tllib::core::Version::parse(version);
+    if (!cap || !ver)
+      return set_error(!cap ? *cap.error_if() : *ver.error_if());
+    p::ProviderRegistration registration{
+        {*cap.value_if(), *ver.value_if(), std::move(id), std::move(input), std::move(output),
+         std::move(provenance), safety == Py_True},
+        std::make_shared<PythonProvider>(std::move(callback)),
+        validator(std::move(input_check)),
+        validator(std::move(output_check))};
+    auto inserted = builder.add(std::move(registration));
+    if (!inserted)
+      return set_error(*inserted.error_if());
   }
-  auto frozen=builder.freeze();
-  if(!frozen)return set_error(*frozen.error_if());
+  auto frozen = builder.freeze();
+  if (!frozen)
+    return set_error(*frozen.error_if());
   return make_capsule(std::make_unique<p::ProviderRegistry>(std::move(frozen).take_value()),
                       registry_capsule, &registry_cookie, registry_destroy);
 }
@@ -671,12 +709,14 @@ bool cancellation_requested(nb::handle owner) {
 // Python arguments stay alive until the native worker has finished and the
 // GIL is held again. No pointer, alternate provider registry or token is exported.
 nb::object test_dispatch_provider(nb::object registry_owner, nb::object source_owner) {
-  auto* registry = checked_capsule<p::ProviderRegistry>(
-      registry_owner.ptr(), registry_capsule, &registry_cookie);
-  if (!registry) throw nb::python_error();
-  auto* source = checked_capsule<r::CancellationSource>(
-      source_owner.ptr(), cancellation_capsule, &cancellation_cookie);
-  if (!source) throw nb::python_error();
+  auto* registry =
+      checked_capsule<p::ProviderRegistry>(registry_owner.ptr(), registry_capsule, &registry_cookie);
+  if (!registry)
+    throw nb::python_error();
+  auto* source = checked_capsule<r::CancellationSource>(source_owner.ptr(), cancellation_capsule,
+                                                        &cancellation_cookie);
+  if (!source)
+    throw nb::python_error();
   r::ExecutionContext context;
   context.cancellation = source->token();
   std::optional<Result<std::string>> response;
@@ -694,15 +734,18 @@ nb::object test_dispatch_provider(nb::object registry_owner, nb::object source_o
     });
     worker.join();
   }
-  if (failure) std::rethrow_exception(failure);
-  if (!response) throw std::logic_error("Native integration test did not return a result");
+  if (failure)
+    std::rethrow_exception(failure);
+  if (!response)
+    throw std::logic_error("Native integration test did not return a result");
   if (!*response) {
     set_error(*response->error_if());
     throw nb::python_error();
   }
   const auto& value = *response->value_if();
   PyObject* bytes = PyBytes_FromStringAndSize(value.data(), static_cast<Py_ssize_t>(value.size()));
-  if (!bytes) throw nb::python_error();
+  if (!bytes)
+    throw nb::python_error();
   return nb::steal<nb::object>(bytes);
 }
 #endif
