@@ -1,0 +1,37 @@
+name: Refresh milestone display order
+on:
+  push:
+    branches: [maintenance/milestone-order-20261207]
+    paths: ['.github/workflows/milestone-order-once.yml']
+permissions:
+  issues: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Refresh existing milestone descriptions in ascending sequence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, time
+          def api(path,*args):
+              return json.loads(subprocess.check_output(["gh","api","repos/Tradition-Learning-Community/tllib/"+path,*args],text=True))
+          order=[9,10,11,12,13,14,15,16,17,8]
+          before={m["number"]:m for m in api("milestones?state=open&per_page=100")}
+          assert set(before)==set(order)
+          for i,n in enumerate(order):
+              assert before[n]["title"].startswith(f"{i:02d} ")
+          for n in order:
+              desc=before[n]["description"] or ""
+              api(f"milestones/{n}","--method","PATCH","-f","description="+desc+"\n")
+              m=api(f"milestones/{n}","--method","PATCH","-f","description="+desc)
+              print(m["title"],m["updated_at"],flush=True)
+              time.sleep(1.1)
+          after={m["number"]:m for m in api("milestones?state=open&per_page=100")}
+          for n in order:
+              for k in ("title","description","due_on","state","open_issues","closed_issues"):
+                  assert before[n][k]==after[n][k],(n,k)
+          print("API updated ascending:",[m["title"] for m in sorted(after.values(),key=lambda m:m["updated_at"])])
+          PY
