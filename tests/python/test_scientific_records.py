@@ -278,9 +278,18 @@ MAPPING = {
 
 def invariant_ref(n):
     _, first, last = INVARIANT_OBJECTS[n - 1]
-    return ref(
+    result = ref(
         f"TLC-SO-INVARIANTS-{n:03}", "maths/04-invariants/invariants.md", first, last, SOURCE
     )
+    if n == 1:
+        result["section"] = "Invariants de la maîtrise, du disciple et de la communauté"
+    elif 2 <= n <= 6 or 17 <= n <= 34:
+        result["section"] = "Invariants du Maître"
+    elif 7 <= n <= 11 or 35 <= n <= 52:
+        result["section"] = "Invariants du Disciple"
+    else:
+        result["section"] = "Invariants de la Communauté"
+    return result
 
 
 def invariant_input(n):
@@ -419,6 +428,12 @@ class ScientificRecordsTests(unittest.TestCase):
                     bad = copy.deepcopy(request)
                     bad["records"].pop(0)
                     self.reject("DanglingEvidenceRelation", lambda: run(bad))
+                    bad = copy.deepcopy(request)
+                    bad["records"][0]["statement"]["source_reference"]["section"] = None
+                    self.reject("MissingSourceReference", lambda: run(bad))
+                    bad = copy.deepcopy(request)
+                    bad["records"][0]["truth_conditions"]["source_reference"]["section"] = "other"
+                    self.reject("MissingSourceReference", lambda: run(bad))
                 self.assertEqual(
                     tuple(x["object_id"] for x in output["preserved"]["records"]),
                     tuple(invariant_ref(i)["object_id"] for i in ids),

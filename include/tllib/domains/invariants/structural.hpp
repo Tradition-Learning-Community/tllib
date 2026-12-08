@@ -111,6 +111,14 @@ inline bool ref(const shared::ScientificReference& ref, unsigned n) {
          ref.line_range == shared::LineRange{row.first, row.last} &&
          (!ref.object_id || ref.object_id == object_id(n));
 }
+// The source scope is the section containing the exact source line range.
+inline bool scope_matches(const shared::ScientificReference& ref, unsigned n) {
+  const auto first = objects[n - 1].first;
+  const std::string_view section = first < 59    ? "Invariants du Maître"
+                                   : first < 110 ? "Invariants du Disciple"
+                                                 : "Invariants de la Communauté";
+  return ref.section && *ref.section == section;
+}
 inline std::set<unsigned> numbers(std::string_view input) {
   std::istringstream stream{std::string(input)};
   std::set<unsigned> result;
@@ -231,6 +239,9 @@ inline core::Result<DocumentaryResult> construct(const Spec& s, const Documentar
         record.truth_conditions.validate() || !ref(record.statement.source_reference, n) ||
         !ref(record.truth_conditions.source_reference, n))
       return failure(s, "MissingSourceReference");
+    if (s.feature == 3 && (!scope_matches(record.statement.source_reference, n) ||
+                           !scope_matches(record.truth_conditions.source_reference, n)))
+      return failure(s, "MissingSourceReference");
     if (record.unresolved_ids != (s.feature == 8 ? mapping(n) : std::vector<std::string>{}))
       return failure(s, "UnresolvedMappingLoss");
   }
@@ -265,7 +276,8 @@ inline core::Result<DocumentaryResult> construct(const Spec& s, const Documentar
       return failure(s, s.feature == 7   ? "EndpointMismatch"
                         : s.feature == 3 ? "DanglingEvidenceRelation"
                                          : s.wrong_relation);
-    if (!ref(relation.reference, n + 1))
+    if (!ref(relation.reference, n + 1) ||
+        (s.feature == 3 && !scope_matches(relation.reference, n + 1)))
       return failure(s, "MissingSourceReference");
   }
   if (actual_relations != expected_relations)

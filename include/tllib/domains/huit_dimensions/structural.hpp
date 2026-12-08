@@ -66,6 +66,7 @@ struct MessageConvergenceConstraint {
   const std::string convergence_evaluation{"unresolved"}, feature_boundary_identity{"unresolved"};
   const std::string contract_id{"TLC-LEC-TLC-FC-03-HUIT-DIMENSIONS-DE-TL-002-001"};
   const std::string result_type{"MessageConvergenceConstraint"};
+  const std::string feature_boundary_status{"unresolved"}, identity_status{"unresolved"};
 };
 [[nodiscard]] inline core::Result<MessageConvergenceConstraint>
 build_message_convergence_constraint(const shared::OpaqueValue& declaration,

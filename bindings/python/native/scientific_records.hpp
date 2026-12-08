@@ -382,7 +382,7 @@ RECORD(hd::Trace, F(provenance), F(unresolved), F(assumptions));
 RECORD(hd::Law, F(role), F(kind), F(expression));
 RECORD(hd::MessageConvergenceConstraint, F(declaration), F(gamma), F(limit), F(phase_labels),
        F(trace), F(feature_id), F(convergence_evaluation), F(feature_boundary_identity),
-       F(contract_id), F(result_type));
+       F(contract_id), F(result_type), F(feature_boundary_status), F(identity_status));
 RECORD(hd::DimensionDynamicsCatalogue, F(entries), F(trace), F(feature_id),
        F(scientific_evaluation), F(contract_id), F(result_type));
 RECORD(inv::Evidence, F(object_id), F(object_type), F(statement), F(truth_conditions),

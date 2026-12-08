@@ -4,11 +4,27 @@
 #include <tllib/domains/invariants/structural.hpp>
 namespace inv = tllib::domains::invariants;
 namespace huit = tllib::domains::huit_dimensions;
+// Source registry section membership, not a scientific classification.
+std::string section(unsigned n) {
+  const std::set<unsigned> master{2,  3,  4,  5,  6,  17, 18, 19, 20,
+                                  21, 22, 23, 24, 25, 26, 27, 28, 29,
+                                  30, 31, 32, 33, 34};
+  const std::set<unsigned> disciple{7,  8,  9,  10, 11, 35, 36, 37, 38, 39,
+                                   40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
+                                   50, 51, 52};
+  if (n == 1)
+    return "Invariants de la maîtrise, du disciple et de la communauté";
+  if (master.contains(n))
+    return "Invariants du Maître";
+  if (disciple.contains(n))
+    return "Invariants du Disciple";
+  return "Invariants de la Communauté";
+}
 tllib::shared::ScientificReference ref(unsigned n) {
   const auto row = inv::detail::objects[n - 1];
   return {std::string(inv::detail::source_path),
           inv::detail::object_id(n),
-          {},
+          section(n),
           {},
           std::string(inv::detail::source_commit),
           tllib::shared::LineRange{row.first, row.last}};
@@ -68,6 +84,7 @@ int main(int argc, char** argv) {
       const auto verify = [&](const huit::MessageConvergenceConstraint& value) {
         assert(value.convergence_evaluation == "unresolved");
         assert(value.feature_boundary_identity == "unresolved");
+        assert(value.feature_boundary_status == "unresolved" && value.identity_status == "unresolved");
         assert(value.declaration.canonical() == declaration.canonical());
         assert(value.gamma.canonical() == gamma.canonical());
         assert(value.limit.canonical() == limit.canonical());
@@ -350,6 +367,15 @@ int main(int argc, char** argv) {
     bad = input;
     bad.records.erase(bad.records.begin());
     expect_error(run(bad), "DanglingEvidenceRelation");
+    bad = input;
+    bad.records[0].statement.source_reference.section.reset();
+    expect_error(run(bad), "MissingSourceReference");
+    bad = input;
+    bad.records[0].truth_conditions.source_reference.section = "Invariants du Disciple";
+    expect_error(run(bad), "MissingSourceReference");
+    bad = input;
+    bad.relations[0].reference.section.reset();
+    expect_error(run(bad), "MissingSourceReference");
   }
   if (feature == 5) {
     bad = input;
