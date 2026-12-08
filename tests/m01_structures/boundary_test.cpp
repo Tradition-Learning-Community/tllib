@@ -1,3 +1,6 @@
+#ifdef TLLIB_EVIDENCE_COMMIT
+#include "../acceptance_evidence.hpp"
+#endif
 #include <cassert>
 #include <tllib/domains/capacities/dynamics.hpp>
 #include <tllib/domains/competencies/dynamics.hpp>
@@ -34,6 +37,15 @@ objects(const std::vector<shared::ScientificReference>& refs) {
 template <class R> void code(const core::Result<R>& r, std::string_view expected) {
   assert(!r && r.error_if()->stable_code == expected);
 }
+void evidence(std::string_view testcase, std::initializer_list<std::string_view> ids) {
+#ifdef TLLIB_EVIDENCE_COMMIT
+  for (auto id : ids)
+    tllib::test::emit_acceptance(id, testcase);
+#else
+  (void)testcase;
+  (void)ids;
+#endif
+}
 void virtues() {
   using R = v::DevelopmentalDynamicsRhs;
   auto a = ref(std::string(v::science_path));
@@ -59,6 +71,8 @@ void virtues() {
   code(R::package_developmental_dynamics_rhs(bad), "VIRTUES_MISSING_PROVENANCE");
   code(R::package_developmental_dynamics_rhs(e, true),
        "VIRTUES_UNSUPPORTED_SCIENTIFIC_COMPLETION_REQUEST");
+  evidence("m01_virtues_5", {"VIRTUES-005-A03", "VIRTUES-005-A04", "VIRTUES-005-A05",
+                             "VIRTUES-005-A06"});
 }
 void capacities(unsigned n) {
   using R = c::CapacityDynamicsDescriptor;
@@ -75,8 +89,11 @@ void capacities(unsigned n) {
   auto bytes = r.value_if()->canonical();
   assert(R::from_wire(bytes, n) && call(e).value_if()->canonical() == bytes);
   assert(!R::from_wire(bytes.substr(0, bytes.size() - 1), n));
-  assert(r.value_if()->evidence().objects[0].payload.canonical() ==
-         e.objects[0].payload.canonical());
+  assert(r.value_if()->artifact_kind() ==
+         (n == 5 ? "CapacityPrototypeDescriptor" : "CapacityDynamicsAstBundle"));
+  for (std::size_t i = 0; i < e.objects.size(); ++i)
+    assert(r.value_if()->evidence().objects[i].canonical() == e.objects[i].canonical());
+  assert(r.value_if()->evidence().traceability.canonical() == e.traceability.canonical());
   auto bad = e;
   bad.objects.pop_back();
   code(call(bad), "MissingCoveredObject");
@@ -92,6 +109,8 @@ void capacities(unsigned n) {
     bad.objects.push_back(bad.objects.front());
     code(call(bad), "DuplicateCoveredObject");
     code(R::build_unevaluated_capacity_dynamics_ast(e, false, true), "BlockedScientificDecision");
+    evidence("m01_capacities_5", {"CAP-005-NOMINAL", "CAP-005-COVERAGE", "CAP-005-PROVENANCE",
+                                  "CAP-005-OPAQUE", "CAP-005-NO-DYNAMICS", "CAP-005-DETERMINISM"});
   } else {
     code(call(bad), "ObjectOrderMismatch");
     bad = e;
@@ -101,6 +120,10 @@ void capacities(unsigned n) {
     bad.decision_blocker.clear();
     code(call(bad), "MissingDecisionBlocker");
     assert(r.value_if()->unresolved() == std::vector<std::string>{"scientific decision required"});
+    assert(r.value_if()->evidence().objects[0].object_id == "TLC-SO-CAPACITIES-089");
+    assert(r.value_if()->evidence().objects[1].object_id == "TLC-SO-CAPACITIES-092");
+    evidence("m01_capacities_6", {"CAP-006-NOMINAL", "CAP-006-ORDER", "CAP-006-SYMBOLS",
+                                  "CAP-006-BLOCKER", "CAP-006-NO-EXECUTION", "CAP-006-DETERMINISM"});
   }
 }
 void competencies(unsigned n) {
@@ -123,20 +146,28 @@ void competencies(unsigned n) {
   auto bytes = r.value_if()->canonical();
   assert(R::from_wire(bytes, n) && call(e).value_if()->canonical() == bytes);
   assert(!R::from_wire(bytes.substr(0, bytes.size() - 1), n));
+  const std::vector<std::string> ids =
+      n == 4 ? std::vector<std::string>{"066", "096", "097", "098", "114"}
+             : std::vector<std::string>{"072", "101", "106"};
+  assert(r.value_if()->evidence().objects.size() == ids.size());
+  for (std::size_t i = 0; i < ids.size(); ++i) {
+    assert(r.value_if()->evidence().objects[i].object_id == "TLC-SO-COMPETENCIES-" + ids[i]);
+    assert(r.value_if()->evidence().objects[i].canonical() == e.objects[i].canonical());
+  }
   auto bad = e;
   std::reverse(bad.objects.begin(), bad.objects.end());
   assert(call(bad).value_if()->canonical() == bytes);
   bad = e;
-  bad.objects.pop_back();
+  bad.objects.erase(bad.objects.begin() + 1);
   code(call(bad), "MissingCoveredObject");
   bad = e;
   bad.objects[0].object_id = "unknown";
   code(call(bad), "UnexpectedCoveredObject");
   bad = e;
-  bad.objects.push_back(bad.objects.front());
+  bad.objects.push_back(bad.objects.back());
   code(call(bad), "DuplicateCoveredObject");
   bad = e;
-  bad.objects[0].payload.source_reference.line_range.reset();
+  bad.objects[n == 4 ? 3 : 0].payload.source_reference.line_range.reset();
   code(call(bad), "MissingSourceReference");
   bad = e;
   bad.feature_id = "wrong";
@@ -145,6 +176,15 @@ void competencies(unsigned n) {
   bad.request_mode = "evaluate";
   code(call(bad), "ScientificEvaluationRequested");
   code(call(e, true), "BlockedScientificDecision");
+  if (n == 4)
+    evidence("m01_competencies_4",
+             {"C004-NOM-001", "C004-PRE-001", "C004-ERR-001", "C004-ERR-002",
+              "C004-REF-001", "C004-ID-001", "C004-SCOPE-001", "C004-PROP-001",
+              "C004-META-001", "C004-DET-001", "C004-DEP-001", "C004-REJ-003"});
+  else
+    evidence("m01_competencies_5",
+             {"C005-NOM-001", "C005-PRE-001", "C005-ERR-001", "C005-ERR-002",
+              "C005-REF-001", "C005-ID-001", "C005-PROP-001", "C005-META-001", "C005-DET-001"});
 }
 void generational(unsigned n) {
   using R = g::GenerationalDescriptor;
@@ -180,11 +220,13 @@ void generational(unsigned n) {
              opaque(src, std::string(g::dynamics_expression)), t, true),
          "ScientificBoundaryViolation");
   } else if (n == 4) {
-    assert(r.value_if()->supplied().at("dW_v_t").payload == "brownian");
+    assert(r.value_if()->supplied().at("dW_v_t").canonical() == opaque(src, "brownian").canonical());
+    assert(!r.value_if()->executable());
     code(R::expose_stochastic_provider_boundary(opaque(src), {}, t, true),
          "BrownianIncrementUnavailable");
     code(R::expose_stochastic_provider_boundary(opaque(src), {}, t, false, true),
          "ScientificBoundaryViolation");
+    evidence("m01_generational_4", {"GP004-A01"});
   } else if (n == 8) {
     assert(r.value_if()->scientific_dependencies().empty());
     code(R::guard_dJdx_identity({}, t, true), "DJdxProviderUnavailable");
@@ -192,6 +234,7 @@ void generational(unsigned n) {
     other.source_path = "maths/28-finality/finality.md";
     code(R::guard_dJdx_identity(opaque(other), t, true), "DJdxProviderUnavailable");
     assert(R::guard_dJdx_identity(opaque(src), t, true));
+    evidence("m01_generational_8", {"GP008-A01"});
   } else if (n == 12) {
     assert(r.value_if()->expression().find(R"(e^{-\lambda t})") != std::string_view::npos);
     code(R::preserve_replication_time_decay(opaque(src, "Q_rep=1"), t),
@@ -237,6 +280,14 @@ void expansion(unsigned n) {
   if (n == 16)
     assert(equations.size() == 2 && equations[0].expression == x::base_contagion &&
            equations[1].expression == x::resistance_contagion);
+  if (n == 3)
+    evidence("m01_expansion_3", {"EXP030003-A02"});
+  else if (n == 13)
+    evidence("m01_expansion_13", {"EXP030013-A02"});
+  else if (n == 15)
+    evidence("m01_expansion_15", {"EXP030015-A02"});
+  else if (n == 16)
+    evidence("m01_expansion_16", {"EXP030016-A02"});
 }
 int main(int argc, char** argv) {
   assert(argc == 3);
