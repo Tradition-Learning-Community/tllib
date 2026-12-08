@@ -102,6 +102,15 @@ class ProviderRegistry {
  public:
   class Builder {
    public:
+    Builder() = default;
+    Builder(const Builder&) = default;
+    Builder(Builder&& other) noexcept {
+      swap(other);
+    }
+    Builder& operator=(Builder other) noexcept {
+      swap(other);
+      return *this;
+    }
     core::Result<bool> add(ProviderRegistration registration) {
       if(frozen_) return failure("PROVIDER_REGISTRY_FROZEN","Provider registry was frozen");
       auto& d=registration.descriptor;
@@ -109,43 +118,73 @@ class ProviderRegistry {
          d.provenance.empty() || !registration.implementation || !registration.input_validator || !registration.output_validator)
         return failure("INVALID_PROVIDER_DESCRIPTOR","Provider requires identity, contracts, provenance, ownership and validators");
       const auto& binding = registration.binding;
+      const auto* gate = binding ? binding->access.state_.get() : nullptr;
+      bool new_resource = false;
       if (binding) {
         using namespace runtime::resources;
         if (!valid_resource_id(binding->resource_id) ||
             (binding->mode != AccessMode::read && binding->mode != AccessMode::write))
           return failure("INVALID_RESOURCE_BINDING", "Invalid resource identity or access mode");
-        // Verify the declared alias topology at registration. The host must
-        // attest real-resource identity; pointer/owner equality is not proof.
-        for (const auto& entry : slots_) {
-          const auto& existing = entry.second.registration.binding;
-          if (existing && ((existing->resource_id == binding->resource_id) !=
-                           existing->access.same_resource(binding->access)))
-            return failure("RESOURCE_ALIAS_MISMATCH",
-                           "Inconsistent resource identity or access gate");
-        }
+        // Index the attested access gate, not the host owner's address. A moved-from
+        // access handle has no gate and never compares equal via same_resource().
+        const auto existing = resource_gates_.find(binding->resource_id);
+        new_resource = existing == resource_gates_.end();
+        const auto alias = gate ? gate_resources_.find(gate) : gate_resources_.end();
+        if ((!new_resource && (!gate || existing->second != gate)) ||
+            (alias != gate_resources_.end() && alias->second != binding->resource_id))
+          return failure("RESOURCE_ALIAS_MISMATCH",
+                         "Inconsistent resource identity or access gate");
       }
-      // Keep the legacy M00 port usable without allowing it to become an
-      // implicit fallback for a capability with resource-specific bindings.
-      for (const auto& entry : slots_) {
-        if (entry.first.first == d.capability.str() &&
-            entry.second.registration.binding.has_value() != binding.has_value())
-          return failure("PROVIDER_SELECTION_CONFLICT",
-                         "Cannot mix bound and unbound ports for one capability");
-      }
+      // The slot index is ordered by capability first. All existing slots for
+      // one capability have the same binding mode, so inspect only its first slot.
+      const auto first = slots_.lower_bound(KeyView{d.capability.str(), {}});
+      if (first != slots_.end() && first->first.first == d.capability.str() &&
+          first->second.registration.binding.has_value() != binding.has_value())
+        return failure("PROVIDER_SELECTION_CONFLICT",
+                       "Cannot mix bound and unbound ports for one capability");
       const Key key{d.capability.str(), binding ? binding->resource_id : std::string{}};
       if (slots_.contains(key))
         return failure("DUPLICATE_PROVIDER", "Capability already registered for selected resource");
-      slots_.emplace(key,Slot{std::move(registration),std::make_shared<std::atomic_flag>()});
+      // Keep the indexes transactional. If any allocation fails, remove only
+      // entries created by this add; the previous slots remain intact.
+      auto resource = resource_gates_.end();
+      auto reverse = gate_resources_.end();
+      try {
+        if (new_resource) {
+          resource = resource_gates_.emplace(binding->resource_id, gate).first;
+          if (gate)
+            reverse = gate_resources_.emplace(gate, binding->resource_id).first;
+        }
+        slots_.emplace(key, Slot{std::move(registration), std::make_shared<std::atomic_flag>()});
+      } catch (...) {
+        if (reverse != gate_resources_.end())
+          gate_resources_.erase(reverse);
+        if (resource != resource_gates_.end())
+          resource_gates_.erase(resource);
+        throw;
+      }
       return true;
     }
     core::Result<ProviderRegistry> freeze() {
       if(frozen_)return failure("PROVIDER_REGISTRY_FROZEN","Provider registry was already frozen");
       frozen_=true;
+      resource_gates_.clear();
+      gate_resources_.clear();
       return ProviderRegistry(std::move(slots_));
     }
    private:
+    using Gate = const runtime::resources::detail::ResourceAccessState*;
+    // Slots own the access states for the entire lifetime of these indexes.
+    std::map<std::string, Gate, std::less<>> resource_gates_;
+    std::map<Gate, std::string, std::less<>> gate_resources_;
     bool frozen_{false};
     std::map<Key, Slot, KeyLess> slots_;
+    void swap(Builder& other) noexcept {
+      resource_gates_.swap(other.resource_gates_);
+      gate_resources_.swap(other.gate_resources_);
+      std::swap(frozen_, other.frozen_);
+      slots_.swap(other.slots_);
+    }
   };
   [[nodiscard]] const ProviderDescriptor* find(const CapabilityId& id) const noexcept {
     return find(id, {});

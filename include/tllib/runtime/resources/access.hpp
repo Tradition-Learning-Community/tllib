@@ -5,6 +5,10 @@
 #include <tllib/runtime/execution_context.hpp>
 #include <utility>
 
+namespace tllib::providers {
+class ProviderRegistry;
+} // namespace tllib::providers
+
 namespace tllib::runtime::resources {
 // Technical access only. No scientific role, resource registry or scheduler.
 enum class AccessMode { read, write };
@@ -110,6 +114,8 @@ public:
   }
 
 private:
+  // The registry indexes the very same access state as same_resource().
+  friend class tllib::providers::ProviderRegistry;
   explicit ResourceAccess(std::shared_ptr<detail::ResourceAccessState> state) noexcept
       : state_(std::move(state)) {}
   static core::Error failure(const char* code, const char* message) {
