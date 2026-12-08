@@ -1,3 +1,6 @@
+#ifdef TLLIB_EVIDENCE_COMMIT
+#include "../acceptance_evidence.hpp"
+#endif
 #include <cassert>
 #include <tllib/domains/dynamics/structural.hpp>
 #include <tllib/domains/values/symbolic.hpp>
@@ -192,13 +195,57 @@ void values(unsigned n) {
     std::vector<SourceEntry> e{
         entry(false, 93, 92, "short_term", "1"), entry(false, 95, 94, "context_orientation", "2"),
         entry(false, 96, 95, "context_hierarchy", "3"), entry(false, 99, 98, "group_impact", "4")};
-    vround(V::assemble_admissible_value_dynamics_ast(e, {}, t));
+    code(V::assemble_admissible_value_dynamics_ast(e, {}, t), "VALUES_UNBOUND_SYMBOL");
     e[0].symbol_references = {"lambda"};
     code(V::assemble_admissible_value_dynamics_ast(e, {}, t), "VALUES_UNBOUND_SYMBOL");
     shared::SymbolTable s{{"lambda", e[0].value}};
-    vround(V::assemble_admissible_value_dynamics_ast(e, s, t));
+    auto nominal = V::assemble_admissible_value_dynamics_ast(e, s, t);
+    vround(nominal);
+    const auto& record = *nominal.value_if();
+    assert(record.metadata().representation == "AdmissibleValueDynamicsAst");
+    assert(record.entries().size() == 4);
+    const std::array<std::string_view, 4> expected_roles{
+        "short_term", "context_orientation", "context_hierarchy", "group_impact"};
+    const std::array<std::string_view, 4> expected_objects{
+        "TLC-SO-VALUES-093", "TLC-SO-VALUES-095", "TLC-SO-VALUES-096", "TLC-SO-VALUES-099"};
+    const std::array<std::string_view, 4> expected_relations{
+        "TLC-SR-VALUES-092", "TLC-SR-VALUES-094", "TLC-SR-VALUES-095", "TLC-SR-VALUES-098"};
+    for (std::size_t i = 0; i < e.size(); ++i) {
+      assert(record.entries()[i].canonical() == e[i].canonical());
+      assert(record.entries()[i].role == expected_roles[i]);
+      assert(record.entries()[i].source_object == expected_objects[i]);
+      assert(record.entries()[i].source_relation == expected_relations[i]);
+    }
+    assert(record.symbols().at("lambda").canonical() == s.at("lambda").canonical());
+    assert(record.metadata().provenance.canonical() == t.canonical());
+    const std::vector<std::string> unresolved{
+        "state_domains", "initial_conditions", "solver_and_discretization"};
+    assert(record.metadata().unresolved == unresolved);
+    assert(record.metadata().assumption_id == "TLC-EA-TLC-FC-09-VALUES-003-001");
+    auto repeated = V::assemble_admissible_value_dynamics_ast(e, s, t);
+    assert(repeated && repeated.value_if()->canonical() == record.canonical());
+    auto missing = e;
+    missing.pop_back();
+    code(V::assemble_admissible_value_dynamics_ast(missing, s, t),
+         "VALUES_MISSING_EQUATION_SOURCE");
+    missing = e;
+    missing[0].source_object = "other";
+    code(V::assemble_admissible_value_dynamics_ast(missing, s, t),
+         "VALUES_MISSING_EQUATION_SOURCE");
+    code(V::assemble_admissible_value_dynamics_ast(e, s, t, true),
+         "UNRESOLVED_SCIENTIFIC_SEMANTICS");
+    auto unbound = e;
+    unbound[0].symbol_references = {"missing"};
+    code(V::assemble_admissible_value_dynamics_ast(unbound, s, t), "VALUES_UNBOUND_SYMBOL");
     e.push_back(e[0]);
     code(V::assemble_admissible_value_dynamics_ast(e, s, t), "VALUES_DUPLICATE_EQUATION_ROLE");
+#ifdef TLLIB_EVIDENCE_COMMIT
+    for (const auto id : {"VALUES-003-NOMINAL", "VALUES-003-MISSING-SOURCE",
+                          "VALUES-003-UNBOUND", "VALUES-003-DUPLICATE-ROLE",
+                          "VALUES-003-ORDER", "VALUES-003-UNRESOLVED",
+                          "VALUES-003-DETERMINISM", "VALUES-003-NO-SOLVER"})
+      tllib::test::emit_acceptance(id, "m01_values_3");
+#endif
   } else if (n == 4) {
     std::vector<SourceEntry> e{entry(false, 94, 93, "consolidation", "1"),
                                entry(false, 98, 97, "motivation", "2"),

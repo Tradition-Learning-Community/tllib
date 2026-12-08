@@ -166,7 +166,7 @@ public:
     if (auto e = detail::check_roles(n, equations, roles, "MISSING_EQUATION_SOURCE",
                                      "DUPLICATE_EQUATION_ROLE", "MISSING_EQUATION_SOURCE"))
       return *e;
-    if (!detail::valid_symbols(equations, symbols))
+    if (symbols.empty() || !detail::valid_symbols(equations, symbols))
       return detail::error(n, "UNBOUND_SYMBOL", "Missing or invalid symbol binding");
     return make(n, "AdmissibleValueDynamicsAst",
                 {"state_domains", "initial_conditions", "solver_and_discretization"},
