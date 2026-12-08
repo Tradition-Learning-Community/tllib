@@ -220,7 +220,8 @@ int main(int argc, char** argv) {
     mark("CAS017041-A01");
     mark("CAS017041-A02");
   } else if (input == "17-CASCADE-TRANSMISSION-042") {
-    assert(value.claims[0].payload == "No optimization procedure or admissible set construction is defined.");
+    assert(value.claims[0].payload ==
+           "No optimization procedure or admissible set construction is defined.");
     reject_action("invent_optimizer");
     reject_action("invent_tie_breaking");
     reject_action("invent_tolerance");
@@ -235,7 +236,8 @@ int main(int argc, char** argv) {
     mark("CAS017043-A01");
     mark("CAS017043-A02");
   } else if (input == "17-CASCADE-TRANSMISSION-044") {
-    assert(value.claims[0].payload == "L, norms, gradients and zero denominators remain undefined.");
+    assert(value.claims[0].payload ==
+           "L, norms, gradients and zero denominators remain undefined.");
     reject_action("select_laplacian");
     reject_action("select_norm");
     reject_action("insert_epsilon");
@@ -249,11 +251,11 @@ int main(int argc, char** argv) {
     mark("CAS017064-A01");
     mark("CAS017064-A02");
   } else if (input == "21-FAIRNESS-018") {
-    for (const auto action : {"invent_optimizer", "invent_expectation_estimator",
-                             "invent_correlation_estimator", "invent_KL_estimator",
-                             "invent_argmax_search", "invent_weight_normalization",
-                             "invent_gradient", "invent_derivative", "invent_integrator",
-                             "silently_calibrate_threshold"})
+    for (const auto action :
+         {"invent_optimizer", "invent_expectation_estimator", "invent_correlation_estimator",
+          "invent_KL_estimator", "invent_argmax_search", "invent_weight_normalization",
+          "invent_gradient", "invent_derivative", "invent_integrator",
+          "silently_calibrate_threshold"})
       reject_action(action, "FairnessScientificProviderRequired");
     mark("FAIR-018-A01");
     mark("FAIR-018-A02");
@@ -264,7 +266,7 @@ int main(int argc, char** argv) {
     mark("EXP030029-A02");
   } else if (input == "31-INSTITUTIONALIZATION-037") {
     for (const auto action : {"promote_31_to_24", "add_31_to_30", "invent_runtime_edge",
-                             "redefine_external_concept", "invent_shared_contract"})
+                              "redefine_external_concept", "invent_shared_contract"})
       reject_action(action, "Domain31DependencyBoundaryViolation");
     mark("INS031037-A01");
     mark("INS031037-A02");
