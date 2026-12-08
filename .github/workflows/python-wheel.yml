@@ -2,6 +2,7 @@ name: Python wheel smoke
 on:
   pull_request:
     paths:
+      - 'conformance/**'
       - 'benchmarks/milestone00/**'
       - '.github/workflows/milestone-native-measurements.yml'
       - 'pyproject.toml'
@@ -21,6 +22,7 @@ on:
   push:
     branches: [main, integration/milestone-01-fundamentals]
     paths:
+      - 'conformance/**'
       - 'pyproject.toml'
       - 'CMakeLists.txt'
       - 'cmake/**'

@@ -1050,6 +1050,12 @@
       "result": "passed",
       "artifact": "tests/resource_binding_test.cpp",
       "ctest_name": "tllib_resource_binding.opaque_host_and_restricted_access"
+    },
+    {
+      "test_id": "AF12-T14",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_resistance"
     }
   ]
 }

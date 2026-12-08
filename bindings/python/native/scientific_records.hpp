@@ -286,7 +286,8 @@ template <> struct Codec<core::RepresentationSignature> {
     auto scalar_type = python_records::read<std::string>(field(p, "scalar_type"));
     auto* axes = PyDict_GetItemString(p, "axes");
     return {std::move(space), std::move(shape), std::move(scalar_type),
-            axes ? python_records::read<std::vector<std::string>>(axes) : std::vector<std::string>{}};
+            axes ? python_records::read<std::vector<std::string>>(axes)
+                 : std::vector<std::string>{}};
   }
   static Object write(const core::RepresentationSignature& v) {
     auto out = own(PyDict_New());

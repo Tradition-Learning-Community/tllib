@@ -2,6 +2,7 @@ name: Native core C++20
 on:
   pull_request:
     paths:
+      - 'conformance/**'
       - 'benchmarks/milestone00/**'
       - '.github/workflows/milestone-native-measurements.yml'
       - 'include/tllib/**'
@@ -25,6 +26,7 @@ on:
   push:
     branches: [main, integration/milestone-01-fundamentals]
     paths:
+      - 'conformance/**'
       - 'include/tllib/**'
       - 'src/**'
       - 'bindings/python/**'
