@@ -17,7 +17,7 @@ NAMES = {
 
 INTRO = {
     "04": """# TLC / BENCH04 — Living Population
-**Qualification expérimentale M01 · RUN002 · Structures d'état natives**
+**Qualification expérimentale M01 · RUN003 · Structures d'état natives**
 
 Des instances, associations et révisions évoluent dans une Situation. Les ChangeSet groupés
 ou événementiels conservent leurs frontières de publication; les vues retenues restent
@@ -27,7 +27,7 @@ de révision et de refus; 15 diagnostics supplémentaires de construction par ve
 Le test de wheel ne constitue pas une API Python de Situation.
 """,
     "05": """# TLC / BENCH05 — Numerical Dynamics
-**Qualification expérimentale M01 · RUN002 · Calcul local et interfaces**
+**Qualification expérimentale M01 · RUN003 · Calcul local et interfaces**
 
 Neuf opérations locales par enregistrement, profils de douze coordonnées, cinq chemins
 d'exécution et trois tailles. Les mêmes entrées déterministes sont utilisées. Les
@@ -37,7 +37,7 @@ vérifiées. Les allocations ordinaires sont instrumentées séparément de la d
 Ce benchmark ne mesure pas la qualité d'un apprentissage scientifique.
 """,
     "06": """# TLC / BENCH06 — Intelligent Runtime
-**Qualification expérimentale M01 · RUN002 · Ports, ressources et concurrence**
+**Qualification expérimentale M01 · RUN003 · Ports, ressources et concurrence**
 
 Providers de fixture echo et SHA-256, configuration attestée, accès explicite aux
 ressources, contrôle de contention, examen opaque et refus. Les appels directs,

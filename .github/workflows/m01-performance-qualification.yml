@@ -20,9 +20,9 @@ jobs:
       BASE_CI: 68c783ab6ff263cff7cef04185bb328bc0a732c8
       BASE_SH: cd4cb942a7cd726d78f0b8778606cfbef38024a61327ab75c290d1aa8fba6664
       BASE_WH: 165d6b60f8a6718747e41daa855ca6f2cc5e93cb8c52bcbdba2915ae0c94c7a3
-      NEW_HEAD: 57121a03a84630b14565e963fdb957a5406bd661
-      NEW_SH: 1d68fc0575a5fe576f83b1aa96fb39ae798faf85d031556573dcf72fb18b6e59
-      NEW_WH: be4f377e71bf23a867d8714c6ee282a98d327cd155658b737087eda918d5019c
+      NEW_HEAD: 6af09adbc0970fcb7daa0f6b5eacdec1246390ee
+      NEW_SH: aa6a3bfc782d5f7970f98451870116b543eb38d052546f89df8a59be62defcc2
+      NEW_WH: c73d90e70651c0d232ce7329397f52b192a63ca9ab3f23e8da33444a50d678c3
       MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -40,8 +40,8 @@ jobs:
           cd "$RUNNER_TEMP/packages"
           gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16187579629/zip" > base-sdk.zip
           gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16189340081/zip" > base-wheel.zip
-          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16214948863/zip" > new-sdk.zip
-          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16214753905/zip" > new-wheel.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16220275657/zip" > new-sdk.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16216657668/zip" > new-wheel.zip
           printf '%s  %s\n' "$BASE_SH" base-sdk.zip "$BASE_WH" base-wheel.zip "$NEW_SH" new-sdk.zip "$NEW_WH" new-wheel.zip | sha256sum -c -
           python -m pip install numpy==2.2.6 matplotlib==3.10.3 nbformat==5.10.4 nbclient==0.10.2 ipykernel==6.29.5
       - name: Reproduce both packages in one host session
@@ -57,7 +57,7 @@ jobs:
             else
               head="$NEW_HEAD"; ci="$NEW_HEAD"; sh="$NEW_SH"; wh="$NEW_WH"; suffix=results
             fi
-            id="RUN002-$GITHUB_RUN_ID-$variant"
+            id="RUN003-$GITHUB_RUN_ID-$variant"
             common=(--sdk-zip "$A/$variant-sdk.zip" --head "$head" --commit "$ci" --sdk-sha256 "$sh" --run-id "$id")
             both=("${common[@]}" --wheel-zip "$A/$variant-wheel.zip" --wheel-sha256 "$wh")
             extra=""
