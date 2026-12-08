@@ -168,6 +168,12 @@ public:
                          {"catalogue_blocked_locally", "stochastic_semantics"}, std::move(trace)),
         std::move(expression), std::move(symbols));
   }
+  [[nodiscard]] static constexpr std::string_view local_status() noexcept {
+    return "blocked_locally";
+  }
+  [[nodiscard]] static constexpr std::string_view evaluation() noexcept {
+    return "unevaluated";
+  }
   [[nodiscard]] const SourceEntry& expression() const& noexcept {
     return expression_;
   }

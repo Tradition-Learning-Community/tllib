@@ -132,6 +132,8 @@ void dynamics(unsigned n) {
     assert(r.value_if()->metadata().representation == "UnevaluatedStochasticEquation");
     assert(r.value_if()->expression().source_relation == "TLC-SR-DYNAMICS-019");
     assert(r.value_if()->expression().classification == "blocked_locally");
+    assert(r.value_if()->local_status() == "blocked_locally");
+    assert(r.value_if()->evaluation() == "unevaluated");
     auto changed = e;
     changed.value.payload = "opaque replacement";
     auto changed_result = dyn::UnevaluatedStochasticEquation::create(changed, {}, t);
