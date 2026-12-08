@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <functional>
 #include <memory>
-#include <span>
 #include <utility>
 
 namespace tllib::detail::state {
@@ -25,12 +24,26 @@ public:
   [[nodiscard]] bool empty() const noexcept {
     return !root_;
   }
-  // Private bulk construction: keys must be valid, sorted and strictly unique.
-  // The replacement root is published only after the complete tree is built.
-  using SortedEntry = std::pair<const Key*, Value>;
-  void assign_sorted_unique(std::span<const SortedEntry> entries) {
-    root_ = build_sorted(entries);
-  }
+  // A transient builder for an empty index. It creates the very same AVL
+  // topology as ordered persistent insertions, but mutates only its own
+  // unpublished nodes. No mutable alias escapes finish().
+  class InitialBuilder {
+  public:
+    InitialBuilder() = default;
+    InitialBuilder(const InitialBuilder&) = delete;
+    InitialBuilder& operator=(const InitialBuilder&) = delete;
+    void insert_unique(const Key& key, const Value& value) {
+      insert_initial(root_, key, value);
+    }
+    [[nodiscard]] PersistentIndex finish() && noexcept {
+      PersistentIndex result;
+      result.root_ = std::move(root_);
+      return result;
+    }
+
+  private:
+    Link root_;
+  };
   [[nodiscard]] const Value* find(const Key& key) const {
     auto* node = root_.get();
     while (node) {
@@ -57,13 +70,62 @@ private:
     const int depth = 1 + std::max(height(left), height(right));
     return std::make_shared<const Node>(Node{key, value, std::move(left), std::move(right), depth});
   }
-  static Link build_sorted(std::span<const SortedEntry> entries) {
-    if (entries.empty())
-      return {};
-    const auto middle = entries.size() / 2;
-    auto left = build_sorted(entries.first(middle));
-    auto right = build_sorted(entries.subspan(middle + 1));
-    return make(*entries[middle].first, entries[middle].second, std::move(left), std::move(right));
+  // Only InitialBuilder calls these routines. Its nodes are constructed as
+  // non-const objects and have no external owners until the root is moved to
+  // the persistent index. Published nodes are never passed to these routines.
+  static Node& mutable_initial(const Link& link) noexcept {
+    return *const_cast<Node*>(link.get());
+  }
+  static void refresh(Node& node) noexcept {
+    node.height = 1 + std::max(height(node.left), height(node.right));
+  }
+  static void rotate_initial_left(Link& root) noexcept {
+    auto& node = mutable_initial(root);
+    auto right = std::move(node.right);
+    auto& pivot = mutable_initial(right);
+    node.right = std::move(pivot.left);
+    refresh(node);
+    pivot.left = std::move(root);
+    refresh(pivot);
+    root = std::move(right);
+  }
+  static void rotate_initial_right(Link& root) noexcept {
+    auto& node = mutable_initial(root);
+    auto left = std::move(node.left);
+    auto& pivot = mutable_initial(left);
+    node.left = std::move(pivot.right);
+    refresh(node);
+    pivot.right = std::move(root);
+    refresh(pivot);
+    root = std::move(left);
+  }
+  static void insert_initial(Link& root, const Key& key, const Value& value) {
+    if (!root) {
+      root = std::make_shared<Node>(Node{key, value, {}, {}, 1});
+      return;
+    }
+    auto& node = mutable_initial(root);
+    if (std::less<Key>{}(key, node.key))
+      insert_initial(node.left, key, value);
+    else if (std::less<Key>{}(node.key, key))
+      insert_initial(node.right, key, value);
+    else {
+      // The caller validates uniqueness before building. Retain assignment
+      // semantics even if a private future caller supplies a repeated key.
+      node.value = value;
+      return;
+    }
+    refresh(node);
+    const int delta = height(node.left) - height(node.right);
+    if (delta > 1) {
+      if (height(node.left->right) > height(node.left->left))
+        rotate_initial_left(node.left);
+      rotate_initial_right(root);
+    } else if (delta < -1) {
+      if (height(node.right->left) > height(node.right->right))
+        rotate_initial_right(node.right);
+      rotate_initial_left(root);
+    }
   }
   static Link rotate_left(const Link& node) {
     const auto& right = node->right;

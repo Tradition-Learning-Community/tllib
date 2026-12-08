@@ -176,10 +176,7 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
   // Model/resource payloads are not copied and no callback runs under lock.
   auto next = std::make_shared<SituationView::Index>(before);
   const bool initial = before.histories.empty();
-  using Entry = PersistentIndex<InstanceId, History>::SortedEntry;
-  std::pmr::vector<Entry> entries(&scratch);
-  if (initial)
-    entries.reserve(set.changes.size());
+  PersistentIndex<InstanceId, History>::InitialBuilder builder;
   for (std::size_t i = 0; i < set.changes.size(); ++i) {
     const auto& change = set.changes[i];
     const auto& ref = change.dependency.target;
@@ -194,22 +191,14 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
     history.revisions.insert_or_assign(revision_ref.number, revision);
     history.latest = std::move(revision);
     if (initial)
-      entries.emplace_back(&ref.id, std::move(history));
+      builder.insert_unique(ref.id, history);
     else
       next->histories.insert_or_assign(ref.id, history);
   }
-  // An empty index has no existing subtree to share. Build one balanced AVL
-  // root from the already validated unique keys, without path-copying N times.
-  // All revisions were constructed in the original change order.
-  if (initial) {
-    if (const auto error = context.check())
-      return *error;
-    std::sort(entries.begin(), entries.end(),
-              [&less](const Entry& lhs, const Entry& rhs) { return less(lhs.first, rhs.first); });
-    if (const auto error = context.check())
-      return *error;
-    next->histories.assign_sorted_unique(entries);
-  }
+  // Use the original insertion order: different initial AVL shapes alter
+  // later path sharing and can increase the cost of retained views.
+  if (initial)
+    next->histories = std::move(builder).finish();
   ++next->publication;
   if (const auto error = context.check())
     return *error;

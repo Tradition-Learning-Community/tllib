@@ -45,25 +45,36 @@ int main() {
     assert(shuffled.find(key) && *shuffled.find(key) == key * 2);
   assert(!shuffled.find(-1));
 
-  // Bulk construction produces the same index semantics and supports later
-  // persistent updates without changing a retained root.
-  std::sort(keys.begin(), keys.end());
-  std::vector<PersistentIndex<int, int>::SortedEntry> entries;
-  for (const int& key : keys)
-    entries.emplace_back(&key, key * 2);
-  PersistentIndex<int, int> bulk;
-  assert(bulk.empty());
-  bulk.assign_sorted_unique(entries);
-  assert(!bulk.empty());
-  for (int key : keys)
-    assert(bulk.find(key) && *bulk.find(key) == key * 2);
-  const auto bulk_snapshot = bulk;
-  bulk.insert_or_assign(1024, -2);
-  bulk.insert_or_assign(2048, 4096);
-  assert(*bulk.find(1024) == -2 && *bulk_snapshot.find(1024) == 2048);
-  assert(*bulk.find(2048) == 4096 && !bulk_snapshot.find(2048));
-  bulk.assign_sorted_unique({});
-  assert(bulk.empty() && bulk_snapshot.find(0));
+  // Compare the transient builder to persistent insertion in the original
+  // order, including the path-sharing footprint of subsequent updates.
+  for (int ordering = 0; ordering < 3; ++ordering) {
+    if (ordering == 1)
+      std::sort(keys.begin(), keys.end());
+    if (ordering == 2)
+      std::reverse(keys.begin(), keys.end());
+    PersistentIndex<int, int> reference;
+    PersistentIndex<int, int>::InitialBuilder builder;
+    for (int key : keys) {
+      reference.insert_or_assign(key, key * 2);
+      builder.insert_unique(key, key * 2);
+    }
+    auto bulk = std::move(builder).finish();
+    assert(!bulk.empty());
+    for (int key : keys)
+      assert(bulk.find(key) && *bulk.find(key) == key * 2);
+    for (int changed : {0, 1024, 2047, 2048}) {
+      const auto old_bulk = bulk;
+      const auto old_reference = reference;
+      bulk.insert_or_assign(changed, -2);
+      reference.insert_or_assign(changed, -2);
+      assert(*bulk.find(changed) == -2);
+      for (int key : keys) {
+        assert(*bulk.find(key) == *reference.find(key));
+        assert((bulk.find(key) == old_bulk.find(key)) ==
+               (reference.find(key) == old_reference.find(key)));
+      }
+    }
+  }
 
   const auto individual = ref("S", InstanceKind::individual, "one");
   const auto other = ref("S", InstanceKind::individual, "two");
