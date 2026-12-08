@@ -187,9 +187,13 @@ int main(int argc, char** argv) {
     expect_error(register_cns_operator_claims({}, removals), "MISSING_TRANSFORMATION_CLAIM");
     expect_error(register_cns_operator_claims(t, {}), "MISSING_REMOVAL_CLAIM_SOURCE");
     auto bad = r;
-    bad.value = opaque(54, 55);
+    bad.value = opaque(1, 1);
     expect_error(register_cns_operator_claims(t, {{"Message", bad}}),
                  "MISSING_REMOVAL_CLAIM_SOURCE");
+    bad = r;
+    bad.value = opaque(54, 55);
+    expect_error(register_cns_operator_claims(t, {{"Message", bad}}), "CLAIM_FAMILY_COLLISION");
+    expect_error(register_cns_operator_claims(r, removals), "CLAIM_FAMILY_COLLISION");
     bad = r;
     bad.identity = t.identity;
     expect_error(register_cns_operator_claims(t, {{"Message", bad}}), "CLAIM_FAMILY_COLLISION");

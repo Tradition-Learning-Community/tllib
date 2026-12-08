@@ -47,3 +47,7 @@ GP022/023/024 already implement the three locked operations and their individual
 ## #295 / dimensions and invariants (10 contracts)
 
 Correct HD-005-MISSING: absent required law now returns FAIL_HUIT_005_MISSING_TRACE, as the authoritative oracle prescribes; duplicate/unknown roles and execution requests remain OPERATION. Extended both dimension tests with all-field preservation, trace and exact unresolved identities, repeatability, reordered semantic keys, missing data and execution refusals. Extended the eight separate invariant cases with exact record and relation preservation, source/provenance, stable error codes, rejection of promotion and evaluation, missing references, exact eleven unresolved IDs and bad attachments. No scientific meaning or executable semantics added. Native execution pending; individual catalogue reception not claimed.
+
+## #295 / claims and domain boundaries (13 contracts); #359 CNS family correction
+
+Strengthened all 13 separate existing boundary tests: compare exact eight shared IDs, stable error provenance, repeatability, refusal for every forbidden operation, independent dependency mutations, and byte-exact cascade source claims from the pinned manuscript paths and line ranges. Correct THEOREMS-005-A04: a claim citing the opposite registered family is a CLAIM_FAMILY_COLLISION, not merely missing provenance. Missing/unknown source retains its distinct error. Native compilation and execution pending.

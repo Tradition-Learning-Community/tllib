@@ -185,13 +185,15 @@ struct CNSClaims {
 [[nodiscard]] inline Result<CNSClaims>
 register_cns_operator_claims(const std::optional<SourcedClaim>& transformation,
                              const std::map<std::string, SourcedClaim>& removals) {
+  if (transformation && detail::source(transformation->value, 66, 67))
+    return detail::error("005", "CLAIM_FAMILY_COLLISION");
   if (!transformation || transformation->identity.empty() ||
       !detail::source(transformation->value, 54, 55))
     return detail::error("005", "MISSING_TRANSFORMATION_CLAIM");
   if (removals.empty())
     return detail::error("005", "MISSING_REMOVAL_CLAIM_SOURCE");
   for (const auto& [dimension, claim] : removals) {
-    if (claim.identity == transformation->identity)
+    if (claim.identity == transformation->identity || detail::source(claim.value, 54, 55))
       return detail::error("005", "CLAIM_FAMILY_COLLISION");
     if (dimension.empty() || claim.identity.empty() || !detail::source(claim.value, 66, 67))
       return detail::error("005", "MISSING_REMOVAL_CLAIM_SOURCE");
