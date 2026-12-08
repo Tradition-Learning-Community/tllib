@@ -51,6 +51,15 @@ class WorkflowScopeTests(unittest.TestCase):
         )
         self.assertEqual(triggered_by("generated/specs/feature_index.json"), ["pinned-specs.yml"])
 
+    def test_m01_qualification_changes_trigger_conformance(self) -> None:
+        self.assertIn("pinned-specs.yml", triggered_by("tools/m01_qualification.py"))
+        source = (WORKFLOWS / "pinned-specs.yml").read_text(encoding="utf-8")
+        gate = source.split("name: Enforce M01 reception on the integration pull request", 1)[1]
+        gate = gate.split("name: Publish machine-readable", 1)[0]
+        self.assertIn("github.event_name == 'pull_request'", gate)
+        self.assertIn("github.head_ref == 'integration/milestone-01-fundamentals'", gate)
+        self.assertIn("--require-complete", gate)
+
     def test_new_native_acceptance_tests_trigger_conformance(self) -> None:
         for path in ("tests/new_numeric_test.cpp", "tests/numeric/test_case.cpp", "tests/numeric/helper.hpp"):
             with self.subTest(path=path):

@@ -4,6 +4,7 @@ on:
     paths:
       - 'specs.lock.json'
       - 'tools/specs_pipeline.py'
+      - 'tools/m01_qualification.py'
       - 'tools/specs_sync.py'
       - 'tools/compatibility.py'
       - 'tests/specs/**'
@@ -26,6 +27,7 @@ on:
     paths:
       - 'specs.lock.json'
       - 'tools/specs_pipeline.py'
+      - 'tools/m01_qualification.py'
       - 'tools/specs_sync.py'
       - 'tools/compatibility.py'
       - 'tests/specs/**'
@@ -122,7 +124,7 @@ jobs:
       - name: Create deterministic coverage reports and enforce complete decisions
         run: python3 tools/specs_pipeline.py report --specs pinned-specs --output build/specs-report --test-results build/native-acceptance/test-results.xml
       - name: Report each M01 normative acceptance and design evidence
-        if: github.ref == 'refs/heads/integration/milestone-01-fundamentals'
+        if: github.ref == 'refs/heads/integration/milestone-01-fundamentals' || (github.event_name == 'pull_request' && github.head_ref == 'integration/milestone-01-fundamentals')
         run: python3 tools/m01_qualification.py --specs pinned-specs --coverage build/specs-report/coverage.json --test-results build/native-acceptance/test-results.xml --output build/specs-report/m01-qualification.json
       - name: Verify two independent generations are byte-identical
         run: |
@@ -158,6 +160,9 @@ jobs:
           python3 tools/specs_pipeline.py release-gate --specs pinned-specs --output build/specs-release --test-results build/native-acceptance/test-results.xml || status=$?
           expected="$(python3 -c "import json; data=json.load(open('build/specs-release/coverage.json')); print(0 if data['gate']=='passed' else 1)")"
           test "$status" -eq "$expected"
+      - name: Enforce M01 reception on the integration pull request
+        if: github.event_name == 'pull_request' && github.head_ref == 'integration/milestone-01-fundamentals'
+        run: python3 tools/m01_qualification.py --specs pinned-specs --coverage build/specs-report/coverage.json --test-results build/native-acceptance/test-results.xml --output build/specs-report/m01-qualification.json --require-complete
       - name: Publish machine-readable and human-readable coverage
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
