@@ -298,7 +298,8 @@ static void feature_dispatch_selection() {
   // PC11: pure native invocation uses the typed signature, not a bytes port.
   const core::RepresentationSignature scalar{
       {"fixture-space", "fixture-basis", "fixture-domain", "fixture-unit", "fixture-convention"},
-      {}, "int32"};
+      {},
+      "int32"};
   const core::OperationContract pure{
       "fixture.pure", {{"input", scalar}}, {}, {{"output", scalar}}, core::OperationEffect::pure};
   int local_calls = 0;
@@ -330,7 +331,8 @@ static void shared_reference_unavailable() {
   const auto gate = access(source);
   const std::weak_ptr<const shared::OpaqueValue> weak = source;
   int calls = 0;
-  shared::DocumentaryResolver resolver = [&](const auto& requested) -> core::Result<shared::OpaqueValue> {
+  shared::DocumentaryResolver resolver =
+      [&](const auto& requested) -> core::Result<shared::OpaqueValue> {
     auto lease = gate.acquire(AccessMode::read, {true, false}, {});
     if (!lease)
       return *lease.error_if();
@@ -363,8 +365,8 @@ static void opaque_host_and_restricted_access() {
   using HostOperation = std::function<std::string(std::string_view)>;
   auto model = std::make_shared<HostOperation>(
       [](std::string_view input) { return std::string(input.rbegin(), input.rend()); });
-  auto independent = std::make_shared<HostOperation>(
-      [](std::string_view input) { return std::string(input); });
+  auto independent =
+      std::make_shared<HostOperation>([](std::string_view input) { return std::string(input); });
   const auto shared_gate = access(model);
   const auto independent_gate = access(independent);
   const std::weak_ptr<const HostOperation> model_handle = model;
@@ -387,18 +389,20 @@ static void opaque_host_and_restricted_access() {
                                   model_provider)));
   assert(builder.add(registration("restricted", "denied",
                                   {"D0-resource", shared_gate, {false, false}}, model_provider)));
-  assert(builder.add(registration("restricted", "other",
-                                  {"D1-resource", independent_gate, {true, false}}, other_provider)));
+  assert(builder.add(registration(
+      "restricted", "other", {"D1-resource", independent_gate, {true, false}}, other_provider)));
   const auto registry = builder.freeze();
   assert(registry);
   const auto& reg = *registry.value_if();
   assert(reg.binding(cap("offered"), "D0-resource")->access.available());
   assert(!reg.find(cap("absent"), "D0-resource"));
-  assert(is_error(reg.invoke(request("absent", "D0-resource"), {1, 0, 0}, {}), "PROVIDER_REQUIRED"));
+  assert(
+      is_error(reg.invoke(request("absent", "D0-resource"), {1, 0, 0}, {}), "PROVIDER_REQUIRED"));
   auto incompatible = request("offered", "D0-resource");
   incompatible.expected_output_contract = "other-output";
   assert(is_error(reg.invoke(incompatible, {1, 0, 0}, {}), "PROVIDER_INCOMPATIBLE"));
-  assert(is_error(reg.invoke(request("offered", "D0-resource"), {2, 0, 0}, {}), "PROVIDER_INCOMPATIBLE"));
+  assert(is_error(reg.invoke(request("offered", "D0-resource"), {2, 0, 0}, {}),
+                  "PROVIDER_INCOMPATIBLE"));
   assert(is_error(reg.invoke(request("restricted", "D0-resource"), {1, 0, 0}, {}),
                   "RESOURCE_ACCESS_DENIED"));
   assert(model_calls == 0 && independent_calls == 0);
@@ -409,8 +413,7 @@ static void opaque_host_and_restricted_access() {
   const auto before = retained.canonical();
   const auto predicted = reg.invoke(request("offered", "D0-resource"), {1, 0, 0}, {});
   assert(predicted && predicted.value_if()->payload == "atad" && model_calls == 1);
-  assert(predicted.value_if()->provider_id == "model" &&
-         !predicted.value_if()->evaluation_status);
+  assert(predicted.value_if()->provider_id == "model" && !predicted.value_if()->evaluation_status);
   const auto other = reg.invoke(request("restricted", "D1-resource"), {1, 0, 0}, {});
   assert(other && other.value_if()->payload == "data" && independent_calls == 1);
   assert(other.value_if()->resource_id == "D1-resource" && !other.value_if()->evaluation_status);
@@ -431,7 +434,7 @@ static void strided_and_higher_rank_host() {
   const std::array<std::ptrdiff_t, 2> strides{4 * sizeof(std::int32_t), 2 * sizeof(std::int32_t)};
   {
     auto view = ArrayLease::borrow_read(binding, std::as_bytes(std::span(*values)), 0,
-                                       core::DType::int32, shape, strides, {});
+                                        core::DType::int32, shape, strides, {});
     assert(view && view.value_if()->view().layout() == core::Layout::strided);
     const std::array<std::size_t, 2> index{1, 1};
     const auto element = view.value_if()->view().element_data(index);
@@ -439,8 +442,8 @@ static void strided_and_higher_rank_host() {
     assert(!view.value_if()->view().writable());
   }
   const std::array<std::size_t, 3> shape3{2, 2, 2};
-  const std::array<std::ptrdiff_t, 3> strides3{
-      4 * sizeof(std::int32_t), 2 * sizeof(std::int32_t), sizeof(std::int32_t)};
+  const std::array<std::ptrdiff_t, 3> strides3{4 * sizeof(std::int32_t), 2 * sizeof(std::int32_t),
+                                               sizeof(std::int32_t)};
   assert(is_error(ArrayLease::borrow_read(binding, std::as_bytes(std::span(*values)), 0,
                                           core::DType::int32, shape3, strides3, {}),
                   "INVALID_SHAPE"));
@@ -459,7 +462,8 @@ static void strided_and_higher_rank_host() {
   const auto registry = builder.freeze();
   assert(registry);
   const auto& reg = *registry.value_if();
-  assert(is_error(reg.invoke(request("gpu.transfer", "tensor"), {1, 0, 0}, {}), "PROVIDER_REQUIRED"));
+  assert(
+      is_error(reg.invoke(request("gpu.transfer", "tensor"), {1, 0, 0}, {}), "PROVIDER_REQUIRED"));
   assert(calls == 0);
   const auto original = *values;
   const auto result = reg.invoke(request("rank3.lookup", "tensor"), {1, 0, 0}, {});
@@ -494,14 +498,15 @@ static void shared_mutable_capabilities() {
   });
   p::ProviderRegistry::Builder builder;
   assert(builder.add(registration("read", "reader", {"model", gate, {true, false}}, read)));
-  assert(builder.add(registration("read-other", "other-reader",
-                                  {"model", gate, {true, false}}, read)));
+  assert(builder.add(
+      registration("read-other", "other-reader", {"model", gate, {true, false}}, read)));
   assert(builder.add(registration("write-a", "writer-a",
                                   {"model", gate, {true, true}, AccessMode::write}, write)));
   assert(builder.add(registration("write-b", "writer-b",
                                   {"model", gate, {true, true}, AccessMode::write}, write)));
   assert(builder.add(registration("write-b", "independent-writer",
-                                  {"independent", other_gate, {true, true}, AccessMode::write}, write)));
+                                  {"independent", other_gate, {true, true}, AccessMode::write},
+                                  write)));
   const auto registry = builder.freeze();
   assert(registry);
   const auto& reg = *registry.value_if();

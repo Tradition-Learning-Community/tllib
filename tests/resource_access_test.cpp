@@ -80,7 +80,7 @@ void lease_lifetime_and_move() {
     auto moved_data = borrow(data_binding, data);
     auto held_data = std::move(moved_data);
     auto failed = res::AlignedRows::create(std::move(moved_data), borrow(target_binding, targets),
-                                            "partition", "partition", indices);
+                                           "partition", "partition", indices);
     error_is(failed, "RESOURCE_ALIGNMENT_MISMATCH");
     check(!held_data.view().writable());
     error_is(data_binding.access.acquire(AccessMode::read, ro, {}), "RESOURCE_BUSY");
@@ -90,17 +90,18 @@ void lease_lifetime_and_move() {
     auto moved_targets = borrow(target_binding, targets);
     auto held_targets = std::move(moved_targets);
     auto failed = res::AlignedRows::create(borrow(data_binding, data), std::move(moved_targets),
-                                            "partition", "partition", indices);
+                                           "partition", "partition", indices);
     error_is(failed, "RESOURCE_ALIGNMENT_MISMATCH");
     check(!held_targets.view().writable());
     error_is(target_binding.access.acquire(AccessMode::read, ro, {}), "RESOURCE_BUSY");
     check(bool(data_binding.access.acquire(AccessMode::read, ro, {})));
   }
-  auto aligned = res::AlignedRows::create(borrow(data_binding, data), borrow(target_binding, targets),
-                                           "partition", "partition", indices);
+  auto aligned =
+      res::AlignedRows::create(borrow(data_binding, data), borrow(target_binding, targets),
+                               "partition", "partition", indices);
   check(bool(aligned) && aligned.value_if()->indices()[0] == 1);
-  const auto selected = aligned.value_if()->data().view().element_data(
-      aligned.value_if()->indices().first(1));
+  const auto selected =
+      aligned.value_if()->data().view().element_data(aligned.value_if()->indices().first(1));
   check(bool(selected) && *selected.value_if() == reinterpret_cast<const std::byte*>(&(*data)[1]));
 }
 void aliases_and_independent() {

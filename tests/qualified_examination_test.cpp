@@ -121,14 +121,21 @@ int main() {
   // the descriptive expression record has no implicit execution semantics.
   const auto original_property = request.property;
   request.property.payload = "x > 0.6";
-  const auto expression = shared::ExpressionDescriptor::create(
-      {*id.value_if(), "fairness-fixture", "literal-fixture", request.property,
-       "domain", "bool-space", {}, {}, {}, {}});
+  const auto expression = shared::ExpressionDescriptor::create({*id.value_if(),
+                                                                "fairness-fixture",
+                                                                "literal-fixture",
+                                                                request.property,
+                                                                "domain",
+                                                                "bool-space",
+                                                                {},
+                                                                {},
+                                                                {},
+                                                                {}});
   assert(expression);
   for (const double input : {0.59, 0.6, 0.61}) {
-    const auto callable = examine_qualified_predicate(
-        request, request.scope, method, expected, actual, {},
-        [&]() -> core::Result<bool> { return input > 0.6; });
+    const auto callable =
+        examine_qualified_predicate(request, request.scope, method, expected, actual, {},
+                                    [&]() -> core::Result<bool> { return input > 0.6; });
     const auto interpreted = examine_qualified_predicate(
         request, request.scope, method, expected, actual, {}, [&]() -> core::Result<bool> {
           const auto& declared = expression.value_if()->evidence();
@@ -151,10 +158,9 @@ int main() {
   // Finite search tests: the supplied domain is exactly these three occurrences.
   expected.inputs.front().representation.scalar_type = "fixture";
   actual = expected;
-  const std::vector<shared::OpaqueValue> members{
-      {"fixture", "no", reference("candidate-1"), {}},
-      {"fixture", "yes", reference("candidate-2"), {}},
-      {"fixture", "no", reference("candidate-3"), {}}};
+  const std::vector<shared::OpaqueValue> members{{"fixture", "no", reference("candidate-1"), {}},
+                                                 {"fixture", "yes", reference("candidate-2"), {}},
+                                                 {"fixture", "no", reference("candidate-3"), {}}};
   int visits = 0;
   auto predicate = [&](const shared::OpaqueValue& candidate) -> core::Result<bool> {
     ++visits;
@@ -175,8 +181,8 @@ int main() {
   assert(witness.value_if()->evidence->kind == EvidenceKind::witness_found);
   assert(witness.value_if()->evidence->content->canonical() == members[1].canonical());
   assert(witness.value_if()->evidence->observations.size() == 2);
-  const auto absent = finite(FiniteQuantifier::exists, 3,
-                             [](const auto&) -> core::Result<bool> { return false; });
+  const auto absent =
+      finite(FiniteQuantifier::exists, 3, [](const auto&) -> core::Result<bool> { return false; });
   assert(absent && absent.value_if()->conclusion == Conclusion::refuted);
   assert(absent.value_if()->evidence->kind == EvidenceKind::finite_exhaustive);
   assert(absent.value_if()->evidence->observations.size() == members.size());
@@ -186,10 +192,10 @@ int main() {
   const auto exhaustive = finite(FiniteQuantifier::for_all, 3, all_true);
   assert(exhaustive && exhaustive.value_if()->conclusion == Conclusion::satisfied);
   assert(exhaustive.value_if()->evidence->kind == EvidenceKind::finite_exhaustive);
-  const auto sampled_domain = examine_finite_predicate(
-      request, request.scope, method, expected, actual, {},
-      {request.scope.domain, members, FiniteCoverage::partial}, FiniteQuantifier::for_all, 3,
-      all_true);
+  const auto sampled_domain =
+      examine_finite_predicate(request, request.scope, method, expected, actual, {},
+                               {request.scope.domain, members, FiniteCoverage::partial},
+                               FiniteQuantifier::for_all, 3, all_true);
   assert(sampled_domain && sampled_domain.value_if()->conclusion == Conclusion::not_established);
   assert(sampled_domain.value_if()->evidence->kind == EvidenceKind::incomplete_search);
   assert(!sampled_domain.value_if()->evidence->reported_predicate);
@@ -200,18 +206,17 @@ int main() {
   const auto counterexample = finite(FiniteQuantifier::for_all, 3, predicate);
   assert(counterexample && counterexample.value_if()->conclusion == Conclusion::refuted);
   assert(counterexample.value_if()->evidence->content->canonical() == members[0].canonical());
-  const auto failed_search = finite(FiniteQuantifier::exists, 3,
-                                    [](const auto&) -> core::Result<bool> {
-                                      return core::invalid("fixture failure");
-                                    });
+  const auto failed_search =
+      finite(FiniteQuantifier::exists, 3,
+             [](const auto&) -> core::Result<bool> { return core::invalid("fixture failure"); });
   assert(!failed_search && !failed_search.value_if());
   const auto before = visits;
   actual.effect = core::OperationEffect::writes;
   assert(!finite(FiniteQuantifier::exists, 3, predicate) && visits == before);
   actual = expected;
   assert(!examine_finite_predicate(request, request.scope, method, expected, actual, {},
-                                   {reference("wrong-domain"), members}, FiniteQuantifier::exists, 3,
-                                   predicate));
+                                   {reference("wrong-domain"), members}, FiniteQuantifier::exists,
+                                   3, predicate));
   assert(visits == before);
   auto duplicates = members;
   duplicates[1] = duplicates[0];
@@ -222,9 +227,7 @@ int main() {
   const auto zero_budget = finite(FiniteQuantifier::exists, 0, predicate);
   assert(zero_budget && zero_budget.value_if()->conclusion == Conclusion::not_established);
   assert(visits == before);
-  const auto forbidden_search = [&] {
-    return finite(FiniteQuantifier::exists, 3, predicate);
-  };
+  const auto forbidden_search = [&] { return finite(FiniteQuantifier::exists, 3, predicate); };
   request.scope.feature = *core::FeatureId::parse("TLC-FC-06-THEOREMS-004").value_if();
   request.execution_status = core::ExecutionStatus::structural_only;
   assert(!forbidden_search() && visits == before);

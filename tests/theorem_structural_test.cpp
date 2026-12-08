@@ -257,7 +257,8 @@ int main(int argc, char** argv) {
         const auto& found = *lookup.value_if();
         assert(found.object_id == row.object_id && found.result_id == row.result_id);
         assert(found.statement.canonical() == row.statement.canonical());
-        assert(found.proof_status == row.proof_status && found.proof_reference == row.proof_reference);
+        assert(found.proof_status == row.proof_status &&
+               found.proof_reference == row.proof_reference);
         assert(found.explicit_quantifier_count == row.explicit_quantifier_count);
         assert(found.proof_status != "complete");
       }
@@ -324,7 +325,8 @@ int main(int argc, char** argv) {
       assert(context.metadata.formalization == "not_formalized");
       assert(context.metadata.scientific_status == "unevaluated");
     };
-    const auto result = construct_community_stability_state(sequence, limit, objects, edges, missing);
+    const auto result =
+        construct_community_stability_state(sequence, limit, objects, edges, missing);
     assert(result);
     verify(*result.value_if());
     auto reversed = edges;
@@ -395,10 +397,12 @@ int main(int argc, char** argv) {
     expect_error(assemble_eight_dimension_sufficiency_roles(bad), "DUPLICATE_SOURCE_ORDINAL");
     bad = roles;
     bad[0].unresolved_mapping = "unknown";
-    expect_error(assemble_eight_dimension_sufficiency_roles(bad), "DROPPED_CROSS_DOMAIN_UNRESOLVED");
+    expect_error(assemble_eight_dimension_sufficiency_roles(bad),
+                 "DROPPED_CROSS_DOMAIN_UNRESOLVED");
     bad = roles;
     bad[0].unresolved_mapping = bad[1].unresolved_mapping;
-    expect_error(assemble_eight_dimension_sufficiency_roles(bad), "DROPPED_CROSS_DOMAIN_UNRESOLVED");
+    expect_error(assemble_eight_dimension_sufficiency_roles(bad),
+                 "DROPPED_CROSS_DOMAIN_UNRESOLVED");
     refuse_evaluation(result.value_if()->metadata.feature_id, roles[0].role);
     tllib::test::emit_acceptance("THEOREMS-008-A01", "DEV4-theorem-008");
     tllib::test::emit_acceptance("THEOREMS-008-A02", "DEV4-theorem-008");
@@ -445,7 +449,8 @@ int main(int argc, char** argv) {
     assert(repeated.value_if()->rational_coherence_label.canonical() ==
            descriptor.rational_coherence_label.canonical());
     assert(repeated.value_if()->role.unresolved_mapping == descriptor.role.unresolved_mapping);
-    assert(repeated.value_if()->metadata.scientific_status == descriptor.metadata.scientific_status);
+    assert(repeated.value_if()->metadata.scientific_status ==
+           descriptor.metadata.scientific_status);
     refuse_evaluation(descriptor.metadata.feature_id, p.role);
     tllib::test::emit_acceptance("THEOREMS-009-A01", "DEV4-theorem-009");
     tllib::test::emit_acceptance("THEOREMS-009-A02", "DEV4-theorem-009");

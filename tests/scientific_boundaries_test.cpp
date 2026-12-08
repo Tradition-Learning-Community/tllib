@@ -14,9 +14,9 @@ int main(int argc, char** argv) {
   assert(value.envelope.feature_id == *id.value_if());
   assert(value.envelope.execution_status == tllib::core::ExecutionStatus::structural_only);
   const std::vector<std::string> shared_ids{
-      "TLC-HC-FEATURE-ID", "TLC-HC-SCIENTIFIC-REFERENCE", "TLC-HC-REFERENCE-COLLECTION",
-      "TLC-HC-UNRESOLVED-ITEM", "TLC-HC-OPAQUE-VALUE", "TLC-HC-STRUCTURED-ERROR",
-      "TLC-HC-TRACEABILITY", "TLC-HC-DESCRIPTOR-ENVELOPE"};
+      "TLC-HC-FEATURE-ID",      "TLC-HC-SCIENTIFIC-REFERENCE", "TLC-HC-REFERENCE-COLLECTION",
+      "TLC-HC-UNRESOLVED-ITEM", "TLC-HC-OPAQUE-VALUE",         "TLC-HC-STRUCTURED-ERROR",
+      "TLC-HC-TRACEABILITY",    "TLC-HC-DESCRIPTOR-ENVELOPE"};
   const auto& contracts = value.envelope.references.at("shared_contracts").members;
   assert(contracts.size() == shared_ids.size());
   for (const auto& member : shared_ids)
@@ -63,15 +63,21 @@ int main(int argc, char** argv) {
       assert(claim.source_reference.source_commit == tllib::generated::specs_commit);
       if (input.ends_with("039")) {
         assert((claim.source_reference.line_range == tllib::shared::LineRange{219, 219}));
-        assert(claim.payload == R"ORACLE(- **Conservation de l’essentiel dynamique.** Si le noyau est non vide et de mesure supérieure à $\mu_{\min}$, si la régulation est opérationnelle et complète, si le conseil est représentatif, compétent et légitime, et si les valeurs sont cohérentes et préservées, alors le noyau demeure de mesure supérieure à $\mu_{\min}$ et les valeurs restent au-dessus de $\theta_{\mathcal V}$.)ORACLE");
+        assert(
+            claim.payload ==
+            R"ORACLE(- **Conservation de l’essentiel dynamique.** Si le noyau est non vide et de mesure supérieure à $\mu_{\min}$, si la régulation est opérationnelle et complète, si le conseil est représentatif, compétent et légitime, et si les valeurs sont cohérentes et préservées, alors le noyau demeure de mesure supérieure à $\mu_{\min}$ et les valeurs restent au-dessus de $\theta_{\mathcal V}$.)ORACLE");
       }
       if (input.ends_with("040")) {
         assert((claim.source_reference.line_range == tllib::shared::LineRange{297, 297}));
-        assert(claim.payload == R"ORACLE(- L’esquisse de preuve de conservation invoque une norme entre ensembles dépendant du temps et une dérivée négative sans définir cette norme ni établir les hypothèses nécessaires.)ORACLE");
+        assert(
+            claim.payload ==
+            R"ORACLE(- L’esquisse de preuve de conservation invoque une norme entre ensembles dépendant du temps et une dérivée négative sans définir cette norme ni établir les hypothèses nécessaires.)ORACLE");
       }
       if (input.ends_with("041") || input.ends_with("042")) {
         assert((claim.source_reference.line_range == tllib::shared::LineRange{220, 227}));
-        assert(claim.payload == R"ORACLE(- **Équilibre fidélité–adaptation–création.** Il existe un optimum $(\alpha^*,\delta^*,\gamma^*)$ maximisant
+        assert(
+            claim.payload ==
+            R"ORACLE(- **Équilibre fidélité–adaptation–création.** Il existe un optimum $(\alpha^*,\delta^*,\gamma^*)$ maximisant
   \[
   \mathcal J=\mathcal F_{\text{fid}}(\alpha)
   +\lambda\mathcal A_{\text{adapt}}(\delta)
@@ -82,7 +88,8 @@ int main(int argc, char** argv) {
       }
       if (input.ends_with("043") || input.ends_with("044")) {
         assert((claim.source_reference.line_range == tllib::shared::LineRange{228, 233}));
-        assert(claim.payload == R"ORACLE(- **Résilience adaptative.** Pour $\|\mathcal P\|<\epsilon$,
+        assert(claim.payload ==
+               R"ORACLE(- **Résilience adaptative.** Pour $\|\mathcal P\|<\epsilon$,
   \[
   \tau_{\text{rec}}<\frac1{\lambda_2(\mathcal L)}
   \left(1+\frac{\|\nabla\mathcal V\|}{\|\mathcal V\|}

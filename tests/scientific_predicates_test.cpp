@@ -81,7 +81,8 @@ int main(int argc, char** argv) {
     assert(value(reproduction_regime(std::nextafter(1.0, 0.0))) == ReproductionRegime::decline);
     assert(value(reproduction_regime(1.0)) == ReproductionRegime::fragile_stability);
     assert(value(reproduction_regime(std::nextafter(1.0, 2.0))) == ReproductionRegime::expansion);
-    assert(value(reproduction_regime(value(reproduction_rate(2, 4)))) == ReproductionRegime::decline);
+    assert(value(reproduction_regime(value(reproduction_rate(2, 4)))) ==
+           ReproductionRegime::decline);
     assert(value(reproduction_regime(value(reproduction_rate(4, 4)))) ==
            ReproductionRegime::fragile_stability);
     assert(value(reproduction_regime(value(reproduction_rate(5, 4)))) ==
