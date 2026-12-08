@@ -421,8 +421,8 @@ template <class T> T get(PyObject* input, const char* name) {
   return read<T>(field(input, name));
 }
 #include "m01_dynamics_records.inc"
-#include "m01_values_records.inc"
 #include "m01_model_records.inc"
+#include "m01_values_records.inc"
 // One native transport for structural operations; scientific semantics stay in their typed C++
 // consumers.
 inline PyObject* construct(PyObject* args, ErrorMapper mapper) {

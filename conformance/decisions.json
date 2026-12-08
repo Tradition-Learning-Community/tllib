@@ -803,15 +803,137 @@
     },
     {
       "feature_id": "TLC-FC-02-COMMUNITY-003",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Exact native source references, ordered populations, unresolved reservations, opaque payload preservation and scientific execution refusal reviewed against locked oracle. Actual Python transport demonstrates normalized result under metadata key permutation. Current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "COMMUNITY-003-OR-001",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_3"
+        },
+        {
+          "test_id": "COMMUNITY-003-OR-002",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_3"
+        },
+        {
+          "test_id": "COMMUNITY-003-OR-003",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_3"
+        },
+        {
+          "test_id": "COMMUNITY-003-OR-004",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_3"
+        },
+        {
+          "test_id": "COMMUNITY-003-OR-005",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_3"
+        },
+        {
+          "test_id": "COMMUNITY-003-OR-006",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_3"
+        },
+        {
+          "test_id": "COMMUNITY-003-OR-007",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_3"
+        },
+        {
+          "test_id": "COMMUNITY-003-OR-008",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_3"
+        },
+        {
+          "test_id": "COMMUNITY-003-OR-009",
+          "result": "passed",
+          "artifact": "tests/python/test_m01_models.py",
+          "ctest_name": "m01_python_model_transport"
+        },
+        {
+          "test_id": "COMMUNITY-003-OR-010",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_3"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-02-COMMUNITY-004",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Exact native source references, ordered populations, unresolved reservations, opaque payload preservation and scientific execution refusal reviewed against locked oracle. Actual Python transport demonstrates normalized result under metadata key permutation. Current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "COMMUNITY-004-OR-001",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_4"
+        },
+        {
+          "test_id": "COMMUNITY-004-OR-002",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_4"
+        },
+        {
+          "test_id": "COMMUNITY-004-OR-003",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_4"
+        },
+        {
+          "test_id": "COMMUNITY-004-OR-004",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_4"
+        },
+        {
+          "test_id": "COMMUNITY-004-OR-005",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_4"
+        },
+        {
+          "test_id": "COMMUNITY-004-OR-006",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_4"
+        },
+        {
+          "test_id": "COMMUNITY-004-OR-007",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_4"
+        },
+        {
+          "test_id": "COMMUNITY-004-OR-008",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_4"
+        },
+        {
+          "test_id": "COMMUNITY-004-OR-009",
+          "result": "passed",
+          "artifact": "tests/python/test_m01_models.py",
+          "ctest_name": "m01_python_model_transport"
+        },
+        {
+          "test_id": "COMMUNITY-004-OR-010",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_community_4"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-02-COMMUNITY-005",
@@ -1544,9 +1666,52 @@
     },
     {
       "feature_id": "TLC-FC-06-THEOREMS-002",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked theorem oracle reviewed against native structural construction, identity lookup and validation, opaque preservation, proof-status boundaries, deterministic semantic results and refusal of scientific evaluation. No proof or theorem truth asserted. Current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "THEOREMS-002-A01",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-002"
+        },
+        {
+          "test_id": "THEOREMS-002-A02",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-002"
+        },
+        {
+          "test_id": "THEOREMS-002-A03",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-002"
+        },
+        {
+          "test_id": "THEOREMS-002-A04",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-002"
+        },
+        {
+          "test_id": "THEOREMS-002-A05",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-002"
+        },
+        {
+          "test_id": "THEOREMS-002-A06",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-002"
+        },
+        {
+          "test_id": "THEOREMS-002-A07",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-002"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-06-THEOREMS-003",
@@ -1648,15 +1813,119 @@
     },
     {
       "feature_id": "TLC-FC-06-THEOREMS-005",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked theorem oracle reviewed against native structural construction, identity lookup and validation, opaque preservation, proof-status boundaries, deterministic semantic results and refusal of scientific evaluation. No proof or theorem truth asserted. Current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "THEOREMS-005-A01",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-005"
+        },
+        {
+          "test_id": "THEOREMS-005-A02",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-005"
+        },
+        {
+          "test_id": "THEOREMS-005-A03",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-005"
+        },
+        {
+          "test_id": "THEOREMS-005-A04",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-005"
+        },
+        {
+          "test_id": "THEOREMS-005-A05",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-005"
+        },
+        {
+          "test_id": "THEOREMS-005-A06",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-005"
+        },
+        {
+          "test_id": "THEOREMS-005-A07",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-005"
+        },
+        {
+          "test_id": "THEOREMS-005-A08",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-005"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-06-THEOREMS-006",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked theorem oracle reviewed against native structural construction, identity lookup and validation, opaque preservation, proof-status boundaries, deterministic semantic results and refusal of scientific evaluation. No proof or theorem truth asserted. Current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "THEOREMS-006-A01",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-006"
+        },
+        {
+          "test_id": "THEOREMS-006-A02",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-006"
+        },
+        {
+          "test_id": "THEOREMS-006-A03",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-006"
+        },
+        {
+          "test_id": "THEOREMS-006-A04",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-006"
+        },
+        {
+          "test_id": "THEOREMS-006-A05",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-006"
+        },
+        {
+          "test_id": "THEOREMS-006-A06",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-006"
+        },
+        {
+          "test_id": "THEOREMS-006-A07",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-006"
+        },
+        {
+          "test_id": "THEOREMS-006-A08",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-006"
+        },
+        {
+          "test_id": "THEOREMS-006-A09",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-006"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-06-THEOREMS-007",

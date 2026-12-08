@@ -75,7 +75,9 @@ class ModelTransportTests(unittest.TestCase):
             with self.subTest(feature=n):
                 fid = f"TLC-FC-02-COMMUNITY-{n:03}"
                 t = trace(
-                    "community", fid, "maths/02-community/community.md",
+                    "community",
+                    fid,
+                    "maths/02-community/community.md",
                     f"registry/ir/{fid}/ir.yaml",
                 )
                 reference = t["categories"][0][0]
@@ -89,8 +91,7 @@ class ModelTransportTests(unittest.TestCase):
                     ),
                     trace=t,
                     unresolved=[
-                        unresolved(f"TLC-UT-COMMUNITY-{i:03}", reference)
-                        for i in range(1, 30)
+                        unresolved(f"TLC-UT-COMMUNITY-{i:03}", reference) for i in range(1, 30)
                     ],
                 )
                 result = tllib.construct_scientific_descriptor(fid, request)
@@ -110,7 +111,9 @@ class ModelTransportTests(unittest.TestCase):
                 wrong = dict(request["specification"], operation="request_scientific_execution")
                 with self.assertRaises(tllib.TllibError) as error:
                     tllib.construct_scientific_descriptor(fid, dict(request, specification=wrong))
-                self.assertEqual(error.exception.code, "COMMUNITY_ERR_UNSUPPORTED_EXECUTION_REQUEST")
+                self.assertEqual(
+                    error.exception.code, "COMMUNITY_ERR_UNSUPPORTED_EXECUTION_REQUEST"
+                )
                 with self.assertRaises(TypeError):
                     fields["state"] = "evaluated"
                 emit_acceptance(f"COMMUNITY-{n:03}-OR-009")
