@@ -94,9 +94,14 @@ struct ResolvedScope {
 // exact domain reference. No claim is made about a wider or unknown domain.
 enum class FiniteQuantifier { exists, for_all };
 
+enum class FiniteCoverage { partial, complete };
+
 struct FiniteExaminationDomain {
   shared::ScientificReference reference;
   std::span<const shared::OpaqueValue> members;
+  // Completeness is supplied explicitly by the domain consumer, never inferred
+  // from the number of samples or the exhaustion of an observation budget.
+  FiniteCoverage coverage = FiniteCoverage::partial;
 };
 
 // Evaluate an explicitly supplied finite domain with a compatible pure predicate.
@@ -122,6 +127,8 @@ struct FiniteExaminationDomain {
                          "Compatible finite evaluator unavailable", "EXAMINATION_MEANS_UNAVAILABLE");
   if (quantifier != FiniteQuantifier::exists && quantifier != FiniteQuantifier::for_all)
     return core::invalid("Unknown finite quantifier");
+  if (domain.coverage != FiniteCoverage::partial && domain.coverage != FiniteCoverage::complete)
+    return core::invalid("Unknown finite-domain coverage");
   if (domain.members.empty())
     return core::invalid("Empty finite examination requires an explicit consumer rule");
 
@@ -171,7 +178,7 @@ struct FiniteExaminationDomain {
                                  std::move(evidence)};
       }
     }
-    if (count == members.size()) {
+    if (count == members.size() && domain.coverage == FiniteCoverage::complete) {
       const bool value = quantifier == FiniteQuantifier::for_all;
       evidence.kind = EvidenceKind::finite_exhaustive;
       evidence.reported_predicate = value;

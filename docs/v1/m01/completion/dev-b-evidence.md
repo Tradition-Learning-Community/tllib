@@ -59,3 +59,7 @@ Added all ten independent missing health operands, zero and signed raw weights, 
 ## Executed numeric regression (2026-12-08)
 
 Reconstructed and verified exact Git blob hashes for six native files at 381c98d033382df3b935fcee8c98dae000b0080f, including tests/m01_numeric_primitives_test.cpp (b30ed8af86da962c7f18afe247d826bd51d7b12c), vector.hpp (2cd160d596a5f0b306cad5a95732f02debd4ed57), information.hpp, reduction.hpp, scalar.hpp and core/result.hpp. GCC 14.2 and Clang 17 each passed scalar, reduction and all under C++20 with -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -O2. GCC ASan+UBSan all passed. These are native isolated primitive tests, not whole-repository CTest or CI.
+
+## Explicit compatibility and coverage (#231 #343 #344)
+
+Added the native resistance_total_checked overload by distinct name (no ambiguity in existing bindings): exact four scalar float64 representation signatures, rejection of heterogeneous spaces/units/shapes/types and incomplete signatures before arithmetic with ResistanceOperandUnavailable; the trusted compatible scalar route remains unchanged. This provides a concrete AF12-T14 candidate without inventing conversion or a scientific type. Finite examinations require an explicitly complete domain to conclude exhaustive satisfaction/absence; the default is partial, even when every supplied sample has been visited. Added tests for this distinction and markers emitted only following successful assertions. Full native execution pending. DEV C can assess the new native surface independently.

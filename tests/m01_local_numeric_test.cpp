@@ -180,7 +180,32 @@ int main(int argc, char** argv) {
     fail(m::resistance({1., 2., std::nullopt, 4.}), "ResistanceOperandUnavailable");
     fail(m::resistance({}), "ResistanceOperandUnavailable");
     check(!m::resistance({1., 2., nan, 4.}), "nonfinite resistance");
+    const tllib::core::RepresentationSignature sig{
+        {"resistance-space", "basis", "domain", "unit", "convention"}, {}, "float64"};
+    const std::array compatible{sig, sig, sig, sig};
+    const m::ResistanceInputs input{1., 2., 3., 4.};
+    using tllib::domains::expansion::resistance_total_checked;
+    scalar(resistance_total_checked(input, compatible), 10);
+    for (std::size_t i = 0; i < compatible.size(); ++i) {
+      auto incompatible = compatible;
+      incompatible[i].space.unit = "different";
+      fail(resistance_total_checked(input, incompatible), "ResistanceOperandUnavailable");
+      incompatible = compatible;
+      incompatible[i].space.space = "different";
+      fail(resistance_total_checked(input, incompatible), "ResistanceOperandUnavailable");
+      incompatible = compatible;
+      incompatible[i].shape = {1};
+      fail(resistance_total_checked(input, incompatible), "ResistanceOperandUnavailable");
+      incompatible = compatible;
+      incompatible[i].scalar_type = "int64";
+      fail(resistance_total_checked(input, incompatible), "ResistanceOperandUnavailable");
+    }
+    auto unavailable = compatible;
+    unavailable[3].space.convention.clear();
+    fail(resistance_total_checked(input, unavailable), "ResistanceOperandUnavailable");
+    fail(resistance_total_checked({}, compatible), "ResistanceOperandUnavailable");
     if (group == "resistance") {
+      tllib::test::emit_acceptance("AF12-T14", "m01_resistance");
       tllib::test::emit_acceptance("EXP030014-A01", "m01_resistance");
       tllib::test::emit_acceptance("EXP030014-A03", "m01_resistance");
       tllib::test::emit_acceptance("EXP030014-A04", "m01_resistance");
