@@ -213,11 +213,11 @@ inline core::Result<DocumentaryResult> construct(const Spec& s, const Documentar
     return failure(s, "MissingSourceReference");
   if (s.root_required && (!input.root || !ref(*input.root, 1)))
     return failure(s, s.feature == 4 ? "MissingRootReference" : "MissingSourceReference");
-  if (s.feature == 5 &&
-      (!input.root_evidence || input.root_evidence->catalogue_status.empty() ||
-       input.root_evidence->statement.validate() || input.root_evidence->truth_conditions.validate() ||
-       input.root_evidence->statement.source_reference != *input.root ||
-       input.root_evidence->truth_conditions.source_reference != *input.root))
+  if (s.feature == 5 && (!input.root_evidence || input.root_evidence->catalogue_status.empty() ||
+                         input.root_evidence->statement.validate() ||
+                         input.root_evidence->truth_conditions.validate() ||
+                         input.root_evidence->statement.source_reference != *input.root ||
+                         input.root_evidence->truth_conditions.source_reference != *input.root))
     return failure(s, "MissingSourceReference");
   const auto expected = numbers(s.population);
   std::set<unsigned> actual;

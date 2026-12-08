@@ -34,12 +34,10 @@ template <class T> void expect_error(const tllib::core::Result<T>& result, std::
 // Independent fixture from the locked unresolved-terms registry (009/065 is excluded).
 std::vector<std::string> expected_unresolved(unsigned object) {
   const std::map<unsigned, std::string> mapping{
-      {41, "TLC-UT-INVARIANTS-001"}, {50, "TLC-UT-INVARIANTS-002"},
-      {51, "TLC-UT-INVARIANTS-003"}, {52, "TLC-UT-INVARIANTS-004"},
-      {54, "TLC-UT-INVARIANTS-005"}, {59, "TLC-UT-INVARIANTS-006"},
-      {61, "TLC-UT-INVARIANTS-007"}, {63, "TLC-UT-INVARIANTS-008"},
-      {66, "TLC-UT-INVARIANTS-010"}, {67, "TLC-UT-INVARIANTS-011"},
-      {69, "TLC-UT-INVARIANTS-012"}};
+      {41, "TLC-UT-INVARIANTS-001"}, {50, "TLC-UT-INVARIANTS-002"}, {51, "TLC-UT-INVARIANTS-003"},
+      {52, "TLC-UT-INVARIANTS-004"}, {54, "TLC-UT-INVARIANTS-005"}, {59, "TLC-UT-INVARIANTS-006"},
+      {61, "TLC-UT-INVARIANTS-007"}, {63, "TLC-UT-INVARIANTS-008"}, {66, "TLC-UT-INVARIANTS-010"},
+      {67, "TLC-UT-INVARIANTS-011"}, {69, "TLC-UT-INVARIANTS-012"}};
   const auto it = mapping.find(object);
   return it == mapping.end() ? std::vector<std::string>{} : std::vector<std::string>{it->second};
 }
@@ -247,7 +245,8 @@ int main(int argc, char** argv) {
     const auto& saved = result.preserved;
     if (feature == 5) {
       assert(saved.root_evidence && input.root_evidence);
-      assert(saved.root_evidence->statement.canonical() == input.root_evidence->statement.canonical());
+      assert(saved.root_evidence->statement.canonical() ==
+             input.root_evidence->statement.canonical());
       assert(saved.root_evidence->truth_conditions.canonical() ==
              input.root_evidence->truth_conditions.canonical());
       assert(saved.root_evidence->catalogue_status == input.root_evidence->catalogue_status);

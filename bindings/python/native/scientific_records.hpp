@@ -402,7 +402,8 @@ template <> inline inv::DocumentaryInput Codec<inv::DocumentaryInput>::read(PyOb
           python_records::read<std::string>(field(p, "assumption_id")),
           python_records::read<bool>(field(p, "request_scientific_evaluation")),
           python_records::read<bool>(field(p, "request_promotion")),
-          evidence ? python_records::read<std::optional<inv::RootEvidence>>(evidence) : std::nullopt};
+          evidence ? python_records::read<std::optional<inv::RootEvidence>>(evidence)
+                   : std::nullopt};
 }
 RECORD(inv::DocumentaryResult, F(feature_id), F(result_type), F(snapshot), F(preserved),
        F(reservations), F(ir_reservations), F(scope));

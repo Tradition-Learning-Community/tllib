@@ -303,7 +303,9 @@ def invariant_input(n):
             statement=opaque(invariant_ref(1)),
             truth_conditions=opaque(invariant_ref(1), b"unknown root truth"),
             catalogue_status="unresolved root status",
-        ) if n == 5 else None,
+        )
+        if n == 5
+        else None,
         catalogue_status=status,
         assumption_id=f"TLC-EA-INVARIANTS-{n:03}-001",
         request_scientific_evaluation=False,
@@ -399,7 +401,9 @@ class ScientificRecordsTests(unittest.TestCase):
                     self.reject("PreservationViolation", lambda: run(bad))
                     bad = copy.deepcopy(request)
                     bad["records"][0]["truth_conditions"]["payload"] = b"changed annotation"
-                    self.assertEqual(run(bad)["preserved"]["root_evidence"], request["root_evidence"])
+                    self.assertEqual(
+                        run(bad)["preserved"]["root_evidence"], request["root_evidence"]
+                    )
                 if n == 3:
                     bad = copy.deepcopy(request)
                     bad["records"].pop(0)
