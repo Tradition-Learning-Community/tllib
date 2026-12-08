@@ -628,15 +628,34 @@ def inspect_scientific_boundary(feature: str | FeatureId, *, proposal: Scientifi
     return ScientificDescriptor(identity, _scientific_output(result))
 
 
-def examine_scientific_property(request: ExaminationRequest | Mapping[str, object], *, evidence: ExaminationEvidence | Mapping[str, object] | None = None, evaluator_scope: ExaminationScope | Mapping[str, object] | None = None, method: ScientificReferenceRecord | Mapping[str, object] | None = None, evaluator: Callable[[], bool] | None = None, expected_operation: Mapping[str, object] | None = None, actual_operation: Mapping[str, object] | None = None) -> ExaminationOutcome:
-    """Examine a local property in its declared scope after consumer compatibility checks.
+def examine_scientific_property(
+    request: ExaminationRequest | Mapping[str, object],
+    *,
+    evidence: ExaminationEvidence | Mapping[str, object] | None = None,
+    evaluator_scope: ExaminationScope | Mapping[str, object] | None = None,
+    method: ScientificReferenceRecord | Mapping[str, object] | None = None,
+    evaluator: Callable[[], bool] | Callable[[Mapping[str, object]], bool] | None = None,
+    expected_operation: Mapping[str, object] | None = None,
+    actual_operation: Mapping[str, object] | None = None,
+    resolver: Callable[[ScientificReferenceRecord], OpaqueScientificRecord | None] | None = None,
+) -> ExaminationOutcome:
+    """Examine a local property through the native engine.
 
-    The callback is explicit, synchronous and must return an actual bool. No
-    provider is discovered; supplied evidence is not automatically verified.
-    Supply both operation signatures to check compatibility in native PC11;
-    without them, the consumer is responsible for prior qualification.
+    Without a resolver the evaluator takes no arguments. With a resolver it
+    receives the five resolved opaque records, after exact native reference and
+    operation checks. Returning None from a resolver means unavailable.
+    No discovery, historical substitution, or implicit scientific verification.
     """
-    result = _native.examine_scientific_property(_scientific_input(request), _scientific_input(evidence), _scientific_input(evaluator_scope), _scientific_input(method), evaluator, _scientific_input(expected_operation), _scientific_input(actual_operation))
+    result = _native.examine_scientific_property(
+        _scientific_input(request),
+        _scientific_input(evidence),
+        _scientific_input(evaluator_scope),
+        _scientific_input(method),
+        evaluator,
+        _scientific_input(expected_operation),
+        _scientific_input(actual_operation),
+        resolver,
+    )
     return ExaminationOutcome(**_scientific_output(result))
 
 

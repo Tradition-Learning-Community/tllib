@@ -518,13 +518,14 @@ inline PyObject* examine(PyObject* args, ErrorMapper mapper) {
   try {
     PyObject *request, *evidence, *scope, *method, *callback, *expected = Py_None,
                                                               *actual = Py_None;
-    if (!PyArg_ParseTuple(args, "OOOOO|OO", &request, &evidence, &scope, &method, &callback,
-                          &expected, &actual))
+    PyObject* resolver = Py_None;
+    if (!PyArg_ParseTuple(args, "OOOOO|OOO", &request, &evidence, &scope, &method, &callback,
+                          &expected, &actual, &resolver))
       return nullptr;
     auto data = read<ex::Request>(request);
     if (evidence != Py_None) {
       if (callback != Py_None || scope != Py_None || method != Py_None || expected != Py_None ||
-          actual != Py_None)
+          actual != Py_None || resolver != Py_None)
         bad("Evidence capture and evaluator invocation are separate");
       return outcome(ex::capture_supplied(data, read<ex::Evidence>(evidence)), mapper);
     }
@@ -536,6 +537,55 @@ inline PyObject* examine(PyObject* args, ErrorMapper mapper) {
       bad("Explicit evaluator must be callable");
     auto evaluator_scope = read<ex::Scope>(scope);
     auto provenance = read<shared::ScientificReference>(method);
+    if (resolver != Py_None) {
+      if (!PyCallable_Check(resolver))
+        bad("Documentary resolver must be callable");
+      if (expected == Py_None || actual == Py_None)
+        bad("Resolved examination requires both operation signatures");
+      auto resolve = [&](const shared::ScientificReference& reference)
+          -> core::Result<shared::OpaqueValue> {
+        try {
+          auto argument = write(reference);
+          Object value(PyObject_CallFunctionObjArgs(resolver, argument.get(), nullptr));
+          if (!value)
+            throw PythonFailure{};
+          if (value.get() == Py_None)
+            return core::Error{core::ErrorCode::unavailable_capability,
+                               "Documentary source unavailable",
+                               {},
+                               {},
+                               {},
+                               "REFERENCE_SOURCE_UNAVAILABLE"};
+          return read<shared::OpaqueValue>(value.get());
+        } catch (const PythonFailure&) {
+          PyErr_Clear();
+          return core::Error{core::ErrorCode::internal_error, "Documentary resolver failed", {}, {},
+                             {}, "REFERENCE_RESOLVER_FAILED"};
+        }
+      };
+      auto evaluate = [&](const ex::ResolvedScope& values) -> core::Result<bool> {
+        try {
+          auto argument = own(PyDict_New());
+          put(argument.get(), "subject", write(values.subject));
+          put(argument.get(), "property", write(values.property));
+          put(argument.get(), "rule", write(values.rule));
+          put(argument.get(), "domain", write(values.domain));
+          put(argument.get(), "method", write(values.method));
+          Object result(PyObject_CallFunctionObjArgs(callback, argument.get(), nullptr));
+          if (result && PyBool_Check(result.get()))
+            return result.get() == Py_True;
+        } catch (const PythonFailure&) {
+        }
+        PyErr_Clear();
+        return core::Error{core::ErrorCode::internal_error, "Evaluator did not return a boolean",
+                           data.scope.feature.str(), data.scope.snapshot.str(), {},
+                           "EXAMINATION_EVALUATOR_FAILED"};
+      };
+      return outcome(ex::examine_resolved_predicate(
+                         data, evaluator_scope, provenance, read<core::OperationContract>(expected),
+                         read<core::OperationContract>(actual), {}, resolve, evaluate),
+                     mapper);
+    }
     auto evaluator = [&]() -> core::Result<bool> {
       Object result(PyObject_CallNoArgs(callback));
       if (!result || !PyBool_Check(result.get())) {

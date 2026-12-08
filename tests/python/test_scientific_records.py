@@ -900,5 +900,77 @@ class ScientificRecordsTests(unittest.TestCase):
         )
 
 
+    def test_resolved_documentary_examination(self):
+        scope = dict(
+            feature=feature("21-FAIRNESS", 17),
+            snapshot=SNAPSHOT,
+            contract_version="1.0.0",
+            subject=ref("subject", commit="r1"),
+            property=ref("property"),
+            rule=ref("rule"),
+            domain=ref("domain"),
+            occurrence="1",
+            revision="r1",
+        )
+        request = dict(
+            scope=scope,
+            execution_status="executable",
+            mode="evaluate",
+            property=opaque(scope["property"]),
+        )
+        operation = dict(
+            identity="predicate", inputs=(), parameters=(), outputs=(), effect="pure"
+        )
+        resolved = []
+        evaluated = []
+
+        def resolver(reference):
+            resolved.append(reference)
+            return opaque(reference)
+
+        def evaluator(values):
+            evaluated.append(values)
+            self.assertEqual(values["subject"]["source_reference"], scope["subject"])
+            self.assertEqual(values["property"], request["property"])
+            return False
+
+        def run(adapter, **kwargs):
+            arguments = dict(
+                evaluator_scope=scope,
+                method=ref("method"),
+                evaluator=evaluator,
+                expected_operation=operation,
+                actual_operation=operation,
+                resolver=adapter,
+            )
+            arguments.update(kwargs)
+            return tllib.examine_scientific_property(request, **arguments)
+
+        self.assertEqual(run(resolver).conclusion, "refuted")
+        self.assertEqual(len(resolved), 5)
+        self.assertEqual(len(evaluated), 1)
+        self.reject("REFERENCE_SOURCE_UNAVAILABLE", lambda: run(lambda _: None))
+        self.reject(
+            "REFERENCE_RESOLUTION_MISMATCH",
+            lambda: run(lambda reference: opaque(dict(reference, source_commit="r2"))),
+        )
+
+        def failure(_):
+            raise RuntimeError("unavailable adapter")
+
+        self.reject("REFERENCE_RESOLVER_FAILED", lambda: run(failure))
+        self.reject(
+            "EXAMINATION_INCOMPATIBLE_SCOPE",
+            lambda: run(
+                lambda reference: opaque(reference, b"different")
+            ),
+        )
+        with self.assertRaises(tllib.TllibError):
+            run(resolver, actual_operation=dict(operation, identity="other"))
+        request["mode"] = "inspect"
+        self.assertEqual(run(resolver).conclusion, "not_examined")
+        self.assertEqual(len(resolved), 5)
+        self.assertEqual(len(evaluated), 1)
+
 if __name__ == "__main__":
     unittest.main()

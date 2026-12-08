@@ -330,5 +330,15 @@ class ExaminationOutcome:
 
 def construct_scientific_descriptor(feature: str | FeatureId, request: Mapping[str, object]) -> ScientificDescriptor: ...
 def inspect_scientific_boundary(feature: str | FeatureId, *, proposal: ScientificDependencyBoundary | Mapping[str, object] | None = ..., actions: Sequence[str] = ..., execute: bool = ...) -> ScientificDescriptor: ...
-def examine_scientific_property(request: ExaminationRequest | Mapping[str, object], *, evidence: ExaminationEvidence | Mapping[str, object] | None = ..., evaluator_scope: ExaminationScope | Mapping[str, object] | None = ..., method: ScientificReferenceRecord | Mapping[str, object] | None = ..., evaluator: Callable[[], bool] | None = ..., expected_operation: Mapping[str, object] | None = ..., actual_operation: Mapping[str, object] | None = ...) -> ExaminationOutcome: ...
+def examine_scientific_property(
+    request: ExaminationRequest | Mapping[str, object],
+    *,
+    evidence: ExaminationEvidence | Mapping[str, object] | None = ...,
+    evaluator_scope: ExaminationScope | Mapping[str, object] | None = ...,
+    method: ScientificReferenceRecord | Mapping[str, object] | None = ...,
+    evaluator: Callable[[], bool] | Callable[[Mapping[str, object]], bool] | None = ...,
+    expected_operation: Mapping[str, object] | None = ...,
+    actual_operation: Mapping[str, object] | None = ...,
+    resolver: Callable[[ScientificReferenceRecord], OpaqueScientificRecord | None] | None = ...,
+) -> ExaminationOutcome: ...
 def check_scientific_value(value: ScientificValueRecord | Mapping[str, object], expected: ScientificValueIdentity | Mapping[str, object], purpose: str) -> Mapping[str, object]: ...
