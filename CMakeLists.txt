@@ -250,6 +250,38 @@ if(BUILD_TESTING)
   tllib_acceptance_metadata(m01_boundary_test tests/m01_structures/boundary_test.cpp)
   tllib_acceptance_metadata(tllib_m01_reset_predicate_test tests/m01_reset_predicate_test.cpp)
   tllib_acceptance_metadata(tllib_m01_local_numeric_test tests/m01_local_numeric_test.cpp)
+  add_executable(tllib_m01_values_matrix_test tests/m01_values_matrix_test.cpp)
+  target_link_libraries(tllib_m01_values_matrix_test PRIVATE tllib::tllib)
+  tllib_acceptance_metadata(tllib_m01_values_matrix_test tests/m01_values_matrix_test.cpp)
+  if(MSVC)
+    target_compile_options(tllib_m01_values_matrix_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_m01_values_matrix_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  add_test(NAME m01_values_matrix COMMAND tllib_m01_values_matrix_test)
+  if(TLLIB_HC_SPECS_DIR)
+    # Exact Git blobs identified by the locked VALUES-018 handoff traceability.
+    foreach(_values_entry IN ITEMS
+        "registry/ir/TLC-FC-09-VALUES-018/ir.yaml|12d2cf81fe9db2856bb0b336242744461b02479b"
+        "ir/TLC-FC-09-VALUES-018/active-ir.yaml|7259b94ed33490ff62a59d9a0776a3c13d791360"
+        "ir/TLC-FC-09-VALUES-018/ir-functional.candidate.json|c49a99aad8f82c351bb4c48aad1663a7de75b4fd"
+        "ir/TLC-FC-09-VALUES-018/ir-semantic.candidate.json|c0d5647172a734ebf1c27f51df5405e06c8d8450")
+      string(REPLACE "|" ";" _values_pair "${_values_entry}")
+      list(GET _values_pair 0 _values_path)
+      list(GET _values_pair 1 _values_hash)
+      execute_process(COMMAND git -C "${TLLIB_HC_SPECS_DIR}" hash-object --no-filters "${_values_path}"
+        RESULT_VARIABLE _values_rc OUTPUT_VARIABLE _values_actual OUTPUT_STRIP_TRAILING_WHITESPACE)
+      if(NOT _values_rc EQUAL 0 OR NOT _values_actual STREQUAL _values_hash)
+        message(FATAL_ERROR "VALUES-018 active or historical source mismatch: ${_values_path}")
+      endif()
+    endforeach()
+    file(READ "${TLLIB_HC_SPECS_DIR}/ir/TLC-FC-09-VALUES-018/active-ir.yaml" _values_selector)
+    if(NOT _values_selector MATCHES "active_artifact: registry/ir/TLC-FC-09-VALUES-018/ir.yaml" OR
+       NOT _values_selector MATCHES "historical_comparison_only")
+      message(FATAL_ERROR "VALUES-018 active authority not preserved")
+    endif()
+    target_compile_definitions(tllib_m01_values_matrix_test PRIVATE TLLIB_M01_VALUES_ACTIVE_IR_VERIFIED)
+  endif()
 
   # Existing tests use assert. Keep those checks enabled in Release, only for test targets.
   foreach(_target IN ITEMS tllib_array_view_test tllib_build_smoke tllib_core_identity_test

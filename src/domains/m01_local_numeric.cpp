@@ -1,11 +1,13 @@
 #include "m01_local_numeric.hpp"
 #include "detail/numeric/vector.hpp"
 #include <cmath>
+#include <initializer_list>
 #include <string>
 #include <string_view>
 #include <tllib/domains/cohort/trait_profile.hpp>
 #include <tllib/domains/drift_and_correction/continuity.hpp>
 #include <tllib/domains/examination.hpp>
+#include <tllib/domains/values/coherence_matrix.hpp>
 #include <tllib/generated/feature_metadata.hpp>
 
 namespace tllib::detail::m01 {
@@ -300,3 +302,79 @@ core::Result<bool> elder_count_guard(std::size_t count) {
   return detail::m01::elder_count_guard(count);
 }
 } // namespace tllib::domains::fidelity_to_invariant_core
+
+namespace tllib::domains::values {
+core::Result<CoherenceMatrixValidationResult> validate_systemic_coherence_matrix_structure(
+    std::size_t declared_order, std::span<const std::span<const double>> rows) {
+  const auto checked = detail::m01::matrix_structure(declared_order, rows);
+  if (!checked)
+    return *checked.error_if();
+  constexpr std::string_view id = "TLC-FC-09-VALUES-018";
+  const auto fid = core::FeatureId::parse(id);
+  if (!fid)
+    return *fid.error_if();
+  // Exact references from the locked handoff trace; no source checkout is needed at runtime.
+  const auto reference = [](std::string path, std::optional<std::string> object = {},
+                            std::optional<shared::LineRange> lines = {}) {
+    return shared::ScientificReference{std::move(path), std::move(object), {}, {},
+                                       std::string(generated::specs_commit), lines};
+  };
+  shared::Traceability trace;
+  trace.categories[0] = {reference("maths/09-values/values.md", "TLC-SO-VALUES-047",
+                                   shared::LineRange{23, 23})};
+  trace.categories[1] = {reference("registry/math-contracts/TLC-FC-09-VALUES-018/contract.yaml",
+                                   "TLC-MC-TLC-FC-09-VALUES-018")};
+  trace.categories[2] = {
+      reference("registry/ir/TLC-FC-09-VALUES-018/ir.yaml", "TLC-IR-TLC-FC-09-VALUES-018"),
+      reference("ir/TLC-FC-09-VALUES-018/active-ir.yaml", "TLC-IR-TLC-FC-09-VALUES-018-ACTIVE"),
+      reference("ir/TLC-FC-09-VALUES-018/ir-functional.candidate.json",
+                "TLC-IR-TLC-FC-09-VALUES-018-FUNCTIONAL"),
+      reference("ir/TLC-FC-09-VALUES-018/ir-semantic.candidate.json",
+                "TLC-IR-TLC-FC-09-VALUES-018-SEMANTIC")};
+  trace.categories[3] = {reference("registry/optimized-ir/values/TLC-FC-09-VALUES-018/ir.yaml")};
+  trace.categories[4] = {reference("registry/algorithms/values/TLC-FC-09-VALUES-018/algorithm.yaml")};
+  trace.categories[5] = {reference("registry/test-plans/TLC-FC-09-VALUES-018/test-plan.yaml",
+                                   "TLC-TP-TLC-FC-09-VALUES-018")};
+  trace.categories[6] = {reference("registry/oracles/values/TLC-FC-09-VALUES-018/oracle.yaml")};
+  trace.categories[7] = {reference("registry/domain-finalization/values/feature-status.yaml"),
+                         reference("registry/domain-finalization/values/module-specification.yaml"),
+                         reference("registry/domain-finalization/values/patterns.yaml"),
+                         reference("registry/domain-finalization/values/decision-required.yaml")};
+  auto collection = [](std::initializer_list<shared::ScientificReference> refs) {
+    shared::ReferenceCollection out;
+    out.kind = shared::CollectionKind::ordered_set;
+    out.minimum = refs.size();
+    out.maximum = refs.size();
+    out.membership = "exact";
+    out.ordering = "required";
+    out.duplicates = "forbidden";
+    for (const auto& ref : refs)
+      out.members.emplace_back(ref);
+    return out;
+  };
+  const auto& ir = trace.categories[2];
+  auto relation = reference("registry/math-contracts/TLC-FC-09-VALUES-018/contract.yaml",
+                            "TLC-SR-VALUES-046");
+  shared::DescriptorEnvelope envelope{
+      *fid.value_if(),
+      "CoherenceMatrixValidationResult",
+      {{"source_references", collection({trace.categories[0].front(), relation})},
+       {"active_ir", collection({ir[0], ir[1]})},
+       {"historical_comparison_only", collection({ir[2], ir[3]})}},
+      {},
+      {},
+      trace,
+      core::PackageStatus::finalized,
+      core::ScientificStatus::external_provider_required,
+      core::ExecutionStatus::conditionally_executable};
+  for (const auto unresolved : {"UNRES-M", "UNRES-ENDPOINTS", "UNRES-CATEGORIES", "UNRES-OUTPUT"})
+    envelope.unresolved.push_back(
+        {unresolved, "undefined_behavior",
+         reference("registry/ir/TLC-FC-09-VALUES-018/ir.yaml", unresolved),
+         "coherence-category-evaluation", shared::UnresolvedStatus::preserved_unresolved});
+  if (auto failure = envelope.validate())
+    return *failure;
+  return CoherenceMatrixValidationResult{true, std::move(envelope),
+                                        "TLC-EA-TLC-FC-09-VALUES-018-001"};
+}
+} // namespace tllib::domains::values
