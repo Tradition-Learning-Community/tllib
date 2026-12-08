@@ -26,14 +26,18 @@ bool exactly_representable(std::uint64_t value) {
 
 core::Result<double> reproduction_rate(std::uint64_t new_transmitters,
                                        std::uint64_t transmitters_at_t) {
-  const auto zero = error(gp22, core::ErrorCode::invalid_argument, "Zero transmitter population",
-                          "ZeroTransmitterPopulation");
+  const auto zero = [] {
+    return error(gp22, core::ErrorCode::invalid_argument, "Zero transmitter population",
+                 "ZeroTransmitterPopulation");
+  };
   if (!transmitters_at_t)
-    return zero;
-  const auto bad = error(gp22, core::ErrorCode::out_of_range,
-                         "Unrepresentable float64 transmitter count or ratio");
+    return zero();
+  const auto bad = [] {
+    return error(gp22, core::ErrorCode::out_of_range,
+                 "Unrepresentable float64 transmitter count or ratio");
+  };
   if (!exactly_representable(new_transmitters) || !exactly_representable(transmitters_at_t))
-    return bad;
+    return bad();
   return detail::numeric::divide_nonzero(static_cast<double>(new_transmitters),
                                          static_cast<double>(transmitters_at_t), zero, bad);
 }
@@ -57,15 +61,18 @@ core::Result<double> critical_reproduction_threshold(std::optional<double> sigma
     return error(gp24, core::ErrorCode::unavailable_capability,
                  "Required final reproduction quantity unavailable",
                  "CriticalThresholdProviderUnavailable");
-  const auto zero = error(gp24, core::ErrorCode::invalid_argument, "Zero expected reproduction",
-                          "ZeroExpectedReproduction");
+  const auto zero = [] {
+    return error(gp24, core::ErrorCode::invalid_argument, "Zero expected reproduction",
+                 "ZeroExpectedReproduction");
+  };
   if (*expected_R == 0.0)
-    return zero;
+    return zero();
   if (!std::isfinite(*sigma_R_squared) || !std::isfinite(*expected_R) ||
       !std::isfinite(*f_rho_kappa))
     return error(gp24, core::ErrorCode::invalid_domain, "Nonfinite reproduction operand");
-  const auto bad =
-      error(gp24, core::ErrorCode::out_of_range, "Unrepresentable float64 reproduction threshold");
+  const auto bad = [] {
+    return error(gp24, core::ErrorCode::out_of_range, "Unrepresentable float64 reproduction threshold");
+  };
   auto ratio = detail::numeric::divide_nonzero(*sigma_R_squared, *expected_R, zero, bad);
   if (!ratio)
     return *ratio.error_if();

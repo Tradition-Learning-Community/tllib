@@ -42,42 +42,49 @@ Error numeric_failure(const char* feature) {
           {},
           {}};
 }
-Result<bool> count_guard(std::size_t count, const Error& zero) {
+auto lazy_error(const char* feature, const char* code,
+                ErrorCode category = ErrorCode::invalid_argument) {
+  return [=] { return error(feature, code, category); };
+}
+auto lazy_numeric_failure(const char* feature) {
+  return [=] { return numeric_failure(feature); };
+}
+Result<bool> count_guard(std::size_t count, const auto& zero) {
   if (count == 0)
-    return zero;
+    return zero();
   return true;
 }
-Result<bool> denominator_guard(double v, const Error& zero, const Error& invalid) {
+Result<bool> denominator_guard(double v, const auto& zero, const auto& invalid) {
   if (!std::isfinite(v))
-    return invalid;
+    return invalid();
   if (v == 0)
-    return zero;
+    return zero();
   return true;
 }
 } // namespace
 Result<CohortMetrics> cohort_metrics(Values a, Values b) {
-  const auto shape = error(cohort, "InvalidTraitCoordinateCount", ErrorCode::invalid_shape);
-  const auto bad = numeric_failure(cohort);
+  const auto shape = lazy_error(cohort, "InvalidTraitCoordinateCount", ErrorCode::invalid_shape);
+  const auto bad = lazy_numeric_failure(cohort);
   if (!domains::cohort::validate_profile_coordinates(domains::cohort::trait_profile_id, a.size()) ||
       !domains::cohort::validate_profile_coordinates(domains::cohort::trait_profile_id, b.size()))
-    return shape;
+    return shape();
   auto d = n::euclidean(a, b, shape, shape, bad);
   if (!d)
     return *d.error_if();
-  auto c = n::cosine(a, b, shape, shape, error(cohort, "ZeroCosineNorm"), bad);
+  auto c = n::cosine(a, b, shape, shape, lazy_error(cohort, "ZeroCosineNorm"), bad);
   if (!c)
     return *c.error_if();
   return CohortMetrics{*d.value_if(), *c.value_if()};
 }
 Result<double> health(const HealthInputs& x) {
-  const auto missing = error(evaluation, "HealthMetricOperandRequired");
-  const auto bad = numeric_failure(evaluation);
+  const auto missing = lazy_error(evaluation, "HealthMetricOperandRequired");
+  const auto bad = lazy_numeric_failure(evaluation);
   const std::array components{x.cohesion, x.diversity, x.resilience, x.adaptability, x.synergy};
   const std::array weights{x.cohesion_weight, x.diversity_weight, x.resilience_weight,
                            x.adaptability_weight, x.synergy_weight};
   for (std::size_t i = 0; i < components.size(); ++i)
     if (!components[i] || !weights[i])
-      return missing;
+      return missing();
   std::array<double, 5> v{}, w{};
   for (std::size_t i = 0; i < v.size(); ++i) {
     v[i] = *components[i];
@@ -86,11 +93,11 @@ Result<double> health(const HealthInputs& x) {
   return n::weighted_sum_nonempty(v, w, missing, missing, bad);
 }
 Result<double> resistance(const ResistanceInputs& x) {
-  const auto missing = error(expansion, "ResistanceOperandUnavailable");
+  const auto missing = lazy_error(expansion, "ResistanceOperandUnavailable");
   if (!x.cultural || !x.social || !x.political || !x.economic)
-    return missing;
+    return missing();
   const std::array v{*x.cultural, *x.social, *x.political, *x.economic};
-  return n::sum_nonempty(v, missing, numeric_failure(expansion));
+  return n::sum_nonempty(v, missing, lazy_numeric_failure(expansion));
 }
 Result<bool> matrix_structure(std::size_t order, std::span<const Values> rows) {
   if (order == 0)
@@ -107,10 +114,10 @@ Result<bool> matrix_structure(std::size_t order, std::span<const Values> rows) {
   return true;
 }
 Result<bool> artifact_count_guard(std::size_t count) {
-  return count_guard(count, error(fid7, "EmptyValidatedArtifactSet"));
+  return count_guard(count, lazy_error(fid7, "EmptyValidatedArtifactSet"));
 }
 Result<bool> elder_count_guard(std::size_t count) {
-  return count_guard(count, error(fid9, "EmptyElderCouncil"));
+  return count_guard(count, lazy_error(fid9, "EmptyElderCouncil"));
 }
 Result<double> artifact_reference(std::span<const ArtifactDistance> candidates) {
   auto guard = artifact_count_guard(candidates.size());
@@ -124,7 +131,7 @@ Result<double> artifact_reference(std::span<const ArtifactDistance> candidates) 
       return error(fid6, "NormProviderUnavailable", ErrorCode::unavailable_capability);
   return n::minimum_mapped_nonempty(
       candidates.size(), [&](std::size_t i) -> Result<double> { return *candidates[i].norm; },
-      error(fid6, "EmptyValidatedArtifactSet"), numeric_failure(fid6));
+      lazy_error(fid6, "EmptyValidatedArtifactSet"), lazy_numeric_failure(fid6));
 }
 Result<double> elder_average(std::span<const Scalar> distances) {
   auto guard = elder_count_guard(distances.size());
@@ -133,8 +140,8 @@ Result<double> elder_average(std::span<const Scalar> distances) {
   for (const auto& x : distances)
     if (!x)
       return error(fid8, "ElderDistanceProviderUnavailable", ErrorCode::unavailable_capability);
-  const auto bad = numeric_failure(fid8);
-  const auto empty = error(fid8, "EmptyElderCouncil");
+  const auto bad = lazy_numeric_failure(fid8);
+  const auto empty = lazy_error(fid8, "EmptyElderCouncil");
   auto total = n::sum_mapped_nonempty(
       distances.size(), [&](std::size_t i) -> Result<double> { return *distances[i]; }, empty, bad);
   if (!total)
@@ -142,20 +149,20 @@ Result<double> elder_average(std::span<const Scalar> distances) {
   return n::divide_by_count(*total.value_if(), distances.size(), empty, bad);
 }
 Result<bool> continuity_denominator_guard(double norm) {
-  return denominator_guard(norm, error(dri16, "ResetContinuityDenominatorZero"),
-                           numeric_failure(dri16));
+  return denominator_guard(norm, lazy_error(dri16, "ResetContinuityDenominatorZero"),
+                           lazy_numeric_failure(dri16));
 }
 Result<ContinuityValue> continuity(const ContinuityInputs& x) {
   if (!x.change_norm || !x.reference_norm || !x.minimum || !x.vitality_increase)
     return error(dri15, "ResetContinuityProviderUnavailable", ErrorCode::unavailable_capability);
-  const auto bad = numeric_failure(dri15);
+  const auto bad = lazy_numeric_failure(dri15);
   if (!std::isfinite(*x.minimum))
-    return bad;
+    return bad();
   auto guard = continuity_denominator_guard(*x.reference_norm);
   if (!guard)
-    return *x.reference_norm == 0 ? error(dri15, "ResetContinuityDenominatorZero") : bad;
+    return *x.reference_norm == 0 ? error(dri15, "ResetContinuityDenominatorZero") : bad();
   auto q = n::divide_nonzero(*x.change_norm, *x.reference_norm,
-                             error(dri15, "ResetContinuityDenominatorZero"), bad);
+                             lazy_error(dri15, "ResetContinuityDenominatorZero"), bad);
   if (!q)
     return *q.error_if();
   auto c = n::subtract(1, *q.value_if(), bad);
@@ -164,10 +171,11 @@ Result<ContinuityValue> continuity(const ContinuityInputs& x) {
   return ContinuityValue{*c.value_if(), *x.minimum, *x.vitality_increase};
 }
 Result<bool> finite_core_guard(std::size_t count) {
-  return count_guard(count, error(gp10, "EmptyInvariantCore"));
+  return count_guard(count, lazy_error(gp10, "EmptyInvariantCore"));
 }
 Result<bool> maximum_deviation_guard(double maximum) {
-  return denominator_guard(maximum, error(gp11, "ZeroMaximumDeviation"), numeric_failure(gp11));
+  return denominator_guard(maximum, lazy_error(gp11, "ZeroMaximumDeviation"),
+                           lazy_numeric_failure(gp11));
 }
 Result<double> replication_quality(std::optional<std::span<const ReplicationRow>> rows,
                                    double lambda_t) {
@@ -177,23 +185,23 @@ Result<double> replication_quality(std::optional<std::span<const ReplicationRow>
   auto count = finite_core_guard(rows->size());
   if (!count)
     return error(gp9, "EmptyInvariantCore");
-  const auto bad = numeric_failure(gp9);
+  const auto bad = lazy_numeric_failure(gp9);
   if (rows->size() > 9007199254740992ULL)
-    return bad;
+    return bad();
   for (const auto& x : *rows) {
     auto guard = maximum_deviation_guard(x.maximum);
     if (!guard)
-      return x.maximum == 0 ? error(gp9, "ZeroMaximumDeviation") : bad;
+      return x.maximum == 0 ? error(gp9, "ZeroMaximumDeviation") : bad();
   }
   auto decay = n::exponential(-lambda_t, bad);
   if (!decay)
     return *decay.error_if();
-  const auto empty = error(gp9, "EmptyInvariantCore");
+  const auto empty = lazy_error(gp9, "EmptyInvariantCore");
   auto total = n::sum_mapped_nonempty(
       rows->size(),
       [&](std::size_t i) -> Result<double> {
         const auto& x = (*rows)[i];
-        auto q = n::divide_nonzero(x.deviation, x.maximum, error(gp9, "ZeroMaximumDeviation"), bad);
+        auto q = n::divide_nonzero(x.deviation, x.maximum, lazy_error(gp9, "ZeroMaximumDeviation"), bad);
         if (!q)
           return *q.error_if();
         auto residual = n::subtract(1, *q.value_if(), bad);
@@ -230,9 +238,11 @@ core::Result<CohortMetrics> cohort_metrics(std::span<const double> a,
     error.provenance = std::string(generated::specs_commit);
     return error;
   };
-  const auto shape = std::vector<std::size_t>{trait_order.size()};
-  if (a.size() != trait_order.size() || b.size() != trait_order.size() || left.shape != shape ||
-      right.shape != shape)
+  const auto valid_shape = [](const core::RepresentationSignature& signature) {
+    return signature.shape.size() == 1 && signature.shape.front() == trait_order.size();
+  };
+  if (a.size() != trait_order.size() || b.size() != trait_order.size() || !valid_shape(left) ||
+      !valid_shape(right))
     return failure(core::Error{core::ErrorCode::invalid_shape,
                                "Exactly twelve ordered float64 coordinates required",
                                {},

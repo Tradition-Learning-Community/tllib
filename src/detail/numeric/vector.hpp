@@ -4,32 +4,32 @@
 #include <cmath>
 #include <span>
 namespace tllib::detail::numeric {
-[[nodiscard]] inline core::Result<double> norm(std::span<const double> x, const core::Error& empty,
-                                               const core::Error& invalid) {
+[[nodiscard]] inline core::Result<double> norm(std::span<const double> x, const auto& empty,
+                                               const auto& invalid) {
   if (x.empty())
-    return empty;
+    return materialize_error(empty);
   double n = 0;
   for (double v : x) {
     if (!std::isfinite(v))
-      return invalid;
+      return materialize_error(invalid);
     n = std::hypot(n, v);
   }
   if (!std::isfinite(n))
-    return invalid;
+    return materialize_error(invalid);
   return n;
 }
 [[nodiscard]] inline core::Result<double> dot(std::span<const double> a, std::span<const double> b,
-                                              const core::Error& mismatch, const core::Error& empty,
-                                              const core::Error& invalid) {
+                                              const auto& mismatch, const auto& empty,
+                                              const auto& invalid) {
   return weighted_sum_nonempty(a, b, mismatch, empty, invalid);
 }
 [[nodiscard]] inline core::Result<double>
-euclidean(std::span<const double> a, std::span<const double> b, const core::Error& mismatch,
-          const core::Error& empty, const core::Error& invalid) {
+euclidean(std::span<const double> a, std::span<const double> b, const auto& mismatch,
+          const auto& empty, const auto& invalid) {
   if (a.size() != b.size())
-    return mismatch;
+    return materialize_error(mismatch);
   if (a.empty())
-    return empty;
+    return materialize_error(empty);
   double d = 0;
   for (std::size_t i = 0; i < a.size(); ++i) {
     auto diff = subtract(a[i], b[i], invalid);
@@ -38,27 +38,27 @@ euclidean(std::span<const double> a, std::span<const double> b, const core::Erro
     d = std::hypot(d, *diff.value_if());
   }
   if (!std::isfinite(d))
-    return invalid;
+    return materialize_error(invalid);
   return d;
 }
 // Internal scaling preserves the normalized-inner-product formula and does not alter input
 // profiles.
 [[nodiscard]] inline core::Result<double>
-cosine(std::span<const double> a, std::span<const double> b, const core::Error& mismatch,
-       const core::Error& empty, const core::Error& zero, const core::Error& invalid) {
+cosine(std::span<const double> a, std::span<const double> b, const auto& mismatch,
+       const auto& empty, const auto& zero, const auto& invalid) {
   if (a.size() != b.size())
-    return mismatch;
+    return materialize_error(mismatch);
   if (a.empty())
-    return empty;
+    return materialize_error(empty);
   double sa = 0, sb = 0;
   for (std::size_t i = 0; i < a.size(); ++i) {
     if (!std::isfinite(a[i]) || !std::isfinite(b[i]))
-      return invalid;
+      return materialize_error(invalid);
     sa = std::max(sa, std::abs(a[i]));
     sb = std::max(sb, std::abs(b[i]));
   }
   if (sa == 0 || sb == 0)
-    return zero;
+    return materialize_error(zero);
   double na = 0, nb = 0, ab = 0;
   for (std::size_t i = 0; i < a.size(); ++i) {
     const double x = a[i] / sa, y = b[i] / sb;

@@ -1,4 +1,5 @@
 #pragma once
+#include "scalar.hpp"
 #include "tllib/core/operation_contract.hpp"
 #include "tllib/core/result.hpp"
 #include <functional>
@@ -19,12 +20,12 @@ template <class Output, class Input, class First, class Second>
 template <class Output, class Input, class Check, class First, class Second>
 [[nodiscard]] core::Result<Output> compose_checked(Input&& input, Check&& check, First&& first,
                                                    Second&& second,
-                                                   const core::Error& incompatible) {
+                                                   const auto& incompatible) {
   auto allowed = std::invoke(std::forward<Check>(check));
   if (!allowed)
     return *allowed.error_if();
   if (!*allowed.value_if())
-    return incompatible;
+    return materialize_error(incompatible);
   return compose_validated<Output>(std::forward<Input>(input), std::forward<First>(first),
                                    std::forward<Second>(second));
 }

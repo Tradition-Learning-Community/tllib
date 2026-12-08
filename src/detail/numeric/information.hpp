@@ -4,17 +4,17 @@ namespace tllib::detail::numeric {
 // Restricted natural-log arithmetic; no zero convention or normalization inferred.
 [[nodiscard]] inline core::Result<double>
 kl_natural_positive(std::span<const double> p, std::span<const double> q,
-                    const core::Error& mismatch, const core::Error& empty,
-                    const core::Error& undefined_term, const core::Error& invalid) {
+                    const auto& mismatch, const auto& empty,
+                    const auto& undefined_term, const auto& invalid) {
   if (p.size() != q.size())
-    return mismatch;
+    return materialize_error(mismatch);
   return sum_mapped_nonempty(
       p.size(),
       [&](std::size_t i) -> core::Result<double> {
         if (!std::isfinite(p[i]) || !std::isfinite(q[i]))
-          return invalid;
+          return materialize_error(invalid);
         if (p[i] <= 0 || q[i] <= 0)
-          return undefined_term;
+          return materialize_error(undefined_term);
         // Nearby positive operands admit a stable relative difference; use log1p
         // to avoid cancellation of their logarithms. For distant operands retain
         // the log difference so the ratio cannot overflow or underflow.
