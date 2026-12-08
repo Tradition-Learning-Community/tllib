@@ -704,9 +704,9 @@ PyObject* same_buffer_start(PyObject*,PyObject* args){
   Py_RETURN_FALSE;
 }
 
+#include "m01_fidelity.inc"
 #include "m01_health.inc"
 #include "m01_profile_resistance.inc"
-#include "m01_fidelity.inc"
 
 PyObject* bind_assess_fairness_017(PyObject*, PyObject* args) {
   return tllib::python_scientific::fairness(args, set_error);

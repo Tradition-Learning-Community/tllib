@@ -285,7 +285,8 @@
       ],
       "native": [
         "tllib::domains::cohort::cohort_metrics",
-        "tllib::domains::expansion::resistance_total"
+        "tllib::domains::expansion::resistance_total",
+        "tllib::domains::expansion::resistance_total_checked"
       ],
       "mode": "native_adapter",
       "owner": "Core / Python",
@@ -293,11 +294,12 @@
         "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_profile_metrics",
         "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_profile_errors",
         "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_resistance",
-        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_explicit_representation"
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_explicit_representation",
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_resistance_checked"
       ],
       "input": "caller-validated compatible native float64 profiles and four supplied source resistance operands",
       "oracle": "independent arithmetic fixtures and structured errors",
-      "conditions": "no scientific compatibility inferred; complete descriptor/provenance and direct CLI parity to be reconciled"
+      "conditions": "Explicit representation signatures checked when supplied; no compatibility inferred from shape or float64 alone."
     },
     {
       "python": [
@@ -440,6 +442,30 @@
       "input": "supplied scientific references, unresolved items, opaque value and explicit selection",
       "oracle": "fixture inspection, unavailable dependency, explicit provider and cancellation",
       "conditions": "no scientific oracle; real resolver and PC29 integration still required"
+    },
+    {
+      "python": [
+        "fidelity_artifact_reference",
+        "fidelity_elder_average",
+        "fidelity_artifact_count_guard",
+        "fidelity_elder_count_guard",
+        "continuity_denominator_guard"
+      ],
+      "native": [
+        "tllib::domains::fidelity_to_invariant_core::artifact_reference",
+        "tllib::domains::fidelity_to_invariant_core::elder_average",
+        "tllib::domains::fidelity_to_invariant_core::artifact_count_guard",
+        "tllib::domains::fidelity_to_invariant_core::elder_count_guard",
+        "tllib::domains::drift_and_correction::continuity_denominator_guard"
+      ],
+      "mode": "native_adapter",
+      "owner": "Core / Python",
+      "tests": [
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_fidelity_and_guards"
+      ],
+      "input": "Explicit caller-validated distances, aligned projection availability and counts or reference norm.",
+      "oracle": "Locked FID006–009 and DRI016 numerical results, exact guard errors and missing provider refusals; native installed consumer and Python integration.",
+      "conditions": "No selection, projection, norm synthesis, numerical fallback or scientific claim. Direct CLI parity not yet provided."
     }
   ],
   "scientific_cases": [

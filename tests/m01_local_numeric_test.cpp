@@ -10,9 +10,9 @@
 #include <iostream>
 #include <limits>
 #include <string_view>
-#include <type_traits>
-#include <tllib/domains/drift_and_correction/continuity.hpp>
 #include <tllib/domains/contextual_examination.hpp>
+#include <tllib/domains/drift_and_correction/continuity.hpp>
+#include <type_traits>
 namespace m = tllib::detail::m01;
 namespace n = tllib::detail::numeric;
 using tllib::core::Error;
@@ -293,22 +293,29 @@ int main(int argc, char** argv) {
   if (group == "fidelity" || group == "all") {
     const std::array<m::ArtifactDistance, 3> a{{{true, 3.}, {true, 1.}, {true, 2.}}};
     scalar(tllib::domains::fidelity_to_invariant_core::artifact_reference(a), 1);
-    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference({}), "EmptyValidatedArtifactSet");
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference({}),
+         "EmptyValidatedArtifactSet");
     const std::array<m::ArtifactDistance, 1> p{{{false, 1.}}}, norm{{{true, std::nullopt}}},
         bad{{{true, nan}}};
-    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(p), "ProjectionProviderUnavailable");
-    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(norm), "NormProviderUnavailable");
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(p),
+         "ProjectionProviderUnavailable");
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(norm),
+         "NormProviderUnavailable");
     const std::array<m::ArtifactDistance, 2> late_projection{{{true, 1.}, {false, 0.}}};
     const std::array<m::ArtifactDistance, 2> late_norm{{{true, 1.}, {true, std::nullopt}}};
-    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(late_projection), "ProjectionProviderUnavailable");
-    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(late_norm), "NormProviderUnavailable");
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(late_projection),
+         "ProjectionProviderUnavailable");
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(late_norm),
+         "NormProviderUnavailable");
     check(!tllib::domains::fidelity_to_invariant_core::artifact_reference(bad), "nonfinite norm");
-    fail(tllib::domains::fidelity_to_invariant_core::artifact_count_guard(0), "EmptyValidatedArtifactSet");
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_count_guard(0),
+         "EmptyValidatedArtifactSet");
     guard(tllib::domains::fidelity_to_invariant_core::artifact_count_guard(1));
     const std::array<m::Scalar, 2> elders{2., 4.}, missing{2., std::nullopt};
     scalar(tllib::domains::fidelity_to_invariant_core::elder_average(elders), 3);
     fail(tllib::domains::fidelity_to_invariant_core::elder_average({}), "EmptyElderCouncil");
-    fail(tllib::domains::fidelity_to_invariant_core::elder_average(missing), "ElderDistanceProviderUnavailable");
+    fail(tllib::domains::fidelity_to_invariant_core::elder_average(missing),
+         "ElderDistanceProviderUnavailable");
     fail(tllib::domains::fidelity_to_invariant_core::elder_count_guard(0), "EmptyElderCouncil");
     guard(tllib::domains::fidelity_to_invariant_core::elder_count_guard(2));
     namespace fid = tllib::domains::fidelity_to_invariant_core;
@@ -352,8 +359,10 @@ int main(int argc, char** argv) {
     check(c && !c.value_if()->vitality_increase, "false provider predicate preserved");
     fail(m::continuity({1., 0., 0.5, true}), "ResetContinuityDenominatorZero");
     fail(m::continuity({1., 4., 0.5, std::nullopt}), "ResetContinuityProviderUnavailable");
-    fail(tllib::domains::drift_and_correction::continuity_denominator_guard(0.), "ResetContinuityDenominatorZero");
-    fail(tllib::domains::drift_and_correction::continuity_denominator_guard(-0.), "ResetContinuityDenominatorZero");
+    fail(tllib::domains::drift_and_correction::continuity_denominator_guard(0.),
+         "ResetContinuityDenominatorZero");
+    fail(tllib::domains::drift_and_correction::continuity_denominator_guard(-0.),
+         "ResetContinuityDenominatorZero");
     guard(tllib::domains::drift_and_correction::continuity_denominator_guard(2));
     auto neg = m::continuity({8., 4., 0.5, true});
     check(neg && neg.value_if()->continuity == -1, "no clamp");
