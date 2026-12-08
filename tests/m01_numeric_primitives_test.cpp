@@ -1,3 +1,4 @@
+#include "detail/numeric/information.hpp"
 #include "detail/numeric/reduction.hpp"
 #include <array>
 #include <cmath>
@@ -15,6 +16,8 @@ const Error invalid{ErrorCode::out_of_range, "test numeric failure", {}, "fixtur
 const Error zero{ErrorCode::invalid_argument, "test zero", {}, "fixture", {}, "TEST_ZERO"};
 const Error empty{ErrorCode::invalid_argument, "test empty", {}, "fixture", {}, "TEST_EMPTY"};
 const Error mismatch{ErrorCode::invalid_shape, "test mismatch", {}, "fixture", {}, "TEST_SHAPE"};
+const Error undefined_term{ErrorCode::invalid_domain, "test undefined KL term", {}, "fixture", {},
+                           "TEST_KL_DOMAIN"};
 void check(bool passed, std::string_view label) {
   if (!passed) {
     std::cerr << label << '\n';
@@ -79,6 +82,52 @@ int main(int argc, char** argv) {
     value(n::mean_nonempty(elder, empty, invalid), 3);
     failure(n::mean_nonempty({}, empty, invalid), empty);
     failure(n::mean_nonempty(overflow, empty, invalid), invalid);
+    // Raw weighted sum is not a normalized weighted mean.
+    const std::array signed_weights{1., -1., 0., 0.};
+    value(n::weighted_sum_nonempty(a, signed_weights, mismatch, empty, invalid), -1);
+
+    const auto kl = [](std::span<const double> p, std::span<const double> q) {
+      return n::kl_natural_positive(p, q, mismatch, empty, undefined_term, invalid);
+    };
+    const std::array p{0.25, 0.75}, q{0.5, 0.5}, support_gap{0., 1.};
+    const std::array negative{-0.25, 1.25}, nonfinite{nan, 1.}, infinite{inf, 1.};
+    const std::array late_gap{1., 0.}, late_nonfinite{1., nan};
+    value(kl(p, p), 0);
+    const auto forward = kl(p, q), reverse = kl(q, p);
+    check(forward &&
+              std::abs(*forward.value_if() - (0.25 * std::log(0.5) + 0.75 * std::log(1.5))) < 1e-15,
+          "KL forward oracle");
+    check(reverse && std::abs(*reverse.value_if() - 0.5 * std::log(4. / 3.)) < 1e-15,
+          "KL reverse oracle");
+    failure(kl(p, support_gap), undefined_term);
+    failure(kl(p, late_gap), undefined_term);
+    failure(kl(p, late_nonfinite), invalid);
+    failure(kl(support_gap, p), undefined_term);
+    failure(kl(support_gap, support_gap), undefined_term);
+    failure(kl(negative, q), undefined_term);
+    failure(kl(p, negative), undefined_term);
+    failure(kl(nonfinite, q), invalid);
+    failure(kl(p, infinite), invalid);
+    failure(kl(p, std::span(q).first(1)), mismatch);
+    failure(kl({}, {}), empty);
+
+    // Adjacent positive float64 values at small scale: log(p)-log(q) can
+    // round to zero even though the arithmetic term is representable.
+    const double base = std::ldexp(1., -600);
+    const std::array anchor{base};
+    for (double adjacent : {std::nextafter(base, 0.), std::nextafter(base, inf)}) {
+      const std::array near{adjacent};
+      const double first_order = adjacent * ((adjacent - base) / base);
+      const auto term = kl(near, anchor);
+      // For adjacent floats, the relative error of log(1+x) ~ x is < epsilon.
+      check(term && std::abs((*term.value_if() - first_order) / first_order) <
+                        4 * std::numeric_limits<double>::epsilon(),
+            "KL adjacent positive operands");
+    }
+    // Extremely disparate operands must not require forming an overflowing ratio.
+    const std::array tiny{std::numeric_limits<double>::denorm_min()}, one{1.};
+    const auto extreme = kl(one, tiny);
+    check(extreme && std::abs(*extreme.value_if() + std::log(tiny[0])) < 1e-12, "KL extreme ratio");
   }
   check(group == "scalar" || group == "reduction" || group == "all", "unknown group");
 }

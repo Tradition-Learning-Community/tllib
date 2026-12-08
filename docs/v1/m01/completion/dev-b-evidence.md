@@ -1,0 +1,25 @@
+# M01 / DEV B — numerical information primitive
+
+Partial evidence only; not a conformance receipt.
+Base: 75613147b2b073ebc2cd503c51d35a68f2893a60.
+Locked specs: 8d45656a9384c437bc972e0414735e2b689617c2.
+
+## #343 / PC16
+
+Preserve the strictly positive natural-log arithmetic kernel and caller-supplied errors. Use log1p for nearby positive operands and the log difference for distant operands. This is a numerical method selection, not a scientific threshold. No normalization, epsilon, clamp, zero convention, scientific interpretation or provider is introduced. The consumer must establish support and its convention.
+
+Extend existing m01_reduction tests: directional analytical oracles, adjacent and extreme positive floats, shape mismatch, empty input, undefined and nonfinite terms, late failure, raw weighted sums. No new CMake target, acceptance marker, public signature or Python binding.
+
+## Local evidence (2026-12-08)
+
+Five original source files were reconstructed from exact connector contents and checked against the baseline Git blob hashes. Original primitive suite passed; extended regression against the original kernel failed at KL adjacent positive operands. The corrected suite passed GCC 14.2 and Clang 17 scalar, reduction and all groups, with C++20, warnings as errors, and FP contraction disabled. GCC ASan+UBSan all passed before the formatting-only adjustment. After formatting, all passed again on both compilers. The published numerical source and test blobs were compared exactly with the tested local blobs.
+
+Reproduce with g++ or clang++: -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -O2 -Iinclude -Isrc tests/m01_numeric_primitives_test.cpp, then run the executable with scalar, reduction, and all.
+
+This supports private arithmetic portions of AF12-T15/16 only. No normative acceptance or design case is claimed received. Full checkout CMake/CTest, catalogue conformance and Python parity remain unverified for this change.
+
+## Reconciliation
+
+EXPANSION-014 locked package 1.0.1 and #231 authorize the sum of four compatible supplied operands, not upstream resistance construction or reproduction threshold. Baseline native implementation and A03/A04 tests exist; registry still says unimplemented. Registry changes remain with orchestrator. Full acceptance not executed here.
+
+The preceding CI format correction touches only the reported C++ and Python formatter violations. GitHub connector cannot provide personal DCO attestation; no sign-off was fabricated. Branch publication is provisional pending authentic DCO and CI. No PR, merge, issue, spec, workflow or reserved conformance file change.

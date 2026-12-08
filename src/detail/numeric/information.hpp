@@ -15,7 +15,13 @@ kl_natural_positive(std::span<const double> p, std::span<const double> q,
           return invalid;
         if (p[i] <= 0 || q[i] <= 0)
           return undefined_term;
-        return multiply(p[i], std::log(p[i]) - std::log(q[i]), invalid);
+        // Nearby positive operands admit a stable relative difference; use log1p
+        // to avoid cancellation of their logarithms. For distant operands retain
+        // the log difference so the ratio cannot overflow or underflow.
+        const double a = p[i], b = q[i];
+        const double log_ratio =
+            a >= b * 0.5 && b >= a * 0.5 ? std::log1p((a - b) / b) : std::log(a) - std::log(b);
+        return multiply(a, log_ratio, invalid);
       },
       empty, invalid);
 }
