@@ -484,3 +484,16 @@ class MasterOracleTests(unittest.TestCase):
         self.assertEqual(reported.descriptor, result.descriptor)
         self.assertEqual(reported.scientific_status, result.scientific_status)
         self.assertEqual(req, before)
+
+        calls_before_expiration = len(calls)
+        del owner
+        self.assertFalse(registry.inspect_resource("fixture.echo", "echo").available)
+        with self.assertRaises(tllib.TllibError) as cm:
+            registry.examine_master_opaque(
+                fid, req, mode="evaluated", selection=selection, symbol=symbol
+            )
+        self.assertEqual(cm.exception.code, "MASTER_OPAQUE_PROVIDER_FAILURE")
+        retained = registry.examine_master_opaque(fid, req, selection=selection)
+        self.assertEqual(retained, result)
+        self.assertEqual(len(calls), calls_before_expiration)
+        self.assertEqual(req, before)

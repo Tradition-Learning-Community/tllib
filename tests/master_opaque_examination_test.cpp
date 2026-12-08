@@ -220,10 +220,21 @@ static void run_contract(const OracleFixture& oracle, std::string_view payload) 
         is_error(examine_opaque(contract.feature_id, wrong, ExaminationMode::unresolved, reg, {}),
                  "MASTER_UNRESOLVED_SET_MISMATCH"));
   }
-  if (symbol)
+  if (symbol) {
     assert(is_error(
         examine_opaque(contract.feature_id, req, ExaminationMode::evaluated, reg, {}, selection),
         "MASTER_EXTERNAL_DEPENDENCY_UNAVAILABLE"));
+    auto wrong_symbol = *symbol;
+    wrong_symbol.domain = "wrong-domain";
+    assert(is_error(examine_opaque(contract.feature_id, req, ExaminationMode::evaluated, reg, {},
+                                   selection, wrong_symbol),
+                    "MASTER_EXTERNAL_DEPENDENCY_UNAVAILABLE"));
+  }
+  wrong = req;
+  wrong.source_provenance = {};
+  assert(is_error(examine_opaque(contract.feature_id, wrong, ExaminationMode::unresolved, reg, {}),
+                  "MASTER_PRESERVATION_VIOLATION"));
+  assert(callback->calls == 0);
   assert(is_error(examine_opaque(contract.feature_id, req, ExaminationMode::evaluated, reg, {},
                                  std::nullopt, symbol),
                   "MASTER_OPAQUE_PROVIDER_REQUIRED"));
@@ -264,6 +275,21 @@ static void run_contract(const OracleFixture& oracle, std::string_view payload) 
   // The external provider failure cannot manufacture a result or change source data.
   assert(req.source_provenance.canonical() == envelope.provenance.canonical());
   assert(req.opaque_inputs->payload == payload);
+
+  // Losing access to an evaluator does not erase the existing opaque content.
+  const auto calls_before_expiration = callback->calls;
+  owner.reset();
+  assert(!access.value_if()->available());
+  const auto unavailable = examine_opaque(contract.feature_id, req, ExaminationMode::evaluated,
+                                          reg, {}, selection, symbol);
+  assert(is_error(unavailable, "MASTER_OPAQUE_PROVIDER_FAILURE"));
+  assert(unavailable.error_if()->context.at("cause") == "RESOURCE_OWNER_EXPIRED");
+  const auto retained = examine_opaque(contract.feature_id, req, ExaminationMode::unresolved,
+                                       reg, {}, selection);
+  assert(retained && retained.value_if()->descriptor().canonical() == envelope.canonical());
+  assert(retained.value_if()->evaluation_status() == "unresolved");
+  assert(!retained.value_if()->provider_response());
+  assert(req.opaque_inputs->payload == payload && callback->calls == calls_before_expiration);
 }
 static void run_oracle(const OracleFixture& oracle) {
   run_contract(oracle, oracle.payload);
