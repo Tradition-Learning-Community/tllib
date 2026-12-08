@@ -38,11 +38,11 @@ shared::ScientificReference reference(std::string id) {
 void message_claim() {
   using namespace domains::message;
   const shared::ScientificReference source{"maths/07-message/message.md",
-                                            "TLC-SO-MESSAGE-013",
-                                            "Nature du Message fondamental",
-                                            "Préexistence du Message",
-                                            {},
-                                            shared::LineRange{58, 60}};
+                                           "TLC-SO-MESSAGE-013",
+                                           "Nature du Message fondamental",
+                                           "Préexistence du Message",
+                                           {},
+                                           shared::LineRange{58, 60}};
   shared::Traceability trace;
   trace.categories[0].push_back(source);
   const std::array<std::string_view, 6> paths{
@@ -98,8 +98,7 @@ void local_operations() {
           "T-D: strict predicates");
   const auto resistance = domains::expansion::resistance_total({1., 2., 3., 4.});
   require(resistance && *resistance.value_if() == 10., "T-F: four supplied operands");
-  error_is(domains::expansion::resistance_total({1., 2., 3., {}}),
-           "ResistanceOperandUnavailable");
+  error_is(domains::expansion::resistance_total({1., 2., 3., {}}), "ResistanceOperandUnavailable");
 }
 
 shared::ReferenceCollection references(std::initializer_list<std::string_view> ids) {
@@ -147,8 +146,8 @@ void provider_and_resource() {
   const std::array<std::size_t, 1> shape{2};
   const std::array<std::ptrdiff_t, 1> strides{sizeof(std::int32_t)};
   {
-    const auto lease = rs::ArrayLease::borrow_read(
-        binding, std::as_bytes(std::span(*owner)), 0, core::DType::int32, shape, strides, {});
+    const auto lease = rs::ArrayLease::borrow_read(binding, std::as_bytes(std::span(*owner)), 0,
+                                                   core::DType::int32, shape, strides, {});
     require(lease && lease.value_if()->view().shape()[0] == 2 &&
                 !lease.value_if()->view().writable(),
             "resource view");
@@ -160,8 +159,13 @@ void provider_and_resource() {
   require(bool(capability), "capability identity");
   auto echo = std::make_shared<Echo>();
   p::ProviderRegistry::Builder builder;
-  require(bool(builder.add({{*capability.value_if(), {1, 0, 0}, "fixture.echo", "fixture.input",
-                             "fixture.output", "fixture only", false},
+  require(bool(builder.add({{*capability.value_if(),
+                             {1, 0, 0},
+                             "fixture.echo",
+                             "fixture.input",
+                             "fixture.output",
+                             "fixture only",
+                             false},
                             echo,
                             [](std::string_view) { return true; },
                             [](std::string_view) { return true; },
@@ -180,9 +184,9 @@ void provider_and_resource() {
   error_is(master::examine_opaque(fid.value_if()->str(), request,
                                   master::ExaminationMode::evaluated, reg, {}, selection),
            "MASTER_EXTERNAL_DEPENDENCY_UNAVAILABLE");
-  const auto observed = master::examine_opaque(fid.value_if()->str(), request,
-                                               master::ExaminationMode::evaluated, reg, {},
-                                               selection, symbol);
+  const auto observed =
+      master::examine_opaque(fid.value_if()->str(), request, master::ExaminationMode::evaluated,
+                             reg, {}, selection, symbol);
   require(observed && echo->calls == 1 && observed.value_if()->provider_response() &&
               observed.value_if()->provider_response()->payload == std::string("a\0b", 3) &&
               observed.value_if()->descriptor().canonical() ==
@@ -201,7 +205,8 @@ void declarations_and_revisions() {
   error_is(sb::request_execution(*boundary_id.value_if()), "ScientificBoundaryUnresolved");
 
   namespace ex = examination;
-  const state::InstanceRef subject{{"fixture-system"}, {state::InstanceKind::individual, "subject"}};
+  const state::InstanceRef subject{{"fixture-system"},
+                                   {state::InstanceKind::individual, "subject"}};
   state::Situation situation({"fixture-system"}, "authority");
   const state::RecordData first{state::InstanceData{}, "first"};
   const state::RecordData second{state::InstanceData{}, "second"};
@@ -215,10 +220,18 @@ void declarations_and_revisions() {
   const auto id = core::FeatureId::parse("TLC-FC-21-FAIRNESS-017");
   const auto snapshot = core::Fingerprint::parse(generated::specs_commit);
   require(id && snapshot, "examination identity");
-  const ex::Scope scope{*id.value_if(), *snapshot.value_if(), {1, 0, 0}, reference("subject"),
-                        reference("property"), reference("rule"), reference("domain"), "fixture",
+  const ex::Scope scope{*id.value_if(),
+                        *snapshot.value_if(),
+                        {1, 0, 0},
+                        reference("subject"),
+                        reference("property"),
+                        reference("rule"),
+                        reference("domain"),
+                        "fixture",
                         {}};
-  ex::Request request{scope, core::ExecutionStatus::executable, ex::Mode::evaluate,
+  ex::Request request{scope,
+                      core::ExecutionStatus::executable,
+                      ex::Mode::evaluate,
                       {"property", "opaque", scope.property, {}}};
   const ex::SituatedScope target{scope, revision};
   const core::OperationContract operation{
@@ -242,5 +255,6 @@ int main() {
   local_operations();
   provider_and_resource();
   declarations_and_revisions();
-  std::cout << "M01 installed C++ T-A through T-F and contextual resource/reference recipe passed\n";
+  std::cout
+      << "M01 installed C++ T-A through T-F and contextual resource/reference recipe passed\n";
 }
