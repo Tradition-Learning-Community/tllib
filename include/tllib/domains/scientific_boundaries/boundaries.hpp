@@ -21,6 +21,8 @@ struct BoundaryDeclaration {
   const std::vector<shared::OpaqueValue> claims;
   const std::vector<std::string> forbidden;
   const std::string refusal_code;
+  // Feature-local unresolved scientific dependencies, distinct from domain scope.
+  const std::vector<int> feature_scientific_unresolved;
 };
 
 namespace detail {
@@ -252,6 +254,9 @@ inline core::Error refusal(const BoundaryDeclaration& declaration, std::string c
       spec.first ? std::optional{shared::LineRange{spec.first, spec.last}} : std::nullopt);
   shared::Traceability provenance;
   provenance.categories[0].push_back(source);
+  if (spec.suffix.starts_with("17-"))
+    provenance.categories[0].push_back(detail::source_ref(
+        "registry/domain-finalization/cascade-transmission/module-specification.yaml"));
   provenance.categories[1].push_back(
       detail::source_ref("registry/math-contracts/" + feature.str() + "/contract.yaml"));
   provenance.categories[6].push_back(
@@ -328,8 +333,12 @@ inline core::Error refusal(const BoundaryDeclaration& declaration, std::string c
   \])CLAIM",
                       source,
                       {}});
+  auto feature_unresolved = spec.dependencies.unresolved;
+  if (spec.suffix.starts_with("17-") && !spec.suffix.ends_with("039"))
+    feature_unresolved.clear();
   return BoundaryDeclaration{std::move(envelope), spec.dependencies, std::move(claims),
-                             detail::tokens(spec.forbidden), std::string(spec.refusal)};
+                             detail::tokens(spec.forbidden), std::string(spec.refusal),
+                             std::move(feature_unresolved)};
 }
 
 [[nodiscard]] inline core::Result<BoundaryDeclaration>

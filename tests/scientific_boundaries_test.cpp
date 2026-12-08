@@ -27,6 +27,7 @@ int main(int argc, char** argv) {
   const auto repeated = inspect(*id.value_if());
   assert(repeated && repeated.value_if()->envelope.canonical() == value.envelope.canonical());
   assert(repeated.value_if()->dependencies == value.dependencies);
+  assert(repeated.value_if()->feature_scientific_unresolved == value.feature_scientific_unresolved);
   assert(repeated.value_if()->forbidden == value.forbidden);
   assert(repeated.value_if()->claims.size() == value.claims.size());
   for (std::size_t i = 0; i < value.claims.size(); ++i)
@@ -99,6 +100,10 @@ int main(int argc, char** argv) {
       }
     }
     assert(value.dependencies.unresolved == std::vector<int>{4});
+    if (input.ends_with("039"))
+      assert(value.feature_scientific_unresolved == std::vector<int>{4});
+    else
+      assert(value.feature_scientific_unresolved.empty());
     assert((value.dependencies.nonproven == std::vector<int>{9, 19, 22, 24, 29, 34}));
     if (input.ends_with("039") || input.ends_with("040") || input.ends_with("064"))
       assert(count == 9);
@@ -124,6 +129,12 @@ int main(int argc, char** argv) {
     assert(!check_boundary(*id.value_if(), resolved));
   } else if (input.starts_with("21-")) {
     assert(count == 14 && value.dependencies.confirmed.empty());
+    assert(value.dependencies.unresolved.empty());
+    const auto& unresolved = value.envelope.references.at("unresolved_ids").members;
+    for (int i = 1; i <= 14; ++i) {
+      const auto suffix = (i < 10 ? "00" : "0") + std::to_string(i);
+      assert(std::get<std::string>(unresolved.at(i - 1)) == "TLC-UR-FAIRNESS-" + suffix);
+    }
     assert(value.dependencies.downstream == std::vector<int>{20});
     assert((value.dependencies.unpublished == std::vector<int>{20, 32, 35}));
     auto reverse = value.dependencies;
@@ -141,6 +152,15 @@ int main(int argc, char** argv) {
   } else if (input.starts_with("29-")) {
     assert(value.dependencies.confirmed == std::vector<int>{4});
     assert((value.dependencies.downstream == std::vector<int>{30, 31}));
+    const auto expansion = tllib::core::FeatureId::parse("TLC-FC-30-EXPANSION-029");
+    const auto institution = tllib::core::FeatureId::parse("TLC-FC-31-INSTITUTIONALIZATION-037");
+    assert(expansion && institution);
+    const auto exp = inspect(*expansion.value_if());
+    const auto ins = inspect(*institution.value_if());
+    assert(exp && ins);
+    assert((exp.value_if()->dependencies.confirmed == std::vector<int>{4, 24, 29}));
+    assert((ins.value_if()->dependencies.confirmed == std::vector<int>{4, 29}));
+    assert(ins.value_if()->dependencies.unresolved == std::vector<int>{24});
     for (int domain : {28, 30, 31}) {
       auto invalid = value.dependencies;
       invalid.confirmed.push_back(domain);
@@ -260,8 +280,13 @@ int main(int argc, char** argv) {
     mark("FAIR-018-A01");
     mark("FAIR-018-A02");
   } else if (input == "29-GENERATIONAL-PROPAGATION-028") {
+    reject_action("bind_dJdx_to_domain_28");
+    reject_action("redefine_G_t_in_consumer");
     mark("GP028-A01");
   } else if (input == "30-EXPANSION-029") {
+    reject_action("invent_runtime_edge");
+    reject_action("redefine_external_concept");
+    reject_action("invent_shared_contract");
     mark("EXP030029-A01");
     mark("EXP030029-A02");
   } else if (input == "31-INSTITUTIONALIZATION-037") {
@@ -281,6 +306,7 @@ int main(int argc, char** argv) {
     assert(value.dependencies.unresolved.empty());
     assert(value.dependencies.nonproven.empty());
     assert(value.dependencies.unpublished == std::vector<int>{32});
+    reject_action("redefine_invariant_core", "FidelityScopeViolation");
     reject_action("publish_drift_32", "FidelityScopeViolation");
     reject_action("reintroduce_secondary_transmission_lifecycle", "FidelityScopeViolation");
     mark("FID018-A01");

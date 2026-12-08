@@ -377,13 +377,14 @@ RECORD(ex::ScientificValue, F(identity), F(purpose), F(value), F(method), F(obse
 RECORD(bd::DependencyBoundary, F(confirmed), F(unresolved), F(nonproven), F(runtime), F(downstream),
        F(companions), F(unpublished));
 RECORD(bd::BoundaryDeclaration, F(envelope), F(dependencies), F(claims), F(forbidden),
-       F(refusal_code));
+       F(refusal_code), F(feature_scientific_unresolved));
 RECORD(hd::Trace, F(provenance), F(unresolved), F(assumptions));
 RECORD(hd::Law, F(role), F(kind), F(expression));
 RECORD(hd::MessageConvergenceConstraint, F(declaration), F(gamma), F(limit), F(phase_labels),
-       F(trace), F(feature_id), F(convergence_evaluation), F(feature_boundary_identity));
+       F(trace), F(feature_id), F(convergence_evaluation), F(feature_boundary_identity),
+       F(contract_id), F(result_type));
 RECORD(hd::DimensionDynamicsCatalogue, F(entries), F(trace), F(feature_id),
-       F(scientific_evaluation));
+       F(scientific_evaluation), F(contract_id), F(result_type));
 RECORD(inv::Evidence, F(object_id), F(object_type), F(statement), F(truth_conditions),
        F(unresolved_ids));
 RECORD(inv::RelationEvidence, F(relation_id), F(source_id), F(target_id), F(relation_type),

@@ -74,7 +74,9 @@ int main(int argc, char** argv) {
         assert(value.trace.provenance.canonical() == trace.provenance.canonical());
         assert(value.trace.unresolved == trace.unresolved &&
                value.trace.assumptions == trace.assumptions);
-        assert(value.phase_labels.size() == 3);
+        assert(value.phase_labels == phases);
+        assert(value.result_type == "MessageConvergenceConstraint");
+        assert(value.contract_id == "TLC-LEC-TLC-FC-03-HUIT-DIMENSIONS-DE-TL-002-001");
         assert(std::set<std::string>(value.phase_labels.begin(), value.phase_labels.end()) ==
                std::set<std::string>(phases.begin(), phases.end()));
       };
@@ -99,6 +101,14 @@ int main(int argc, char** argv) {
       absent.semantic_type_id.clear();
       expect_error(huit::build_message_convergence_constraint(absent, phases, gamma, limit, trace),
                    "FAIL_HUIT_002_MISSING_TRACE");
+      auto wrong_gamma = gamma;
+      wrong_gamma.source_reference.line_range = tllib::shared::LineRange{78, 84};
+      expect_error(huit::build_message_convergence_constraint(declaration, phases, wrong_gamma,
+                                                              limit, trace),
+                   "FAIL_HUIT_002_MISSING_TRACE");
+      missing = trace;
+      missing.unresolved.push_back("extra");
+      expect_error(run(phases, missing), "FAIL_HUIT_002_MISSING_TRACE");
       expect_error(run(phases, trace, true), "FAIL_HUIT_002_SCIENTIFIC_INVENTION");
       auto bad = phases;
       bad.pop_back();
@@ -117,6 +127,8 @@ int main(int argc, char** argv) {
       const auto verify = [&](const huit::DimensionDynamicsCatalogue& value) {
         assert(value.entries.size() == laws.size());
         assert(value.scientific_evaluation == "not_performed");
+        assert(value.result_type == "DimensionDynamicsCatalogue");
+        assert(value.contract_id == "TLC-LEC-TLC-FC-03-HUIT-DIMENSIONS-DE-TL-005-001");
         assert(value.trace.provenance.canonical() == trace.provenance.canonical());
         assert(value.trace.unresolved == trace.unresolved &&
                value.trace.assumptions == trace.assumptions);
@@ -143,6 +155,12 @@ int main(int argc, char** argv) {
       bad = laws;
       bad[0].role = bad[1].role;
       expect_error(huit::index_dimension_dynamics_laws(bad, trace), "FAIL_HUIT_005_OPERATION");
+      bad = laws;
+      bad[0].expression.source_reference.line_range = tllib::shared::LineRange{139, 140};
+      expect_error(huit::index_dimension_dynamics_laws(bad, trace), "FAIL_HUIT_005_MISSING_TRACE");
+      bad = laws;
+      bad[1].kind = "OpaqueDifferentialLaw";
+      expect_error(huit::index_dimension_dynamics_laws(bad, trace), "FAIL_HUIT_005_MISSING_TRACE");
       auto missing = trace;
       missing.unresolved.pop_back();
       expect_error(huit::index_dimension_dynamics_laws(laws, missing),

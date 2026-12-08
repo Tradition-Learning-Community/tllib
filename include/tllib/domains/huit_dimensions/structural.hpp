@@ -64,6 +64,8 @@ struct MessageConvergenceConstraint {
   const Trace trace;
   const std::string feature_id{"TLC-FC-03-HUIT-DIMENSIONS-DE-TL-002"};
   const std::string convergence_evaluation{"unresolved"}, feature_boundary_identity{"unresolved"};
+  const std::string contract_id{"TLC-LEC-TLC-FC-03-HUIT-DIMENSIONS-DE-TL-002-001"};
+  const std::string result_type{"MessageConvergenceConstraint"};
 };
 [[nodiscard]] inline core::Result<MessageConvergenceConstraint>
 build_message_convergence_constraint(const shared::OpaqueValue& declaration,
@@ -74,13 +76,16 @@ build_message_convergence_constraint(const shared::OpaqueValue& declaration,
   if (execute)
     return detail::failure("002", "SCIENTIFIC_INVENTION");
   if (!detail::trace(trace, "002") || declaration.validate() || gamma.validate() ||
-      limit.validate() || !detail::traced(trace, declaration.source_reference))
+      limit.validate() || !detail::traced(trace, declaration.source_reference) ||
+      !detail::traced(trace, gamma.source_reference) || !detail::traced(trace, limit.source_reference))
     return detail::failure("002", "MISSING_TRACE");
   const std::set<std::string> expected{"germination", "crystallisation", "stabilisation"};
   if (!detail::source(declaration, "011", 77, 84) || phases.size() != expected.size() ||
       std::set<std::string>(phases.begin(), phases.end()) != expected)
     return detail::failure("002", "OPERATION");
-  return MessageConvergenceConstraint{declaration, gamma, limit, phases, trace};
+  // Canonical presentation only: this order does not prescribe a phase transition.
+  return MessageConvergenceConstraint{declaration, gamma, limit,
+                                      {"germination", "crystallisation", "stabilisation"}, trace};
 }
 struct Law {
   std::string role, kind;
@@ -91,6 +96,8 @@ struct DimensionDynamicsCatalogue {
   const Trace trace;
   const std::string feature_id{"TLC-FC-03-HUIT-DIMENSIONS-DE-TL-005"};
   const std::string scientific_evaluation{"not_performed"};
+  const std::string contract_id{"TLC-LEC-TLC-FC-03-HUIT-DIMENSIONS-DE-TL-005-001"};
+  const std::string result_type{"DimensionDynamicsCatalogue"};
 };
 [[nodiscard]] inline core::Result<DimensionDynamicsCatalogue>
 index_dimension_dynamics_laws(const std::vector<Law>& laws, const Trace& trace,
