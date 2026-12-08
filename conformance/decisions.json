@@ -3169,9 +3169,28 @@
     },
     {
       "feature_id": "TLC-FC-20-ROBUSTNESS-034",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Reviewed locked numerical and guard oracles, explicit compatible operands, structured failures and refusal of unsupported selection, calibration and numerical fallback. Requires current commit-bound CTest/JUnit evidence.",
+      "evidence": [
+        {
+          "test_id": "ROB034-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_predicates_test.cpp",
+          "ctest_name": "DEV4-ROB034-A01"
+        },
+        {
+          "test_id": "ROB034-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_predicates_test.cpp",
+          "ctest_name": "DEV4-ROB034-A02"
+        },
+        {
+          "test_id": "ROB034-A03",
+          "result": "passed",
+          "artifact": "tests/scientific_predicates_test.cpp",
+          "ctest_name": "DEV4-ROB034-A03-interface"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-20-ROBUSTNESS-035",
@@ -4088,9 +4107,34 @@
     },
     {
       "feature_id": "TLC-FC-30-EXPANSION-014",
-      "disposition": "unimplemented",
-      "reason": "Corrected package 1.0.1 defines the four resistance operands; implementation and acceptance evidence remain absent (tllib #231).",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Reviewed locked numerical and guard oracles, explicit compatible operands, structured failures and refusal of unsupported selection, calibration and numerical fallback. Requires current commit-bound CTest/JUnit evidence.",
+      "evidence": [
+        {
+          "test_id": "EXP030014-A01",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_resistance"
+        },
+        {
+          "test_id": "EXP030014-A02",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_resistance"
+        },
+        {
+          "test_id": "EXP030014-A03",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_resistance"
+        },
+        {
+          "test_id": "EXP030014-A04",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_resistance"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-30-EXPANSION-015",
@@ -4515,9 +4559,28 @@
     },
     {
       "feature_id": "TLC-FC-32-DRIFT-AND-CORRECTION-016",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Reviewed locked numerical and guard oracles, explicit compatible operands, structured failures and refusal of unsupported selection, calibration and numerical fallback. Requires current commit-bound CTest/JUnit evidence.",
+      "evidence": [
+        {
+          "test_id": "DRI016-A01",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_drift"
+        },
+        {
+          "test_id": "DRI016-A02",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_drift"
+        },
+        {
+          "test_id": "DRI016-A03",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_drift"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-32-DRIFT-AND-CORRECTION-017",
@@ -5409,27 +5472,103 @@
     },
     {
       "feature_id": "TLC-FC-35-FIDELITY-TO-INVARIANT-CORE-006",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Reviewed locked numerical and guard oracles, explicit compatible operands, structured failures and refusal of unsupported selection, calibration and numerical fallback. Requires current commit-bound CTest/JUnit evidence.",
+      "evidence": [
+        {
+          "test_id": "FID006-A01",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        },
+        {
+          "test_id": "FID006-A02",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        },
+        {
+          "test_id": "FID006-A03",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-35-FIDELITY-TO-INVARIANT-CORE-007",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Reviewed locked numerical and guard oracles, explicit compatible operands, structured failures and refusal of unsupported selection, calibration and numerical fallback. Requires current commit-bound CTest/JUnit evidence.",
+      "evidence": [
+        {
+          "test_id": "FID007-A01",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        },
+        {
+          "test_id": "FID007-A02",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        },
+        {
+          "test_id": "FID007-A03",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-35-FIDELITY-TO-INVARIANT-CORE-008",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Reviewed locked numerical and guard oracles, explicit compatible operands, structured failures and refusal of unsupported selection, calibration and numerical fallback. Requires current commit-bound CTest/JUnit evidence.",
+      "evidence": [
+        {
+          "test_id": "FID008-A01",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        },
+        {
+          "test_id": "FID008-A02",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        },
+        {
+          "test_id": "FID008-A03",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-35-FIDELITY-TO-INVARIANT-CORE-009",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Reviewed locked numerical and guard oracles, explicit compatible operands, structured failures and refusal of unsupported selection, calibration and numerical fallback. Requires current commit-bound CTest/JUnit evidence.",
+      "evidence": [
+        {
+          "test_id": "FID009-A01",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        },
+        {
+          "test_id": "FID009-A02",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        },
+        {
+          "test_id": "FID009-A03",
+          "result": "passed",
+          "artifact": "tests/m01_local_numeric_test.cpp",
+          "ctest_name": "m01_fidelity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-35-FIDELITY-TO-INVARIANT-CORE-010",
