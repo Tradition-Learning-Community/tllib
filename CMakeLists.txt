@@ -212,6 +212,21 @@ if(BUILD_TESTING)
   foreach(_id IN ITEMS 003 004 007 008 009 010 011 012 014)
     add_test(NAME tllib_master_opaque.${_id} COMMAND tllib_master_opaque_examination_test TLC-FC-00-MASTER-${_id})
   endforeach()
+  # Source-integrity oracles require the actual locked checkout. No marker is
+  # emitted for these nine cases in a source-only or wheel-only build.
+  if(TLLIB_HC_SPECS_DIR)
+    set(_master_integrity_source "tests/master_source_integrity.cmake")
+    file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/${_master_integrity_source}" _master_integrity_sha)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+      "${CMAKE_CURRENT_SOURCE_DIR}/${_master_integrity_source}")
+    add_test(NAME tllib_master_opaque.source_integrity COMMAND "${CMAKE_COMMAND}"
+      "-DSPECS_DIR=${TLLIB_HC_SPECS_DIR}"
+      "-DLOCKED_COMMIT=${_evidence_snapshot}"
+      "-DTLLIB_COMMIT=${_evidence_commit}"
+      "-DPROOF_SOURCE_SHA=${_master_integrity_sha}"
+      "-DPROOF_EXECUTABLE=$<TARGET_FILE:tllib_master_opaque_examination_test>"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/${_master_integrity_source}")
+  endif()
 
   foreach(_state_test IN ITEMS state_reference_test state_commit_test)
     add_executable(tllib_${_state_test} tests/${_state_test}.cpp)
