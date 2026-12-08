@@ -405,7 +405,7 @@ RECORD(th::TheoremDeclaration, F(object_id), F(result_id), F(statement), F(proof
 RECORD(th::TheoremIndex, F(declarations), F(metadata));
 RECORD(th::ContextRelation, F(id), F(target), F(evidence));
 RECORD(th::StabilityContext, F(sequence), F(limit), F(objects), F(relations), F(unresolved),
-       F(metadata));
+       F(metadata), F(scientific_assertion), F(unresolved_status));
 RECORD(th::DimensionRole, F(ordinal), F(label), F(role), F(unresolved_mapping));
 RECORD(th::SufficiencyRoles, F(roles), F(metadata));
 RECORD(th::PrinciplesRole, F(role), F(rational_coherence_label), F(metadata));

@@ -267,6 +267,8 @@ struct StabilityContext {
   const std::vector<ContextRelation> relations;
   const std::vector<std::string> unresolved;
   const DeclarationMetadata metadata;
+  const std::string scientific_assertion{"none"};
+  const std::string unresolved_status{"preserved_unresolved"};
 };
 [[nodiscard]] inline Result<StabilityContext> construct_community_stability_state(
     const std::optional<OpaqueValue>& sequence, const std::optional<OpaqueValue>& limit,
