@@ -1,4 +1,5 @@
 #include "acceptance_evidence.hpp"
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <iostream>
@@ -160,6 +161,10 @@ static void run_contract(const OracleFixture& oracle, std::string_view payload) 
   auto req = fixture(contract, payload);
   const auto original = req;
   const auto original_opaque = req.opaque_inputs->canonical();
+  const auto expected_scientific_status =
+      oracle.feature_id == "TLC-FC-00-MASTER-003" || oracle.feature_id == "TLC-FC-00-MASTER-007"
+          ? core::ScientificStatus::external_provider_required
+          : core::ScientificStatus::preserved_unresolved;
   auto callback = std::make_shared<Echo>();
   callback->expected = &req;
   callback->contract = &contract;
@@ -197,9 +202,8 @@ static void run_contract(const OracleFixture& oracle, std::string_view payload) 
   assert(envelope.references.size() == 2);
   assert(envelope.package_status == core::PackageStatus::finalized);
   assert(envelope.execution_status == core::ExecutionStatus::conditionally_executable);
-  assert(envelope.scientific_status ==
-         (oracle.unresolved.empty() ? core::ScientificStatus::external_provider_required
-                                    : core::ScientificStatus::preserved_unresolved));
+  // Independent expected status from the pinned package manifests.
+  assert(envelope.scientific_status == expected_scientific_status);
   assert(envelope.dependencies.size() == (oracle.dependency.empty() ? 0U : 1U));
   if (!oracle.dependency.empty())
     assert(envelope.dependencies.front() == oracle.dependency);

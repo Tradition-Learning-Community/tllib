@@ -27,8 +27,13 @@ function(verify_checkout)
   foreach(_id IN ITEMS 003 004 007 008 009 010 011 012 014)
     set(_fid "TLC-FC-00-MASTER-${_id}")
     foreach(_path IN ITEMS
+        "handoff/features/${_fid}/README.md"
+        "handoff/features/${_fid}/manifest.json"
+        "handoff/features/${_fid}/traceability.json"
         "handoff/features/${_fid}/contract.json"
         "handoff/features/${_fid}/acceptance.json"
+        "registry/domain-finalization/master/module-specification.yaml"
+        "ir/${_fid}/ir.candidate.json"
         "registry/oracles/master/${_fid}/oracle.yaml"
         "registry/optimized-ir/master/${_fid}/ir.yaml"
         "registry/algorithms/master/${_fid}/algorithm.yaml"

@@ -9,6 +9,7 @@
 #include <tllib/runtime/registry.hpp>
 #include <tllib/runtime/resources/array_lease.hpp>
 #include <tllib/shared/reference_resolution.hpp>
+#include <vector>
 
 using namespace tllib;
 using namespace tllib::runtime::resources;
@@ -295,17 +296,24 @@ static void feature_dispatch_selection() {
   assert((calls == std::vector<std::string>{feature().str(), second.id.str()}));
 
   // PC11: pure native invocation uses the typed signature, not a bytes port.
-  const core::OperationContract pure{"fixture.pure", {}, {}, {}, core::OperationEffect::pure};
+  const core::RepresentationSignature scalar{
+      {"fixture-space", "fixture-basis", "fixture-domain", "fixture-unit", "fixture-convention"},
+      {}, "int32"};
+  const core::OperationContract pure{
+      "fixture.pure", {{"input", scalar}}, {}, {{"output", scalar}}, core::OperationEffect::pure};
   int local_calls = 0;
-  auto local = [&](int value) -> core::Result<int> {
+  auto local = [&](std::int32_t value) -> core::Result<std::int32_t> {
     ++local_calls;
     return value + 1;
   };
-  const auto local_result = core::invoke_local_pure<int>(pure, pure, {}, local, 2);
+  const auto local_result = core::invoke_local_pure<std::int32_t>(pure, pure, {}, local, 2);
   assert(local_result && *local_result.value_if() == 3 && local_calls == 1);
   auto nonlocal = pure;
   nonlocal.effect = core::OperationEffect::external;
-  assert(!core::invoke_local_pure<int>(pure, nonlocal, {}, local, 2));
+  assert(!core::invoke_local_pure<std::int32_t>(pure, nonlocal, {}, local, 2));
+  auto wrong_domain = pure;
+  wrong_domain.inputs.front().representation.space.domain = "other-domain";
+  assert(!core::invoke_local_pure<std::int32_t>(pure, wrong_domain, {}, local, 2));
   assert(local_calls == 1 && calls.size() == 2);
   tllib::test::emit_acceptance("AF13-T18", "tllib_resource_binding.feature_dispatch_selection");
 }
@@ -486,6 +494,8 @@ static void shared_mutable_capabilities() {
   });
   p::ProviderRegistry::Builder builder;
   assert(builder.add(registration("read", "reader", {"model", gate, {true, false}}, read)));
+  assert(builder.add(registration("read-other", "other-reader",
+                                  {"model", gate, {true, false}}, read)));
   assert(builder.add(registration("write-a", "writer-a",
                                   {"model", gate, {true, true}, AccessMode::write}, write)));
   assert(builder.add(registration("write-b", "writer-b",
@@ -501,10 +511,14 @@ static void shared_mutable_capabilities() {
   assert(a && b && other && a->access.same_resource(b->access));
   assert(!a->access.same_resource(other->access));
   const auto initial = reg.invoke(request("read", "model"), {1, 0, 0}, {});
+  const auto initial_other = reg.invoke(request("read-other", "model"), {1, 0, 0}, {});
   assert(initial && initial.value_if()->payload == "1:7");
+  assert(initial_other && initial_other.value_if()->payload == "1:7" && read_calls == 2);
   // No external mutation can bypass #351. The following updates are local,
   // host-owned fixture operations protected by the declared resource leases.
   assert(is_error(reg.invoke(request("write-a", "model"), {1, 0, 0}, {}),
+                  "EXTERNAL_MUTATION_UNSUPPORTED"));
+  assert(is_error(reg.invoke(request("write-b", "model"), {1, 0, 0}, {}),
                   "EXTERNAL_MUTATION_UNSUPPORTED"));
   assert(write_callbacks == 0);
   std::latch writer_held(1), release_writer(1);
@@ -519,7 +533,8 @@ static void shared_mutable_capabilities() {
   writer_held.wait();
   assert(is_error(b->access.acquire(b->mode, b->rights, {}), "RESOURCE_BUSY"));
   assert(is_error(reg.invoke(request("read", "model"), {1, 0, 0}, {}), "RESOURCE_BUSY"));
-  assert(read_calls == 1);
+  assert(is_error(reg.invoke(request("read-other", "model"), {1, 0, 0}, {}), "RESOURCE_BUSY"));
+  assert(read_calls == 2);
   {
     auto lease = other->access.acquire(other->mode, other->rights, {});
     assert(lease);
@@ -535,8 +550,19 @@ static void shared_mutable_capabilities() {
     assert(is_error(a->access.acquire(a->mode, a->rights, {}), "RESOURCE_BUSY"));
   }
   const auto observed = reg.invoke(request("read", "model"), {1, 0, 0}, {});
-  assert(observed && observed.value_if()->payload == "3:12" && read_calls == 2);
-  assert(initial.value_if()->payload == "1:7");
+  const auto observed_other = reg.invoke(request("read-other", "model"), {1, 0, 0}, {});
+  assert(observed && observed.value_if()->payload == "3:12");
+  assert(observed_other && observed_other.value_if()->payload == "3:12" && read_calls == 4);
+  assert(initial.value_if()->payload == "1:7" && initial_other.value_if()->payload == "1:7");
+  // A read lease on one capability excludes writes on both aliases.
+  {
+    const auto* reader = reg.binding(cap("read-other"), "model");
+    assert(reader);
+    auto lease = reader->access.acquire(reader->mode, reader->rights, {});
+    assert(lease);
+    assert(is_error(a->access.acquire(a->mode, a->rights, {}), "RESOURCE_BUSY"));
+    assert(is_error(b->access.acquire(b->mode, b->rights, {}), "RESOURCE_BUSY"));
+  }
   assert(independent->revision == 1 && independent->value == 10 && write_callbacks == 0);
   const auto testcase = "tllib_resource_binding.shared_mutable_capabilities";
   tllib::test::emit_acceptance("AF13-T29", testcase);
