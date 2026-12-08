@@ -283,6 +283,10 @@ public:
     constexpr unsigned n = 11;
     if (execute)
       return detail::unsupported(n);
+    // The handoff requires at least one declaration. No feature-specific
+    // stable error is specified for the empty collection.
+    if (declarations.empty())
+      return core::invalid("A measure catalog requires at least one declaration");
     std::set<std::string> ids;
     for (const auto& e : declarations) {
       if (e.value.source_reference.source_path.empty())
