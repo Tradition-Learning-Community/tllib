@@ -508,6 +508,7 @@ endif()
 
 if(BUILD_TESTING)
   add_executable(tllib_scientific_boundaries_test tests/scientific_boundaries_test.cpp)
+  tllib_acceptance_metadata(tllib_scientific_boundaries_test tests/scientific_boundaries_test.cpp)
   target_link_libraries(tllib_scientific_boundaries_test PRIVATE tllib::core)
   if(MSVC)
     target_compile_options(tllib_scientific_boundaries_test PRIVATE /W4 /WX /UNDEBUG)

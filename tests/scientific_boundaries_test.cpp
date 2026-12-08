@@ -1,3 +1,4 @@
+#include "acceptance_evidence.hpp"
 #include <cassert>
 #include <string>
 #include <tllib/domains/scientific_boundaries/boundaries.hpp>
@@ -188,4 +189,100 @@ int main(int argc, char** argv) {
                ->stable_code == "FidelityScopeViolation");
   } else
     assert(false);
+
+  // Locked acceptance expectations are independent of the implementation's
+  // advertised list of forbidden actions.
+  const auto reject_action = [&](std::string action, std::string_view code = {}) {
+    const auto rejected = check_boundary(*id.value_if(), value.dependencies, {action});
+    assert(!rejected && !rejected.value_if());
+    if (!code.empty())
+      assert(rejected.error_if()->stable_code == code);
+  };
+  const auto test = "DEV4-boundary-" + input;
+  const auto mark = [&](std::string_view acceptance) {
+    tllib::test::emit_acceptance(acceptance, test);
+  };
+  if (input == "17-CASCADE-TRANSMISSION-039") {
+    reject_action("execute_proof");
+    mark("CAS017039-A01");
+    mark("CAS017039-A02");
+  } else if (input == "17-CASCADE-TRANSMISSION-040") {
+    reject_action("select_norm");
+    reject_action("complete_proof");
+    mark("CAS017040-A01");
+    mark("CAS017040-A02");
+  } else if (input == "17-CASCADE-TRANSMISSION-041") {
+    reject_action("execute_optimizer");
+    reject_action("infer_uniqueness");
+    reject_action("infer_kkt");
+    reject_action("infer_hessian");
+    reject_action("invent_search_space");
+    mark("CAS017041-A01");
+    mark("CAS017041-A02");
+  } else if (input == "17-CASCADE-TRANSMISSION-042") {
+    assert(value.claims[0].payload == "No optimization procedure or admissible set construction is defined.");
+    reject_action("invent_optimizer");
+    reject_action("invent_tie_breaking");
+    reject_action("invent_tolerance");
+    reject_action("invent_gradient");
+    reject_action("invent_kkt");
+    reject_action("invent_convergence");
+    mark("CAS017042-A01");
+    mark("CAS017042-A02");
+  } else if (input == "17-CASCADE-TRANSMISSION-043") {
+    reject_action("identify_spectral_and_legitimacy_L");
+    reject_action("identify_preservation_and_perturbation_P");
+    mark("CAS017043-A01");
+    mark("CAS017043-A02");
+  } else if (input == "17-CASCADE-TRANSMISSION-044") {
+    assert(value.claims[0].payload == "L, norms, gradients and zero denominators remain undefined.");
+    reject_action("select_laplacian");
+    reject_action("select_norm");
+    reject_action("insert_epsilon");
+    reject_action("invent_infinity_convention");
+    reject_action("invent_denominator_fallback");
+    mark("CAS017044-A01");
+    mark("CAS017044-A02");
+  } else if (input == "17-CASCADE-TRANSMISSION-064") {
+    reject_action("invent_dependency");
+    reject_action("invent_shared_contract");
+    mark("CAS017064-A01");
+    mark("CAS017064-A02");
+  } else if (input == "21-FAIRNESS-018") {
+    for (const auto action : {"invent_optimizer", "invent_expectation_estimator",
+                             "invent_correlation_estimator", "invent_KL_estimator",
+                             "invent_argmax_search", "invent_weight_normalization",
+                             "invent_gradient", "invent_derivative", "invent_integrator",
+                             "silently_calibrate_threshold"})
+      reject_action(action, "FairnessScientificProviderRequired");
+    mark("FAIR-018-A01");
+    mark("FAIR-018-A02");
+  } else if (input == "29-GENERATIONAL-PROPAGATION-028") {
+    mark("GP028-A01");
+  } else if (input == "30-EXPANSION-029") {
+    mark("EXP030029-A01");
+    mark("EXP030029-A02");
+  } else if (input == "31-INSTITUTIONALIZATION-037") {
+    for (const auto action : {"promote_31_to_24", "add_31_to_30", "invent_runtime_edge",
+                             "redefine_external_concept", "invent_shared_contract"})
+      reject_action(action, "Domain31DependencyBoundaryViolation");
+    mark("INS031037-A01");
+    mark("INS031037-A02");
+  } else if (input == "32-DRIFT-AND-CORRECTION-018") {
+    reject_action("replace_invariants_04", "DriftScopeViolation");
+    reject_action("promote_32_to_35_dependency", "DriftScopeViolation");
+    reject_action("resurrect_invalid_mnemonic_metric", "DriftScopeViolation");
+    mark("DRI018-A01");
+    mark("DRI018-A02");
+    mark("DRI018-A03");
+  } else if (input == "35-FIDELITY-TO-INVARIANT-CORE-018") {
+    assert(value.dependencies.unresolved.empty());
+    assert(value.dependencies.nonproven.empty());
+    assert(value.dependencies.unpublished == std::vector<int>{32});
+    reject_action("publish_drift_32", "FidelityScopeViolation");
+    reject_action("reintroduce_secondary_transmission_lifecycle", "FidelityScopeViolation");
+    mark("FID018-A01");
+    mark("FID018-A02");
+    mark("FID018-A03");
+  }
 }
