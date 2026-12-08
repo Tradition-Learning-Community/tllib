@@ -38,11 +38,17 @@ class WorkflowScopeTests(unittest.TestCase):
             ["native-core.yml", "pinned-specs.yml", "python-wheel.yml", "quality.yml"],
         )
 
-    def test_python_triggers_native_bridge_wheel_and_quality(self) -> None:
-        self.assertEqual(
-            triggered_by("bindings/python/tllib/__init__.py"),
-            ["native-core.yml", "python-wheel.yml", "quality.yml"],
-        )
+    def test_python_triggers_native_bridge_conformance_wheel_and_quality(self) -> None:
+        for path in (
+            "bindings/python/tllib/__init__.py",
+            "bindings/python/native/scientific_records.hpp",
+            "tests/python/test_scientific_records.py",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    triggered_by(path),
+                    ["native-core.yml", "pinned-specs.yml", "python-wheel.yml", "quality.yml"],
+                )
 
     def test_specs_pipeline_checks_conformance_and_quality(self) -> None:
         self.assertEqual(
