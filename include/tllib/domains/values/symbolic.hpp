@@ -74,9 +74,12 @@ inline bool expression_shape(std::string_view expression) {
       if (closing.empty() || closing.back() != c)
         return false;
       closing.pop_back();
-    } else if (c == '=')
+    } else if (c == '=' && closing.empty()) {
+      // One source-bound equation; nested predicate payloads remain opaque.
+      if (equal || !left)
+        return false;
       equal = true;
-    else if (c != ' ' && c != '\n' && c != '\r' && c != '\t') {
+    } else if (c != '=' && c != ' ' && c != '\n' && c != '\r' && c != '\t') {
       if (equal)
         right = true;
       else

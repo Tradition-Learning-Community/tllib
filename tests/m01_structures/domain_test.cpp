@@ -672,8 +672,10 @@ void values(unsigned n) {
     b = a;
     b.value.payload = "";
     code(V::compile_axiomatic_dynamics_expression(b, t), "VALUES_EMPTY_EXPRESSION");
-    b.value.payload = "x = (y";
-    code(V::compile_axiomatic_dynamics_expression(b, t), "VALUES_EXPRESSION_PARSE_ERROR");
+    for (const auto malformed : {"x = (y", "x == y", "x = y = z", "= y", "x = ()"}) {
+      b.value.payload = malformed;
+      code(V::compile_axiomatic_dynamics_expression(b, t), "VALUES_EXPRESSION_PARSE_ERROR");
+    }
 #ifdef TLLIB_EVIDENCE_COMMIT
     for (const auto id : {"VALUES-005-NOMINAL", "VALUES-005-EMPTY", "VALUES-005-SOURCE",
                           "VALUES-005-PARSE", "VALUES-005-SEPARATION", "VALUES-005-UNRESOLVED",
@@ -704,9 +706,16 @@ void values(unsigned n) {
          "VALUES_UNKNOWN_MEMBERSHIP_PREDICATE");
     code(V::compile_validity_domain_membership_ast(a, tuple, preds, t, true),
          "UNRESOLVED_SCIENTIFIC_SEMANTICS");
-    a.value.payload = "U = {(s,d";
-    code(V::compile_validity_domain_membership_ast(a, tuple, preds, t),
-         "VALUES_EXPRESSION_PARSE_ERROR");
+    for (const auto malformed : {"U = {(s,d", "U == {s}", "U = {s} = V", "U = {}"}) {
+      a.value.payload = malformed;
+      code(V::compile_validity_domain_membership_ast(a, tuple, preds, t),
+           "VALUES_EXPRESSION_PARSE_ERROR");
+    }
+    a.value.payload = "U = {(s,d,c,t,e) | p(s)=q(s)}";
+    entries[0] = a;
+    check_value_record(V::compile_validity_domain_membership_ast(a, tuple, preds, t),
+                       "TLC-FC-09-VALUES-007", "ValidityDomainMembershipAst",
+                       {"carrier_set_definitions", "membership_evaluation_policy"}, entries, t);
 #ifdef TLLIB_EVIDENCE_COMMIT
     for (const auto id :
          {"VALUES-007-NOMINAL", "VALUES-007-MISSING-COMPONENT", "VALUES-007-UNKNOWN-PREDICATE",
