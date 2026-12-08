@@ -111,6 +111,12 @@ public:
         detail::metadata(n, "StateCandidateRecord", std::move(unresolved), std::move(trace)),
         std::move(components));
   }
+  [[nodiscard]] static constexpr std::string_view completeness() noexcept {
+    return "unasserted";
+  }
+  [[nodiscard]] static constexpr std::string_view state_space() noexcept {
+    return "undefined";
+  }
   [[nodiscard]] std::span<const SourceEntry> components() const& noexcept {
     return components_;
   }
@@ -148,6 +154,9 @@ public:
     if (execute)
       return detail::error(n, "UNRESOLVED_SCIENTIFIC_SEMANTICS",
                            "Stochastic semantics remain unresolved");
+    if (expression.value.semantic_type_id != "OpaqueStochasticExpression" ||
+        expression.value.payload.empty())
+      return detail::error(n, "TYPE_SHAPE_MISMATCH", "Expected an opaque stochastic expression");
     if (!detail::source_pair(expression, 20, 19) || !shared::symbols_bound(expression, symbols))
       return detail::error(n, "UNKNOWN_SOURCE_IDENTIFIER", "Unknown expression source or symbol");
     if (!shared::valid_source_entry(expression, science_path) || !detail::valid_symbols(symbols) ||
@@ -204,6 +213,9 @@ public:
     if (execute)
       return detail::error(n, "UNRESOLVED_SCIENTIFIC_SEMANTICS",
                            "State/evolution classification is not authorized");
+    if (expression.value.semantic_type_id != "OpaqueExpression" ||
+        expression.value.payload.empty() || (hint && hint->semantic_type_id != "OpaqueTag"))
+      return detail::error(n, "TYPE_SHAPE_MISMATCH", "Invalid expression or hint carrier");
     if (!detail::source_pair(expression, 8, 7))
       return detail::error(n, "UNKNOWN_SOURCE_IDENTIFIER", "Unknown expression source");
     if (!shared::valid_source_entry(expression, science_path) || !detail::trace_valid(trace, n) ||

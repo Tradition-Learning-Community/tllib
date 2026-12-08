@@ -82,18 +82,43 @@ void dynamics(unsigned n) {
     }
     auto r = dyn::DynamicsBundle::create(e, {}, t);
     roundtrip(r);
-    assert(r.value_if()->equations()[0].source_object == e[0].source_object);
+    assert(r.value_if()->equations().size() == e.size());
+    for (std::size_t i = 0; i < e.size(); ++i)
+      assert(r.value_if()->equations()[i].canonical() == e[i].canonical());
+    auto reverse = e;
+    std::reverse(reverse.begin(), reverse.end());
+    auto reversed = dyn::DynamicsBundle::create(reverse, {}, t);
+    roundtrip(reversed);
+    for (std::size_t i = 0; i < reverse.size(); ++i)
+      assert(reversed.value_if()->equations()[i].canonical() == reverse[i].canonical());
     roundtrip(dyn::DynamicsBundle::create({}, {}, t));
     e[0].symbol_references = {"unbound"};
     code(dyn::DynamicsBundle::create(e, {}, t), "UNKNOWN_SOURCE_IDENTIFIER");
     code(dyn::DynamicsBundle::create(e, {}, t, true), "UNRESOLVED_SCIENTIFIC_SEMANTICS");
   } else if (n == 3) {
     auto e = entry(true, 20, 19, "expression", "20");
+    e.value.semantic_type_id = "OpaqueStochasticExpression";
     e.classification = "blocked_locally";
     auto r = dyn::UnevaluatedStochasticEquation::create(e, {}, t);
     roundtrip(r);
-    assert(r.value_if()->expression().value.payload == e.value.payload);
-    assert(r.value_if()->metadata().unresolved.size() == 2);
+    assert(r.value_if()->expression().canonical() == e.canonical());
+    assert((r.value_if()->metadata().unresolved ==
+            std::vector<std::string>{"catalogue_blocked_locally", "stochastic_semantics"}));
+    assert(r.value_if()->metadata().provenance.canonical() == t.canonical());
+    assert(dyn::UnevaluatedStochasticEquation::create(e, {}, t).value_if()->canonical() ==
+           r.value_if()->canonical());
+    auto changed = e;
+    changed.value.payload = "opaque replacement";
+    auto changed_result = dyn::UnevaluatedStochasticEquation::create(changed, {}, t);
+    assert(changed_result);
+    assert(changed_result.value_if()->expression().canonical() == changed.canonical());
+    assert(changed_result.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
+    changed = e;
+    changed.value.semantic_type_id = "OpaqueScalar";
+    code(dyn::UnevaluatedStochasticEquation::create(changed, {}, t), "TYPE_SHAPE_MISMATCH");
+    changed = e;
+    changed.value.payload.clear();
+    code(dyn::UnevaluatedStochasticEquation::create(changed, {}, t), "TYPE_SHAPE_MISMATCH");
     code(dyn::UnevaluatedStochasticEquation::create(e, {}, t, true),
          "UNRESOLVED_SCIENTIFIC_SEMANTICS");
     e.source_object = "unknown";
@@ -104,16 +129,42 @@ void dynamics(unsigned n) {
     roundtrip(r);
     assert(r.value_if()->components().size() == 1 &&
            r.value_if()->metadata().unresolved.size() == 11);
-    roundtrip(dyn::StateCandidateRecord::create({}, t));
+    assert(r.value_if()->components()[0].canonical() == e.canonical());
+    assert(r.value_if()->completeness() == "unasserted");
+    assert(r.value_if()->state_space() == "undefined");
+    auto empty = dyn::StateCandidateRecord::create({}, t);
+    roundtrip(empty);
+    assert(empty.value_if()->components().empty());
+    assert(empty.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
+    assert(empty.value_if()->completeness() == "unasserted");
+    auto invalid = e;
+    invalid.source_object = "unknown";
+    code(dyn::StateCandidateRecord::create({invalid}, t), "UNKNOWN_SOURCE_IDENTIFIER");
     code(dyn::StateCandidateRecord::create({e, e}, t), "TYPE_SHAPE_MISMATCH");
     code(dyn::StateCandidateRecord::create({e}, t, true), "UNRESOLVED_SCIENTIFIC_SEMANTICS");
   } else if (n == 7) {
     auto e = entry(true, 8, 7, "expression", "8");
-    auto r = dyn::UnclassifiedStateEvolutionNode::create(e, e.value, t);
+    e.value.semantic_type_id = "OpaqueExpression";
+    auto hint = e.value;
+    hint.semantic_type_id = "OpaqueTag";
+    auto r = dyn::UnclassifiedStateEvolutionNode::create(e, hint, t);
     roundtrip(r);
-    assert(r.value_if()->classification() == "unresolved" &&
-           r.value_if()->hint()->payload == e.value.payload);
-    roundtrip(dyn::UnclassifiedStateEvolutionNode::create(e, {}, t));
+    assert(r.value_if()->classification() == "unresolved");
+    assert(r.value_if()->expression().canonical() == e.canonical());
+    assert(r.value_if()->hint()->canonical() == hint.canonical());
+    assert((r.value_if()->metadata().unresolved ==
+            std::vector<std::string>{"TLC-UT-DYNAMICS-007", "state_vs_evolution_boundary"}));
+    auto absent = dyn::UnclassifiedStateEvolutionNode::create(e, {}, t);
+    roundtrip(absent);
+    assert(!absent.value_if()->hint());
+    assert(absent.value_if()->expression().canonical() == e.canonical());
+    assert(absent.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
+    assert(dyn::UnclassifiedStateEvolutionNode::create(e, hint, t).value_if()->canonical() ==
+           r.value_if()->canonical());
+    code(dyn::UnclassifiedStateEvolutionNode::create(e, e.value, t), "TYPE_SHAPE_MISMATCH");
+    auto invalid = e;
+    invalid.value.semantic_type_id = "OpaqueScalar";
+    code(dyn::UnclassifiedStateEvolutionNode::create(invalid, {}, t), "TYPE_SHAPE_MISMATCH");
     code(dyn::UnclassifiedStateEvolutionNode::create(e, {}, t, true),
          "UNRESOLVED_SCIENTIFIC_SEMANTICS");
   } else if (n == 1) {
@@ -130,7 +181,11 @@ void dynamics(unsigned n) {
     assert(r.value_if()->bounds().size() == 4 && r.value_if()->metadata().unresolved.size() == 5);
     assert(r.value_if()->bounds()[2].identity == "SYM-DELTAMAX");
     assert(dyn::viability_predicates[0].comparison == ">=" &&
+           dyn::viability_predicates[1].comparison == ">=" &&
+           dyn::viability_predicates[2].comparison == "<=" &&
            dyn::viability_predicates[3].comparison == "<=");
+    for (std::size_t i = 0; i < bounds.size(); ++i)
+      assert(r.value_if()->bounds()[i].canonical() == bounds[i].canonical());
     auto bad = bounds;
     bad[0].identity = "unknown";
     code(dyn::UnevaluatedPredicateSet::create(state, bad, t), "UNKNOWN_SOURCE_IDENTIFIER");
@@ -176,6 +231,39 @@ void dynamics(unsigned n) {
     code(dyn::UnevaluatedOperatorApplication::create(op, {}, t), "UNKNOWN_SOURCE_IDENTIFIER");
   } else
     assert(false);
+#ifdef TLLIB_EVIDENCE_COMMIT
+  const auto emit = [&](std::initializer_list<std::string_view> suffixes) {
+    for (auto suffix : suffixes)
+      tllib::test::emit_acceptance("DYN-00" + std::to_string(n) + "-" + std::string(suffix),
+                                  "m01_dynamics_" + std::to_string(n));
+  };
+  switch (n) {
+  case 1:
+    emit({"UNKNOWN-SOURCE", "TYPE-SHAPE", "FORBIDDEN-SEMANTICS"});
+    break;
+  case 2:
+    emit({"MISSING-SYMBOL", "ORDER", "FORBIDDEN-SEMANTICS"});
+    break;
+  case 3:
+    emit({"WRONG-SHAPE", "UNKNOWN-SOURCE", "ROUND-TRIP", "DETERMINISM",
+          "METAMORPHIC-HANDLE", "FORBIDDEN-SEMANTICS"});
+    break;
+  case 4:
+    emit({"UNKNOWN-PARAMETER", "TYPE-SHAPE", "FORBIDDEN-SEMANTICS"});
+    break;
+  case 5:
+    emit({"UNKNOWN-OPERATOR", "TYPE-SHAPE", "ORDER", "FORBIDDEN-SEMANTICS"});
+    break;
+  case 6:
+    emit({"PARTIAL-CANDIDATE", "EMPTY-CANDIDATE", "UNKNOWN-COMPONENT",
+          "FORBIDDEN-SEMANTICS"});
+    break;
+  case 7:
+    emit({"NO-HINT", "WRONG-EXPRESSION-SHAPE", "WRONG-HINT-SHAPE", "CONSERVATION",
+          "DETERMINISM", "METAMORPHIC-HINT", "FORBIDDEN-SEMANTICS"});
+    break;
+  }
+#endif
 }
 void check_value_record(const core::Result<val::ValueSymbolicRecord>& result,
                         std::string_view feature, std::string_view representation,
