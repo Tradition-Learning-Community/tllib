@@ -375,10 +375,11 @@ class MasterOracleTests(unittest.TestCase):
         before = copy.deepcopy(req)
         owner = tllib.ResourceOwner("echo", object())
         calls = []
+        reported_status = "unresolved"
 
         def echo(feature, operation, data, correlation, specs, metadata):
             calls.append((feature, data, specs, metadata))
-            return "output", data, "unresolved"
+            return "output", data, reported_status
 
         registry = tllib.ProviderRegistry(
             [
@@ -467,4 +468,19 @@ class MasterOracleTests(unittest.TestCase):
             self.assertEqual(metadata["reference_bundle"], result.descriptor)
             self.assertEqual(metadata["dependency_domain"], dep)
             self.assertEqual(bool(metadata["external_symbol"]), bool(dep))
+        reported_status = "unsupported-status"
+        with self.assertRaises(tllib.TllibError) as cm:
+            registry.examine_master_opaque(
+                fid, req, mode="evaluated", selection=selection, symbol=symbol
+            )
+        self.assertEqual(cm.exception.code, "MASTER_PRESERVATION_VIOLATION")
+        reported_status = "evaluated"
+        reported = registry.examine_master_opaque(
+            fid, req, mode="evaluated", selection=selection, symbol=symbol
+        )
+        self.assertEqual(reported.evaluation_status, "evaluated")
+        self.assertEqual(reported.provider_response.evaluation_status, "evaluated")
+        self.assertEqual(reported.provider_response.payload, payload)
+        self.assertEqual(reported.descriptor, result.descriptor)
+        self.assertEqual(reported.scientific_status, result.scientific_status)
         self.assertEqual(req, before)

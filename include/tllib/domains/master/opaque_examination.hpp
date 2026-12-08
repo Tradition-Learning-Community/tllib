@@ -191,8 +191,11 @@ examine_opaque(std::string_view contract_id, const OpaqueExaminationRequest& req
     mapped.context.emplace("cause", code);
     return mapped;
   }
-  if (!response.value_if()->evaluation_status || response.value_if()->evaluation_status->empty())
-    return fail("MASTER_PRESERVATION_VIOLATION", "Evaluator did not supply its status");
+  // All nine pinned optimized IRs declare exactly evaluated/unresolved.
+  // This is the provider's reported status, not a scientific qualification.
+  const auto& reported = response.value_if()->evaluation_status;
+  if (!reported || (*reported != "evaluated" && *reported != "unresolved"))
+    return fail("MASTER_PRESERVATION_VIOLATION", "Evaluator did not supply a valid status");
   auto value = std::move(response).take_value();
   auto status = *value.evaluation_status; // Preserve even a provider's unresolved response.
   return OpaqueExaminationResult(std::move(envelope), std::move(status), std::move(value),

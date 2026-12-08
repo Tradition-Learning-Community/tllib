@@ -46,6 +46,7 @@ class Echo final : public p::Provider {
 public:
   mutable int calls = 0;
   bool fail = false, missing_status = false;
+  std::string reported_status = "unresolved";
   const OpaqueExaminationRequest* expected = nullptr;
   const OpaqueContract* contract = nullptr;
   core::Result<p::ProviderResponse> invoke(const p::ProviderRequest& request,
@@ -81,7 +82,7 @@ public:
                                {},
                                {},
                                missing_status ? std::nullopt
-                                              : std::optional<std::string>("unresolved")};
+                                              : std::optional<std::string>(reported_status)};
   }
 };
 static void run_contract(const OpaqueContract& contract) {
@@ -176,6 +177,19 @@ static void run_contract(const OpaqueContract& contract) {
   assert(is_error(examine_opaque(contract.feature_id, req, ExaminationMode::evaluated, reg, {},
                                  selection, symbol),
                   "MASTER_PRESERVATION_VIOLATION"));
+  callback->missing_status = false;
+  callback->reported_status = "unsupported-status";
+  assert(is_error(examine_opaque(contract.feature_id, req, ExaminationMode::evaluated, reg, {},
+                                 selection, symbol),
+                  "MASTER_PRESERVATION_VIOLATION"));
+  callback->reported_status = "evaluated";
+  auto reported = examine_opaque(contract.feature_id, req, ExaminationMode::evaluated, reg, {},
+                                 selection, symbol);
+  assert(reported && reported.value_if()->evaluation_status() == "evaluated");
+  assert(reported.value_if()->descriptor().canonical() == envelope.canonical());
+  assert(reported.value_if()->provider_response()->evaluation_status == "evaluated");
+  assert(reported.value_if()->provider_response()->payload == req.opaque_inputs->payload);
+  // A reported provider status does not alter the native scientific envelope.
   // The external provider failure cannot manufacture a result or change source data.
   assert(req.source_provenance.canonical() == envelope.provenance.canonical());
   assert(req.opaque_inputs->payload == std::string("a\0b", 3));
