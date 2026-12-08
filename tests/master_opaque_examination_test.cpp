@@ -158,6 +158,8 @@ static void run_contract(const OracleFixture& oracle, std::string_view payload) 
   const OpaqueContract contract{oracle.feature_id, oracle.operation_id, oracle.objects,
                                 oracle.relations, oracle.unresolved, oracle.dependency};
   auto req = fixture(contract, payload);
+  const auto original = req;
+  const auto original_opaque = req.opaque_inputs->canonical();
   auto callback = std::make_shared<Echo>();
   callback->expected = &req;
   callback->contract = &contract;
@@ -190,6 +192,18 @@ static void run_contract(const OracleFixture& oracle, std::string_view payload) 
   assert(unresolved && unresolved.value_if()->evaluation_status() == "unresolved" &&
          !unresolved.value_if()->provider_response() && callback->calls == 0);
   const auto& envelope = unresolved.value_if()->descriptor();
+  assert(envelope.feature_id == req.feature_id);
+  assert(envelope.representation == "opaque_evaluation_result");
+  assert(envelope.references.size() == 2);
+  assert(envelope.package_status == core::PackageStatus::finalized);
+  assert(envelope.execution_status == core::ExecutionStatus::conditionally_executable);
+  assert(envelope.scientific_status ==
+         (oracle.unresolved.empty() ? core::ScientificStatus::external_provider_required
+                                    : core::ScientificStatus::preserved_unresolved));
+  assert(envelope.dependencies.size() == (oracle.dependency.empty() ? 0U : 1U));
+  if (!oracle.dependency.empty())
+    assert(envelope.dependencies.front() == oracle.dependency);
+  assert(!unresolved.value_if()->external_symbol());
   assert(envelope.references.at("scientific_object_refs").canonical() == req.objects.canonical());
   assert(envelope.references.at("relation_refs").canonical() == req.relations.canonical());
   assert(envelope.unresolved.size() == req.unresolved.size());
@@ -215,7 +229,12 @@ static void run_contract(const OracleFixture& oracle, std::string_view payload) 
   }
   if (!req.unresolved.empty()) {
     wrong = req;
-    wrong.unresolved.pop_back();
+    // Exercise the named oracle mutation, including relation issues where specified.
+    const auto issue = std::find_if(
+        wrong.unresolved.begin(), wrong.unresolved.end(), [](const auto& item) {
+          return item.unresolved_id.starts_with("TLC-RELISS-");
+        });
+    wrong.unresolved.erase(issue == wrong.unresolved.end() ? wrong.unresolved.end() - 1 : issue);
     assert(
         is_error(examine_opaque(contract.feature_id, wrong, ExaminationMode::unresolved, reg, {}),
                  "MASTER_UNRESOLVED_SET_MISMATCH"));
@@ -243,6 +262,14 @@ static void run_contract(const OracleFixture& oracle, std::string_view payload) 
   assert(evaluated && callback->calls == 1 &&
          evaluated.value_if()->evaluation_status() == "unresolved");
   assert(evaluated.value_if()->provider_response()->payload == req.opaque_inputs->payload);
+  assert(evaluated.value_if()->provider_response()->provider_id == "fixture.echo");
+  assert(evaluated.value_if()->provider_response()->resource_id == "fixture.resource");
+  assert(evaluated.value_if()->descriptor().canonical() == envelope.canonical());
+  assert(evaluated.value_if()->external_symbol().has_value() == symbol.has_value());
+  if (symbol) {
+    assert(evaluated.value_if()->external_symbol()->domain == symbol->domain);
+    assert(evaluated.value_if()->external_symbol()->reference == symbol->reference);
+  }
   auto repeated = examine_opaque(contract.feature_id, req, ExaminationMode::evaluated, reg, {},
                                  selection, symbol);
   assert(repeated && repeated.value_if()->descriptor().canonical() ==
@@ -290,6 +317,14 @@ static void run_contract(const OracleFixture& oracle, std::string_view payload) 
   assert(retained.value_if()->evaluation_status() == "unresolved");
   assert(!retained.value_if()->provider_response());
   assert(req.opaque_inputs->payload == payload && callback->calls == calls_before_expiration);
+  assert(req.feature_id == original.feature_id);
+  assert(req.objects.canonical() == original.objects.canonical());
+  assert(req.relations.canonical() == original.relations.canonical());
+  assert(req.unresolved.size() == original.unresolved.size());
+  for (std::size_t i = 0; i < req.unresolved.size(); ++i)
+    assert(req.unresolved[i].canonical() == original.unresolved[i].canonical());
+  assert(req.source_provenance.canonical() == original.source_provenance.canonical());
+  assert(req.opaque_inputs->canonical() == original_opaque);
 }
 static void run_oracle(const OracleFixture& oracle) {
   run_contract(oracle, oracle.payload);
@@ -298,12 +333,98 @@ static void run_oracle(const OracleFixture& oracle) {
   if (oracle.feature_id == "TLC-FC-00-MASTER-003")
     run_contract(oracle, {});
 }
+// Every marker below refers to an assertion group exercised by run_contract.
+// The source-integrity oracle is checked separately against the pinned checkout.
+static void emit_oracle_cases(std::string_view suffix) {
+  const std::string testcase = "tllib_master_opaque." + std::string(suffix);
+  const auto emit = [&](std::string_view id) { tllib::test::emit_acceptance(id, testcase); };
+  if (suffix == "003") {
+    emit("MASTER-003-A01"); // exact_bundle
+    emit("MASTER-003-A02"); // dependency_omitted
+    emit("MASTER-003-A03"); // provider_omitted
+    emit("MASTER-003-A04"); // echo
+    emit("MASTER-003-A05"); // unresolved
+    emit("MASTER-003-A06"); // distinct_order
+    emit("MASTER-003-A07"); // determinism
+    emit("MASTER-003-A08"); // non_invention
+  } else if (suffix == "004") {
+    emit("MASTER-004-A01"); // exact_bundle
+    emit("MASTER-004-A02"); // unresolved_omitted
+    emit("MASTER-004-A03"); // dependency_omitted
+    emit("MASTER-004-A04"); // echo
+    emit("MASTER-004-A05"); // unresolved
+    emit("MASTER-004-A06"); // distinct_order
+    emit("MASTER-004-A07"); // determinism
+    emit("MASTER-004-A08"); // non_invention
+  } else if (suffix == "007") {
+    emit("MASTER-007-A01"); // exact_bundle
+    emit("MASTER-007-A02"); // provider_omitted
+    emit("MASTER-007-A03"); // echo
+    emit("MASTER-007-A04"); // unresolved
+    emit("MASTER-007-A05"); // distinct_order
+    emit("MASTER-007-A06"); // determinism
+    emit("MASTER-007-A07"); // non_invention
+  } else if (suffix == "008") {
+    emit("MASTER-008-A01"); // exact_bundle
+    emit("MASTER-008-A02"); // unresolved_omitted
+    emit("MASTER-008-A03"); // echo
+    emit("MASTER-008-A04"); // unresolved
+    emit("MASTER-008-A05"); // distinct_order
+    emit("MASTER-008-A06"); // determinism
+    emit("MASTER-008-A07"); // non_invention
+  } else if (suffix == "009") {
+    emit("MASTER-009-A01"); // exact_bundle
+    emit("MASTER-009-A02"); // relation_added
+    emit("MASTER-009-A03"); // unresolved_omitted
+    emit("MASTER-009-A04"); // echo
+    emit("MASTER-009-A05"); // unresolved
+    emit("MASTER-009-A06"); // determinism
+    emit("MASTER-009-A07"); // non_invention
+  } else if (suffix == "010") {
+    emit("MASTER-010-A01"); // exact_bundle
+    emit("MASTER-010-A02"); // relation_issue_omitted
+    emit("MASTER-010-A03"); // echo
+    emit("MASTER-010-A04"); // unresolved
+    emit("MASTER-010-A05"); // distinct_order
+    emit("MASTER-010-A06"); // non_equivalence
+    emit("MASTER-010-A07"); // determinism
+    emit("MASTER-010-A08"); // non_invention
+  } else if (suffix == "011") {
+    emit("MASTER-011-A01"); // exact_bundle
+    emit("MASTER-011-A02"); // relation_issue_omitted
+    emit("MASTER-011-A03"); // echo
+    emit("MASTER-011-A04"); // unresolved
+    emit("MASTER-011-A05"); // distinct_order
+    emit("MASTER-011-A06"); // non_invention
+    emit("MASTER-011-A07"); // determinism
+  } else if (suffix == "012") {
+    emit("MASTER-012-A01"); // exact_bundle
+    emit("MASTER-012-A02"); // dependency_omitted
+    emit("MASTER-012-A03"); // unresolved_omitted
+    emit("MASTER-012-A04"); // echo
+    emit("MASTER-012-A05"); // unresolved
+    emit("MASTER-012-A06"); // distinct_order
+    emit("MASTER-012-A07"); // non_invention
+    emit("MASTER-012-A08"); // determinism
+  } else if (suffix == "014") {
+    emit("MASTER-014-A01"); // exact_bundle
+    emit("MASTER-014-A02"); // dependency_omitted
+    emit("MASTER-014-A03"); // relation_issue_omitted
+    emit("MASTER-014-A04"); // echo
+    emit("MASTER-014-A05"); // unresolved
+    emit("MASTER-014-A06"); // opaque_endpoint
+    emit("MASTER-014-A07"); // determinism
+    emit("MASTER-014-A08"); // non_invention
+  }
+}
 int main(int argc, char** argv) {
   for (const auto& oracle : oracle_fixtures) {
     if (argc == 1 || (argc == 2 && oracle.feature_id == argv[1])) {
       run_oracle(oracle);
       if (argc == 2) {
-        if (oracle.feature_id == "TLC-FC-00-MASTER-003")
+        const auto suffix = oracle.feature_id.substr(oracle.feature_id.size() - 3);
+        emit_oracle_cases(suffix);
+        if (suffix == "003")
           tllib::test::emit_acceptance("AF13-T16", "tllib_master_opaque.003");
         return 0;
       }
