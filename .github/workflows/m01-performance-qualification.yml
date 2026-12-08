@@ -1,0 +1,105 @@
+name: M01 paired performance qualification
+on:
+  push:
+    branches: [integration/milestone-01-fundamentals]
+    paths: ['.github/workflows/m01-performance-qualification.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        bench: ['04', '05', '06']
+    env:
+      BENCH: ${{ matrix.bench }}
+      BASE_HEAD: 21c7bc43bff4202765bb16115dcb3ef9653aea76
+      BASE_CI: 68c783ab6ff263cff7cef04185bb328bc0a732c8
+      BASE_SH: cd4cb942a7cd726d78f0b8778606cfbef38024a61327ab75c290d1aa8fba6664
+      BASE_WH: 165d6b60f8a6718747e41daa855ca6f2cc5e93cb8c52bcbdba2915ae0c94c7a3
+      NEW_HEAD: 57121a03a84630b14565e963fdb957a5406bd661
+      NEW_SH: 1d68fc0575a5fe576f83b1aa96fb39ae798faf85d031556573dcf72fb18b6e59
+      NEW_WH: be4f377e71bf23a867d8714c6ee282a98d327cd155658b737087eda918d5019c
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Fetch original and qualified packages (read-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/packages" "$RUNNER_TEMP/evidence"
+          cd "$RUNNER_TEMP/packages"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16187579629/zip" > base-sdk.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16189340081/zip" > base-wheel.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16214948863/zip" > new-sdk.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/16214753905/zip" > new-wheel.zip
+          printf '%s  %s\n' "$BASE_SH" base-sdk.zip "$BASE_WH" base-wheel.zip "$NEW_SH" new-sdk.zip "$NEW_WH" new-wheel.zip | sha256sum -c -
+          python -m pip install numpy==2.2.6 matplotlib==3.10.3 nbformat==5.10.4 nbclient==0.10.2 ipykernel==6.29.5
+      - name: Reproduce both packages in one host session
+        shell: bash
+        run: |
+          set -euo pipefail
+          P="$GITHUB_WORKSPACE/benchmarks/notebooks/bench$BENCH"
+          A="$RUNNER_TEMP/packages"
+          E="$RUNNER_TEMP/evidence"
+          for variant in base new; do
+            if [ "$variant" = base ]; then
+              head="$BASE_HEAD"; ci="$BASE_CI"; sh="$BASE_SH"; wh="$BASE_WH"; suffix=baseline
+            else
+              head="$NEW_HEAD"; ci="$NEW_HEAD"; sh="$NEW_SH"; wh="$NEW_WH"; suffix=results
+            fi
+            id="RUN002-$GITHUB_RUN_ID-$variant"
+            common=(--sdk-zip "$A/$variant-sdk.zip" --head "$head" --commit "$ci" --sdk-sha256 "$sh" --run-id "$id")
+            both=("${common[@]}" --wheel-zip "$A/$variant-wheel.zip" --wheel-sha256 "$wh")
+            extra=""
+            if [ "$variant" = base ]; then extra="-baseline"; fi
+            case "$BENCH" in
+              04)
+                python "$P/run.py" "${both[@]}" --output "$E/$suffix.json"
+                python "$P/setup_probe.py" "${common[@]}" --output "$E/setup$extra.json"
+                ;;
+              05)
+                python "$P/run.py" "${both[@]}" --output "$E/$suffix.json"
+                python "$P/allocation_probe.py" "${common[@]}" --output "$E/allocation$extra.csv"
+                python "$P/extended_probe.py" "${both[@]}" --output "$E/extended$extra.json"
+                ;;
+              06)
+                python "$P/reproduce.py" "${both[@]}" --endurance-cycles 100 --output "$RUNNER_TEMP/runtime-$variant"
+                cp "$RUNNER_TEMP/runtime-$variant/results.json" "$E/$suffix.json"
+                for f in native diagnostics; do cp "$RUNNER_TEMP/runtime-$variant/$f.csv" "$E/$f$extra.csv"; done
+                cp "$RUNNER_TEMP/runtime-$variant/environment.json" "$E/environment$extra.json"
+                ;;
+            esac
+          done
+          python "$GITHUB_WORKSPACE/tools/m01_benchmark_notebooks.py" --bench "$BENCH" --directory "$E"
+          cd "$E"
+          sha256sum *.json *.ipynb $(find . -maxdepth 1 -name '*.csv' -printf '%f ') > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Export text evidence for verified Git publication
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          p = Path(os.environ["RUNNER_TEMP"]) / "evidence"
+          for f in sorted(p.iterdir()):
+              if f.is_file():
+                  value = f.read_text(encoding="utf-8")
+                  for i in range(0, len(value), 3000):
+                      print("M01_EVIDENCE " + json.dumps({"file": f.name, "offset": i, "content": value[i:i+3000]}, ensure_ascii=True), flush=True)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: m01-paired-bench${{ matrix.bench }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 14
