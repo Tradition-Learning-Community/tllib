@@ -102,7 +102,8 @@ int main(int argc, char** argv) {
     // product or underflow of the nonzero denominator. Both signs are tested.
     const std::array extreme_left{max, max, small[0], -small[0]};
     const std::array extreme_right{small[0], 0., -max, max};
-    const auto mixed_extreme = n::cosine(extreme_left, extreme_right, mismatch, empty, zero, invalid);
+    const auto mixed_extreme =
+        n::cosine(extreme_left, extreme_right, mismatch, empty, zero, invalid);
     check(mixed_extreme && *mixed_extreme.value_if() == 0., "cosine mixed extremes");
     const std::array huge_pair{max, max}, tiny_pair{small[0], small[0]};
     const auto parallel = n::cosine(huge_pair, tiny_pair, mismatch, empty, zero, invalid);

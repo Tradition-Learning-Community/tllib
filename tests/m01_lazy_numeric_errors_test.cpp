@@ -12,8 +12,12 @@ int main() {
   const auto error = [&](std::string_view name) {
     return [&, name] {
       ++calls;
-      return core::Error{core::ErrorCode::invalid_argument, std::string(name), "feature", "source",
-                         {{"key", "value"}}, "stable"};
+      return core::Error{core::ErrorCode::invalid_argument,
+                         std::string(name),
+                         "feature",
+                         "source",
+                         {{"key", "value"}},
+                         "stable"};
     };
   };
   const auto bad = error("invalid"), zero = error("zero"), empty = error("empty"),

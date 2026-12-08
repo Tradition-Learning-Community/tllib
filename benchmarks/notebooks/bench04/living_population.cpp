@@ -60,8 +60,9 @@ RecordData person(const std::string& provenance, std::vector<InstanceRef> refs =
   return {InstanceData{std::move(refs)}, provenance};
 }
 RecordData edge(std::size_t i, std::size_t j, const std::string& provenance) {
-  return {AssociationData{"synthetic-link", {{individual(i), "source"}, {individual(j), "target"}}, {}},
-          provenance};
+  return {
+      AssociationData{"synthetic-link", {{individual(i), "source"}, {individual(j), "target"}}, {}},
+      provenance};
 }
 void verify_person(const RevisionView& r, std::string_view provenance,
                    std::optional<std::size_t> target) {
@@ -98,8 +99,8 @@ int main(int argc, char** argv) {
   const std::string mode = argv[2], retention = argv[3];
   const bool retain = retention == "retain";
   const auto epochs = static_cast<std::size_t>(std::stoull(argv[4]));
-  require(n >= 1000 && epochs >= 1 && epochs <= 120 &&
-              (mode == "batch" || mode == "event") && (retain || retention == "release"),
+  require(n >= 1000 && epochs >= 1 && epochs <= 120 && (mode == "batch" || mode == "event") &&
+              (retain || retention == "release"),
           "invalid arguments");
   const auto k = n / 100, arrivals = n / 1000;
   Situation state({"population"}, "bench04");
@@ -142,8 +143,8 @@ int main(int argc, char** argv) {
       const auto old = history[i].size() + 1;
       ChangeSet event;
       event.reads.push_back({individual(peer), revision(individual(peer), 1)});
-      event.changes.push_back({{individual(i), revision(individual(i), old)},
-                               person(tag, {individual(peer)})});
+      event.changes.push_back(
+          {{individual(i), revision(individual(i), old)}, person(tag, {individual(peer)})});
       event.changes.push_back({{link(i), revision(link(i), old)}, edge(i, peer, tag)});
       events.push_back(std::move(event));
       history[i].push_back(e);
@@ -202,8 +203,9 @@ int main(int argc, char** argv) {
   require(pub == 2 + (mode == "batch" ? epochs : epochs * (k + arrivals)), "publication count");
   // Two-change rejection: a valid first replacement must not publish when a
   // later dependency is stale. Also check cancellation and forbidden retirement.
-  ChangeSet conflict{{}, {{{individual(n / 2), revision(individual(n / 2), 1)}, person("bad")},
-                         {{individual(0), revision(individual(0), 1)}, person("stale")}}};
+  ChangeSet conflict{{},
+                     {{{individual(n / 2), revision(individual(n / 2), 1)}, person("bad")},
+                      {{individual(0), revision(individual(0), 1)}, person("stale")}}};
   error_is(state.apply(conflict, {}), "STATE_REVISION_CONFLICT");
   require(state.inspect().publication() == pub, "conflict changed publication");
   verify_person(take(state.inspect().current(individual(n / 2))), "initial", {});
@@ -238,7 +240,8 @@ int main(int argc, char** argv) {
       require(take(view.current(link(i)))->ref.number == count + 1, "latest link");
     }
     if (retain) {
-      require(take(snapshots.front().current(individual(i)))->ref.number == 1, "old snapshot person");
+      require(take(snapshots.front().current(individual(i)))->ref.number == 1,
+              "old snapshot person");
       require(take(snapshots.front().current(link(i)))->ref.number == 1, "old snapshot link");
     }
   }
@@ -252,7 +255,8 @@ int main(int argc, char** argv) {
   const std::size_t selected[]{0, 1};
   auto participants = take(select_participants(old_link, selected));
   require(participants[0]->participant == individual(n - 1) &&
-              participants[1]->participant == individual(0), "historical selection");
+              participants[1]->participant == individual(0),
+          "historical selection");
   if (retain) {
     for (std::size_t e = 0; e < epochs; ++e) {
       const auto i = (e % 4) * k;
@@ -262,8 +266,8 @@ int main(int argc, char** argv) {
     }
   }
   const double verify_ms = elapsed(started);
-  std::cout << "{\"n\":" << n << ",\"mode\":\"" << mode << "\",\"retain\":"
-            << (retain ? "true" : "false") << ",\"epochs\":" << epochs
+  std::cout << "{\"n\":" << n << ",\"mode\":\"" << mode
+            << "\",\"retain\":" << (retain ? "true" : "false") << ",\"epochs\":" << epochs
             << ",\"writes\":" << total_changes << ",\"create_ms\":" << create_ms
             << ",\"link_ms\":" << link_ms << ",\"verify_ms\":" << verify_ms
             << ",\"peak_rss_kib\":" << rss("VmHWM") << ",\"initial_rss_kib\":" << initial_rss

@@ -11,7 +11,8 @@ namespace {
 using namespace tllib::state;
 using Clock = std::chrono::steady_clock;
 void require(bool ok) {
-  if (!ok) std::exit(2);
+  if (!ok)
+    std::exit(2);
 }
 template <class T> T take(tllib::core::Result<T> result) {
   if (!result) {
@@ -24,7 +25,8 @@ long rss(const std::string& key) {
   std::ifstream f("/proc/self/status");
   std::string line;
   while (std::getline(f, line))
-    if (line.starts_with(key + ":")) return std::stol(line.substr(key.size() + 1));
+    if (line.starts_with(key + ":"))
+      return std::stol(line.substr(key.size() + 1));
   return -1;
 }
 InstanceRef ref(InstanceKind kind, std::size_t i) {
@@ -45,26 +47,30 @@ int main(int argc, char** argv) {
       for (std::size_t i = begin; i < std::min(n, begin + chunk); ++i) {
         RecordData data{InstanceData{}, "initial"};
         if (kind == InstanceKind::association)
-          data.value = AssociationData{"synthetic-link", {{ref(InstanceKind::individual, i), "source"},
-                                                        {ref(InstanceKind::individual, (i+1)%n), "target"}}, {}};
+          data.value = AssociationData{"synthetic-link",
+                                       {{ref(InstanceKind::individual, i), "source"},
+                                        {ref(InstanceKind::individual, (i + 1) % n), "target"}},
+                                       {}};
         set.changes.push_back({{ref(kind, i), {}}, std::move(data)});
       }
       take(state.apply(set, {}));
     }
   }
-  const double elapsed = std::chrono::duration<double, std::milli>(Clock::now()-start).count();
+  const double elapsed = std::chrono::duration<double, std::milli>(Clock::now() - start).count();
   const long steady = rss("VmRSS"), peak = rss("VmHWM");
   auto view = state.inspect();
   for (std::size_t i = 0; i < n; ++i) {
     const auto p = take(view.current(ref(InstanceKind::individual, i)));
     const auto e = take(view.current(ref(InstanceKind::association, i)));
     require(p->ref.number == 1 && e->ref.number == 1 && p->data->provenance == "initial" &&
-            e->data->provenance == "initial" && std::get<InstanceData>(p->data->value).references.empty());
+            e->data->provenance == "initial" &&
+            std::get<InstanceData>(p->data->value).references.empty());
     const auto& participants = std::get<AssociationData>(e->data->value).participants;
-    require(participants.size() == 2 && participants[0].participant == ref(InstanceKind::individual, i) &&
-            participants[1].participant == ref(InstanceKind::individual, (i+1)%n));
+    require(participants.size() == 2 &&
+            participants[0].participant == ref(InstanceKind::individual, i) &&
+            participants[1].participant == ref(InstanceKind::individual, (i + 1) % n));
   }
-  require(view.publication() == 2*((n+chunk-1)/chunk));
+  require(view.publication() == 2 * ((n + chunk - 1) / chunk));
   std::cout << "{\"n\":" << n << ",\"chunk\":" << chunk << ",\"setup_ms\":" << elapsed
             << ",\"rss_kib\":" << steady << ",\"peak_rss_kib\":" << peak
             << ",\"publications\":" << view.publication() << ",\"checks\":\"passed\"}\n";

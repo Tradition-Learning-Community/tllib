@@ -71,7 +71,8 @@ core::Result<double> critical_reproduction_threshold(std::optional<double> sigma
       !std::isfinite(*f_rho_kappa))
     return error(gp24, core::ErrorCode::invalid_domain, "Nonfinite reproduction operand");
   const auto bad = [] {
-    return error(gp24, core::ErrorCode::out_of_range, "Unrepresentable float64 reproduction threshold");
+    return error(gp24, core::ErrorCode::out_of_range,
+                 "Unrepresentable float64 reproduction threshold");
   };
   auto ratio = detail::numeric::divide_nonzero(*sigma_R_squared, *expected_R, zero, bad);
   if (!ratio)

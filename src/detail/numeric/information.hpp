@@ -3,9 +3,8 @@
 namespace tllib::detail::numeric {
 // Restricted natural-log arithmetic; no zero convention or normalization inferred.
 [[nodiscard]] inline core::Result<double>
-kl_natural_positive(std::span<const double> p, std::span<const double> q,
-                    const auto& mismatch, const auto& empty,
-                    const auto& undefined_term, const auto& invalid) {
+kl_natural_positive(std::span<const double> p, std::span<const double> q, const auto& mismatch,
+                    const auto& empty, const auto& undefined_term, const auto& invalid) {
   if (p.size() != q.size())
     return materialize_error(mismatch);
   return sum_mapped_nonempty(

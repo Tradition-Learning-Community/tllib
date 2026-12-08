@@ -19,8 +19,7 @@ template <class Output, class Input, class First, class Second>
 // contract (PC09/11). Refuse before either callable runs; no inferred purity.
 template <class Output, class Input, class Check, class First, class Second>
 [[nodiscard]] core::Result<Output> compose_checked(Input&& input, Check&& check, First&& first,
-                                                   Second&& second,
-                                                   const auto& incompatible) {
+                                                   Second&& second, const auto& incompatible) {
   auto allowed = std::invoke(std::forward<Check>(check));
   if (!allowed)
     return *allowed.error_if();

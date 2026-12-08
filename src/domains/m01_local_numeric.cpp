@@ -201,7 +201,8 @@ Result<double> replication_quality(std::optional<std::span<const ReplicationRow>
       rows->size(),
       [&](std::size_t i) -> Result<double> {
         const auto& x = (*rows)[i];
-        auto q = n::divide_nonzero(x.deviation, x.maximum, lazy_error(gp9, "ZeroMaximumDeviation"), bad);
+        auto q =
+            n::divide_nonzero(x.deviation, x.maximum, lazy_error(gp9, "ZeroMaximumDeviation"), bad);
         if (!q)
           return *q.error_if();
         auto residual = n::subtract(1, *q.value_if(), bad);

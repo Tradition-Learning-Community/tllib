@@ -23,9 +23,9 @@ namespace tllib::detail::numeric {
                                               const auto& invalid) {
   return weighted_sum_nonempty(a, b, mismatch, empty, invalid);
 }
-[[nodiscard]] inline core::Result<double>
-euclidean(std::span<const double> a, std::span<const double> b, const auto& mismatch,
-          const auto& empty, const auto& invalid) {
+[[nodiscard]] inline core::Result<double> euclidean(std::span<const double> a,
+                                                    std::span<const double> b, const auto& mismatch,
+                                                    const auto& empty, const auto& invalid) {
   if (a.size() != b.size())
     return materialize_error(mismatch);
   if (a.empty())
@@ -43,9 +43,10 @@ euclidean(std::span<const double> a, std::span<const double> b, const auto& mism
 }
 // Internal scaling preserves the normalized-inner-product formula and does not alter input
 // profiles.
-[[nodiscard]] inline core::Result<double>
-cosine(std::span<const double> a, std::span<const double> b, const auto& mismatch,
-       const auto& empty, const auto& zero, const auto& invalid) {
+[[nodiscard]] inline core::Result<double> cosine(std::span<const double> a,
+                                                 std::span<const double> b, const auto& mismatch,
+                                                 const auto& empty, const auto& zero,
+                                                 const auto& invalid) {
   if (a.size() != b.size())
     return materialize_error(mismatch);
   if (a.empty())

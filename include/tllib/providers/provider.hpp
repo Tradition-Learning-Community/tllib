@@ -102,15 +102,15 @@ class ProviderRegistry {
  public:
   class Builder {
    public:
-    Builder() = default;
-    Builder(const Builder&) = default;
-    Builder(Builder&& other) noexcept {
-      swap(other);
-    }
-    Builder& operator=(Builder other) noexcept {
-      swap(other);
-      return *this;
-    }
+     Builder() = default;
+     Builder(const Builder&) = default;
+     Builder(Builder&& other) noexcept {
+       swap(other);
+     }
+     Builder& operator=(Builder other) noexcept {
+       swap(other);
+       return *this;
+     }
     core::Result<bool> add(ProviderRegistration registration) {
       if(frozen_) return failure("PROVIDER_REGISTRY_FROZEN","Provider registry was frozen");
       auto& d=registration.descriptor;
@@ -173,18 +173,18 @@ class ProviderRegistry {
       return ProviderRegistry(std::move(slots_));
     }
    private:
-    using Gate = const runtime::resources::detail::ResourceAccessState*;
-    // Slots own the access states for the entire lifetime of these indexes.
-    std::map<std::string, Gate, std::less<>> resource_gates_;
-    std::map<Gate, std::string, std::less<>> gate_resources_;
-    bool frozen_{false};
-    std::map<Key, Slot, KeyLess> slots_;
-    void swap(Builder& other) noexcept {
-      resource_gates_.swap(other.resource_gates_);
-      gate_resources_.swap(other.gate_resources_);
-      std::swap(frozen_, other.frozen_);
-      slots_.swap(other.slots_);
-    }
+     using Gate = const runtime::resources::detail::ResourceAccessState*;
+     // Slots own the access states for the entire lifetime of these indexes.
+     std::map<std::string, Gate, std::less<>> resource_gates_;
+     std::map<Gate, std::string, std::less<>> gate_resources_;
+     bool frozen_{false};
+     std::map<Key, Slot, KeyLess> slots_;
+     void swap(Builder& other) noexcept {
+       resource_gates_.swap(other.resource_gates_);
+       gate_resources_.swap(other.gate_resources_);
+       std::swap(frozen_, other.frozen_);
+       slots_.swap(other.slots_);
+     }
   };
   [[nodiscard]] const ProviderDescriptor* find(const CapabilityId& id) const noexcept {
     return find(id, {});
@@ -256,12 +256,18 @@ class ProviderRegistry {
         return *e;
       }
       // Callbacks receive the registry's configuration, never caller overrides.
-      const ProviderRequest effective{
-          request.feature_id, request.capability, request.operation_id, request.input_contract,
-          request.payload, request.specs_fingerprint, request.correlation_id, request.resource_id,
-          request.expected_output_contract,
-          binding ? binding->configuration : std::map<std::string, std::string>{},
-          request.examination};
+      const ProviderRequest effective{request.feature_id,
+                                      request.capability,
+                                      request.operation_id,
+                                      request.input_contract,
+                                      request.payload,
+                                      request.specs_fingerprint,
+                                      request.correlation_id,
+                                      request.resource_id,
+                                      request.expected_output_contract,
+                                      binding ? binding->configuration
+                                              : std::map<std::string, std::string>{},
+                                      request.examination};
       auto response = slot.registration.implementation->invoke(effective, context);
       if (auto e = context.after_external_call()) {
         e->feature_id = request.feature_id.str();

@@ -40,8 +40,8 @@ template <class Factory>
     return materialize_error(invalid);
   return v;
 }
-[[nodiscard]] inline core::Result<double>
-divide_nonzero(double a, double b, const auto& zero, const auto& invalid) {
+[[nodiscard]] inline core::Result<double> divide_nonzero(double a, double b, const auto& zero,
+                                                         const auto& invalid) {
   if (!std::isfinite(a) || !std::isfinite(b))
     return materialize_error(invalid);
   if (b == 0.0)

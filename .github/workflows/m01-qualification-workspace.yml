@@ -2,7 +2,7 @@ name: M01 qualification workspace
 on:
   push:
     branches: [integration/milestone-01-fundamentals]
-    paths: ['.github/workflows/m01-qualification-workspace.yml']
+    paths: ['.github/workflows/m01-qualification-workspace.yml', 'benchmarks/notebooks/SHA256SUMS-M01']
 permissions:
   contents: read
 jobs:
