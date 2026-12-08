@@ -540,6 +540,11 @@ endif()
 
 if(BUILD_TESTING)
   add_executable(tllib_invariant_dimension_structural_test tests/invariant_dimension_structural_test.cpp)
+  tllib_acceptance_metadata(tllib_invariant_dimension_structural_test tests/invariant_dimension_structural_test.cpp)
+  if(TLLIB_HC_SPECS_DIR)
+    target_compile_definitions(tllib_invariant_dimension_structural_test PRIVATE
+      TLLIB_M01_SPEC_ROOT="${TLLIB_HC_SPECS_DIR}")
+  endif()
   target_link_libraries(tllib_invariant_dimension_structural_test PRIVATE tllib::core)
   if(MSVC)
     target_compile_options(tllib_invariant_dimension_structural_test PRIVATE /W4 /WX /UNDEBUG)
