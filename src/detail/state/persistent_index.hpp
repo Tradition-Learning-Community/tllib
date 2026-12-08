@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <functional>
 #include <memory>
+#include <span>
 #include <utility>
 
 namespace tllib::detail::state {
@@ -21,6 +22,15 @@ template <class Key, class Value> class PersistentIndex {
   };
 
 public:
+  [[nodiscard]] bool empty() const noexcept {
+    return !root_;
+  }
+  // Private bulk construction: keys must be valid, sorted and strictly unique.
+  // The replacement root is published only after the complete tree is built.
+  using SortedEntry = std::pair<const Key*, Value>;
+  void assign_sorted_unique(std::span<const SortedEntry> entries) {
+    root_ = build_sorted(entries);
+  }
   [[nodiscard]] const Value* find(const Key& key) const {
     auto* node = root_.get();
     while (node) {
@@ -46,6 +56,14 @@ private:
   static Link make(const Key& key, const Value& value, Link left, Link right) {
     const int depth = 1 + std::max(height(left), height(right));
     return std::make_shared<const Node>(Node{key, value, std::move(left), std::move(right), depth});
+  }
+  static Link build_sorted(std::span<const SortedEntry> entries) {
+    if (entries.empty())
+      return {};
+    const auto middle = entries.size() / 2;
+    auto left = build_sorted(entries.first(middle));
+    auto right = build_sorted(entries.subspan(middle + 1));
+    return make(*entries[middle].first, entries[middle].second, std::move(left), std::move(right));
   }
   static Link rotate_left(const Link& node) {
     const auto& right = node->right;

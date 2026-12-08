@@ -45,6 +45,26 @@ int main() {
     assert(shuffled.find(key) && *shuffled.find(key) == key * 2);
   assert(!shuffled.find(-1));
 
+  // Bulk construction produces the same index semantics and supports later
+  // persistent updates without changing a retained root.
+  std::sort(keys.begin(), keys.end());
+  std::vector<PersistentIndex<int, int>::SortedEntry> entries;
+  for (const int& key : keys)
+    entries.emplace_back(&key, key * 2);
+  PersistentIndex<int, int> bulk;
+  assert(bulk.empty());
+  bulk.assign_sorted_unique(entries);
+  assert(!bulk.empty());
+  for (int key : keys)
+    assert(bulk.find(key) && *bulk.find(key) == key * 2);
+  const auto bulk_snapshot = bulk;
+  bulk.insert_or_assign(1024, -2);
+  bulk.insert_or_assign(2048, 4096);
+  assert(*bulk.find(1024) == -2 && *bulk_snapshot.find(1024) == 2048);
+  assert(*bulk.find(2048) == 4096 && !bulk_snapshot.find(2048));
+  bulk.assign_sorted_unique({});
+  assert(bulk.empty() && bulk_snapshot.find(0));
+
   const auto individual = ref("S", InstanceKind::individual, "one");
   const auto other = ref("S", InstanceKind::individual, "two");
   const auto object = ref("S", InstanceKind::object, "one");
