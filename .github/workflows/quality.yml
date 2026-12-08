@@ -63,7 +63,38 @@ jobs:
       - name: Display exact formatter fixes when quality gate fails
         if: failure()
         run: |
-          git diff --name-only --diff-filter=A -z HEAD^ HEAD -- '*.py' | xargs -0 -r ruff format --diff
+          base=HEAD^
+          if [ "$GITHUB_REF" = "refs/heads/integration/milestone-01-fundamentals" ]; then
+            base=$(git merge-base HEAD cca5b059af04b713be3fd309e4dbc4c57005563b)
+          fi
+          BASE="$base" python3 - <<'PY'
+          import difflib
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          sys.path.insert(0, "tools")
+          from quality_check import modified, changed_lines
+
+          root = Path.cwd()
+          base = os.environ["BASE"]
+          for status, path in modified(root, base):
+              if path.endswith(".py"):
+                  if status == "A":
+                      subprocess.run(["ruff", "format", "--diff", "--config", "ruff.toml", path], check=False)
+                  continue
+              ranges = changed_lines(root, base, path)
+              if not ranges:
+                  continue
+              before = (root / path).read_text(encoding="utf-8")
+              after = subprocess.check_output(["clang-format", *ranges, path], text=True)
+              if before != after:
+                  print("FORMAT_PATCH_BEGIN " + path, flush=True)
+                  sys.stdout.writelines(difflib.unified_diff(
+                      before.splitlines(keepends=True), after.splitlines(keepends=True),
+                      fromfile="a/" + path, tofile="b/" + path))
+                  print("FORMAT_PATCH_END " + path, flush=True)
+          PY
       - name: Check impact-aware quality scope with synthetic Git changes
         run: python3 -m unittest discover -s tests/quality -p 'test_*.py' -v
       - name: Analyze existing real C++ translation unit

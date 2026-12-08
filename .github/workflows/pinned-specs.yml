@@ -121,6 +121,22 @@ jobs:
           cmake -S . -B build/native-acceptance -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF -DTLLIB_HC_SPECS_DIR="$GITHUB_WORKSPACE/pinned-specs"
           cmake --build build/native-acceptance --parallel 2
           ctest --test-dir build/native-acceptance --no-tests=error --output-on-failure --output-junit "$GITHUB_WORKSPACE/build/native-acceptance/test-results.xml"
+      - name: List current-commit acceptance markers for integration review
+        if: always() && (github.ref == 'refs/heads/integration/milestone-01-fundamentals' || github.head_ref == 'integration/milestone-01-fundamentals')
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "tools")
+          from specs_pipeline import junit_evidence
+          path = Path("build/native-acceptance/test-results.xml")
+          if path.is_file():
+              passed, markers = junit_evidence(path)
+              print(f"Passed JUnit cases: {len(passed)}")
+              for name in sorted(passed):
+                  for marker in sorted(markers.get(name, ())):
+                      print(marker)
+          PY
       - name: Create deterministic coverage reports and enforce complete decisions
         run: python3 tools/specs_pipeline.py report --specs pinned-specs --output build/specs-report --test-results build/native-acceptance/test-results.xml
       - name: Report each M01 normative acceptance and design evidence
