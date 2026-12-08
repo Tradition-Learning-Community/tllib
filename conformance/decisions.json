@@ -388,15 +388,101 @@
     },
     {
       "feature_id": "TLC-FC-06-THEOREMS-003",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Reviewed native source-preserving structural descriptor and boundary refusal against every locked acceptance oracle; qualification requires current commit-bound CTest/JUnit evidence. No scientific execution or proof claim.",
+      "evidence": [
+        {
+          "test_id": "THEOREMS-003-A01",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-003"
+        },
+        {
+          "test_id": "THEOREMS-003-A02",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-003"
+        },
+        {
+          "test_id": "THEOREMS-003-A03",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-003"
+        },
+        {
+          "test_id": "THEOREMS-003-A04",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-003"
+        },
+        {
+          "test_id": "THEOREMS-003-A05",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-003"
+        },
+        {
+          "test_id": "THEOREMS-003-A06",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-003"
+        },
+        {
+          "test_id": "THEOREMS-003-A07",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-003"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-06-THEOREMS-004",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Reviewed native source-preserving structural descriptor and boundary refusal against every locked acceptance oracle; qualification requires current commit-bound CTest/JUnit evidence. No scientific execution or proof claim.",
+      "evidence": [
+        {
+          "test_id": "THEOREMS-004-A01",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-004"
+        },
+        {
+          "test_id": "THEOREMS-004-A02",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-004"
+        },
+        {
+          "test_id": "THEOREMS-004-A03",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-004"
+        },
+        {
+          "test_id": "THEOREMS-004-A04",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-004"
+        },
+        {
+          "test_id": "THEOREMS-004-A05",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-004"
+        },
+        {
+          "test_id": "THEOREMS-004-A06",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-004"
+        },
+        {
+          "test_id": "THEOREMS-004-A07",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-004"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-06-THEOREMS-005",
@@ -418,15 +504,107 @@
     },
     {
       "feature_id": "TLC-FC-06-THEOREMS-008",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Reviewed native source-preserving structural descriptor and boundary refusal against every locked acceptance oracle; qualification requires current commit-bound CTest/JUnit evidence. No scientific execution or proof claim.",
+      "evidence": [
+        {
+          "test_id": "THEOREMS-008-A01",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-008"
+        },
+        {
+          "test_id": "THEOREMS-008-A02",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-008"
+        },
+        {
+          "test_id": "THEOREMS-008-A03",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-008"
+        },
+        {
+          "test_id": "THEOREMS-008-A04",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-008"
+        },
+        {
+          "test_id": "THEOREMS-008-A05",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-008"
+        },
+        {
+          "test_id": "THEOREMS-008-A06",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-008"
+        },
+        {
+          "test_id": "THEOREMS-008-A07",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-008"
+        },
+        {
+          "test_id": "THEOREMS-008-A08",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-008"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-06-THEOREMS-009",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Reviewed native source-preserving structural descriptor and boundary refusal against every locked acceptance oracle; qualification requires current commit-bound CTest/JUnit evidence. No scientific execution or proof claim.",
+      "evidence": [
+        {
+          "test_id": "THEOREMS-009-A01",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-009"
+        },
+        {
+          "test_id": "THEOREMS-009-A02",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-009"
+        },
+        {
+          "test_id": "THEOREMS-009-A03",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-009"
+        },
+        {
+          "test_id": "THEOREMS-009-A04",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-009"
+        },
+        {
+          "test_id": "THEOREMS-009-A05",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-009"
+        },
+        {
+          "test_id": "THEOREMS-009-A06",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-009"
+        },
+        {
+          "test_id": "THEOREMS-009-A07",
+          "result": "passed",
+          "artifact": "tests/theorem_structural_test.cpp",
+          "ctest_name": "DEV4-theorem-009"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-07-MESSAGE-001",

@@ -814,48 +814,6 @@
       "result": "passed",
       "artifact": "tests/theorem_structural_test.cpp",
       "ctest_name": "DEV4-theorem-001"
-    },
-    {
-      "test_id": "THEOREMS-004-A01",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-004"
-    },
-    {
-      "test_id": "THEOREMS-004-A02",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-004"
-    },
-    {
-      "test_id": "THEOREMS-004-A03",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-004"
-    },
-    {
-      "test_id": "THEOREMS-004-A04",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-004"
-    },
-    {
-      "test_id": "THEOREMS-004-A05",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-004"
-    },
-    {
-      "test_id": "THEOREMS-004-A06",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-004"
-    },
-    {
-      "test_id": "THEOREMS-004-A07",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-004"
     }
   ],
   "design_evidence": [
@@ -1002,6 +960,24 @@
       "result": "passed",
       "artifact": "tests/resource_binding_test.cpp",
       "ctest_name": "tllib_resource_binding.native_views_and_aligned_rows"
+    },
+    {
+      "test_id": "AF12-T08",
+      "result": "passed",
+      "artifact": "tests/qualified_examination_test.cpp",
+      "ctest_name": "DEV4-PC29-qualified"
+    },
+    {
+      "test_id": "AF12-T10",
+      "result": "passed",
+      "artifact": "tests/qualified_examination_test.cpp",
+      "ctest_name": "DEV4-PC29-qualified"
+    },
+    {
+      "test_id": "AF13-T08",
+      "result": "passed",
+      "artifact": "tests/m01_structures/composition_temporal_test.cpp",
+      "ctest_name": "m01_compatibility"
     }
   ]
 }
