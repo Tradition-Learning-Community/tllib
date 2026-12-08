@@ -1,4 +1,6 @@
+#include "acceptance_evidence.hpp"
 #include <cassert>
+#include <tllib/domains/contextual_examination.hpp>
 #include <tllib/domains/theorems/structural.hpp>
 using namespace tllib::domains::theorems;
 OpaqueValue opaque(std::size_t a = 20, std::size_t b = 20) {
@@ -12,17 +14,70 @@ OpaqueValue opaque(std::size_t a = 20, std::size_t b = 20) {
            tllib::shared::LineRange{a, b}},
           {}};
 }
+// Exercise the actual catalogue-mode boundary, not a hypothetical proof engine.
+void refuse_evaluation(const std::string& feature, const OpaqueValue& property) {
+  using namespace tllib;
+  using namespace tllib::examination;
+  auto id = core::FeatureId::parse(feature);
+  auto snapshot = core::Fingerprint::parse(generated::specs_commit);
+  assert(id && snapshot);
+  const auto& ref = property.source_reference;
+  Request request{{*id.value_if(), *snapshot.value_if(), {1, 0, 0}, ref, ref, ref, ref,
+                   "fixture", {}},
+                  core::ExecutionStatus::structural_only,
+                  Mode::evaluate,
+                  property};
+  int calls = 0;
+  auto result = examine_local_predicate(request, request.scope, ref, [&]() -> core::Result<bool> {
+    ++calls;
+    return true;
+  });
+  assert(!result && result.error_if()->stable_code == "EXAMINATION_EXECUTION_FORBIDDEN");
+  assert(calls == 0);
+}
 int main(int argc, char** argv) {
   assert(argc == 2);
   const std::string n = argv[1];
   if (n == "001") {
-    auto claim = assemble_experiential_conservation_claim(
-        opaque(), opaque(), {"bounded-energy", "controlled-variation", "stationary-law"});
-    assert(claim && claim.value_if()->metadata.proof_status == "partial" &&
-           claim.value_if()->experience.payload.size() == 2);
-    assert(!assemble_experiential_conservation_claim({}, opaque(), {}));
-    assert(!assemble_experiential_conservation_claim(opaque(), opaque(),
-                                                     {"bounded-energy", "stationary-law"}));
+    const auto axiom = opaque(), experience = opaque();
+    const std::vector<std::string> clauses{"bounded-energy", "controlled-variation",
+                                           "stationary-law"};
+    const auto claim = assemble_experiential_conservation_claim(axiom, experience, clauses);
+    assert(claim);
+    const auto& record = *claim.value_if();
+    assert(record.axiom.canonical() == axiom.canonical());
+    assert(record.experience.canonical() == experience.canonical());
+    assert(record.clauses == clauses && record.metadata.scientific_status == "unevaluated");
+    tllib::test::emit_acceptance("THEOREMS-001-A01", "DEV4-theorem-001");
+    const auto absent = assemble_experiential_conservation_claim({}, experience, clauses);
+    assert(!absent && absent.error_if()->stable_code == "MISSING_AXIOM_REFERENCE");
+    tllib::test::emit_acceptance("THEOREMS-001-A02", "DEV4-theorem-001");
+    for (const auto& invalid : std::vector<std::vector<std::string>>{
+             {"bounded-energy", "stationary-law"},
+             {"bounded-energy", "controlled-variation", "stationary-law", "extra"},
+             {"bounded-energy", "bounded-energy", "stationary-law"},
+             {"bounded-energy", "controlled-variation", "different"}}) {
+      const auto failure = assemble_experiential_conservation_claim(axiom, experience, invalid);
+      assert(!failure && failure.error_if()->stable_code == "INCOMPLETE_CONSERVATION_CLAUSES");
+    }
+    tllib::test::emit_acceptance("THEOREMS-001-A03", "DEV4-theorem-001");
+    auto changed = experience;
+    changed.payload = "another opaque token";
+    const auto replacement = assemble_experiential_conservation_claim(axiom, changed, clauses);
+    assert(replacement && replacement.value_if()->experience.canonical() == changed.canonical());
+    assert(replacement.value_if()->axiom.canonical() == record.axiom.canonical());
+    assert(replacement.value_if()->clauses == record.clauses);
+    assert(replacement.value_if()->metadata.scientific_status == record.metadata.scientific_status);
+    assert(replacement.value_if()->metadata.proof_reference == record.metadata.proof_reference);
+    tllib::test::emit_acceptance("THEOREMS-001-A04", "DEV4-theorem-001");
+    const auto repeated = assemble_experiential_conservation_claim(axiom, experience, clauses);
+    assert(repeated && repeated.value_if()->axiom.canonical() == record.axiom.canonical());
+    assert(repeated.value_if()->experience.canonical() == record.experience.canonical());
+    assert(repeated.value_if()->clauses == record.clauses);
+    assert(repeated.value_if()->metadata.proof_status == record.metadata.proof_status);
+    tllib::test::emit_acceptance("THEOREMS-001-A05", "DEV4-theorem-001");
+    refuse_evaluation(record.metadata.feature_id, experience);
+    tllib::test::emit_acceptance("THEOREMS-001-A06", "DEV4-theorem-001");
   } else if (n == "002" || n == "003") {
     bool dynamics = n == "002";
     std::vector<EquationRecord> records;
@@ -55,15 +110,35 @@ int main(int argc, char** argv) {
     bad[0].object_id = bad[1].object_id;
     assert(!run(bad));
   } else if (n == "004") {
-    auto h = construct_transmission_ergodicity_hypothesis(opaque(), opaque());
+    const auto op = opaque();
+    auto condition = opaque();
+    condition.payload = "condition";
+    const auto h = construct_transmission_ergodicity_hypothesis(op, condition);
     assert(h && h.value_if()->metadata.scientific_status == "hypothesis_not_verified");
-    assert(construct_transmission_ergodicity_hypothesis({}, opaque()).error_if()->stable_code ==
-           "MISSING_OPERATOR_SYMBOL");
-    assert(construct_transmission_ergodicity_hypothesis(opaque(), {}).error_if()->stable_code ==
-           "MISSING_ERGODICITY_CONDITION");
-    assert(construct_transmission_ergodicity_hypothesis(opaque(21, 21), opaque())
-               .error_if()
-               ->stable_code == "SOURCE_REFERENCE_MISMATCH");
+    assert(h.value_if()->operator_symbol.canonical() == op.canonical());
+    assert(h.value_if()->condition.canonical() == condition.canonical());
+    tllib::test::emit_acceptance("THEOREMS-004-A01", "DEV4-theorem-004");
+    const auto no_op = construct_transmission_ergodicity_hypothesis({}, condition);
+    assert(!no_op && no_op.error_if()->stable_code == "MISSING_OPERATOR_SYMBOL");
+    tllib::test::emit_acceptance("THEOREMS-004-A02", "DEV4-theorem-004");
+    const auto no_condition = construct_transmission_ergodicity_hypothesis(op, {});
+    assert(!no_condition && no_condition.error_if()->stable_code == "MISSING_ERGODICITY_CONDITION");
+    tllib::test::emit_acceptance("THEOREMS-004-A03", "DEV4-theorem-004");
+    const auto wrong = construct_transmission_ergodicity_hypothesis(opaque(21, 21), condition);
+    assert(!wrong && wrong.error_if()->stable_code == "SOURCE_REFERENCE_MISMATCH");
+    tllib::test::emit_acceptance("THEOREMS-004-A04", "DEV4-theorem-004");
+    assert(h.value_if()->metadata.proof_status.empty());
+    assert(h.value_if()->metadata.formalization == "not_formalized");
+    tllib::test::emit_acceptance("THEOREMS-004-A05", "DEV4-theorem-004");
+    const auto repeated = construct_transmission_ergodicity_hypothesis(op, condition);
+    assert(repeated && repeated.value_if()->operator_symbol.canonical() == op.canonical());
+    assert(repeated.value_if()->condition.canonical() == condition.canonical());
+    assert(repeated.value_if()->metadata.scientific_status ==
+           h.value_if()->metadata.scientific_status);
+    tllib::test::emit_acceptance("THEOREMS-004-A06", "DEV4-theorem-004");
+    refuse_evaluation(h.value_if()->metadata.feature_id, condition);
+    tllib::test::emit_acceptance("THEOREMS-004-A07", "DEV4-theorem-004");
+    tllib::test::emit_acceptance("AF15-T11", "DEV4-theorem-004");
   } else if (n == "005") {
     SourcedClaim t{"transform", opaque(54, 55)}, r{"remove", opaque(66, 67)};
     auto result = register_cns_operator_claims(t, {{"Message", r}});

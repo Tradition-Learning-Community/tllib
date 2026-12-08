@@ -1,3 +1,4 @@
+#include "acceptance_evidence.hpp"
 #include <cassert>
 #include <iostream>
 #include <string>
@@ -184,6 +185,8 @@ int main(int argc, char** argv) {
     const auto* contract = find_opaque_contract(argv[1]);
     assert(contract);
     run_contract(*contract);
+    if (contract->feature_id == "TLC-FC-00-MASTER-003")
+      tllib::test::emit_acceptance("AF13-T16", "tllib_master_opaque.003");
     return 0;
   }
   for (const auto& contract : opaque_contracts) {

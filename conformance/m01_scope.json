@@ -778,6 +778,84 @@
       "result": "passed",
       "artifact": "tests/m01_local_numeric_test.cpp",
       "ctest_name": "m01_drift"
+    },
+    {
+      "test_id": "THEOREMS-001-A01",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-001"
+    },
+    {
+      "test_id": "THEOREMS-001-A02",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-001"
+    },
+    {
+      "test_id": "THEOREMS-001-A03",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-001"
+    },
+    {
+      "test_id": "THEOREMS-001-A04",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-001"
+    },
+    {
+      "test_id": "THEOREMS-001-A05",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-001"
+    },
+    {
+      "test_id": "THEOREMS-001-A06",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-001"
+    },
+    {
+      "test_id": "THEOREMS-004-A01",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-004"
+    },
+    {
+      "test_id": "THEOREMS-004-A02",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-004"
+    },
+    {
+      "test_id": "THEOREMS-004-A03",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-004"
+    },
+    {
+      "test_id": "THEOREMS-004-A04",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-004"
+    },
+    {
+      "test_id": "THEOREMS-004-A05",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-004"
+    },
+    {
+      "test_id": "THEOREMS-004-A06",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-004"
+    },
+    {
+      "test_id": "THEOREMS-004-A07",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-004"
     }
   ],
   "design_evidence": [
@@ -894,6 +972,36 @@
       "result": "passed",
       "artifact": "tests/m01_structures/state_test.cpp",
       "ctest_name": "m01_state_history"
+    },
+    {
+      "test_id": "AF15-T11",
+      "result": "passed",
+      "artifact": "tests/theorem_structural_test.cpp",
+      "ctest_name": "DEV4-theorem-004"
+    },
+    {
+      "test_id": "AF13-T16",
+      "result": "passed",
+      "artifact": "tests/master_opaque_examination_test.cpp",
+      "ctest_name": "tllib_master_opaque.003"
+    },
+    {
+      "test_id": "AF13-T20",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_fidelity"
+    },
+    {
+      "test_id": "AF13-T09",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.metadata_stream_and_cancellation"
+    },
+    {
+      "test_id": "AF13-T07",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.native_views_and_aligned_rows"
     }
   ]
 }

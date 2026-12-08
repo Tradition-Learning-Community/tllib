@@ -1,3 +1,4 @@
+#include "acceptance_evidence.hpp"
 #include <array>
 #include <cassert>
 #include <future>
@@ -140,6 +141,7 @@ static void metadata_stream_and_cancellation() {
   const auto& reg = *registry.value_if();
   assert(reg.binding(cap("stream"), "stream")->replayability == Replayability::non_replayable);
   assert(reg.find(cap("stream"), "stream") && calls == 0);
+  tllib::test::emit_acceptance("AF13-T09", "tllib_resource_binding.metadata_stream_and_cancellation");
   r::ExecutionContext ctx;
   ctx.cancellation = cancellation.token();
   assert(
@@ -173,10 +175,19 @@ static void native_views_and_aligned_rows() {
   const std::array<std::size_t, 2> selected_row{selection.value_if()->indices()[0], 1};
   auto address = selection.value_if()->data().view().element_data(selected_row);
   assert(address && *address.value_if() == reinterpret_cast<const std::byte*>(&(*values)[5]));
+  assert(selection.value_if()->scope() == "partition-a");
+  assert(selection.value_if()->data().resource_id() == "data");
+  assert(selection.value_if()->targets().resource_id() == "label");
+  for (const auto row : selection.value_if()->indices()) {
+    const std::array<std::size_t, 1> target_index{row};
+    const auto target = selection.value_if()->targets().view().element_data(target_index);
+    assert(target && *target.value_if() == reinterpret_cast<const std::byte*>(&(*targets)[row]));
+  }
   auto y_owner = targets;
   targets.reset();
   y_owner.reset();
   assert(b.available());
+  tllib::test::emit_acceptance("AF13-T07", "tllib_resource_binding.native_views_and_aligned_rows");
 }
 static void negative_stride_and_mutability() {
   auto values = std::make_shared<std::array<double, 3>>(std::array<double, 3>{1, 2, 3});

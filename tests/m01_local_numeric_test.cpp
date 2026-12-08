@@ -202,6 +202,7 @@ int main(int argc, char** argv) {
     if (group == "fidelity") {
       tllib::test::emit_acceptance("FID006-A01", "m01_fidelity");
       tllib::test::emit_acceptance("FID006-A02", "m01_fidelity");
+      tllib::test::emit_acceptance("AF13-T20", "m01_fidelity");
       tllib::test::emit_acceptance("FID007-A01", "m01_fidelity");
       tllib::test::emit_acceptance("FID007-A02", "m01_fidelity");
       tllib::test::emit_acceptance("FID008-A01", "m01_fidelity");
