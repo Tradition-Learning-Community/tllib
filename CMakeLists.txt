@@ -260,12 +260,13 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME m01_values_matrix COMMAND tllib_m01_values_matrix_test)
   if(TLLIB_HC_SPECS_DIR)
-    # Exact Git blobs identified by the locked VALUES-018 handoff traceability.
+    # Active IR/selector match handoff fingerprints. Historical comparison blobs
+    # use the immutable locked Git tree (handoff fingerprints differ; see integration-reservations.md).
     foreach(_values_entry IN ITEMS
         "registry/ir/TLC-FC-09-VALUES-018/ir.yaml|12d2cf81fe9db2856bb0b336242744461b02479b"
         "ir/TLC-FC-09-VALUES-018/active-ir.yaml|7259b94ed33490ff62a59d9a0776a3c13d791360"
-        "ir/TLC-FC-09-VALUES-018/ir-functional.candidate.json|c49a99aad8f82c351bb4c48aad1663a7de75b4fd"
-        "ir/TLC-FC-09-VALUES-018/ir-semantic.candidate.json|c0d5647172a734ebf1c27f51df5405e06c8d8450")
+        "ir/TLC-FC-09-VALUES-018/ir-functional.candidate.json|0c3dd7852d24b34fe3e1e4dcccaa915a4af312e6"
+        "ir/TLC-FC-09-VALUES-018/ir-semantic.candidate.json|337cf1decc9b93e17c4c62088b424ab6635f189d")
       string(REPLACE "|" ";" _values_pair "${_values_entry}")
       list(GET _values_pair 0 _values_path)
       list(GET _values_pair 1 _values_hash)

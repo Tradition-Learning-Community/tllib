@@ -20,6 +20,6 @@ struct CoherenceMatrixValidationResult {
 };
 
 [[nodiscard]] core::Result<CoherenceMatrixValidationResult>
-validate_systemic_coherence_matrix_structure(
-    std::size_t declared_order, std::span<const std::span<const double>> rows);
+validate_systemic_coherence_matrix_structure(std::size_t declared_order,
+                                             std::span<const std::span<const double>> rows);
 } // namespace tllib::domains::values

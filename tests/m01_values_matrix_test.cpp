@@ -2,8 +2,8 @@
 #include <array>
 #include <cassert>
 #include <limits>
-#include <type_traits>
 #include <tllib/domains/values/coherence_matrix.hpp>
+#include <type_traits>
 
 using tllib::domains::values::validate_systemic_coherence_matrix_structure;
 namespace shared = tllib::shared;
@@ -42,8 +42,8 @@ int main() {
   assert(descriptor.scientific_status == tllib::core::ScientificStatus::external_provider_required);
   assert(descriptor.execution_status == tllib::core::ExecutionStatus::conditionally_executable);
   assert(value.assumption_id == "TLC-EA-TLC-FC-09-VALUES-018-001");
-  const std::array<std::string_view, 4> unresolved{
-      "UNRES-M", "UNRES-ENDPOINTS", "UNRES-CATEGORIES", "UNRES-OUTPUT"};
+  const std::array<std::string_view, 4> unresolved{"UNRES-M", "UNRES-ENDPOINTS", "UNRES-CATEGORIES",
+                                                   "UNRES-OUTPUT"};
   assert(descriptor.unresolved.size() == unresolved.size());
   for (std::size_t i = 0; i < unresolved.size(); ++i) {
     assert(descriptor.unresolved[i].unresolved_id == unresolved[i]);
@@ -69,11 +69,10 @@ int main() {
   assert(repeated && repeated.value_if()->canonical() == value.canonical());
   static_assert(!std::is_invocable_v<decltype(validate_systemic_coherence_matrix_structure),
                                      std::size_t, std::span<const Row>, bool>);
-  for (const auto id : {"VALUES-018-NOMINAL", "VALUES-018-BOUNDARIES",
-                        "VALUES-018-ORDER-MISMATCH", "VALUES-018-NON-SQUARE",
-                        "VALUES-018-OUTSIDE", "VALUES-018-PRESERVATION",
-                        "VALUES-018-UNRESOLVED", "VALUES-018-DETERMINISM",
-                        "VALUES-018-NO-CATEGORY"})
+  for (const auto id :
+       {"VALUES-018-NOMINAL", "VALUES-018-BOUNDARIES", "VALUES-018-ORDER-MISMATCH",
+        "VALUES-018-NON-SQUARE", "VALUES-018-OUTSIDE", "VALUES-018-PRESERVATION",
+        "VALUES-018-UNRESOLVED", "VALUES-018-DETERMINISM", "VALUES-018-NO-CATEGORY"})
     tllib::test::emit_acceptance(id, "m01_values_matrix");
 #ifdef TLLIB_M01_VALUES_ACTIVE_IR_VERIFIED
   tllib::test::emit_acceptance("VALUES-018-ACTIVE-AUTHORITY", "m01_values_matrix");

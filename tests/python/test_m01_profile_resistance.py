@@ -92,7 +92,10 @@ class LocalProfileResistanceTests(unittest.TestCase):
         self.assertTrue(tllib.continuity_denominator_guard(2.0))
         cases = (
             (lambda: tllib.fidelity_artifact_reference([], []), "EmptyValidatedArtifactSet"),
-            (lambda: tllib.fidelity_artifact_reference([1.0], [False]), "ProjectionProviderUnavailable"),
+            (
+                lambda: tllib.fidelity_artifact_reference([1.0], [False]),
+                "ProjectionProviderUnavailable",
+            ),
             (lambda: tllib.fidelity_artifact_reference([None], [True]), "NormProviderUnavailable"),
             (lambda: tllib.fidelity_elder_average([]), "EmptyElderCouncil"),
             (lambda: tllib.fidelity_elder_average([None]), "ElderDistanceProviderUnavailable"),
