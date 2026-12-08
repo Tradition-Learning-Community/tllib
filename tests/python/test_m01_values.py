@@ -150,3 +150,32 @@ class ValuesTransportTests(unittest.TestCase):
                 with self.assertRaises(tllib.TllibError) as error:
                     tllib.construct_scientific_descriptor(fid, dict(request, execute=True))
                 self.assertEqual(error.exception.code, "UNRESOLVED_SCIENTIFIC_SEMANTICS")
+
+    def test_matrix_validation(self):
+        matrix = [[0.0, -1.0], [1.0, 0.5]]
+        out = tllib.validate_systemic_coherence_matrix_structure(2, matrix)
+        self.assertEqual(out.feature_id, "TLC-FC-09-VALUES-018")
+        self.assertTrue(out.fields["accepted"])
+        self.assertNotIn("scientific_category", out.fields)
+        self.assertEqual(out.fields["assumption_id"], "TLC-EA-TLC-FC-09-VALUES-018-001")
+        self.assertEqual(
+            tuple(item["unresolved_id"] for item in out.fields["unresolved"]),
+            ("UNRES-M", "UNRES-ENDPOINTS", "UNRES-CATEGORIES", "UNRES-OUTPUT"),
+        )
+        self.assertEqual(matrix, [[0.0, -1.0], [1.0, 0.5]])
+        self.assertEqual(
+            out.fields, tllib.validate_systemic_coherence_matrix_structure(2, matrix).fields
+        )
+        for order, rows, code in (
+            (3, matrix, "VALUES_DECLARED_ORDER_MISMATCH"),
+            (2, [[0.0, 0.0], [0.0]], "VALUES_NON_SQUARE_MATRIX"),
+            (1, [[1.01]], "VALUES_ENTRY_OUTSIDE_CLOSED_INTERVAL"),
+        ):
+            with self.subTest(code=code), self.assertRaises(tllib.TllibError) as err:
+                tllib.validate_systemic_coherence_matrix_structure(order, rows)
+            self.assertEqual(err.exception.code, code)
+        with self.assertRaises(tllib.TllibError) as err:
+            tllib.construct_scientific_descriptor(
+                out.feature_id, dict(declared_order=2, matrix=matrix, execute=True)
+            )
+        self.assertEqual(err.exception.code, "UNRESOLVED_SCIENTIFIC_SEMANTICS")

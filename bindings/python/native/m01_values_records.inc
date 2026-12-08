@@ -2,6 +2,25 @@
 // Structural transport only: the domain factories own all scientific guards.
 inline PyObject* construct_values(std::string_view feature, PyObject* request,
                                   ErrorMapper mapper) {
+  if (feature == "TLC-FC-09-VALUES-018") {
+    if (get<bool>(request, "execute"))
+      return mapper(domains::values::detail::unsupported(18));
+    const auto order = get<std::size_t>(request, "declared_order");
+    const auto matrix = get<std::vector<std::vector<double>>>(request, "matrix");
+    std::vector<std::span<const double>> rows;
+    for (const auto& row : matrix)
+      rows.emplace_back(row);
+    const auto result =
+        domains::values::validate_systemic_coherence_matrix_structure(order, rows);
+    if (!result)
+      return mapper(*result.error_if());
+    const auto& value = *result.value_if();
+    auto out = write(value.descriptor);
+    put(out.get(), "accepted", write(value.accepted));
+    put(out.get(), "assumption_id", write(value.assumption_id));
+    put(out.get(), "canonical", bytes(value.canonical()));
+    return out.release();
+  }
   using Record = domains::values::ValueSymbolicRecord;
   using Entries = std::vector<shared::SourceEntry>;
   const auto build = [&]() -> core::Result<Record> {

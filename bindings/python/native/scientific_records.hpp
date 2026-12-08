@@ -8,6 +8,7 @@
 #include <tllib/domains/qualified_examination.hpp>
 #include <tllib/domains/scientific_boundaries/boundaries.hpp>
 #include <tllib/domains/theorems/structural.hpp>
+#include <tllib/domains/values/coherence_matrix.hpp>
 #include <tllib/domains/values/symbolic.hpp>
 #include <tuple>
 #include <type_traits>
@@ -112,6 +113,19 @@ template <> struct Codec<std::string> {
   }
   static Object write(const std::string& v) {
     return text(v);
+  }
+};
+template <> struct Codec<double> {
+  static double read(PyObject* p) {
+    if (!PyFloat_Check(p))
+      bad("Expected explicit float64 representation");
+    const auto value = PyFloat_AsDouble(p);
+    if (PyErr_Occurred())
+      throw PythonFailure{};
+    return value;
+  }
+  static Object write(double v) {
+    return own(PyFloat_FromDouble(v));
   }
 };
 template <> struct Codec<bool> {

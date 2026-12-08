@@ -466,6 +466,22 @@
       "input": "Explicit caller-validated distances, aligned projection availability and counts or reference norm.",
       "oracle": "Locked FID006–009 and DRI016 numerical results, exact guard errors and missing provider refusals; native installed consumer and Python integration.",
       "conditions": "No selection, projection, norm synthesis, numerical fallback or scientific claim. Direct CLI parity not yet provided."
+    },
+    {
+      "python": [
+        "validate_systemic_coherence_matrix_structure"
+      ],
+      "native": [
+        "tllib::domains::values::validate_systemic_coherence_matrix_structure"
+      ],
+      "mode": "native_adapter",
+      "owner": "Core / Python",
+      "tests": [
+        "test_m01_values.py::ValuesTransportTests::test_matrix_validation"
+      ],
+      "input": "Explicit float64 matrix rows and positive order",
+      "oracle": "Locked VALUES-018 shape, closed interval, preservation, active authority and no-category contract",
+      "conditions": "No implicit opaque-scalar conversion or scientific coherence evaluation; native result carries exact provenance and unresolved identifiers."
     }
   ],
   "scientific_cases": [

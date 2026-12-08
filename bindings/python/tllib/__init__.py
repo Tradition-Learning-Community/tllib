@@ -648,6 +648,16 @@ def construct_scientific_descriptor(feature: str | FeatureId, request: Mapping[s
     return ScientificDescriptor(identity, _scientific_output(result))
 
 
+def validate_systemic_coherence_matrix_structure(
+    declared_order: int, matrix: Sequence[Sequence[float]]
+) -> ScientificDescriptor:
+    """Validate explicit float64 rows against VALUES-018 without a coherence category."""
+    return construct_scientific_descriptor(
+        "TLC-FC-09-VALUES-018",
+        {"declared_order": declared_order, "matrix": matrix, "execute": False},
+    )
+
+
 def inspect_scientific_boundary(feature: str | FeatureId, *, proposal: ScientificDependencyBoundary | Mapping[str, object] | None = None, actions: Sequence[str] = (), execute: bool = False) -> ScientificDescriptor:
     """Inspect a source boundary or check an explicit proposal; execution is refused."""
     identity = str(feature)
@@ -711,6 +721,7 @@ __all__ = [
     "ScientificDescriptor",
     "ExaminationOutcome",
     "construct_scientific_descriptor",
+    "validate_systemic_coherence_matrix_structure",
     "inspect_scientific_boundary",
     "examine_scientific_property",
     "check_scientific_value",
