@@ -227,6 +227,9 @@ public:
                          {"TLC-UT-DYNAMICS-007", "state_vs_evolution_boundary"}, std::move(trace)),
         std::move(expression), std::move(hint));
   }
+  [[nodiscard]] static constexpr std::string_view hint_role() noexcept {
+    return "metadata_only";
+  }
   [[nodiscard]] static constexpr std::string_view classification() noexcept {
     return "unresolved";
   }
@@ -313,6 +316,9 @@ public:
                                             "solver_and_discretization"},
                                            std::move(trace)),
                           std::move(equations), std::move(symbols));
+  }
+  [[nodiscard]] static constexpr std::string_view status() noexcept {
+    return "unevaluated";
   }
   [[nodiscard]] std::span<const SourceEntry> equations() const& noexcept {
     return equations_;

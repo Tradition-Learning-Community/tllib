@@ -85,6 +85,28 @@ void dynamics(unsigned n) {
     assert(r.value_if()->equations().size() == e.size());
     for (std::size_t i = 0; i < e.size(); ++i)
       assert(r.value_if()->equations()[i].canonical() == e[i].canonical());
+    assert(r.value_if()->metadata().representation == "DynamicsBundle[OpaqueEquation]");
+    assert(r.value_if()->status() == "unevaluated");
+    assert((r.value_if()->metadata().unresolved == std::vector<std::string>{
+        "types_initial_conditions_stochastic_details", "solver_and_discretization"}));
+    assert(r.value_if()->metadata().provenance.canonical() == t.canonical());
+    auto repeated = dyn::DynamicsBundle::create(e, {}, t);
+    assert(repeated && repeated.value_if()->canonical() == r.value_if()->canonical());
+    auto changed = e;
+    changed[1].value.payload = "opaque replacement";
+    auto altered = dyn::DynamicsBundle::create(changed, {}, t);
+    roundtrip(altered);
+    for (std::size_t i = 0; i < e.size(); ++i)
+      assert(altered.value_if()->equations()[i].canonical() == changed[i].canonical());
+    assert(altered.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
+    auto duplicate = e;
+    duplicate.push_back(e.front());
+    auto duplicated = dyn::DynamicsBundle::create(duplicate, {}, t);
+    roundtrip(duplicated);
+    assert(duplicated.value_if()->equations().back().canonical() == e.front().canonical());
+    changed = e;
+    changed[0].classification.reset();
+    code(dyn::DynamicsBundle::create(changed, {}, t), "TYPE_SHAPE_MISMATCH");
     auto reverse = e;
     std::reverse(reverse.begin(), reverse.end());
     auto reversed = dyn::DynamicsBundle::create(reverse, {}, t);
@@ -107,6 +129,9 @@ void dynamics(unsigned n) {
     assert(r.value_if()->metadata().provenance.canonical() == t.canonical());
     assert(dyn::UnevaluatedStochasticEquation::create(e, {}, t).value_if()->canonical() ==
            r.value_if()->canonical());
+    assert(r.value_if()->metadata().representation == "UnevaluatedStochasticEquation");
+    assert(r.value_if()->expression().source_relation == "TLC-SR-DYNAMICS-019");
+    assert(r.value_if()->expression().classification == "blocked_locally");
     auto changed = e;
     changed.value.payload = "opaque replacement";
     auto changed_result = dyn::UnevaluatedStochasticEquation::create(changed, {}, t);
@@ -137,6 +162,27 @@ void dynamics(unsigned n) {
     assert(empty.value_if()->components().empty());
     assert(empty.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
     assert(empty.value_if()->completeness() == "unasserted");
+    assert(r.value_if()->metadata().representation == "StateCandidateRecord");
+    assert((r.value_if()->metadata().unresolved == std::vector<std::string>{
+        "TLC-UT-DYNAMICS-001", "TLC-UT-DYNAMICS-002", "TLC-UT-DYNAMICS-003",
+        "TLC-UT-DYNAMICS-004", "TLC-UT-DYNAMICS-005", "TLC-UT-DYNAMICS-006",
+        "TLC-UT-DYNAMICS-008", "TLC-UT-DYNAMICS-009", "TLC-UT-DYNAMICS-010",
+        "TLC-UT-DYNAMICS-011", "TLC-UT-DYNAMICS-012"}));
+    auto other = entry(true, 12, 11, "component", "TLC-SO-DYNAMICS-012");
+    const std::vector<SourceEntry> supplied{other, e};
+    auto pair = dyn::StateCandidateRecord::create(supplied, t);
+    roundtrip(pair);
+    assert(pair.value_if()->components().size() == 2);
+    assert(pair.value_if()->components()[0].canonical() == other.canonical());
+    assert(pair.value_if()->components()[1].canonical() == e.canonical());
+    assert(pair.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
+    assert(pair.value_if()->completeness() == "unasserted");
+    assert(pair.value_if()->state_space() == "undefined");
+    auto repeated = dyn::StateCandidateRecord::create(supplied, t);
+    assert(repeated && repeated.value_if()->canonical() == pair.value_if()->canonical());
+    auto malformed = e;
+    malformed.value.semantic_type_id.clear();
+    code(dyn::StateCandidateRecord::create({other, malformed}, t), "TYPE_SHAPE_MISMATCH");
     auto invalid = e;
     invalid.source_object = "unknown";
     code(dyn::StateCandidateRecord::create({invalid}, t), "UNKNOWN_SOURCE_IDENTIFIER");
@@ -154,6 +200,18 @@ void dynamics(unsigned n) {
     assert(r.value_if()->hint()->canonical() == hint.canonical());
     assert((r.value_if()->metadata().unresolved ==
             std::vector<std::string>{"TLC-UT-DYNAMICS-007", "state_vs_evolution_boundary"}));
+    assert(r.value_if()->metadata().representation == "UnclassifiedStateEvolutionNode");
+    assert(r.value_if()->expression().source_relation == "TLC-SR-DYNAMICS-007");
+    assert(r.value_if()->hint_role() == "metadata_only");
+    assert(r.value_if()->metadata().provenance.canonical() == t.canonical());
+    auto changed_hint = hint;
+    changed_hint.payload = "alternate opaque hint";
+    auto altered = dyn::UnclassifiedStateEvolutionNode::create(e, changed_hint, t);
+    roundtrip(altered);
+    assert(altered.value_if()->classification() == "unresolved");
+    assert(altered.value_if()->expression().canonical() == e.canonical());
+    assert(altered.value_if()->hint()->canonical() == changed_hint.canonical());
+    assert(altered.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
     auto absent = dyn::UnclassifiedStateEvolutionNode::create(e, {}, t);
     roundtrip(absent);
     assert(!absent.value_if()->hint());
@@ -186,6 +244,28 @@ void dynamics(unsigned n) {
            dyn::viability_predicates[3].comparison == "<=");
     for (std::size_t i = 0; i < bounds.size(); ++i)
       assert(r.value_if()->bounds()[i].canonical() == bounds[i].canonical());
+    assert(r.value_if()->metadata().representation == "UnevaluatedPredicateSet");
+    assert(r.value_if()->community_state().canonical() == state.canonical());
+    assert((r.value_if()->metadata().unresolved == std::vector<std::string>{
+        "UNRES-TIME", "UNRES-L", "UNRES-NORM", "UNRES-MEMORY-NOTATION", "UNRES-OUTPUT"}));
+    assert(r.value_if()->metadata().provenance.canonical() == t.canonical());
+    const std::array<std::string_view, 4> expected_ids{
+        "SYM-NMIN", "SYM-LAMBDAMIN", "SYM-DELTAMAX", "SYM-MMAX"};
+    for (std::size_t i = 0; i < expected_ids.size(); ++i) {
+      assert(r.value_if()->bounds()[i].identity == expected_ids[i]);
+      assert(r.value_if()->bounds()[i].source_object == "TLC-SO-DYNAMICS-015");
+      assert(r.value_if()->bounds()[i].source_relation == "TLC-SR-DYNAMICS-014");
+    }
+    auto repeated = dyn::UnevaluatedPredicateSet::create(state, bounds, t);
+    assert(repeated && repeated.value_if()->canonical() == r.value_if()->canonical());
+    auto changed = bounds;
+    changed[2].value.payload = "changed opaque bound";
+    auto altered = dyn::UnevaluatedPredicateSet::create(state, changed, t);
+    roundtrip(altered);
+    assert(altered.value_if()->community_state().canonical() == state.canonical());
+    for (std::size_t i = 0; i < changed.size(); ++i)
+      assert(altered.value_if()->bounds()[i].canonical() == changed[i].canonical());
+    assert(altered.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
     auto bad = bounds;
     bad[0].identity = "unknown";
     code(dyn::UnevaluatedPredicateSet::create(state, bad, t), "UNKNOWN_SOURCE_IDENTIFIER");
@@ -207,6 +287,24 @@ void dynamics(unsigned n) {
     assert(r.value_if()->metadata().unresolved.size() == 2);
     code(dyn::UnevaluatedIntegralExpression::create(signal, kernel, {p}, t, true),
          "UNRESOLVED_SCIENTIFIC_SEMANTICS");
+    assert(r.value_if()->metadata().representation == "UnevaluatedIntegralExpression");
+    assert((r.value_if()->metadata().unresolved == std::vector<std::string>{
+        "domains_and_convergence", "kernel_parameter_types"}));
+    assert(r.value_if()->external_input().canonical() == signal.canonical());
+    assert(r.value_if()->kernel().canonical() == kernel.canonical());
+    assert(r.value_if()->parameters().size() == 1);
+    assert(r.value_if()->parameters()[0].canonical() == p.canonical());
+    assert(r.value_if()->metadata().provenance.canonical() == t.canonical());
+    auto repeated = dyn::UnevaluatedIntegralExpression::create(signal, kernel, {p}, t);
+    assert(repeated && repeated.value_if()->canonical() == r.value_if()->canonical());
+    auto changed = kernel;
+    changed.value.payload = "opaque kernel replacement";
+    auto altered = dyn::UnevaluatedIntegralExpression::create(signal, changed, {p}, t);
+    roundtrip(altered);
+    assert(altered.value_if()->external_input().canonical() == signal.canonical());
+    assert(altered.value_if()->kernel().canonical() == changed.canonical());
+    assert(altered.value_if()->parameters()[0].canonical() == p.canonical());
+    assert(altered.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
     p.identity = "other";
     code(dyn::UnevaluatedIntegralExpression::create(signal, kernel, {p}, t),
          "UNKNOWN_SOURCE_IDENTIFIER");
@@ -225,6 +323,24 @@ void dynamics(unsigned n) {
     roundtrip(dyn::UnevaluatedOperatorApplication::create(op, {}, t));
     code(dyn::UnevaluatedOperatorApplication::create(op, {a}, t, true),
          "UNRESOLVED_SCIENTIFIC_SEMANTICS");
+    assert(r.value_if()->metadata().representation == "UnevaluatedOperatorApplication");
+    assert((r.value_if()->metadata().unresolved == std::vector<std::string>{
+        "operator_signatures_absent", "community_symbol_reconciliation"}));
+    assert(r.value_if()->operation().canonical() == op.canonical());
+    assert(r.value_if()->metadata().provenance.canonical() == t.canonical());
+    const std::vector<SourceEntry> args{b, a, b};
+    for (std::size_t i = 0; i < args.size(); ++i)
+      assert(r.value_if()->arguments()[i].canonical() == args[i].canonical());
+    auto repeated = dyn::UnevaluatedOperatorApplication::create(op, args, t);
+    assert(repeated && repeated.value_if()->canonical() == r.value_if()->canonical());
+    auto changed = args;
+    changed[1].value.payload = "opaque replacement";
+    auto altered = dyn::UnevaluatedOperatorApplication::create(op, changed, t);
+    roundtrip(altered);
+    for (std::size_t i = 0; i < args.size(); ++i)
+      assert(altered.value_if()->arguments()[i].canonical() == changed[i].canonical());
+    assert(altered.value_if()->operation().canonical() == op.canonical());
+    assert(altered.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
     a.value.semantic_type_id = "other";
     code(dyn::UnevaluatedOperatorApplication::create(op, {a}, t), "TYPE_SHAPE_MISMATCH");
     op.identity = "other";
@@ -239,28 +355,25 @@ void dynamics(unsigned n) {
   };
   switch (n) {
   case 1:
-    emit({"UNKNOWN-SOURCE", "TYPE-SHAPE", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-BOUNDARY", "UNKNOWN-SOURCE", "TYPE-SHAPE", "UNRESOLVED", "DETERMINISM", "METAMORPHIC-OPAQUE", "FORBIDDEN-SEMANTICS"});
     break;
   case 2:
-    emit({"MISSING-SYMBOL", "ORDER", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-EQUATION", "MISSING-SYMBOL", "TYPE-SHAPE", "ORDER", "UNRESOLVED", "DETERMINISM", "METAMORPHIC-PAYLOAD", "FORBIDDEN-SEMANTICS"});
     break;
   case 3:
-    emit({"WRONG-SHAPE", "UNKNOWN-SOURCE", "ROUND-TRIP", "DETERMINISM",
-          "METAMORPHIC-HANDLE", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-STOCHASTICITY", "WRONG-SHAPE", "UNKNOWN-SOURCE", "UNRESOLVED", "ROUND-TRIP", "DETERMINISM", "METAMORPHIC-HANDLE", "FORBIDDEN-SEMANTICS"});
     break;
   case 4:
-    emit({"UNKNOWN-PARAMETER", "TYPE-SHAPE", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-KERNEL", "UNKNOWN-PARAMETER", "TYPE-SHAPE", "UNRESOLVED", "CONSERVATION", "DETERMINISM", "METAMORPHIC-KERNEL", "FORBIDDEN-SEMANTICS"});
     break;
   case 5:
-    emit({"UNKNOWN-OPERATOR", "TYPE-SHAPE", "ORDER", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-SIGNATURE", "UNKNOWN-OPERATOR", "TYPE-SHAPE", "ORDER", "UNRESOLVED", "DETERMINISM", "METAMORPHIC-ARGUMENT", "FORBIDDEN-SEMANTICS"});
     break;
   case 6:
-    emit({"PARTIAL-CANDIDATE", "EMPTY-CANDIDATE", "UNKNOWN-COMPONENT",
-          "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "PARTIAL-CANDIDATE", "EMPTY-CANDIDATE", "UNKNOWN-COMPONENT", "TYPE-SHAPE", "CONSERVATION", "UNRESOLVED", "DETERMINISM", "METAMORPHIC-SUBSET", "FORBIDDEN-SEMANTICS"});
     break;
   case 7:
-    emit({"NO-HINT", "WRONG-EXPRESSION-SHAPE", "WRONG-HINT-SHAPE", "CONSERVATION",
-          "DETERMINISM", "METAMORPHIC-HINT", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-HINT", "NO-HINT", "WRONG-EXPRESSION-SHAPE", "WRONG-HINT-SHAPE", "UNRESOLVED", "CONSERVATION", "DETERMINISM", "METAMORPHIC-HINT", "FORBIDDEN-SEMANTICS"});
     break;
   }
 #endif
