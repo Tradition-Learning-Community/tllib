@@ -393,6 +393,12 @@ class MasterOracleTests(unittest.TestCase):
         self.assertEqual(result.unresolved_refs, tuple(fixture["unresolved"]))
         self.assertEqual(result.dependencies, (dep,) if dep else ())
         self.assertEqual(result.evaluation_status, "unresolved")
+        self.assertEqual(result.package_status, "finalized")
+        self.assertEqual(result.execution_status, "conditionally_executable")
+        self.assertEqual(
+            result.scientific_status,
+            "preserved_unresolved" if fixture["unresolved"] else "external_provider_required",
+        )
         self.assertIsNone(result.provider_response)
         self.assertIsNone(result.external_symbol)
         self.assertTrue(result.provenance)

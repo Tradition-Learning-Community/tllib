@@ -229,6 +229,18 @@ PyObject* examination_result(const master::OpaqueExaminationResult& value) {
   OwnedPyObject result(PyDict_New());
   if (!result)
     return nullptr;
+  // Native envelope metadata; do not infer these statuses from the evaluator.
+  try {
+    if (!put_value(result.get(), "package_status",
+                   tllib::python_records::write(descriptor.package_status).release()) ||
+        !put_value(result.get(), "scientific_status",
+                   tllib::python_records::write(descriptor.scientific_status).release()) ||
+        !put_value(result.get(), "execution_status",
+                   tllib::python_records::write(descriptor.execution_status).release()))
+      return nullptr;
+  } catch (const tllib::python_records::PythonFailure&) {
+    return nullptr;
+  }
   if (!put_value(result.get(), "feature_id", unicode_value(descriptor.feature_id.str())) ||
       !put_value(result.get(), "representation", unicode_value(descriptor.representation)) ||
       !put_value(result.get(), "evaluation_status", unicode_value(value.evaluation_status())) ||
