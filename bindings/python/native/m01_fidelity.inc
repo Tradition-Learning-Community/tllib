@@ -66,7 +66,6 @@ PyObject* m01_fidelity_impl(PyObject*, PyObject* args) {
       return result ? PyBool_FromLong(*result.value_if()) : set_error(*result.error_if());
     }
     records::bad("Unknown local operation");
-    return nullptr;
   } catch (const records::PythonFailure&) {
     return nullptr;
   } catch (const Error& error) {
