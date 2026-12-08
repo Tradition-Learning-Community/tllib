@@ -404,6 +404,15 @@ if(BUILD_TESTING)
     target_compile_options(tllib_qualified_examination_test PRIVATE -UNDEBUG)
   endif()
   add_test(NAME DEV4-PC29-qualified COMMAND tllib_qualified_examination_test)
+
+  add_executable(tllib_situated_examination_test tests/situated_examination_test.cpp)
+  target_link_libraries(tllib_situated_examination_test PRIVATE tllib::tllib)
+  if(MSVC)
+    target_compile_options(tllib_situated_examination_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_situated_examination_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  add_test(NAME m01_situated_examination COMMAND tllib_situated_examination_test)
 endif()
 
 # M01 DEV 4: local scientific consumers. Acceptance qualification requires integration.
