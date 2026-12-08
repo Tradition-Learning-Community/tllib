@@ -108,6 +108,53 @@ void native_threads() {
   worker.join();
   auto reader = a.acquire(AccessMode::read, ro, {});
   check(bool(reader) && *owner == 42);
+
+  // Distinct consumers of one host resource must share its access gate and data.
+  // The revision is host-owned test data, not a TL scientific revision.
+  struct HostModel {
+    int revision;
+    int output;
+  };
+  auto model = std::make_shared<HostModel>(HostModel{1, 7});
+  auto other = std::make_shared<HostModel>(HostModel{1, 9});
+  auto inspect = access(model, true);
+  auto predict = inspect;
+  auto update = inspect;
+  auto independent = access(other);
+  std::latch readers_held(2), release_readers(1);
+  auto consume = [&](const res::ResourceAccess& port) {
+    auto held_read = port.acquire(AccessMode::read, ro, {});
+    check(bool(held_read) && model->revision == 1 && model->output == 7);
+    readers_held.count_down();
+    release_readers.wait();
+    check(model->revision == 1 && model->output == 7);
+  };
+  std::jthread first([&] { consume(inspect); });
+  std::jthread second([&] { consume(predict); });
+  readers_held.wait();
+  error_is(update.acquire(AccessMode::write, rw, {}), "RESOURCE_BUSY");
+  error_is(inspect.acquire(AccessMode::write, ro, {}), "RESOURCE_ACCESS_DENIED");
+  {
+    auto independent_write = independent.acquire(AccessMode::write, rw, {});
+    check(bool(independent_write));
+    other->output = 10;
+  }
+  release_readers.count_down();
+  first.join();
+  second.join();
+  {
+    auto held_write = update.acquire(AccessMode::write, rw, {});
+    check(bool(held_write));
+    model->revision = 2;
+    model->output = 11;
+    error_is(predict.acquire(AccessMode::read, ro, {}), "RESOURCE_BUSY");
+  }
+  {
+    auto observed = predict.acquire(AccessMode::read, ro, {});
+    check(bool(observed) && model->revision == 2 && model->output == 11);
+    auto independent_read = independent.acquire(AccessMode::read, ro, {});
+    check(bool(independent_read) && other->revision == 1 && other->output == 10);
+  }
 }
 void cancellation_and_deadline() {
   auto owner = std::make_shared<int>(7);
