@@ -694,44 +694,7 @@
       "issue": 162
     }
   ],
-  "case_evidence": [
-    {
-      "test_id": "THEOREMS-001-A01",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-001"
-    },
-    {
-      "test_id": "THEOREMS-001-A02",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-001"
-    },
-    {
-      "test_id": "THEOREMS-001-A03",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-001"
-    },
-    {
-      "test_id": "THEOREMS-001-A04",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-001"
-    },
-    {
-      "test_id": "THEOREMS-001-A05",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-001"
-    },
-    {
-      "test_id": "THEOREMS-001-A06",
-      "result": "passed",
-      "artifact": "tests/theorem_structural_test.cpp",
-      "ctest_name": "DEV4-theorem-001"
-    }
-  ],
+  "case_evidence": [],
   "design_evidence": [
     {
       "test_id": "AF12-T01",

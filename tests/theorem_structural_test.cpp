@@ -45,19 +45,17 @@ void check_pinned_proof(const DeclarationMetadata& metadata, std::string_view pr
                     "theorems" / metadata.feature_id / "ir.yaml";
   std::ifstream input(path, std::ios::binary);
   assert(input.is_open());
-  const std::string source{std::istreambuf_iterator<char>(input),
-                           std::istreambuf_iterator<char>()};
+  const std::string source{std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
   assert(metadata.proof_status == "partial");
   assert(metadata.formalization == "not_formalized");
   assert(metadata.proof_reference == proof);
-  tllib::test::require_tokens(source,
-                              {"associated_result_status: partial",
-                               "formalization_status: not_formalized",
-                               "proof_reference: " + std::string(proof),
-                               "proof_verification_performed: false"});
+  tllib::test::require_tokens(
+      source, {"associated_result_status: partial", "formalization_status: not_formalized",
+               "proof_reference: " + std::string(proof), "proof_verification_performed: false"});
   if (metadata.feature_id.ends_with("007"))
     tllib::test::require_tokens(
-        source, {"unresolved_propagated: [TLC-UT-THEOREMS-002, TLC-UT-THEOREMS-003, TLC-UT-THEOREMS-004]"});
+        source,
+        {"unresolved_propagated: [TLC-UT-THEOREMS-002, TLC-UT-THEOREMS-003, TLC-UT-THEOREMS-004]"});
 }
 #endif
 int main(int argc, char** argv) {
