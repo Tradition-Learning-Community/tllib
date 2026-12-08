@@ -124,7 +124,8 @@ struct FiniteExaminationDomain {
                          "Finite examination scope differs", "EXAMINATION_INCOMPATIBLE_SCOPE");
   if (request.execution_status != core::ExecutionStatus::executable || !evaluator)
     return detail::error(request.scope, core::ErrorCode::unavailable_capability,
-                         "Compatible finite evaluator unavailable", "EXAMINATION_MEANS_UNAVAILABLE");
+                         "Compatible finite evaluator unavailable",
+                         "EXAMINATION_MEANS_UNAVAILABLE");
   if (quantifier != FiniteQuantifier::exists && quantifier != FiniteQuantifier::for_all)
     return core::invalid("Unknown finite quantifier");
   if (domain.coverage != FiniteCoverage::partial && domain.coverage != FiniteCoverage::complete)
@@ -138,8 +139,8 @@ struct FiniteExaminationDomain {
   std::vector<shared::ScientificReference> identities;
   identities.reserve(members.size());
   for (const auto& member : members) {
-    if (member.validate() ||
-        std::find(identities.begin(), identities.end(), member.source_reference) != identities.end())
+    if (member.validate() || std::find(identities.begin(), identities.end(),
+                                       member.source_reference) != identities.end())
       return detail::error(request.scope, core::ErrorCode::invalid_argument,
                            "Invalid or duplicate finite member", "EXAMINATION_INVALID_EVIDENCE");
     identities.push_back(member.source_reference);
@@ -163,7 +164,8 @@ struct FiniteExaminationDomain {
   const auto count = std::min(observation_budget, members.size());
   try {
     for (std::size_t i = 0; i < count; ++i) {
-      auto observed = core::invoke_local_pure<bool>(expected, actual, context, evaluator, members[i]);
+      auto observed =
+          core::invoke_local_pure<bool>(expected, actual, context, evaluator, members[i]);
       if (!observed)
         return annotate(*observed.error_if());
       evidence.observations.push_back(members[i].source_reference);

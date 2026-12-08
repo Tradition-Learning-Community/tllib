@@ -37,8 +37,8 @@ public:
     }
     // Both source objects must occur. The caller sequence and repeated references
     // are significant provenance, and must not be sorted or deduplicated.
-    if (!has_developmental || !has_vice_virtue ||
-        e.artifact.validate() || !shared::detail::opaque_valid(e.reservations) ||
+    if (!has_developmental || !has_vice_virtue || e.artifact.validate() ||
+        !shared::detail::opaque_valid(e.reservations) ||
         !shared::detail::opaque_valid(e.assumptions))
       return err("MISSING_PROVENANCE", "Expected both source objects and opaque artifact");
     for (const auto& u : e.unresolved)

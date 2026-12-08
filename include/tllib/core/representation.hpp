@@ -49,10 +49,9 @@ inline Result<SignatureMatch> require_same_representation(const RepresentationSi
   if (left.shape != right.shape)
     return Error{ErrorCode::invalid_shape, "Incompatible representation shapes", {}, {}};
   const auto valid_axes = [](const RepresentationSignature& value) {
-    return value.axes.empty() ||
-           (value.axes.size() == value.shape.size() &&
-            std::none_of(value.axes.begin(), value.axes.end(),
-                         [](const auto& axis) { return axis.empty(); }));
+    return value.axes.empty() || (value.axes.size() == value.shape.size() &&
+                                  std::none_of(value.axes.begin(), value.axes.end(),
+                                               [](const auto& axis) { return axis.empty(); }));
   };
   if (!valid_axes(left) || !valid_axes(right) || left.axes != right.axes)
     return Error{ErrorCode::invalid_domain, "Incompatible representation axes", {}, {}};

@@ -106,7 +106,8 @@ public:
   [[nodiscard]] static core::Result<GenerationalDescriptor>
   preserve_replication_time_decay(shared::OpaqueValue expression, shared::Traceability t) {
     if (expression.validate() || expression.source_reference.source_path != science_path ||
-        (expression.payload != replication_expression && expression.payload != replication_source_form))
+        (expression.payload != replication_expression &&
+         expression.payload != replication_source_form))
       return detail::error(12, "ScientificBoundaryViolation",
                            "Source expression and exp(-lambda t) must remain exact");
     return create(12, {{"replication_expression", std::move(expression)}}, std::move(t));

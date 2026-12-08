@@ -26,8 +26,7 @@ tllib::shared::OpaqueValue huit_value(std::string id, unsigned first, unsigned l
            tllib::shared::LineRange{first, last}},
           {}};
 }
-template <class T>
-void expect_error(const tllib::core::Result<T>& result, std::string_view code) {
+template <class T> void expect_error(const tllib::core::Result<T>& result, std::string_view code) {
   assert(!result && !result.value_if() && result.error_if());
   assert(result.error_if()->stable_code == code);
 }
@@ -62,7 +61,8 @@ int main(int argc, char** argv) {
         assert(value.gamma.canonical() == gamma.canonical());
         assert(value.limit.canonical() == limit.canonical());
         assert(value.trace.provenance.canonical() == trace.provenance.canonical());
-        assert(value.trace.unresolved == trace.unresolved && value.trace.assumptions == trace.assumptions);
+        assert(value.trace.unresolved == trace.unresolved &&
+               value.trace.assumptions == trace.assumptions);
         assert(value.phase_labels.size() == 3);
         assert(std::set<std::string>(value.phase_labels.begin(), value.phase_labels.end()) ==
                std::set<std::string>(phases.begin(), phases.end()));
@@ -107,7 +107,8 @@ int main(int argc, char** argv) {
         assert(value.entries.size() == laws.size());
         assert(value.scientific_evaluation == "not_performed");
         assert(value.trace.provenance.canonical() == trace.provenance.canonical());
-        assert(value.trace.unresolved == trace.unresolved && value.trace.assumptions == trace.assumptions);
+        assert(value.trace.unresolved == trace.unresolved &&
+               value.trace.assumptions == trace.assumptions);
         for (const auto& law : laws) {
           const auto& entry = value.entries.at(law.role);
           assert(entry.role == law.role && entry.kind == law.kind);
@@ -133,8 +134,10 @@ int main(int argc, char** argv) {
       expect_error(huit::index_dimension_dynamics_laws(bad, trace), "FAIL_HUIT_005_OPERATION");
       auto missing = trace;
       missing.unresolved.pop_back();
-      expect_error(huit::index_dimension_dynamics_laws(laws, missing), "FAIL_HUIT_005_MISSING_TRACE");
-      expect_error(huit::index_dimension_dynamics_laws(laws, trace, true), "FAIL_HUIT_005_OPERATION");
+      expect_error(huit::index_dimension_dynamics_laws(laws, missing),
+                   "FAIL_HUIT_005_MISSING_TRACE");
+      expect_error(huit::index_dimension_dynamics_laws(laws, trace, true),
+                   "FAIL_HUIT_005_OPERATION");
       expect_error(huit::index_dimension_dynamics_laws(laws, trace, false, true),
                    "FAIL_HUIT_005_SCIENTIFIC_INVENTION");
     }
@@ -223,7 +226,8 @@ int main(int argc, char** argv) {
     assert(result.snapshot == tllib::generated::specs_commit && !result.reservations.empty());
     const auto& saved = result.preserved;
     assert(saved.catalogue_status == status && saved.assumption_id == input.assumption_id);
-    assert(saved.root == input.root && !saved.request_promotion && !saved.request_scientific_evaluation);
+    assert(saved.root == input.root && !saved.request_promotion &&
+           !saved.request_scientific_evaluation);
     assert(saved.relations.size() == input.relations.size());
     for (std::size_t i = 0; i < saved.records.size(); ++i) {
       const auto& original = input.records[i];
@@ -251,30 +255,26 @@ int main(int argc, char** argv) {
   verify(*repeated.value_if());
   assert(repeated.value_if()->reservations == result.value_if()->reservations);
 
-  const std::string_view duplicate =
-      feature == 1 ? "DuplicateAxiomId"
-      : feature == 2 ? "DuplicateDefinitionId"
-      : feature == 10 ? "DuplicateStateFragmentId"
-                      : "DuplicateIdentifier";
-  const std::string_view unknown =
-      feature == 1 ? "UnknownAxiomId"
-      : feature == 3 ? "UnknownDeclarationId"
-      : feature == 4 ? "WrongScopeObject"
-      : feature == 5 ? "UnknownAnnotationId"
-      : feature == 7 ? "EndpointMismatch"
-      : feature == 8 ? "UnknownStateTermId"
-                     : "InvalidCoveredIdentifier";
-  const std::string_view promotion =
-      feature == 2 ? "FeatureStatusPromotion"
-      : feature == 4 || feature == 5 ? "StatusPromotionProhibited"
-      : feature == 10 ? "OperationalStatePromotion"
-                      : "ScientificEvaluationProhibited";
-  const std::string_view endpoint =
-      feature == 3 ? "DanglingEvidenceRelation"
-      : feature == 4 ? "WrongScopeObject"
-      : feature == 5 ? "AnnotationTargetMismatch"
-      : feature == 7 ? "EndpointMismatch"
-                     : "InvalidCoveredIdentifier";
+  const std::string_view duplicate = feature == 1    ? "DuplicateAxiomId"
+                                     : feature == 2  ? "DuplicateDefinitionId"
+                                     : feature == 10 ? "DuplicateStateFragmentId"
+                                                     : "DuplicateIdentifier";
+  const std::string_view unknown = feature == 1   ? "UnknownAxiomId"
+                                   : feature == 3 ? "UnknownDeclarationId"
+                                   : feature == 4 ? "WrongScopeObject"
+                                   : feature == 5 ? "UnknownAnnotationId"
+                                   : feature == 7 ? "EndpointMismatch"
+                                   : feature == 8 ? "UnknownStateTermId"
+                                                  : "InvalidCoveredIdentifier";
+  const std::string_view promotion = feature == 2                   ? "FeatureStatusPromotion"
+                                     : feature == 4 || feature == 5 ? "StatusPromotionProhibited"
+                                     : feature == 10                ? "OperationalStatePromotion"
+                                                     : "ScientificEvaluationProhibited";
+  const std::string_view endpoint = feature == 3   ? "DanglingEvidenceRelation"
+                                    : feature == 4 ? "WrongScopeObject"
+                                    : feature == 5 ? "AnnotationTargetMismatch"
+                                    : feature == 7 ? "EndpointMismatch"
+                                                   : "InvalidCoveredIdentifier";
   auto bad = input;
   bad.records.push_back(bad.records.front());
   expect_error(run(bad), duplicate);

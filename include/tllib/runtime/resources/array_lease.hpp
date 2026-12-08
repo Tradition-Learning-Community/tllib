@@ -88,12 +88,13 @@ public:
     if (!data.view_ || !targets.view_ || data_scope.empty() || data_scope != target_scope ||
         data.view().shape()[0] != targets.view().shape()[0] || data.view().writable() ||
         targets.view().writable())
-      return core::Error{core::ErrorCode::invalid_argument,
-                         "Data/target views are unavailable or scopes, extents or read modes differ",
-                         {},
-                         {},
-                         {},
-                         "RESOURCE_ALIGNMENT_MISMATCH"};
+      return core::Error{
+          core::ErrorCode::invalid_argument,
+          "Data/target views are unavailable or scopes, extents or read modes differ",
+          {},
+          {},
+          {},
+          "RESOURCE_ALIGNMENT_MISMATCH"};
     for (auto index : indices)
       if (index >= data.view().shape()[0])
         return core::Error{core::ErrorCode::out_of_range,
