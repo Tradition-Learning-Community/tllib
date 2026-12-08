@@ -95,8 +95,13 @@ for label, r in zip(labels, (a,b)):
 
 CELLS = {
     "04": [
-        ("md", "## 1. Contrôles et passage à l'échelle\nLes médianes sont accompagnées de leurs extrema observés, pas d'intervalles de confiance."),
-        ("code", """for r in (a,b):
+        (
+            "md",
+            "## 1. Contrôles et passage à l'échelle\nLes médianes sont accompagnées de leurs extrema observés, pas d'intervalles de confiance.",
+        ),
+        (
+            "code",
+            """for r in (a,b):
     assert r['complete'] and len(r['raw']) == 80
     assert all(x['checks']=='passed' for x in r['raw'])
     print(r['run_id'], len(r['raw']), 'observations; Situation Python:', r['wheel_probe']['situation_exported'])
@@ -120,9 +125,15 @@ for n in ns:
         rows.append([n,mode,fmt(per_change(old)),fmt(per_change(new)),ratio(st.median(per_change(old)),st.median(per_change(new)))])
 pair_bar(ax[1],['1k','10k','100k'],*[ [st.median(x['create_ms'] for x in series(r,n,'batch',True,12)) for n in ns] for r in (a,b)],'ms','Création initiale',True)
 plt.show()
-report(rows,['Instances','Mode','Avant (µs)','Après (µs)','Variation'])"""),
-        ("md", "## 2. Construction et mémoire\nLe diagnostic par lots ne change pas la sémantique des publications de production. Les vues retenues ont un coût attendu."),
-        ("code", """sa,sb=load('setup-baseline.json'),load('setup.json')
+report(rows,['Instances','Mode','Avant (µs)','Après (µs)','Variation'])""",
+        ),
+        (
+            "md",
+            "## 2. Construction et mémoire\nLe diagnostic par lots ne change pas la sémantique des publications de production. Les vues retenues ont un coût attendu.",
+        ),
+        (
+            "code",
+            """sa,sb=load('setup-baseline.json'),load('setup.json')
 for r in (sa,sb):
     assert len(r['raw'])==15 and all(x['checks']=='passed' for x in r['raw'])
 chunks=[1000,10000,100000]
@@ -139,11 +150,17 @@ for r,c,label in zip((a,b),colors,labels):
         y=np.median([x['epoch_rss_kib'] for x in data],axis=0)/1024
         ax.plot(np.arange(1,len(y)+1),y,color=c,linestyle=style,label=label+(' / vues' if retain else ' / libérées'))
 ax.set(xlabel='Cycle',ylabel='RSS courant (Mio)',title='Historique sur 120 cycles');ax.legend(frameon=False)
-plt.show()"""),
+plt.show()""",
+        ),
     ],
     "05": [
-        ("md", "## 1. Comparaison des chemins de calcul\nLes durées excluent le lancement du processus et la génération des entrées. Chaque résultat est comparé à la référence préparée."),
-        ("code", """for r in (a,b):
+        (
+            "md",
+            "## 1. Comparaison des chemins de calcul\nLes durées excluent le lancement du processus et la génération des entrées. Chaque résultat est comparé à la référence préparée.",
+        ),
+        (
+            "code",
+            """for r in (a,b):
     assert len(r['raw'])==75 and len(r['stress'])==20
     assert all(x['passed'] for x in r['stress'])
     print(r['run_id'],len(r['raw']),'observations; 20 contrôles limites')
@@ -158,9 +175,15 @@ for r,c,label in zip((a,b),colors,labels):
         ax[1].errorbar(ns,y,yerr=[y-np.array([min(v) for v in data]),np.array([max(v) for v in data])-y],color=c,linestyle=style,marker='o',capsize=3,label=label+' / '+m)
 ax[1].set(xscale='log',yscale='log',xlabel='Enregistrements',ylabel='ms',title='Échelle');ax[1].legend(frameon=False,fontsize=8)
 plt.show()
-report([[m,fmt(values(a,100000,m)),fmt(values(b,100000,m)),ratio(st.median(values(a,100000,m)),st.median(values(b,100000,m)))] for m in modes],['Chemin','Avant (ms)','Après (ms)','Variation'])"""),
-        ("md","## 2. Allocations, représentation et stabilité\nLes compteurs mesurent new/new[] ordinaires, pas toutes les allocations ni le pic mémoire. Les cas limites sont conservés avec leurs codes exacts."),
-        ("code", """aa,ab=load('allocation-baseline.provenance.json'),load('allocation.provenance.json')
+report([[m,fmt(values(a,100000,m)),fmt(values(b,100000,m)),ratio(st.median(values(a,100000,m)),st.median(values(b,100000,m)))] for m in modes],['Chemin','Avant (ms)','Après (ms)','Variation'])""",
+        ),
+        (
+            "md",
+            "## 2. Allocations, représentation et stabilité\nLes compteurs mesurent new/new[] ordinaires, pas toutes les allocations ni le pic mémoire. Les cas limites sont conservés avec leurs codes exacts.",
+        ),
+        (
+            "code",
+            """aa,ab=load('allocation-baseline.provenance.json'),load('allocation.provenance.json')
 ea,eb=load('extended-baseline.json'),load('extended.json')
 ops=list(aa['allocation_summary'])
 counts=lambda r:[r['allocation_summary'][k][0] for k in ops]
@@ -174,11 +197,17 @@ report([[x['case'],str(x['passed']),str(y['passed'])] for x,y in zip(a['stress']
 for r in (ea,eb):
     assert all(x['passed'] for x in r['negative_checks'])
     print(r['run_id'], len(r['negative_checks']), 'refus supplémentaires',len(r['epochs']),'cycles')
-report([[str(c),fmt(sig(ea,c)),fmt(sig(eb,c))] for c in (False,True)],['Signature explicite','Avant (ms)','Après (ms)'])"""),
+report([[str(c),fmt(sig(ea,c)),fmt(sig(eb,c))] for c in (False,True)],['Signature explicite','Avant (ms)','Après (ms)'])""",
+        ),
     ],
     "06": [
-        ("md","## 1. Registre et invocation\nLes tailles du registre et les routes natives sont analysées séparément. Les extrema des cinq répétitions restent accessibles."),
-        ("code", """na,nb=read_csv('native-baseline.csv'),read_csv('native.csv')
+        (
+            "md",
+            "## 1. Registre et invocation\nLes tailles du registre et les routes natives sont analysées séparément. Les extrema des cinq répétitions restent accessibles.",
+        ),
+        (
+            "code",
+            """na,nb=read_csv('native-baseline.csv'),read_csv('native.csv')
 pa,pb=read_csv('diagnostics-baseline.csv'),read_csv('diagnostics.csv')
 for r,n,p in [(a,na,pa),(b,nb,pb)]:
     assert len(r['rows'])==50 and len(r['checks'])==15 and len(r['endurance'])==100
@@ -194,9 +223,15 @@ pair_bar(ax[0],list(map(str,ns)),*[[st.median(reg(r,n)) for n in ns] for r in (n
 pair_bar(ax[1],['Direct','Non lié','Lié'],*[[st.median(route(r,32,k)) for k in range(3)] for r in (pa,pb)],'ms / 100k','Echo 32 octets')
 plt.show()
 report([[n,fmt(reg(na,n)),fmt(reg(nb,n)),ratio(st.median(reg(na,n)),st.median(reg(nb,n)))] for n in ns],['Ressources','Avant (ms)','Après (ms)','Variation'])
-report([[x['case'],x['code'],y['code']] for x,y in zip(a['checks'],b['checks'])],['Contrôle','Avant','Après'])"""),
-        ("md","## 2. Concurrence et endurance\nLa topologie des ressources influe sur la contention. Les mesures sur une machine ne sont pas un engagement de débit. Le RSS est courant, pas un détecteur de fuite."),
-        ("code", """def throughput(r,t,ind):
+report([[x['case'],x['code'],y['code']] for x,y in zip(a['checks'],b['checks'])],['Contrôle','Avant','Après'])""",
+        ),
+        (
+            "md",
+            "## 2. Concurrence et endurance\nLa topologie des ressources influe sur la contention. Les mesures sur une machine ne sont pas un engagement de débit. Le RSS est courant, pas un détecteur de fuite.",
+        ),
+        (
+            "code",
+            """def throughput(r,t,ind):
     return [float(x[4])/float(x[5])/1000 for x in r if x[0]=='concurrency' and int(x[1])==t and int(x[2])==ind]
 fig,ax=plt.subplots(1,2,figsize=(11,4),layout='constrained')
 for r,c,label in zip((pa,pb),colors,labels):
@@ -208,7 +243,8 @@ for r,c,label in zip((a,b),colors,labels):
 ax[1].set(xlabel='Cycle',ylabel='RSS courant (Mio)',title='100 cycles / 303 000 actions');ax[1].legend(frameon=False)
 plt.show()
 def py(r,c):return [x['ms'] for x in r['rows'] if x['case']==c]
-report([[c,fmt(py(a,c)),fmt(py(b,c)),ratio(st.median(py(a,c)),st.median(py(b,c)))] for c in dict.fromkeys(x['case'] for x in a['rows'])],['Route Python','Avant (ms)','Après (ms)','Variation'])"""),
+report([[c,fmt(py(a,c)),fmt(py(b,c)),ratio(st.median(py(a,c)),st.median(py(b,c)))] for c in dict.fromkeys(x['case'] for x in a['rows'])],['Route Python','Avant (ms)','Après (ms)','Variation'])""",
+        ),
     ],
 }
 
