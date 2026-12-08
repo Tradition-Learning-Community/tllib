@@ -24,13 +24,20 @@ public:
       return err("UNSUPPORTED_SCIENTIFIC_COMPLETION_REQUEST",
                  "Numerical integration and completion unavailable",
                  core::ErrorCode::unavailable_capability);
-    std::vector<std::string> ids;
+    bool has_developmental = false, has_vice_virtue = false;
     for (const auto& r : e.provenance) {
       if (r.validate() || r.source_path != science_path || !r.object_id || !r.line_range)
         return err("MISSING_PROVENANCE", "Incomplete source provenance");
-      ids.push_back(*r.object_id);
+      if (*r.object_id == "TLC-SO-VIRTUES-196")
+        has_developmental = true;
+      else if (*r.object_id == "TLC-SO-VIRTUES-199")
+        has_vice_virtue = true;
+      else
+        return err("MISSING_PROVENANCE", "Unknown developmental source object");
     }
-    if (ids != std::vector<std::string>{"TLC-SO-VIRTUES-196", "TLC-SO-VIRTUES-199"} ||
+    // Both source objects must occur. The caller sequence and repeated references
+    // are significant provenance, and must not be sorted or deduplicated.
+    if (!has_developmental || !has_vice_virtue ||
         e.artifact.validate() || !shared::detail::opaque_valid(e.reservations) ||
         !shared::detail::opaque_valid(e.assumptions))
       return err("MISSING_PROVENANCE", "Expected both source objects and opaque artifact");

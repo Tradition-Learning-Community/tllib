@@ -54,8 +54,11 @@ void virtues() {
   auto b = a;
   b.object_id = "TLC-SO-VIRTUES-199";
   b.line_range = shared::LineRange{289, 291};
+  // Opaque bundle is caller data, including unknown symbols and an empty parameter slot.
+  constexpr char artifact[] = "rhs_a\0rhs_b\0unknown_symbol\0parameters=[]";
   v::DevelopmentalEvidence e{
-      std::string(v::feature_id), opaque(a), {a, b}, {}, {opaque(b)}, {opaque(a)}};
+      std::string(v::feature_id), opaque(a, std::string(artifact, sizeof(artifact) - 1)),
+      {a, b}, {}, {opaque(b)}, {opaque(a)}};
   auto r = R::package_developmental_dynamics_rhs(e);
   assert(r && r.value_if()->accepted());
   auto bytes = r.value_if()->canonical();
@@ -63,6 +66,15 @@ void virtues() {
          R::package_developmental_dynamics_rhs(e).value_if()->canonical() == bytes);
   assert(!R::from_wire(bytes.substr(0, bytes.size() - 1)));
   assert(r.value_if()->evidence().artifact.canonical() == e.artifact.canonical());
+  assert(r.value_if()->evidence().provenance == e.provenance);
+  assert(r.value_if()->evidence().reservations[0].canonical() == e.reservations[0].canonical());
+  assert(r.value_if()->evidence().assumptions[0].canonical() == e.assumptions[0].canonical());
+  auto repeated_refs = e;
+  repeated_refs.provenance = {b, a, b};
+  auto repeated = R::package_developmental_dynamics_rhs(repeated_refs);
+  assert(repeated && repeated.value_if()->evidence().provenance == repeated_refs.provenance);
+  assert(repeated.value_if()->evidence().artifact.canonical() == e.artifact.canonical());
+  assert(R::from_wire(repeated.value_if()->canonical()));
   auto bad = e;
   bad.feature_id = "wrong";
   code(R::package_developmental_dynamics_rhs(bad), "VIRTUES_INVALID_FEATURE_ID");
@@ -71,8 +83,8 @@ void virtues() {
   code(R::package_developmental_dynamics_rhs(bad), "VIRTUES_MISSING_PROVENANCE");
   code(R::package_developmental_dynamics_rhs(e, true),
        "VIRTUES_UNSUPPORTED_SCIENTIFIC_COMPLETION_REQUEST");
-  evidence("m01_virtues_5", {"VIRTUES-005-A03", "VIRTUES-005-A04", "VIRTUES-005-A05",
-                             "VIRTUES-005-A06"});
+  evidence("m01_virtues_5", {"VIRTUES-005-A01", "VIRTUES-005-A02", "VIRTUES-005-A03",
+                             "VIRTUES-005-A04", "VIRTUES-005-A05", "VIRTUES-005-A06"});
 }
 void capacities(unsigned n) {
   using R = c::CapacityDynamicsDescriptor;
@@ -173,18 +185,28 @@ void competencies(unsigned n) {
   bad.feature_id = "wrong";
   code(call(bad), "UnknownFeatureId");
   bad = e;
-  bad.request_mode = "evaluate";
-  code(call(bad), "ScientificEvaluationRequested");
+  const auto forbidden_modes =
+      n == 4 ? std::vector<std::string>{"acquisition_step", "stochastic_sample",
+                                       "long_term_trajectory", "dynamic_system_integration"}
+             : std::vector<std::string>{"temporal_evolution", "motivation_effect",
+                                       "social_kernel", "collective_influence"};
+  for (const auto& mode : forbidden_modes) {
+    bad = e;
+    bad.request_mode = mode;
+    code(call(bad), "ScientificEvaluationRequested");
+  }
   code(call(e, true), "BlockedScientificDecision");
   if (n == 4)
     evidence("m01_competencies_4",
              {"C004-NOM-001", "C004-PRE-001", "C004-ERR-001", "C004-ERR-002",
               "C004-REF-001", "C004-ID-001", "C004-SCOPE-001", "C004-PROP-001",
-              "C004-META-001", "C004-DET-001", "C004-DEP-001", "C004-REJ-003"});
+              "C004-META-001", "C004-DET-001", "C004-DEP-001", "C004-REJ-001",
+              "C004-REJ-002", "C004-REJ-003"});
   else
     evidence("m01_competencies_5",
              {"C005-NOM-001", "C005-PRE-001", "C005-ERR-001", "C005-ERR-002",
-              "C005-REF-001", "C005-ID-001", "C005-PROP-001", "C005-META-001", "C005-DET-001"});
+              "C005-REF-001", "C005-ID-001", "C005-PROP-001", "C005-META-001", "C005-DET-001",
+              "C005-REJ-001", "C005-REJ-002"});
 }
 // Independent source fixtures: locked tllib-specs maths/29 and maths/30.
 void generational(unsigned n) {
