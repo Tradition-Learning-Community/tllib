@@ -6,12 +6,10 @@ namespace inv = tllib::domains::invariants;
 namespace huit = tllib::domains::huit_dimensions;
 // Source registry section membership, not a scientific classification.
 std::string section(unsigned n) {
-  const std::set<unsigned> master{2,  3,  4,  5,  6,  17, 18, 19, 20,
-                                  21, 22, 23, 24, 25, 26, 27, 28, 29,
-                                  30, 31, 32, 33, 34};
-  const std::set<unsigned> disciple{7,  8,  9,  10, 11, 35, 36, 37, 38, 39,
-                                   40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
-                                   50, 51, 52};
+  const std::set<unsigned> master{2,  3,  4,  5,  6,  17, 18, 19, 20, 21, 22, 23,
+                                  24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34};
+  const std::set<unsigned> disciple{7,  8,  9,  10, 11, 35, 36, 37, 38, 39, 40, 41,
+                                    42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52};
   if (n == 1)
     return "Invariants de la maîtrise, du disciple et de la communauté";
   if (master.contains(n))
@@ -84,7 +82,8 @@ int main(int argc, char** argv) {
       const auto verify = [&](const huit::MessageConvergenceConstraint& value) {
         assert(value.convergence_evaluation == "unresolved");
         assert(value.feature_boundary_identity == "unresolved");
-        assert(value.feature_boundary_status == "unresolved" && value.identity_status == "unresolved");
+        assert(value.feature_boundary_status == "unresolved" &&
+               value.identity_status == "unresolved");
         assert(value.declaration.canonical() == declaration.canonical());
         assert(value.gamma.canonical() == gamma.canonical());
         assert(value.limit.canonical() == limit.canonical());

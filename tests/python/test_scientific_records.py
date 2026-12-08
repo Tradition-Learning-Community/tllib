@@ -504,7 +504,9 @@ class ScientificRecordsTests(unittest.TestCase):
         self.assertEqual(out["feature_boundary_identity"], "unresolved")
         self.assertEqual(out["gamma"]["payload"], BINARY)
         self.assertEqual(out, run(request))
-        self.assertEqual(out, run(dict(request, phase_labels=tuple(reversed(request["phase_labels"])))))
+        self.assertEqual(
+            out, run(dict(request, phase_labels=tuple(reversed(request["phase_labels"]))))
+        )
         self.assertEqual(out["result_type"], "MessageConvergenceConstraint")
         self.reject(
             "FAIL_HUIT_002_OPERATION", lambda: run(dict(request, phase_labels=("germination",)))
@@ -592,7 +594,9 @@ class ScientificRecordsTests(unittest.TestCase):
                 self.assertEqual(envelope["execution_status"], "structural_only")
                 self.assertEqual(deps["confirmed"], confirmed)
                 self.assertEqual(deps["unresolved"], unresolved)
-                local_unresolved = () if domain == "17-CASCADE-TRANSMISSION" and n != 39 else unresolved
+                local_unresolved = (
+                    () if domain == "17-CASCADE-TRANSMISSION" and n != 39 else unresolved
+                )
                 self.assertEqual(out["feature_scientific_unresolved"], local_unresolved)
                 self.assertEqual(deps["runtime"], ())
                 self.assertEqual(len(envelope["references"]["unresolved_ids"]["members"]), count)

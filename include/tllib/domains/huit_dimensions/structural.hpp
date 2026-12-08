@@ -78,15 +78,16 @@ build_message_convergence_constraint(const shared::OpaqueValue& declaration,
     return detail::failure("002", "SCIENTIFIC_INVENTION");
   if (!detail::trace(trace, "002") || declaration.validate() || gamma.validate() ||
       limit.validate() || !detail::traced(trace, declaration.source_reference) ||
-      !detail::traced(trace, gamma.source_reference) || !detail::traced(trace, limit.source_reference))
+      !detail::traced(trace, gamma.source_reference) ||
+      !detail::traced(trace, limit.source_reference))
     return detail::failure("002", "MISSING_TRACE");
   const std::set<std::string> expected{"germination", "crystallisation", "stabilisation"};
   if (!detail::source(declaration, "011", 77, 84) || phases.size() != expected.size() ||
       std::set<std::string>(phases.begin(), phases.end()) != expected)
     return detail::failure("002", "OPERATION");
   // Canonical presentation only: this order does not prescribe a phase transition.
-  return MessageConvergenceConstraint{declaration, gamma, limit,
-                                      {"germination", "crystallisation", "stabilisation"}, trace};
+  return MessageConvergenceConstraint{
+      declaration, gamma, limit, {"germination", "crystallisation", "stabilisation"}, trace};
 }
 struct Law {
   std::string role, kind;

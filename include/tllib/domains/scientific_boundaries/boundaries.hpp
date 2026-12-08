@@ -336,9 +336,9 @@ inline core::Error refusal(const BoundaryDeclaration& declaration, std::string c
   auto feature_unresolved = spec.dependencies.unresolved;
   if (spec.suffix.starts_with("17-") && !spec.suffix.ends_with("039"))
     feature_unresolved.clear();
-  return BoundaryDeclaration{std::move(envelope), spec.dependencies, std::move(claims),
-                             detail::tokens(spec.forbidden), std::string(spec.refusal),
-                             std::move(feature_unresolved)};
+  return BoundaryDeclaration{std::move(envelope),       spec.dependencies,
+                             std::move(claims),         detail::tokens(spec.forbidden),
+                             std::string(spec.refusal), std::move(feature_unresolved)};
 }
 
 [[nodiscard]] inline core::Result<BoundaryDeclaration>

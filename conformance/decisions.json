@@ -4042,39 +4042,117 @@
     },
     {
       "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-039",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "CAS017039-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-039"
+        },
+        {
+          "test_id": "CAS017039-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-039"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-040",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "CAS017040-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-040"
+        },
+        {
+          "test_id": "CAS017040-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-040"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-041",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "CAS017041-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-041"
+        },
+        {
+          "test_id": "CAS017041-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-041"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-042",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "CAS017042-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-042"
+        },
+        {
+          "test_id": "CAS017042-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-042"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-043",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "CAS017043-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-043"
+        },
+        {
+          "test_id": "CAS017043-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-043"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-044",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "CAS017044-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-044"
+        },
+        {
+          "test_id": "CAS017044-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-044"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-045",
@@ -4192,9 +4270,22 @@
     },
     {
       "feature_id": "TLC-FC-17-CASCADE-TRANSMISSION-064",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "CAS017064-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-064"
+        },
+        {
+          "test_id": "CAS017064-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-17-CASCADE-TRANSMISSION-064"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-18-EVALUATION-001",
@@ -4801,9 +4892,22 @@
     },
     {
       "feature_id": "TLC-FC-21-FAIRNESS-018",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "FAIR-018-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-21-FAIRNESS-018"
+        },
+        {
+          "test_id": "FAIR-018-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-21-FAIRNESS-018"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-22-TEMPORALITY-001",
@@ -5544,9 +5648,16 @@
     },
     {
       "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-028",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "GP028-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-29-GENERATIONAL-PROPAGATION-028"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-30-EXPANSION-001",
@@ -5795,9 +5906,22 @@
     },
     {
       "feature_id": "TLC-FC-30-EXPANSION-029",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "EXP030029-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-30-EXPANSION-029"
+        },
+        {
+          "test_id": "EXP030029-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-30-EXPANSION-029"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-31-INSTITUTIONALIZATION-001",
@@ -6017,9 +6141,22 @@
     },
     {
       "feature_id": "TLC-FC-31-INSTITUTIONALIZATION-037",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "INS031037-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-31-INSTITUTIONALIZATION-037"
+        },
+        {
+          "test_id": "INS031037-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-31-INSTITUTIONALIZATION-037"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-32-DRIFT-AND-CORRECTION-001",
@@ -6163,9 +6300,28 @@
     },
     {
       "feature_id": "TLC-FC-32-DRIFT-AND-CORRECTION-018",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "DRI018-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-32-DRIFT-AND-CORRECTION-018"
+        },
+        {
+          "test_id": "DRI018-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-32-DRIFT-AND-CORRECTION-018"
+        },
+        {
+          "test_id": "DRI018-A03",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-32-DRIFT-AND-CORRECTION-018"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-33-LOW-DATA-ARCHITECTURE-001",
@@ -7193,9 +7349,28 @@
     },
     {
       "feature_id": "TLC-FC-35-FIDELITY-TO-INVARIANT-CORE-018",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked feature oracle reviewed against structural claims, exact source identities and dependencies, shared contracts, unresolved evidence, and explicit refusal of prohibited scientific actions. Current commit-bound CTest/JUnit proof required; no scientific execution or dependency promotion is claimed.",
+      "evidence": [
+        {
+          "test_id": "FID018-A01",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-35-FIDELITY-TO-INVARIANT-CORE-018"
+        },
+        {
+          "test_id": "FID018-A02",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-35-FIDELITY-TO-INVARIANT-CORE-018"
+        },
+        {
+          "test_id": "FID018-A03",
+          "result": "passed",
+          "artifact": "tests/scientific_boundaries_test.cpp",
+          "ctest_name": "DEV4-boundary-35-FIDELITY-TO-INVARIANT-CORE-018"
+        }
+      ]
     }
   ],
   "shared_contracts": [
