@@ -72,7 +72,8 @@ public:
       return err("ScientificEvaluationProhibited", "No scientific evaluation",
                  core::ErrorCode::unavailable_capability);
     for (auto* v : e.symbols.values())
-      if (v->validate() || v->payload.empty())
+      if (v->validate() || v->semantic_type_id != "OpaqueSymbolId" ||
+          v->payload.find_first_not_of(" \t\r\n\f\v") == std::string::npos)
         return err("MissingRequiredSymbol", "Missing opaque symbol");
     if (e.feature_id != feature_id || e.evidence_ids != detail::ids() ||
         !shared::detail::trace_paths(e.source_references, detail::paths()))

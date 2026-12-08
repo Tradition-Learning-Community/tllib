@@ -2,6 +2,7 @@
 #include "../acceptance_evidence.hpp"
 #endif
 #include <cassert>
+#include "pinned_artifacts.hpp"
 #include <tllib/domains/capacities/dynamics.hpp>
 #include <tllib/domains/competencies/dynamics.hpp>
 #include <tllib/domains/expansion/structural.hpp>
@@ -149,6 +150,9 @@ void competencies(unsigned n) {
   auto call = [&](k::CompetencyDynamicsEvidence z, bool resolve = false) {
     return n == 4 ? R::build_004(std::move(z), resolve) : R::build_005(std::move(z), resolve);
   };
+#ifdef TLLIB_M01_SPEC_ROOT
+  const auto pinned_before = tllib::test::read_pinned_chain(e.feature_id, "competencies", e.traceability);
+#endif
   auto r = call(e);
   assert(r && r.value_if()->boundary_label() == (n == 4 ? "admissible" : "blocked_locally"));
   assert(r.value_if()->category() == "evolution_dynamics");
@@ -196,6 +200,23 @@ void competencies(unsigned n) {
     code(call(bad), "ScientificEvaluationRequested");
   }
   code(call(e, true), "BlockedScientificDecision");
+#ifdef TLLIB_M01_SPEC_ROOT
+  const auto pinned_after = tllib::test::read_pinned_chain(
+      e.feature_id, "competencies", r.value_if()->evidence().traceability);
+  assert(pinned_before.bytes == pinned_after.bytes);
+  const auto& ir = pinned_after.bytes[2];
+  tllib::test::require_tokens(ir, {"ordered_object_ids:", "CompetenciesCanonicalDescriptor",
+                                  "source_ir_preserved: true", "source_contract_preserved: true"});
+  auto pos = ir.find("ordered_object_ids:");
+  assert(pos != std::string::npos);
+  for (const auto& object : r.value_if()->evidence().objects) {
+    pos = ir.find(object.object_id, pos);
+    assert(pos != std::string::npos);
+    pos += object.object_id.size();
+  }
+  evidence("m01_competencies_" + std::to_string(n),
+           {n == 4 ? "C004-TRACE-001" : "C005-TRACE-001"});
+#endif
   if (n == 4)
     evidence("m01_competencies_4",
              {"C004-NOM-001", "C004-PRE-001", "C004-ERR-001", "C004-ERR-002",

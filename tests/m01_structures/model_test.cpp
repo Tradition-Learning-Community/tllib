@@ -2,6 +2,7 @@
 #include "../acceptance_evidence.hpp"
 #endif
 #include <cassert>
+#include "pinned_artifacts.hpp"
 #include <tllib/domains/community/specification.hpp>
 #include <tllib/domains/disciple/deferred.hpp>
 #include <tllib/domains/huit_dimensions/equations.hpp>
@@ -220,6 +221,9 @@ void community(unsigned n) {
     return n == 3 ? R::process_003(std::move(v), std::move(a), std::move(b))
                   : R::process_004(std::move(v), std::move(a), std::move(b));
   };
+#ifdef TLLIB_M01_SPEC_ROOT
+  const auto pinned_before = tllib::test::read_pinned_chain(e.feature_id, "community", t);
+#endif
   auto r = call(e, t, u);
   const std::vector<std::string> objects =
       n == 3 ? std::vector<std::string>{"TLC-SO-COMMUNITY-029", "TLC-SO-COMMUNITY-040",
@@ -268,9 +272,27 @@ void community(unsigned n) {
   auto tt = t;
   tt.categories[2].clear();
   code(call(e, tt, u), "COMMUNITY_ERR_SOURCE_ARTIFACT_MISSING");
+#ifdef TLLIB_M01_SPEC_ROOT
+  const auto pinned_after = tllib::test::read_pinned_chain(
+      e.feature_id, "community", r.value_if()->source_artifacts());
+  assert(pinned_after.bytes == pinned_before.bytes);
+  const auto& ir = pinned_after.bytes[2];
+  tllib::test::require_tokens(ir, {"source_contract_preserved: true", "source_ir_preserved: true",
+                                    "scientific_source_modified: false"});
+  auto pos = ir.find("source_objects:");
+  assert(pos != std::string::npos);
+  for (const auto& object : objects) {
+    pos = ir.find(object, pos);
+    assert(pos != std::string::npos);
+    pos += object.size();
+  }
 #ifdef TLLIB_EVIDENCE_COMMIT
-  // OR-004 (artifact content preservation) and OR-009 (transport metadata order)
-  // require additional independent integration evidence, not just this native record.
+  tllib::test::emit_acceptance("COMMUNITY-00" + std::to_string(n) + "-OR-004",
+                               "m01_community_" + std::to_string(n));
+#endif
+#endif
+#ifdef TLLIB_EVIDENCE_COMMIT
+  // OR-009 tests transport metadata key ordering, outside this typed native request.
   for (auto suffix : {"001", "002", "003", "005", "006", "007", "008", "010"})
     tllib::test::emit_acceptance("COMMUNITY-00" + std::to_string(n) + "-OR-" + suffix,
                                  "m01_community_" + std::to_string(n));
@@ -288,6 +310,10 @@ void equations() {
       u,
       {"TLC-EA-HUIT-006-001"}};
   using R = huit::SymbolicEquationSet;
+#ifdef TLLIB_M01_SPEC_ROOT
+  const auto pinned_before = tllib::test::read_pinned_chain(
+      "TLC-FC-03-HUIT-DIMENSIONS-DE-TL-006", "huit-dimensions", t);
+#endif
   auto r = R::bind_symbolic_equation_definitions(e);
   assert(r);
   const auto& actual = r.value_if()->evidence();
@@ -333,6 +359,32 @@ void equations() {
   bad.unresolved_refs.pop_back();
   code(R::bind_symbolic_equation_definitions(bad), "FAIL_HUIT_006_MISSING_TRACE");
   code(R::bind_symbolic_equation_definitions(e, false, true), "FAIL_HUIT_006_SCIENTIFIC_INVENTION");
+#ifdef TLLIB_M01_SPEC_ROOT
+  const auto pinned_after = tllib::test::read_pinned_chain(
+      "TLC-FC-03-HUIT-DIMENSIONS-DE-TL-006", "huit-dimensions", actual.traceability);
+  assert(pinned_before.bytes == pinned_after.bytes);
+  const std::vector<std::string> ids{
+      "TLC-UNRES-HUIT-006-TYPE", "TLC-UNRES-HUIT-006-SIGNATURE", "TLC-UNRES-HUIT-006-UNITS",
+      "TLC-UNRES-HUIT-006-ORDER", "TLC-UNRES-HUIT-006-AGGREGATION",
+      "TLC-UNRES-HUIT-006-NUMERICS", "TLC-UNRES-HUIT-006-ORACLE", "TLC-UNRES-HUIT-006-BOUNDARY"};
+  for (std::size_t j = 0; j < 4; ++j) {
+    const auto& artifact = pinned_after.bytes[j];
+    tllib::test::require_tokens(artifact, {"principle_message_equation", "just_mean_equation",
+        "OpaqueLimitEquation", "OpaqueArgminEquation", "SymbolicEquationSet",
+        "FAIL-HUIT-006-MISSING-TRACE", "FAIL-HUIT-006-OPERATION",
+        "FAIL-HUIT-006-SCIENTIFIC-INVENTION"});
+    for (const auto& id : ids)
+      tllib::test::require_tokens(artifact, {id});
+  }
+  for (std::size_t j = 0; j < ids.size(); ++j)
+    assert(actual.unresolved_refs[j].unresolved_id == ids[j]);
+  tllib::test::require_tokens(pinned_after.bytes[0], {"ready_for_production_implementation: false"});
+  tllib::test::require_tokens(pinned_after.bytes[2], {"scientific_execution_ready: false"});
+  tllib::test::require_tokens(pinned_after.bytes[5], {"HD-006-CONFORMANCE"});
+#ifdef TLLIB_EVIDENCE_COMMIT
+  tllib::test::emit_acceptance("HD-006-CONFORMANCE", "m01_huit_6");
+#endif
+#endif
 #ifdef TLLIB_EVIDENCE_COMMIT
   for (auto id : {"HD-006-NOMINAL", "HD-006-MISSING", "HD-006-ALIAS", "HD-006-TYPES",
                   "HD-006-CARDINALITY", "HD-006-OPAQUE", "HD-006-UNRESOLVED",
@@ -358,6 +410,10 @@ void ethics() {
                                    symbol("gradient")},
                                   {v}};
   using R = inv::SymbolicCollectiveEthicsInvariant;
+#ifdef TLLIB_M01_SPEC_ROOT
+  const auto pinned_before = tllib::test::read_pinned_chain(
+      e.feature_id, "invariants", e.source_references);
+#endif
   auto r = R::construct_collective_ethics_invariant_expression(e);
   assert(r);
   const auto& roots = r.value_if()->roots();
@@ -407,6 +463,12 @@ void ethics() {
   bad.symbols.metric_symbol.payload.clear();
   code(R::construct_collective_ethics_invariant_expression(bad), "MissingRequiredSymbol");
   bad = e;
+  bad.symbols.metric_symbol.payload = " \t\n";
+  code(R::construct_collective_ethics_invariant_expression(bad), "MissingRequiredSymbol");
+  bad = e;
+  bad.symbols.metric_symbol.semantic_type_id = "OpaqueScalar";
+  code(R::construct_collective_ethics_invariant_expression(bad), "MissingRequiredSymbol");
+  bad = e;
   bad.evidence_ids.pop_back();
   code(R::construct_collective_ethics_invariant_expression(bad), "MissingCollectiveEthicsEvidence");
   bad = e;
@@ -414,6 +476,40 @@ void ethics() {
   code(R::construct_collective_ethics_invariant_expression(bad), "PreservationViolation");
   auto repeat = R::construct_collective_ethics_invariant_expression(e);
   assert(repeat && repeat.value_if()->canonical() == bytes);
+#ifdef TLLIB_M01_SPEC_ROOT
+  const auto pinned_after = tllib::test::read_pinned_chain(
+      e.feature_id, "invariants", r.value_if()->evidence().source_references);
+  assert(pinned_before.bytes == pinned_after.bytes);
+  const std::array<std::string, 3> templates{
+      "integral(value_space_symbol,multiply(apply(scalar_curvature_operator_symbol,metric_symbol),"
+      "sqrt(det(metric_symbol))),differential(dimension_symbol,differential_symbol))",
+      "equals(derivative(collective_ethics_invariant,time_symbol),zero)",
+      "equals(apply(gradient_operator_symbol,collective_ethics_invariant),zero)"};
+  for (auto j : {0u, 1u, 2u, 3u, 4u, 5u}) {
+    const auto compact = tllib::test::without_ascii_whitespace(pinned_after.bytes[j]);
+    for (const auto& expression : templates)
+      tllib::test::require_tokens(compact, {expression});
+  }
+  for (auto j : {0u, 1u, 2u, 3u}) {
+    const auto& artifact = pinned_after.bytes[j];
+    tllib::test::require_tokens(artifact, {"construct_collective_ethics_invariant_expression",
+        "CollectiveEthicsExpressionSymbols", "SymbolicCollectiveEthicsInvariant",
+        "MissingRequiredSymbol", "MissingCollectiveEthicsEvidence"});
+  }
+  for (auto j : {0u, 1u, 2u}) {
+    tllib::test::require_tokens(pinned_after.bytes[j], {"TLC-EA-INVARIANTS-006-001",
+                                                        "deferred_for_targeted_extraction"});
+  }
+  for (auto j : {2u, 3u})
+    tllib::test::require_tokens(pinned_after.bytes[j], {"ScientificEvaluationProhibited",
+                                                        "PreservationViolation"});
+  tllib::test::require_tokens(pinned_after.bytes[0], {"ready_for_production_implementation: false"});
+  tllib::test::require_tokens(pinned_after.bytes[2], {"production_scientific_execution: not_ready"});
+  tllib::test::require_tokens(pinned_after.bytes[5], {"INV006-ACCEPT-CONFORMANCE"});
+#ifdef TLLIB_EVIDENCE_COMMIT
+  tllib::test::emit_acceptance("INV006-ACCEPT-CONFORMANCE", "m01_invariants_6");
+#endif
+#endif
 #ifdef TLLIB_EVIDENCE_COMMIT
   for (auto id : {"INV006-ACCEPT-NOMINAL", "INV006-ACCEPT-SHAPE",
                   "INV006-ACCEPT-MISSING-SYMBOL", "INV006-ACCEPT-MISSING-EVIDENCE",
