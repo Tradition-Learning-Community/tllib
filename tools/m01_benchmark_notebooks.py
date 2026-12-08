@@ -47,7 +47,8 @@ sont une observation bornée et ne prouvent pas l'absence de fuite.
 """,
 }
 
-COMMON = """import json, csv, statistics as st
+COMMON = """%matplotlib inline
+import json, csv, statistics as st
 from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
@@ -281,7 +282,15 @@ def build(bench: str, directory: Path) -> None:
             "language_info": {"name": "python"},
         },
     )
-    NotebookClient(notebook, timeout=180, resources={"metadata": {"path": str(directory)}}).execute()
+    NotebookClient(
+        notebook, timeout=180, resources={"metadata": {"path": str(directory)}}
+    ).execute()
+    if not any(
+        "image/png" in output.get("data", {})
+        for cell in notebook.cells
+        for output in cell.get("outputs", [])
+    ):
+        raise RuntimeError("Notebook execution produced no embedded chart")
     nb.write(notebook, directory / (NAMES[bench] + ".ipynb"))
 
 

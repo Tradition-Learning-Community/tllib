@@ -1,64 +1,69 @@
-name: M01 qualification workspace
+name: M01 evidence notebook rendering
 on:
   push:
     branches: [integration/milestone-01-fundamentals]
-    paths: ['.github/workflows/m01-qualification-workspace.yml', 'benchmarks/notebooks/SHA256SUMS-M01']
+    paths: ['.github/workflows/m01-qualification-workspace.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
-  workspace:
+  render:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - bench: '04'
+            artifact: 16217506053
+            digest: 5209d43e8909c65ec6b9d81c7e3dbda6e09be147a028c618e62a087a306a06ca
+          - bench: '05'
+            artifact: 16216881652
+            digest: 1a51ab94e8689ec7b13bb7f9e1c37dff3d71d608a0512e563f8f6573644254c5
+          - bench: '06'
+            artifact: 16217101383
+            digest: 619c6430bc180dd7f187cf4eb4bf80f0eaf6aa00421efdabc2a7329ac80b2993
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          python-version: '3.12'
-      - name: Export exact tracked source and verify historical evidence
+          python-version: '3.13'
+      - name: Render the already measured evidence (no timing replay)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BENCH: ${{ matrix.bench }}
+          ARTIFACT: ${{ matrix.artifact }}
+          DIGEST: ${{ matrix.digest }}
         run: |
-          mkdir -p "$RUNNER_TEMP/qualification"
-          git archive --format=tar.gz --output="$RUNNER_TEMP/qualification/source.tar.gz" HEAD
-          git rev-parse HEAD > "$RUNNER_TEMP/qualification/source-commit.txt"
-          (cd benchmarks/notebooks && sha256sum -c SHA256SUMS-M01)
-      - name: Export the exact formatter wheels for offline local review
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/evidence.zip"
+          echo "$DIGEST  $RUNNER_TEMP/evidence.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/evidence.zip" -d "$RUNNER_TEMP/evidence"
+          python -m pip install numpy==2.2.6 matplotlib==3.10.3 nbformat==5.10.4 nbclient==0.10.2 ipykernel==6.29.5
+          cd "$RUNNER_TEMP/evidence"
+          sha256sum -c SHA256SUMS
+          python "$GITHUB_WORKSPACE/tools/m01_benchmark_notebooks.py" --bench "$BENCH" --directory .
+          # Original raw evidence remains byte-for-byte unchanged.
+          grep -v '\.ipynb$' SHA256SUMS | sha256sum -c -
+          sha256sum *.json *.ipynb $(find . -maxdepth 1 -name '*.csv' -printf '%f ') > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Export executed notebook and current manifest
         run: |
-          python -m pip download --only-binary=:all: --no-deps --dest "$RUNNER_TEMP/qualification/tools" ruff==0.14.1 clang-format==18.1.8
-      - name: Produce reviewable formatting proposal (not a commit)
-        run: |
-          python -m pip install ruff==0.14.1 clang-format==18.1.8
           python - <<'PY'
           import json
           import os
           from pathlib import Path
-          import subprocess
-          import sys
-          sys.path.insert(0, "tools")
-          from quality_check import modified, changed_lines
-          root = Path.cwd()
-          base = subprocess.check_output(["git", "merge-base", "HEAD", "cca5b059af04b713be3fd309e4dbc4c57005563b"], text=True).strip()
-          changed = modified(root, base)
-          for status, path in changed:
-              if path.startswith("benchmarks/notebooks/bench") and path.endswith(".py"):
-                  subprocess.run(["ruff", "check", "--fix", "--config", "ruff.toml", path], check=False)
-                  subprocess.run(["ruff", "format", "--config", "ruff.toml", path], check=True)
-                  subprocess.run(["ruff", "check", "--config", "ruff.toml", path], check=False)
-              elif path.endswith((".cpp", ".hpp", ".h", ".cc", ".cxx")):
-                  ranges = changed_lines(root, base, path)
-                  if ranges:
-                      subprocess.run(["clang-format", "-i", *ranges, path], check=True)
-          paths = subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines()
-          proposal = {path: Path(path).read_text(encoding="utf-8") for path in paths}
-          output = Path(os.environ["RUNNER_TEMP"]) / "qualification"
-          (output / "format-proposal.json").write_text(json.dumps(proposal, ensure_ascii=False), encoding="utf-8")
-          (output / "format-proposal.patch").write_bytes(subprocess.check_output(["git", "diff"]))
-          for path, content in proposal.items():
-              print("FORMAT_FILE " + json.dumps({"path": path, "content": content}, ensure_ascii=True), flush=True)
+          p = Path(os.environ["RUNNER_TEMP"]) / "evidence"
+          for f in sorted([*p.glob("*.ipynb"), p / "SHA256SUMS"]):
+              value = f.read_text(encoding="utf-8")
+              for i in range(0, len(value), 3000):
+                  print("M01_EVIDENCE " + json.dumps({"file": f.name, "offset": i, "content": value[i:i+3000]}, ensure_ascii=True), flush=True)
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: m01-qualification-workspace
-          path: ${{ runner.temp }}/qualification
-          retention-days: 7
+          name: m01-executed-bench${{ matrix.bench }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 14
