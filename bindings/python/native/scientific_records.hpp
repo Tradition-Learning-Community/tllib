@@ -558,12 +558,9 @@ inline PyObject* examine(PyObject* args, ErrorMapper mapper) {
           return read<shared::OpaqueValue>(value.get());
         } catch (const PythonFailure&) {
           PyErr_Clear();
-          return core::Error{core::ErrorCode::internal_error,
-                             "Documentary resolver failed",
-                             {},
-                             {},
-                             {},
-                             "REFERENCE_RESOLVER_FAILED"};
+          return core::Error{
+              core::ErrorCode::internal_error, "Documentary resolver failed", {}, {}, {},
+              "REFERENCE_RESOLVER_FAILED"};
         }
       };
       auto evaluate = [&](const ex::ResolvedScope& values) -> core::Result<bool> {
