@@ -51,3 +51,11 @@ Correct HD-005-MISSING: absent required law now returns FAIL_HUIT_005_MISSING_TR
 ## #295 / claims and domain boundaries (13 contracts); #359 CNS family correction
 
 Strengthened all 13 separate existing boundary tests: compare exact eight shared IDs, stable error provenance, repeatability, refusal for every forbidden operation, independent dependency mutations, and byte-exact cascade source claims from the pinned manuscript paths and line ranges. Correct THEOREMS-005-A04: a claim citing the opposite registered family is a CLAIM_FAMILY_COLLISION, not merely missing provenance. Missing/unknown source retains its distinct error. Native compilation and execution pending.
+
+## Additional native consumer regression / #90 #119 #140 #157 #162 #170 #231
+
+Added all ten independent missing health operands, zero and signed raw weights, independent resistance terms and missing components, late missing fidelity operands, late zero replication denominator, all required reset inputs and adjacent strict thresholds. Existing native interfaces and source formulae are unchanged. EXP030014-A01 marker is emitted only after the actual aggregate assertions succeed. No acceptance claim for source-undefined science. Full consumer CTest pending.
+
+## Executed numeric regression (2026-12-08)
+
+Reconstructed and verified exact Git blob hashes for six native files at 381c98d033382df3b935fcee8c98dae000b0080f, including tests/m01_numeric_primitives_test.cpp (b30ed8af86da962c7f18afe247d826bd51d7b12c), vector.hpp (2cd160d596a5f0b306cad5a95732f02debd4ed57), information.hpp, reduction.hpp, scalar.hpp and core/result.hpp. GCC 14.2 and Clang 17 each passed scalar, reduction and all under C++20 with -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -O2. GCC ASan+UBSan all passed. These are native isolated primitive tests, not whole-repository CTest or CI.
