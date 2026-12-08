@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <tllib/core/result.hpp>
@@ -20,6 +21,9 @@ struct RepresentationSignature {
   SpaceSignature space;
   std::vector<std::size_t> shape;
   std::string scalar_type;
+  // Optional ordered axis identities supplied by the representation's owner.
+  // An absent declaration is not a wildcard for a declared axis sequence.
+  std::vector<std::string> axes{};
   friend bool operator==(const RepresentationSignature&, const RepresentationSignature&) = default;
 };
 // This establishes exact declared signature compatibility only, not equality of
@@ -44,6 +48,14 @@ inline Result<SignatureMatch> require_same_representation(const RepresentationSi
     return Error{ErrorCode::invalid_argument, "Incompatible scalar representations", {}, {}};
   if (left.shape != right.shape)
     return Error{ErrorCode::invalid_shape, "Incompatible representation shapes", {}, {}};
+  const auto valid_axes = [](const RepresentationSignature& value) {
+    return value.axes.empty() ||
+           (value.axes.size() == value.shape.size() &&
+            std::none_of(value.axes.begin(), value.axes.end(),
+                         [](const auto& axis) { return axis.empty(); }));
+  };
+  if (!valid_axes(left) || !valid_axes(right) || left.axes != right.axes)
+    return Error{ErrorCode::invalid_domain, "Incompatible representation axes", {}, {}};
   return SignatureMatch::exact;
 }
 } // namespace tllib::core
