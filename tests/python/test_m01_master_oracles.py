@@ -1,4 +1,5 @@
 """Independent pinned MASTER oracle bundles; host echo is not scientific evaluation."""
+
 import copy
 import json
 import unittest
@@ -7,7 +8,7 @@ from dataclasses import FrozenInstanceError, replace
 import tllib
 
 SNAPSHOT = "8d45656a9384c437bc972e0414735e2b689617c2"
-FIXTURES = json.loads(r'''
+FIXTURES = json.loads(r"""
 [
   {
     "id": "TLC-FC-00-MASTER-003",
@@ -335,12 +336,11 @@ FIXTURES = json.loads(r'''
     ]
   }
 ]
-''')
+""")
 
 
 def reference(fixture, identifier):
-    return {"source_path": fixture["path"], "object_id": identifier,
-            "source_commit": SNAPSHOT}
+    return {"source_path": fixture["path"], "object_id": identifier, "source_commit": SNAPSHOT}
 
 
 class MasterOracleTests(unittest.TestCase):
@@ -356,14 +356,21 @@ class MasterOracleTests(unittest.TestCase):
         ref = reference(fixture, fid)
         payload = json.dumps(fixture["payload"], separators=(",", ":")).encode()
         req = tllib.OpaqueExaminationRequest(
-            fid, tuple(fixture["objects"]), tuple(fixture["relations"]),
-            tuple({"unresolved_id": item, "classification": "fixture",
-                   "source_reference": reference(fixture, item),
-                   "blocking_scope": "fixture", "status": "preserved_unresolved"}
-                  for item in fixture["unresolved"]),
+            fid,
+            tuple(fixture["objects"]),
+            tuple(fixture["relations"]),
+            tuple(
+                {
+                    "unresolved_id": item,
+                    "classification": "fixture",
+                    "source_reference": reference(fixture, item),
+                    "blocking_scope": "fixture",
+                    "status": "preserved_unresolved",
+                }
+                for item in fixture["unresolved"]
+            ),
             {"scientific_sources": (ref,)},
-            {"semantic_type_id": "fixture.opaque", "payload": payload,
-             "source_reference": ref},
+            {"semantic_type_id": "fixture.opaque", "payload": payload, "source_reference": ref},
         )
         before = copy.deepcopy(req)
         owner = tllib.ResourceOwner("echo", object())
@@ -373,16 +380,29 @@ class MasterOracleTests(unittest.TestCase):
             calls.append((feature, data, specs, metadata))
             return "output", data, "unresolved"
 
-        registry = tllib.ProviderRegistry([
-            tllib.ProviderRegistration(
-                "fixture.echo", "1.0.0", "echo.provider", "input", "output",
-                "technical echo", echo, lambda _: True, lambda _: True,
-                binding=tllib.ResourceBinding(owner, True),
-            )
-        ])
-        selection = {"capability_id": "fixture.echo", "resource_id": "echo",
-                     "interface_version": "1.0.0", "input_contract": "input",
-                     "output_contract": "output"}
+        registry = tllib.ProviderRegistry(
+            [
+                tllib.ProviderRegistration(
+                    "fixture.echo",
+                    "1.0.0",
+                    "echo.provider",
+                    "input",
+                    "output",
+                    "technical echo",
+                    echo,
+                    lambda _: True,
+                    lambda _: True,
+                    binding=tllib.ResourceBinding(owner, True),
+                )
+            ]
+        )
+        selection = {
+            "capability_id": "fixture.echo",
+            "resource_id": "echo",
+            "interface_version": "1.0.0",
+            "input_contract": "input",
+            "output_contract": "output",
+        }
         symbol = {"domain": dep, "reference": ref} if dep else None
         result = registry.examine_master_opaque(fid, req, selection=selection)
         self.assertEqual(calls, [])
@@ -406,10 +426,13 @@ class MasterOracleTests(unittest.TestCase):
             result.evaluation_status = "changed"
 
         if req.unresolved_refs:
-            removed = next((item for item in req.unresolved_refs
-                            if "RELISS" in item["unresolved_id"]), req.unresolved_refs[-1])
-            bad = replace(req, unresolved_refs=tuple(
-                item for item in req.unresolved_refs if item != removed))
+            removed = next(
+                (item for item in req.unresolved_refs if "RELISS" in item["unresolved_id"]),
+                req.unresolved_refs[-1],
+            )
+            bad = replace(
+                req, unresolved_refs=tuple(item for item in req.unresolved_refs if item != removed)
+            )
             with self.assertRaises(tllib.TllibError) as cm:
                 registry.examine_master_opaque(fid, bad)
             self.assertEqual(cm.exception.code, "MASTER_UNRESOLVED_SET_MISMATCH")
@@ -426,9 +449,11 @@ class MasterOracleTests(unittest.TestCase):
         self.assertEqual(cm.exception.code, "MASTER_OPAQUE_PROVIDER_REQUIRED")
         self.assertEqual(calls, [])
         evaluated = registry.examine_master_opaque(
-            fid, req, mode="evaluated", selection=selection, symbol=symbol)
+            fid, req, mode="evaluated", selection=selection, symbol=symbol
+        )
         repeated = registry.examine_master_opaque(
-            fid, req, mode="evaluated", selection=selection, symbol=symbol)
+            fid, req, mode="evaluated", selection=selection, symbol=symbol
+        )
         self.assertEqual(evaluated, repeated)
         self.assertEqual(evaluated.descriptor, result.descriptor)
         self.assertEqual(evaluated.provenance, result.provenance)

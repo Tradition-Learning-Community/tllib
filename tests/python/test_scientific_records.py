@@ -969,9 +969,7 @@ class ScientificRecordsTests(unittest.TestCase):
 
         request["mode"] = "evaluate"
         self.assertEqual(run(resolver, evaluator=lambda _: True).conclusion, "satisfied")
-        self.reject(
-            "EXAMINATION_EVALUATOR_FAILED", lambda: run(resolver, evaluator=lambda _: 1)
-        )
+        self.reject("EXAMINATION_EVALUATOR_FAILED", lambda: run(resolver, evaluator=lambda _: 1))
         self.assertEqual(len(resolved), 15)
         self.assertEqual(len(evaluated), 1)
 
