@@ -645,6 +645,12 @@ class ScientificRecordsTests(unittest.TestCase):
         self.reject(
             "MISSING_REMOVAL_CLAIM_SOURCE",
             lambda: c(
+                5, dict(request, removals={"Message": dict(identity="R", value=theorem(15, 21))})
+            ),
+        )
+        self.reject(
+            "CLAIM_FAMILY_COLLISION",
+            lambda: c(
                 5, dict(request, removals={"Message": dict(identity="R", value=theorem(5, 54, 55))})
             ),
         )
