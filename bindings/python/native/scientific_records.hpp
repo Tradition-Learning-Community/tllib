@@ -2,6 +2,8 @@
 #include <Python.h>
 #include <memory>
 #include <tllib/domains/cohort/trait_profile.hpp>
+#include <tllib/domains/community/specification.hpp>
+#include <tllib/domains/disciple/deferred.hpp>
 #include <tllib/domains/dynamics/structural.hpp>
 #include <tllib/domains/huit_dimensions/structural.hpp>
 #include <tllib/domains/invariants/structural.hpp>
@@ -340,6 +342,10 @@ RECORD(shared::SourceRecordMetadata, F(feature_id), F(representation), F(unresol
        F(assumption_id), F(provenance));
 RECORD(shared::UnresolvedItem, F(unresolved_id), F(classification), F(source_reference),
        F(blocking_scope), F(status));
+RECORD(domains::disciple::DeferredEvidence, F(feature_id), F(references), F(opaque_inputs),
+       F(unresolved), F(traceability));
+RECORD(domains::community::SpecificationRequest, F(feature_id), F(operation), F(opaque_values),
+       F(supplied_source_references));
 RECORD(domains::cohort::TraitProfileEvidence, F(feature_id), F(coordinates),
        F(coordinate_domain_descriptor), F(provenance), F(reservations),
        F(canonicalization_requested));
@@ -416,6 +422,7 @@ template <class T> T get(PyObject* input, const char* name) {
 }
 #include "m01_dynamics_records.inc"
 #include "m01_values_records.inc"
+#include "m01_model_records.inc"
 // One native transport for structural operations; scientific semantics stay in their typed C++
 // consumers.
 inline PyObject* construct(PyObject* args, ErrorMapper mapper) {
@@ -433,6 +440,8 @@ inline PyObject* construct(PyObject* args, ErrorMapper mapper) {
       put(result.get(), "canonical", bytes(profile.canonical()));
       return result.release();
     }
+    if (name.starts_with("TLC-FC-01-DISCIPLE-") || name.starts_with("TLC-FC-02-COMMUNITY-"))
+      return construct_model(name, request, mapper);
     if (name.starts_with("TLC-FC-05-DYNAMICS-"))
       return construct_dynamics(name, request, mapper);
     if (name.starts_with("TLC-FC-09-VALUES-"))

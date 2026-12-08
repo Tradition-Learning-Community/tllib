@@ -388,6 +388,16 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
     set_tests_properties(tllib_python_scientific_records PROPERTIES
       ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
 
+    set(_model_proof_source "tests/python/test_m01_models.py")
+    file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/${_model_proof_source}" _model_proof_sha)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+      "${CMAKE_CURRENT_SOURCE_DIR}/${_model_proof_source}")
+    add_test(NAME m01_python_model_transport
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
+        -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_m01_models.py" -v)
+    set_tests_properties(m01_python_model_transport PROPERTIES
+      ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python;TLLIB_MODEL_PROOF_METADATA=${_model_proof_source}|${_evidence_commit}|${_evidence_snapshot}|${_model_proof_sha}")
+
     add_test(NAME tllib_python_m01_runtime
       COMMAND "${Python_EXECUTABLE}" -m unittest discover
         -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_m01_runtime.py" -v)
