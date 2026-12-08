@@ -1,0 +1,61 @@
+name: M01 qualification workspace
+on:
+  push:
+    branches: [integration/milestone-01-fundamentals]
+    paths: ['.github/workflows/m01-qualification-workspace.yml']
+permissions:
+  contents: read
+jobs:
+  workspace:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Export exact tracked source and verify historical evidence
+        run: |
+          mkdir -p "$RUNNER_TEMP/qualification"
+          git archive --format=tar.gz --output="$RUNNER_TEMP/qualification/source.tar.gz" HEAD
+          git rev-parse HEAD > "$RUNNER_TEMP/qualification/source-commit.txt"
+          (cd benchmarks/notebooks && sha256sum -c SHA256SUMS-M01)
+      - name: Produce reviewable formatting proposal (not a commit)
+        run: |
+          python -m pip install ruff==0.14.1 clang-format==18.1.8
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          sys.path.insert(0, "tools")
+          from quality_check import modified, changed_lines
+          root = Path.cwd()
+          base = subprocess.check_output(["git", "merge-base", "HEAD", "cca5b059af04b713be3fd309e4dbc4c57005563b"], text=True).strip()
+          changed = modified(root, base)
+          for status, path in changed:
+              if path.startswith("benchmarks/notebooks/bench") and path.endswith(".py"):
+                  subprocess.run(["ruff", "check", "--fix", "--config", "ruff.toml", path], check=False)
+                  subprocess.run(["ruff", "format", "--config", "ruff.toml", path], check=True)
+                  subprocess.run(["ruff", "check", "--config", "ruff.toml", path], check=False)
+              else:
+                  ranges = changed_lines(root, base, path)
+                  if ranges:
+                      subprocess.run(["clang-format", "-i", *ranges, path], check=True)
+          paths = subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines()
+          proposal = {path: Path(path).read_text(encoding="utf-8") for path in paths}
+          output = Path(os.environ["RUNNER_TEMP"]) / "qualification"
+          (output / "format-proposal.json").write_text(json.dumps(proposal, ensure_ascii=False), encoding="utf-8")
+          (output / "format-proposal.patch").write_bytes(subprocess.check_output(["git", "diff"]))
+          for path, content in proposal.items():
+              print("FORMAT_FILE " + json.dumps({"path": path, "content": content}, ensure_ascii=True), flush=True)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: m01-qualification-workspace
+          path: ${{ runner.temp }}/qualification
+          retention-days: 7
