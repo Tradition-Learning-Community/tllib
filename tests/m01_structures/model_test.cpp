@@ -487,9 +487,9 @@ void ethics() {
   }
   for (auto j : {0u, 1u, 2u, 3u}) {
     const auto& artifact = pinned_after.bytes[j];
-    tllib::test::require_tokens(artifact, {"CollectiveEthicsExpressionSymbols",
-                                          "SymbolicCollectiveEthicsInvariant",
-                                          "MissingRequiredSymbol", "MissingCollectiveEthicsEvidence"});
+    tllib::test::require_tokens(
+        artifact, {"CollectiveEthicsExpressionSymbols", "SymbolicCollectiveEthicsInvariant",
+                   "MissingRequiredSymbol", "MissingCollectiveEthicsEvidence"});
   }
   for (auto j : {0u, 1u, 3u})
     tllib::test::require_tokens(pinned_after.bytes[j],
@@ -499,25 +499,26 @@ void ethics() {
                               {"construct_integral_ast", "construct_time_conservation_ast",
                                "construct_gradient_conservation_ast"});
   for (auto j : {0u, 1u, 2u}) {
-    tllib::test::require_tokens(pinned_after.bytes[j], {"TLC-EA-INVARIANTS-006-001",
-                                                        "deferred_for_targeted_extraction"});
+    tllib::test::require_tokens(pinned_after.bytes[j],
+                                {"TLC-EA-INVARIANTS-006-001", "deferred_for_targeted_extraction"});
   }
   for (auto j : {2u, 3u})
-    tllib::test::require_tokens(pinned_after.bytes[j], {"ScientificEvaluationProhibited",
-                                                        "PreservationViolation"});
-  tllib::test::require_tokens(pinned_after.bytes[0], {"ready_for_production_implementation: false"});
-  tllib::test::require_tokens(pinned_after.bytes[2], {"production_scientific_execution: not_ready"});
+    tllib::test::require_tokens(pinned_after.bytes[j],
+                                {"ScientificEvaluationProhibited", "PreservationViolation"});
+  tllib::test::require_tokens(pinned_after.bytes[0],
+                              {"ready_for_production_implementation: false"});
+  tllib::test::require_tokens(pinned_after.bytes[2],
+                              {"production_scientific_execution: not_ready"});
   tllib::test::require_tokens(pinned_after.bytes[5], {"INV006-ACCEPT-CONFORMANCE"});
 #ifdef TLLIB_EVIDENCE_COMMIT
   tllib::test::emit_acceptance("INV006-ACCEPT-CONFORMANCE", "m01_invariants_6");
 #endif
 #endif
 #ifdef TLLIB_EVIDENCE_COMMIT
-  for (auto id : {"INV006-ACCEPT-NOMINAL", "INV006-ACCEPT-SHAPE",
-                  "INV006-ACCEPT-MISSING-SYMBOL", "INV006-ACCEPT-MISSING-EVIDENCE",
-                  "INV006-ACCEPT-OPAQUE", "INV006-ACCEPT-NO-EVALUATION",
-                  "INV006-ACCEPT-NO-SIMPLIFICATION", "INV006-ACCEPT-DETERMINISM",
-                  "INV006-ACCEPT-RESERVATIONS"})
+  for (auto id : {"INV006-ACCEPT-NOMINAL", "INV006-ACCEPT-SHAPE", "INV006-ACCEPT-MISSING-SYMBOL",
+                  "INV006-ACCEPT-MISSING-EVIDENCE", "INV006-ACCEPT-OPAQUE",
+                  "INV006-ACCEPT-NO-EVALUATION", "INV006-ACCEPT-NO-SIMPLIFICATION",
+                  "INV006-ACCEPT-DETERMINISM", "INV006-ACCEPT-RESERVATIONS"})
     tllib::test::emit_acceptance(id, "m01_invariants_6");
 #endif
 }
