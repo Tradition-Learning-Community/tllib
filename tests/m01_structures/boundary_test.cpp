@@ -186,7 +186,16 @@ void competencies(unsigned n) {
              {"C005-NOM-001", "C005-PRE-001", "C005-ERR-001", "C005-ERR-002",
               "C005-REF-001", "C005-ID-001", "C005-PROP-001", "C005-META-001", "C005-DET-001"});
 }
+// Independent source fixtures: locked tllib-specs maths/29 and maths/30.
 void generational(unsigned n) {
+  constexpr std::string_view dynamics_source = R"TL(\frac{dx_v}{dt}=\eta\sum_{u\in N(v)}w_{uv}(x_u-x_v)
++\xi(v)(x_{\mathcal M(v)}-x_v)+\sigma dW_v(t)
++\tau\mathcal V\cdot\nabla\mathcal E\cdot x_v.)TL";
+  constexpr std::string_view replication_source = R"TL(Q_{\text{rép}}(t)=\frac1{|\mathcal N_{\text{inv}}|}
+\sum_{x\in\mathcal N_{\text{inv}}}\omega_x
+\left(1-\frac{\delta_x(t)}{\delta_x^{\max}}\right)e^{-\lambda t}.)TL";
+  constexpr std::string_view erosion_source = R"TL(\|\mathbf M_n-\mathbf M_0\|
+\approx\|\mathbf M_0\|(1-e^{-nd}),)TL";
   using R = g::GenerationalDescriptor;
   auto t = trace(g::detail::paths(n));
   auto src = t.categories[0][0];
@@ -213,12 +222,18 @@ void generational(unsigned n) {
   assert(R::from_wire(bytes, n) && call().value_if()->canonical() == bytes);
   assert(!R::from_wire(bytes.substr(0, bytes.size() - 1), n));
   if (n == 3) {
-    assert(r.value_if()->expression() == g::dynamics_expression);
+    assert(r.value_if()->source_form() == dynamics_source);
+    auto exact = R::expose_generational_dynamics_descriptor(opaque(src, std::string(dynamics_source)), t);
+    assert(exact && exact.value_if()->source_form() == dynamics_source);
+    assert(exact.value_if()->supplied().at("source_expression").payload == dynamics_source);
+    assert(R::from_wire(exact.value_if()->canonical(), n));
+    assert(!exact.value_if()->executable());
     code(R::expose_generational_dynamics_descriptor(opaque(src, "rewritten"), t),
          "ScientificBoundaryViolation");
     code(R::expose_generational_dynamics_descriptor(
              opaque(src, std::string(g::dynamics_expression)), t, true),
          "ScientificBoundaryViolation");
+    evidence("m01_generational_3", {"GP003-A01"});
   } else if (n == 4) {
     assert(r.value_if()->supplied().at("dW_v_t").canonical() == opaque(src, "brownian").canonical());
     assert(!r.value_if()->executable());
@@ -236,15 +251,28 @@ void generational(unsigned n) {
     assert(R::guard_dJdx_identity(opaque(src), t, true));
     evidence("m01_generational_8", {"GP008-A01"});
   } else if (n == 12) {
-    assert(r.value_if()->expression().find(R"(e^{-\lambda t})") != std::string_view::npos);
+    assert(r.value_if()->source_form() == replication_source);
+    auto exact = R::preserve_replication_time_decay(opaque(src, std::string(replication_source)), t);
+    assert(exact && exact.value_if()->supplied().at("replication_expression").payload == replication_source);
+    assert(R::from_wire(exact.value_if()->canonical(), n));
+    auto without_decay = std::string(replication_source);
+    without_decay.erase(without_decay.find(R"(e^{-\lambda t})"), std::string(R"(e^{-\lambda t})").size());
+    code(R::preserve_replication_time_decay(opaque(src, without_decay), t), "ScientificBoundaryViolation");
     code(R::preserve_replication_time_decay(opaque(src, "Q_rep=1"), t),
          "ScientificBoundaryViolation");
+    evidence("m01_generational_12", {"GP012-A01"});
   } else {
-    assert(r.value_if()->expression() == g::erosion_expression);
+    assert(r.value_if()->source_form() == erosion_source);
     code(R::expose_message_erosion_approximation({}, t, true), "ScientificBoundaryViolation");
+    evidence("m01_generational_13", {"GP013-A01"});
   }
 }
 void expansion(unsigned n) {
+  constexpr std::string_view base_source = R"TL(\frac{\partial\rho}{\partial t}=D\nabla^2\rho
++\gamma\rho\Phi(\mathbf r,t)-\mu\rho,)TL";
+  constexpr std::string_view resistance_source = R"TL(\frac{\partial\rho}{\partial t}=D\nabla^2\rho
++\gamma\rho\Phi\left(1-\frac\rho{\rho_{\max}}\right)
+-\mu\rho-\beta R\rho,)TL";
   using R = x::ExpansionDescriptor;
   auto t = trace(x::detail::paths(n));
   auto call = [&](bool execute = false) {
@@ -267,27 +295,42 @@ void expansion(unsigned n) {
   assert(!R::from_wire(bytes.substr(0, bytes.size() - 1), n));
   code(call(true), x::detail::code(n));
   auto equations = r.value_if()->equations();
-  if (n == 3)
-    assert(equations.size() == 1 && equations[0].expression == x::base_contagion);
-  if (n == 13)
-    assert(equations.size() == 1 && equations[0].expression == x::resistance_contagion);
+  const shared::LineRange base_range{14, 15}, resistance_range{67, 69};
+  if (n == 3 || n == 16) {
+    assert(equations.size() == (n == 3 ? 1u : 2u));
+    assert(equations[0].source_form == base_source);
+    assert(equations[0].source.source_path == "maths/30-expansion/expansion.md");
+    assert(equations[0].source.line_range == base_range);
+  }
+  if (n == 13 || n == 16) {
+    assert(equations.size() == (n == 13 ? 1u : 2u));
+    const auto& eq = equations[n == 13 ? 0 : 1];
+    assert(eq.source_form == resistance_source);
+    assert(eq.source.source_path == "maths/30-expansion/expansion.md");
+    assert(eq.source.line_range == resistance_range);
+  }
   if (n == 15) {
     auto ns = r.value_if()->r_namespaces();
     assert(ns.size() == 2 && ns[0].source.source_path != ns[1].source.source_path &&
            ns[0].spelling != ns[1].spelling);
+    assert(ns[0].spelling == "R" && ns[1].spelling == "R_resistance");
+    assert(ns[0].source.source_path == "maths/29-generational-propagation/generational-propagation.md");
+    assert(ns[1].source.source_path == "maths/30-expansion/expansion.md");
     assert(r.value_if()->scientific_dependencies() == std::vector<unsigned>{29});
+    assert(r.value_if()->unresolved() == std::vector<std::string>{"TLC-UR-EXP-014"});
   }
-  if (n == 16)
-    assert(equations.size() == 2 && equations[0].expression == x::base_contagion &&
-           equations[1].expression == x::resistance_contagion);
+  if (n == 16) {
+    assert(equations[0].source_form != equations[1].source_form);
+    assert(r.value_if()->unresolved() == std::vector<std::string>{"TLC-UR-EXP-013"});
+  }
   if (n == 3)
-    evidence("m01_expansion_3", {"EXP030003-A02"});
+    evidence("m01_expansion_3", {"EXP030003-A01", "EXP030003-A02"});
   else if (n == 13)
-    evidence("m01_expansion_13", {"EXP030013-A02"});
+    evidence("m01_expansion_13", {"EXP030013-A01", "EXP030013-A02"});
   else if (n == 15)
-    evidence("m01_expansion_15", {"EXP030015-A02"});
+    evidence("m01_expansion_15", {"EXP030015-A01", "EXP030015-A02"});
   else if (n == 16)
-    evidence("m01_expansion_16", {"EXP030016-A02"});
+    evidence("m01_expansion_16", {"EXP030016-A01", "EXP030016-A02"});
 }
 int main(int argc, char** argv) {
   assert(argc == 3);
