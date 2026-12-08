@@ -583,21 +583,150 @@
     },
     {
       "feature_id": "TLC-FC-01-DISCIPLE-003",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Reviewed locked structural oracle and native model assertions: exact source evidence and reservations, opaque preservation, deterministic canonical reconstruction, invalid-input refusal and no scientific execution. For symbolic equations and collective ethics, exact source role/AST structure and pinned artifact consistency were exercised. Current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-003-AT-001",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_3"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-003-AT-002",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_3"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-003-AT-003",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_3"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-003-AT-004",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_3"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-003-AT-005",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_3"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-003-AT-006",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_3"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-003-AT-007",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_3"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-01-DISCIPLE-004",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Reviewed locked structural oracle and native model assertions: exact source evidence and reservations, opaque preservation, deterministic canonical reconstruction, invalid-input refusal and no scientific execution. For symbolic equations and collective ethics, exact source role/AST structure and pinned artifact consistency were exercised. Current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-004-AT-001",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_4"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-004-AT-002",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_4"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-004-AT-003",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_4"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-004-AT-004",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_4"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-004-AT-005",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_4"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-004-AT-006",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_4"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-004-AT-007",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_4"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-01-DISCIPLE-005",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Reviewed locked structural oracle and native model assertions: exact source evidence and reservations, opaque preservation, deterministic canonical reconstruction, invalid-input refusal and no scientific execution. For symbolic equations and collective ethics, exact source role/AST structure and pinned artifact consistency were exercised. Current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-005-AT-001",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_5"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-005-AT-002",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_5"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-005-AT-003",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_5"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-005-AT-004",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_5"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-005-AT-005",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_5"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-005-AT-006",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_5"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-005-AT-007",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_5"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-01-DISCIPLE-006",
@@ -613,9 +742,46 @@
     },
     {
       "feature_id": "TLC-FC-01-DISCIPLE-008",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Reviewed locked structural oracle and native model assertions: exact source evidence and reservations, opaque preservation, deterministic canonical reconstruction, invalid-input refusal and no scientific execution. For symbolic equations and collective ethics, exact source role/AST structure and pinned artifact consistency were exercised. Current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-008-AT-001",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_8"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-008-AT-002",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_8"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-008-AT-003",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_8"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-008-AT-004",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_8"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-008-AT-005",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_8"
+        },
+        {
+          "test_id": "TLC-FC-01-DISCIPLE-008-AT-006",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_disciple_8"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-01-DISCIPLE-009",
@@ -697,9 +863,82 @@
     },
     {
       "feature_id": "TLC-FC-03-HUIT-DIMENSIONS-DE-TL-006",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Reviewed locked structural oracle and native model assertions: exact source evidence and reservations, opaque preservation, deterministic canonical reconstruction, invalid-input refusal and no scientific execution. For symbolic equations and collective ethics, exact source role/AST structure and pinned artifact consistency were exercised. Current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "HD-006-NOMINAL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        },
+        {
+          "test_id": "HD-006-MISSING",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        },
+        {
+          "test_id": "HD-006-ALIAS",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        },
+        {
+          "test_id": "HD-006-TYPES",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        },
+        {
+          "test_id": "HD-006-CARDINALITY",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        },
+        {
+          "test_id": "HD-006-OPAQUE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        },
+        {
+          "test_id": "HD-006-UNRESOLVED",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        },
+        {
+          "test_id": "HD-006-DETERMINISM",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        },
+        {
+          "test_id": "HD-006-METAMORPHIC",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        },
+        {
+          "test_id": "HD-006-NO-EVAL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        },
+        {
+          "test_id": "HD-006-NO-SIMPLIFY",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        },
+        {
+          "test_id": "HD-006-CONFORMANCE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_huit_6"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-03-HUIT-DIMENSIONS-DE-TL-007",
@@ -775,9 +1014,70 @@
     },
     {
       "feature_id": "TLC-FC-04-INVARIANTS-006",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Reviewed locked structural oracle and native model assertions: exact source evidence and reservations, opaque preservation, deterministic canonical reconstruction, invalid-input refusal and no scientific execution. For symbolic equations and collective ethics, exact source role/AST structure and pinned artifact consistency were exercised. Current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "INV006-ACCEPT-NOMINAL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_invariants_6"
+        },
+        {
+          "test_id": "INV006-ACCEPT-SHAPE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_invariants_6"
+        },
+        {
+          "test_id": "INV006-ACCEPT-MISSING-SYMBOL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_invariants_6"
+        },
+        {
+          "test_id": "INV006-ACCEPT-MISSING-EVIDENCE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_invariants_6"
+        },
+        {
+          "test_id": "INV006-ACCEPT-OPAQUE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_invariants_6"
+        },
+        {
+          "test_id": "INV006-ACCEPT-NO-EVALUATION",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_invariants_6"
+        },
+        {
+          "test_id": "INV006-ACCEPT-NO-SIMPLIFICATION",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_invariants_6"
+        },
+        {
+          "test_id": "INV006-ACCEPT-DETERMINISM",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_invariants_6"
+        },
+        {
+          "test_id": "INV006-ACCEPT-RESERVATIONS",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_invariants_6"
+        },
+        {
+          "test_id": "INV006-ACCEPT-CONFORMANCE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/model_test.cpp",
+          "ctest_name": "m01_invariants_6"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-04-INVARIANTS-007",
