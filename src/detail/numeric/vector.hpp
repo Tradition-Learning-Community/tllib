@@ -62,10 +62,13 @@ cosine(std::span<const double> a, std::span<const double> b, const auto& mismatc
   double na = 0, nb = 0, ab = 0;
   for (std::size_t i = 0; i < a.size(); ++i) {
     const double x = a[i] / sa, y = b[i] / sb;
-    na = std::hypot(na, x);
-    nb = std::hypot(nb, y);
+    // Scaling above gives |x|, |y| <= 1 and at least one unit term per
+    // nonzero profile. The squared sums cannot overflow for a size_t span;
+    // underflow of a negligible squared term cannot erase either norm.
+    na += x * x;
+    nb += y * y;
     ab += x * y;
   }
-  return divide_nonzero(ab, na * nb, zero, invalid);
+  return divide_nonzero(ab, std::sqrt(na) * std::sqrt(nb), zero, invalid);
 }
 } // namespace tllib::detail::numeric

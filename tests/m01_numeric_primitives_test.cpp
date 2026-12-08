@@ -98,6 +98,18 @@ int main(int argc, char** argv) {
     value(n::norm(huge, empty, invalid), max);
     value(n::norm(small, empty, invalid), small[0]);
     value(n::cosine(huge, small, mismatch, empty, zero, invalid), 1);
+    // Independent exact-form oracle: mixed extreme scales, no overflowing
+    // product or underflow of the nonzero denominator. Both signs are tested.
+    const std::array extreme_left{max, max, small[0], -small[0]};
+    const std::array extreme_right{small[0], 0., -max, max};
+    const auto mixed_extreme = n::cosine(extreme_left, extreme_right, mismatch, empty, zero, invalid);
+    check(mixed_extreme && *mixed_extreme.value_if() == 0., "cosine mixed extremes");
+    const std::array huge_pair{max, max}, tiny_pair{small[0], small[0]};
+    const auto parallel = n::cosine(huge_pair, tiny_pair, mismatch, empty, zero, invalid);
+    check(parallel && std::abs(*parallel.value_if() - 1.) < 1e-15, "cosine mixed parallel");
+    const std::array orthogonal{max, -max};
+    value(n::cosine(huge_pair, orthogonal, mismatch, empty, zero, invalid), 0.);
+
     failure(n::norm({}, empty, invalid), empty);
     failure(n::norm(bad, empty, invalid), invalid);
     failure(n::norm(overflow, empty, invalid), invalid);
