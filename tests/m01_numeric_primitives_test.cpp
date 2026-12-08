@@ -1,5 +1,6 @@
 #include "detail/numeric/information.hpp"
 #include "detail/numeric/reduction.hpp"
+#include "detail/numeric/vector.hpp"
 #include <array>
 #include <cmath>
 #include <cstdlib>
@@ -82,6 +83,33 @@ int main(int argc, char** argv) {
     value(n::mean_nonempty(elder, empty, invalid), 3);
     failure(n::mean_nonempty({}, empty, invalid), empty);
     failure(n::mean_nonempty(overflow, empty, invalid), invalid);
+    // Native PC14/15 primitives: distinct norm, dot, distance and cosine.
+    const std::array x{3., 4.}, y{0., 4.}, zeros{0., 0.}, negative_x{-3., -4.};
+    value(n::norm(x, empty, invalid), 5);
+    value(n::norm(zeros, empty, invalid), 0);
+    value(n::dot(x, y, mismatch, empty, invalid), 16);
+    value(n::euclidean(x, y, mismatch, empty, invalid), 3);
+    value(n::euclidean(x, x, mismatch, empty, invalid), 0);
+    const auto aligned = n::cosine(x, x, mismatch, empty, zero, invalid);
+    const auto opposite = n::cosine(x, negative_x, mismatch, empty, zero, invalid);
+    check(aligned && std::abs(*aligned.value_if() - 1) < 1e-15, "cosine aligned");
+    check(opposite && std::abs(*opposite.value_if() + 1) < 1e-15, "cosine opposite");
+    const std::array huge{max, 0.}, small{std::numeric_limits<double>::denorm_min(), 0.};
+    value(n::norm(huge, empty, invalid), max);
+    value(n::norm(small, empty, invalid), small[0]);
+    value(n::cosine(huge, small, mismatch, empty, zero, invalid), 1);
+    failure(n::norm({}, empty, invalid), empty);
+    failure(n::norm(bad, empty, invalid), invalid);
+    failure(n::norm(overflow, empty, invalid), invalid);
+    failure(n::dot(x, a, mismatch, empty, invalid), mismatch);
+    failure(n::dot({}, {}, mismatch, empty, invalid), empty);
+    failure(n::euclidean(x, a, mismatch, empty, invalid), mismatch);
+    failure(n::euclidean({}, {}, mismatch, empty, invalid), empty);
+    failure(n::euclidean(huge, std::array{-max, 0.}, mismatch, empty, invalid), invalid);
+    failure(n::cosine(x, zeros, mismatch, empty, zero, invalid), zero);
+    failure(n::cosine(x, bad, mismatch, empty, zero, invalid), invalid);
+    failure(n::cosine(x, a, mismatch, empty, zero, invalid), mismatch);
+    failure(n::cosine({}, {}, mismatch, empty, zero, invalid), empty);
     // Raw weighted sum is not a normalized weighted mean.
     const std::array signed_weights{1., -1., 0., 0.};
     value(n::weighted_sum_nonempty(a, signed_weights, mismatch, empty, invalid), -1);

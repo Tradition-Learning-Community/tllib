@@ -39,3 +39,7 @@ Extend native structural regression for exact context populations, opaque payloa
 ## #344 / PC29 finite examination
 
 Added native finite quantifier examination in qualified_examination.hpp, only on an explicit complete finite population bound to the exact supplied domain reference and a compatible pure callable. Budget exhaustion, decisive witness/counterexample and exhaustive verification are distinct; no attribution of scientific capacity, no wider-domain proof or provider invented. Empty-domain interpretation deferred to the consumer. Tests exercise witness, incomplete search, established absence, universal sample/exhaustive distinction, counterexample, callback failure, incompatible effects/domain, duplicate occurrences, zero budget, and structural refusal. AF12-T10, AF15-T08/T09 candidates; not marked received before execution. New native surface needs parity review by DEV C. Compilation and execution pending.
+
+## #361 and #343 / native numeric and reproduction regressions
+
+GP022/023/024 already implement the three locked operations and their individual acceptance tests. Strengthened technical count/ratio boundaries, strict classification of calculated rates, source provenance and singularity, absent/nonfinite operand and overflow refusals without changing the source expression or scientific policy. Added direct vector primitive oracles for norm, dot, Euclidean and cosine, including zero, subnormal, maximal finite, incompatible shape, empty and overflow. No new dependency or provider. Native execution pending.
