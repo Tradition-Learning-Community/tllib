@@ -41,6 +41,16 @@ struct EthicsNode {
   std::string kind;
   std::optional<shared::OpaqueValue> symbol;
   std::vector<EthicsNode> children;
+  // All nodes instantiate the same cited, source-defined template. This is
+  // separate from the caller-supplied opaque symbol's own provenance.
+  [[nodiscard]] static shared::ScientificReference source_reference() {
+    return {std::string(science_path), "TLC-SO-INVARIANTS-013", "Invariants de la Communauté",
+            R"(Invariant éthique collectif $\mathcal{I}_{\mathrm{eth,c}}$)",
+            "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{114, 126}};
+  }
+  [[nodiscard]] static constexpr bool evaluated() noexcept {
+    return false;
+  }
   [[nodiscard]] std::string canonical() const {
     shared::wire::Writer w("TLLIB-ETHICS-NODE");
     w.add(kind);

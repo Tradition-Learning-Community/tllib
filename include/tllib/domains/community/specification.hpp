@@ -49,8 +49,15 @@ public:
   [[nodiscard]] std::string feature_id() const {
     return detail::feature(n_);
   }
+  // Completion of the structural request is distinct from scientific status.
+  [[nodiscard]] static constexpr std::string_view state() noexcept {
+    return "completed";
+  }
   [[nodiscard]] static constexpr std::string_view status() noexcept {
     return "preserved_unresolved";
+  }
+  [[nodiscard]] static std::vector<std::string> dependencies() {
+    return {};
   }
   [[nodiscard]] static constexpr bool deterministic_serialization() noexcept {
     return true;
@@ -70,6 +77,14 @@ public:
     return trace_;
   }
   const shared::Traceability& provenance() const&& = delete;
+  [[nodiscard]] const shared::Traceability& source_artifacts() const& noexcept {
+    return trace_;
+  }
+  const shared::Traceability& source_artifacts() const&& = delete;
+  [[nodiscard]] const shared::Traceability& traceability() const& noexcept {
+    return trace_;
+  }
+  const shared::Traceability& traceability() const&& = delete;
   [[nodiscard]] std::string canonical() const {
     shared::wire::Writer w(feature_id());
     w.add(status());
