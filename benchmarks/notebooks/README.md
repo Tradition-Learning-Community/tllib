@@ -26,3 +26,22 @@ Reproduction: Linux x86-64, CPython 3.13, NumPy, matplotlib, CMake >=3.27 and C+
 | BENCH03-sdk.zip | 47857299116 / 16077200889 | a598a790f085859a57ff3fc550fa9a1c2586ac46951f03f056acb7d7eb5392b7 |
 
 The notebook verifies both outer and inner digests and shared provenance. Do not substitute a later binary under the same name; use a distinct recorded run if requalifying. CI artifacts are time-limited; the notebook and raw evidence are retained here without binaries or embedded outputs.
+
+
+## M01 integrated performance experiments
+
+Initial measured revision: 2026-12-08. Product source `21c7bc43bff4202765bb16115dcb3ef9653aea76`; tested CI merge `68c783ab6ff263cff7cef04185bb328bc0a732c8`; specs `8d45656a9384c437bc972e0414735e2b689617c2`.
+
+| Permanent experiment | Executed notebook | Scope |
+| --- | --- | --- |
+| BENCH04 | [Living Population](bench04/TLC-BENCH04-Living-Population.ipynb) | Native state, revisions, associations, memory |
+| BENCH05 | [Numerical Dynamics](bench05/TLC-BENCH05-Numerical-Dynamics.ipynb) | Numerical operations, allocations, representations and buffers |
+| BENCH06 | [Intelligent Runtime](bench06/TLC-BENCH06-Intelligent-Runtime.ipynb) | Provider dispatch, registration, concurrency, incidents and endurance |
+
+Open each notebook from its own directory. Sources, original executed outputs, raw observations and replay evidence accompany the notebooks. The original [SDK](https://github.com/Tradition-Learning-Community/tllib/actions/runs/48105188837/artifacts/16187579629) and [ABI3 wheel](https://github.com/Tradition-Learning-Community/tllib/actions/runs/48105188427/artifacts/16189340081) are not committed. CI archives have limited retention; durable transfer is still pending. Engineering experiments are not scientific learning or full M01 reception evidence.
+
+### Versioning policy
+
+Keep one permanent notebook and directory per experiment. RUN001 data retain their original filenames and bytes for baseline provenance. At the next revision, migrate active evidence files to stable names (e.g. results.json and diagnostics.csv) together with references and runners; record each actual run ID, date, tested source/CI SHA, snapshot, hashes, compiler, environment and settings inside the evidence. Update the same notebook and active files in Git, not new numbered experiments for a repeat of the same question. Historical versions remain in Git. Temporary runs and binaries stay outside Git. Preserve the baseline commit and compare old/new packages in the same session where feasible. Explicitly parameterize verified package provenance in runners that currently pin RUN001; never silently substitute a binary.
+
+See [M01 performance optimization specification](../../docs/v1/m01/completion/performance-optimization.md).

@@ -1,0 +1,7 @@
+# TLC-BENCH06 — Intelligent Runtime
+
+Executed RUN001 on Linux, using actual M01 public C++ and Python APIs. Source `21c7bc43bff4202765bb16115dcb3ef9653aea76`, CI merge `68c783ab6ff263cff7cef04185bb328bc0a732c8`. The native code is an external consumer. Hashing and echo are technical host providers, not TL scientific oracles. Opaque examination preserves the unresolved status. No product changes.
+
+Open the HTML report or the executed Jupyter notebook. Raw JSON/CSV and source are included. To reproduce, obtain the original verified CI ZIPs, named `M01-linux-abi3.zip` (run 48105188427, artifact 16189340081) and `M01-linux-sdk.zip` (run 48105188837, artifact 16187579629), and run `python reproduce.py --archives /path/to/zips --output /new/run/directory`. Linux x86-64, Python 3.12–3.14 compatible ABI3, GCC C++20, and pip are required. Plotting requires matplotlib and Jupyter. The script refuses to overwrite the output directory; use the exact hashes in provenance.json. No package binaries are bundled. The first native concurrency series is diagnostic only: its shared counters can introduce contention. The second native probe uses local counters.
+
+The run compares equivalent fixture payload outputs, not equivalent complete contracts. Short endurance RSS is not proof of absence of leaks; concurrent host quotas and scheduling affect timing. Allocation instrumentation counts ordinary global C++ new calls, not all allocator or Python activity. No acceptance threshold is inferred. Raw data and negative cases are retained.

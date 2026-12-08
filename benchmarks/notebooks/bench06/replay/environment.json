@@ -1,0 +1,16 @@
+{
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "outer_sha256": {
+    "M01-linux-abi3.zip": "165d6b60f8a6718747e41daa855ca6f2cc5e93cb8c52bcbdba2915ae0c94c7a3",
+    "M01-linux-sdk.zip": "cd4cb942a7cd726d78f0b8778606cfbef38024a61327ab75c290d1aa8fba6664"
+  },
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ]
+}

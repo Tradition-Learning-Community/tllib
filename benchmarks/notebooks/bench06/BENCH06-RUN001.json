@@ -1,0 +1,482 @@
+{
+  "source": "21c7bc43bff4202765bb16115dcb3ef9653aea76",
+  "ci": "68c783ab6ff263cff7cef04185bb328bc0a732c8",
+  "snapshot": "8d45656a9384c437bc972e0414735e2b689617c2",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "module": "/mnt/data/m01-experiment/installed/tllib/__init__.py",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "checks": [
+    {
+      "case": "missing",
+      "code": "PROVIDER_REQUIRED"
+    },
+    {
+      "case": "denied",
+      "code": "RESOURCE_ACCESS_DENIED"
+    },
+    {
+      "case": "mutation",
+      "code": "EXTERNAL_MUTATION_UNSUPPORTED"
+    },
+    {
+      "case": "empty",
+      "code": "INVALID_PROVIDER_INPUT"
+    },
+    {
+      "case": "stream",
+      "code": "RESOURCE_STREAM_INSPECTION_DENIED"
+    },
+    {
+      "case": "wrong contract",
+      "code": "PROVIDER_INCOMPATIBLE"
+    },
+    {
+      "case": "cancel before",
+      "code": "CANCELLED"
+    },
+    {
+      "case": "deadline",
+      "code": "TIMEOUT"
+    },
+    {
+      "case": "missing symbol",
+      "code": "MASTER_EXTERNAL_DEPENDENCY_UNAVAILABLE"
+    },
+    {
+      "case": "wrong references",
+      "code": "MASTER_REFERENCE_SET_MISMATCH"
+    },
+    {
+      "case": "buffer zero-copy metadata",
+      "code": "PASS"
+    },
+    {
+      "case": "opaque unresolved and evaluated",
+      "code": "PASS"
+    },
+    {
+      "case": "cancel during callback",
+      "code": "OUTCOME_INDETERMINATE"
+    },
+    {
+      "case": "throw during callback",
+      "code": "OUTCOME_INDETERMINATE"
+    },
+    {
+      "case": "output during callback",
+      "code": "INVALID_PROVIDER_OUTPUT"
+    }
+  ],
+  "rows": [
+    {
+      "case": "direct hash 32",
+      "n": 3000,
+      "rep": 0,
+      "ms": 1.476171
+    },
+    {
+      "case": "direct hash 32",
+      "n": 3000,
+      "rep": 1,
+      "ms": 1.359139
+    },
+    {
+      "case": "direct hash 32",
+      "n": 3000,
+      "rep": 2,
+      "ms": 1.345278
+    },
+    {
+      "case": "direct hash 32",
+      "n": 3000,
+      "rep": 3,
+      "ms": 1.42096
+    },
+    {
+      "case": "direct hash 32",
+      "n": 3000,
+      "rep": 4,
+      "ms": 1.418597
+    },
+    {
+      "case": "registry hash 32",
+      "n": 3000,
+      "rep": 0,
+      "ms": 15.67282
+    },
+    {
+      "case": "registry hash 32",
+      "n": 3000,
+      "rep": 1,
+      "ms": 14.867366
+    },
+    {
+      "case": "registry hash 32",
+      "n": 3000,
+      "rep": 2,
+      "ms": 19.356229
+    },
+    {
+      "case": "registry hash 32",
+      "n": 3000,
+      "rep": 3,
+      "ms": 16.315085
+    },
+    {
+      "case": "registry hash 32",
+      "n": 3000,
+      "rep": 4,
+      "ms": 14.302135
+    },
+    {
+      "case": "direct hash 4096",
+      "n": 3000,
+      "rep": 0,
+      "ms": 9.026074
+    },
+    {
+      "case": "direct hash 4096",
+      "n": 3000,
+      "rep": 1,
+      "ms": 9.835536
+    },
+    {
+      "case": "direct hash 4096",
+      "n": 3000,
+      "rep": 2,
+      "ms": 8.83248
+    },
+    {
+      "case": "direct hash 4096",
+      "n": 3000,
+      "rep": 3,
+      "ms": 8.526731
+    },
+    {
+      "case": "direct hash 4096",
+      "n": 3000,
+      "rep": 4,
+      "ms": 8.913339
+    },
+    {
+      "case": "registry hash 4096",
+      "n": 3000,
+      "rep": 0,
+      "ms": 28.370976
+    },
+    {
+      "case": "registry hash 4096",
+      "n": 3000,
+      "rep": 1,
+      "ms": 25.404243
+    },
+    {
+      "case": "registry hash 4096",
+      "n": 3000,
+      "rep": 2,
+      "ms": 24.730172
+    },
+    {
+      "case": "registry hash 4096",
+      "n": 3000,
+      "rep": 3,
+      "ms": 24.882225
+    },
+    {
+      "case": "registry hash 4096",
+      "n": 3000,
+      "rep": 4,
+      "ms": 32.308403
+    },
+    {
+      "case": "direct hash 65536",
+      "n": 3000,
+      "rep": 0,
+      "ms": 123.934736
+    },
+    {
+      "case": "direct hash 65536",
+      "n": 3000,
+      "rep": 1,
+      "ms": 125.129033
+    },
+    {
+      "case": "direct hash 65536",
+      "n": 3000,
+      "rep": 2,
+      "ms": 121.410994
+    },
+    {
+      "case": "direct hash 65536",
+      "n": 3000,
+      "rep": 3,
+      "ms": 121.950979
+    },
+    {
+      "case": "direct hash 65536",
+      "n": 3000,
+      "rep": 4,
+      "ms": 117.837288
+    },
+    {
+      "case": "registry hash 65536",
+      "n": 3000,
+      "rep": 0,
+      "ms": 156.452902
+    },
+    {
+      "case": "registry hash 65536",
+      "n": 3000,
+      "rep": 1,
+      "ms": 159.19803
+    },
+    {
+      "case": "registry hash 65536",
+      "n": 3000,
+      "rep": 2,
+      "ms": 163.214166
+    },
+    {
+      "case": "registry hash 65536",
+      "n": 3000,
+      "rep": 3,
+      "ms": 148.558631
+    },
+    {
+      "case": "registry hash 65536",
+      "n": 3000,
+      "rep": 4,
+      "ms": 153.102124
+    },
+    {
+      "case": "mixed runtime",
+      "n": 3000,
+      "rep": 0,
+      "ms": 34.767143
+    },
+    {
+      "case": "mixed runtime",
+      "n": 3000,
+      "rep": 1,
+      "ms": 33.975769
+    },
+    {
+      "case": "mixed runtime",
+      "n": 3000,
+      "rep": 2,
+      "ms": 34.994919
+    },
+    {
+      "case": "mixed runtime",
+      "n": 3000,
+      "rep": 3,
+      "ms": 35.006485
+    },
+    {
+      "case": "mixed runtime",
+      "n": 3000,
+      "rep": 4,
+      "ms": 33.375868
+    },
+    {
+      "case": "shared hash threads 1",
+      "n": 2000,
+      "rep": 0,
+      "ms": 113.865667
+    },
+    {
+      "case": "shared hash threads 1",
+      "n": 2000,
+      "rep": 1,
+      "ms": 96.71319
+    },
+    {
+      "case": "shared hash threads 1",
+      "n": 2000,
+      "rep": 2,
+      "ms": 117.418603
+    },
+    {
+      "case": "shared hash threads 1",
+      "n": 2000,
+      "rep": 3,
+      "ms": 101.745201
+    },
+    {
+      "case": "shared hash threads 1",
+      "n": 2000,
+      "rep": 4,
+      "ms": 108.693591
+    },
+    {
+      "case": "shared hash threads 2",
+      "n": 2000,
+      "rep": 0,
+      "ms": 59.893487
+    },
+    {
+      "case": "shared hash threads 2",
+      "n": 2000,
+      "rep": 1,
+      "ms": 64.264827
+    },
+    {
+      "case": "shared hash threads 2",
+      "n": 2000,
+      "rep": 2,
+      "ms": 58.671441
+    },
+    {
+      "case": "shared hash threads 2",
+      "n": 2000,
+      "rep": 3,
+      "ms": 66.250547
+    },
+    {
+      "case": "shared hash threads 2",
+      "n": 2000,
+      "rep": 4,
+      "ms": 54.450107
+    },
+    {
+      "case": "shared hash threads 4",
+      "n": 2000,
+      "rep": 0,
+      "ms": 62.7844
+    },
+    {
+      "case": "shared hash threads 4",
+      "n": 2000,
+      "rep": 1,
+      "ms": 72.552556
+    },
+    {
+      "case": "shared hash threads 4",
+      "n": 2000,
+      "rep": 2,
+      "ms": 74.273873
+    },
+    {
+      "case": "shared hash threads 4",
+      "n": 2000,
+      "rep": 3,
+      "ms": 72.719922
+    },
+    {
+      "case": "shared hash threads 4",
+      "n": 2000,
+      "rep": 4,
+      "ms": 77.365179
+    }
+  ],
+  "endurance": [
+    {
+      "cycle": 1,
+      "ms": 39.274842999930115,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 2,
+      "ms": 40.466065000146045,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 3,
+      "ms": 38.679676999890944,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 4,
+      "ms": 40.1664549999623,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 5,
+      "ms": 37.877047000165476,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 6,
+      "ms": 37.21900000027745,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 7,
+      "ms": 36.84789400040245,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 8,
+      "ms": 43.18941999963499,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 9,
+      "ms": 43.3485550001933,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 10,
+      "ms": 32.960455999727856,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 11,
+      "ms": 45.76221400020586,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 12,
+      "ms": 34.78012200002922,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 13,
+      "ms": 35.12633199989068,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 14,
+      "ms": 33.90365300037956,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 15,
+      "ms": 31.43041599969365,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 16,
+      "ms": 43.24797600020247,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 17,
+      "ms": 41.03162699993845,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 18,
+      "ms": 32.91623099994467,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 19,
+      "ms": 45.222040000226116,
+      "rss_mib": 96.6328125
+    },
+    {
+      "cycle": 20,
+      "ms": 41.15147299989985,
+      "rss_mib": 96.6328125
+    }
+  ],
+  "peak_rss_mib": 96.31640625
+}
