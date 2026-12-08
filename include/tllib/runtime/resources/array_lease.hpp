@@ -60,6 +60,7 @@ public:
   const std::string& resource_id() const&& = delete;
 
 private:
+  friend class AlignedRows;
   static core::Error access_error() {
     return {core::ErrorCode::unavailable_capability,
             "Binding access mode incompatible with requested view",
@@ -84,11 +85,11 @@ public:
                                                         std::string data_scope,
                                                         std::string target_scope,
                                                         std::span<const std::size_t> indices) {
-    if (data_scope.empty() || data_scope != target_scope ||
+    if (!data.view_ || !targets.view_ || data_scope.empty() || data_scope != target_scope ||
         data.view().shape()[0] != targets.view().shape()[0] || data.view().writable() ||
         targets.view().writable())
       return core::Error{core::ErrorCode::invalid_argument,
-                         "Data/target observation scopes, extents or read modes differ",
+                         "Data/target views are unavailable or scopes, extents or read modes differ",
                          {},
                          {},
                          {},
