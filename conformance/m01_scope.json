@@ -978,6 +978,78 @@
       "result": "passed",
       "artifact": "tests/m01_structures/composition_temporal_test.cpp",
       "ctest_name": "m01_compatibility"
+    },
+    {
+      "test_id": "AF11-T19",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.shared_reference_unavailable"
+    },
+    {
+      "test_id": "AF12-T31",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.strided_and_higher_rank_host"
+    },
+    {
+      "test_id": "AF13-T05",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.shared_reference_unavailable"
+    },
+    {
+      "test_id": "AF13-T06",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.opaque_host_and_restricted_access"
+    },
+    {
+      "test_id": "AF13-T14",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.opaque_host_and_restricted_access"
+    },
+    {
+      "test_id": "AF13-T18",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.feature_dispatch_selection"
+    },
+    {
+      "test_id": "AF13-T27",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.strided_and_higher_rank_host"
+    },
+    {
+      "test_id": "AF13-T29",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.shared_mutable_capabilities"
+    },
+    {
+      "test_id": "AF13-T30",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.shared_mutable_capabilities"
+    },
+    {
+      "test_id": "AF14-T41",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.opaque_host_and_restricted_access"
+    },
+    {
+      "test_id": "AF16-T03",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.shared_mutable_capabilities"
+    },
+    {
+      "test_id": "AF16-T23",
+      "result": "passed",
+      "artifact": "tests/resource_binding_test.cpp",
+      "ctest_name": "tllib_resource_binding.opaque_host_and_restricted_access"
     }
   ]
 }

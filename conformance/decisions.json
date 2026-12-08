@@ -16,15 +16,125 @@
     },
     {
       "feature_id": "TLC-FC-00-MASTER-003",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Locked opaque-provider wrapper oracles reviewed against exact ordered source bundles, explicit dependency/provider refusal, byte-preserving echo, unresolved mode, repeatability, non-invention and pinned source-integrity checks. Requires current commit-bound CTest/JUnit. This qualifies the conditional wrapper only, not a scientific evaluation or authoritative living-symbol resolution.",
+      "evidence": [
+        {
+          "test_id": "MASTER-003-A01",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.003"
+        },
+        {
+          "test_id": "MASTER-003-A02",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.003"
+        },
+        {
+          "test_id": "MASTER-003-A03",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.003"
+        },
+        {
+          "test_id": "MASTER-003-A04",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.003"
+        },
+        {
+          "test_id": "MASTER-003-A05",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.003"
+        },
+        {
+          "test_id": "MASTER-003-A06",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.003"
+        },
+        {
+          "test_id": "MASTER-003-A07",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.003"
+        },
+        {
+          "test_id": "MASTER-003-A08",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.003"
+        },
+        {
+          "test_id": "MASTER-003-A09",
+          "result": "passed",
+          "artifact": "tests/master_source_integrity.cmake",
+          "ctest_name": "tllib_master_opaque.source_integrity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-00-MASTER-004",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Locked opaque-provider wrapper oracles reviewed against exact ordered source bundles, explicit dependency/provider refusal, byte-preserving echo, unresolved mode, repeatability, non-invention and pinned source-integrity checks. Requires current commit-bound CTest/JUnit. This qualifies the conditional wrapper only, not a scientific evaluation or authoritative living-symbol resolution.",
+      "evidence": [
+        {
+          "test_id": "MASTER-004-A01",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.004"
+        },
+        {
+          "test_id": "MASTER-004-A02",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.004"
+        },
+        {
+          "test_id": "MASTER-004-A03",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.004"
+        },
+        {
+          "test_id": "MASTER-004-A04",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.004"
+        },
+        {
+          "test_id": "MASTER-004-A05",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.004"
+        },
+        {
+          "test_id": "MASTER-004-A06",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.004"
+        },
+        {
+          "test_id": "MASTER-004-A07",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.004"
+        },
+        {
+          "test_id": "MASTER-004-A08",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.004"
+        },
+        {
+          "test_id": "MASTER-004-A09",
+          "result": "passed",
+          "artifact": "tests/master_source_integrity.cmake",
+          "ctest_name": "tllib_master_opaque.source_integrity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-00-MASTER-005",
@@ -40,39 +150,345 @@
     },
     {
       "feature_id": "TLC-FC-00-MASTER-007",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Locked opaque-provider wrapper oracles reviewed against exact ordered source bundles, explicit dependency/provider refusal, byte-preserving echo, unresolved mode, repeatability, non-invention and pinned source-integrity checks. Requires current commit-bound CTest/JUnit. This qualifies the conditional wrapper only, not a scientific evaluation or authoritative living-symbol resolution.",
+      "evidence": [
+        {
+          "test_id": "MASTER-007-A01",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.007"
+        },
+        {
+          "test_id": "MASTER-007-A02",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.007"
+        },
+        {
+          "test_id": "MASTER-007-A03",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.007"
+        },
+        {
+          "test_id": "MASTER-007-A04",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.007"
+        },
+        {
+          "test_id": "MASTER-007-A05",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.007"
+        },
+        {
+          "test_id": "MASTER-007-A06",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.007"
+        },
+        {
+          "test_id": "MASTER-007-A07",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.007"
+        },
+        {
+          "test_id": "MASTER-007-A08",
+          "result": "passed",
+          "artifact": "tests/master_source_integrity.cmake",
+          "ctest_name": "tllib_master_opaque.source_integrity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-00-MASTER-008",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Locked opaque-provider wrapper oracles reviewed against exact ordered source bundles, explicit dependency/provider refusal, byte-preserving echo, unresolved mode, repeatability, non-invention and pinned source-integrity checks. Requires current commit-bound CTest/JUnit. This qualifies the conditional wrapper only, not a scientific evaluation or authoritative living-symbol resolution.",
+      "evidence": [
+        {
+          "test_id": "MASTER-008-A01",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.008"
+        },
+        {
+          "test_id": "MASTER-008-A02",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.008"
+        },
+        {
+          "test_id": "MASTER-008-A03",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.008"
+        },
+        {
+          "test_id": "MASTER-008-A04",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.008"
+        },
+        {
+          "test_id": "MASTER-008-A05",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.008"
+        },
+        {
+          "test_id": "MASTER-008-A06",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.008"
+        },
+        {
+          "test_id": "MASTER-008-A07",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.008"
+        },
+        {
+          "test_id": "MASTER-008-A08",
+          "result": "passed",
+          "artifact": "tests/master_source_integrity.cmake",
+          "ctest_name": "tllib_master_opaque.source_integrity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-00-MASTER-009",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Locked opaque-provider wrapper oracles reviewed against exact ordered source bundles, explicit dependency/provider refusal, byte-preserving echo, unresolved mode, repeatability, non-invention and pinned source-integrity checks. Requires current commit-bound CTest/JUnit. This qualifies the conditional wrapper only, not a scientific evaluation or authoritative living-symbol resolution.",
+      "evidence": [
+        {
+          "test_id": "MASTER-009-A01",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.009"
+        },
+        {
+          "test_id": "MASTER-009-A02",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.009"
+        },
+        {
+          "test_id": "MASTER-009-A03",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.009"
+        },
+        {
+          "test_id": "MASTER-009-A04",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.009"
+        },
+        {
+          "test_id": "MASTER-009-A05",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.009"
+        },
+        {
+          "test_id": "MASTER-009-A06",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.009"
+        },
+        {
+          "test_id": "MASTER-009-A07",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.009"
+        },
+        {
+          "test_id": "MASTER-009-A08",
+          "result": "passed",
+          "artifact": "tests/master_source_integrity.cmake",
+          "ctest_name": "tllib_master_opaque.source_integrity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-00-MASTER-010",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Locked opaque-provider wrapper oracles reviewed against exact ordered source bundles, explicit dependency/provider refusal, byte-preserving echo, unresolved mode, repeatability, non-invention and pinned source-integrity checks. Requires current commit-bound CTest/JUnit. This qualifies the conditional wrapper only, not a scientific evaluation or authoritative living-symbol resolution.",
+      "evidence": [
+        {
+          "test_id": "MASTER-010-A01",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.010"
+        },
+        {
+          "test_id": "MASTER-010-A02",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.010"
+        },
+        {
+          "test_id": "MASTER-010-A03",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.010"
+        },
+        {
+          "test_id": "MASTER-010-A04",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.010"
+        },
+        {
+          "test_id": "MASTER-010-A05",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.010"
+        },
+        {
+          "test_id": "MASTER-010-A06",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.010"
+        },
+        {
+          "test_id": "MASTER-010-A07",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.010"
+        },
+        {
+          "test_id": "MASTER-010-A08",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.010"
+        },
+        {
+          "test_id": "MASTER-010-A09",
+          "result": "passed",
+          "artifact": "tests/master_source_integrity.cmake",
+          "ctest_name": "tllib_master_opaque.source_integrity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-00-MASTER-011",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Locked opaque-provider wrapper oracles reviewed against exact ordered source bundles, explicit dependency/provider refusal, byte-preserving echo, unresolved mode, repeatability, non-invention and pinned source-integrity checks. Requires current commit-bound CTest/JUnit. This qualifies the conditional wrapper only, not a scientific evaluation or authoritative living-symbol resolution.",
+      "evidence": [
+        {
+          "test_id": "MASTER-011-A01",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.011"
+        },
+        {
+          "test_id": "MASTER-011-A02",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.011"
+        },
+        {
+          "test_id": "MASTER-011-A03",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.011"
+        },
+        {
+          "test_id": "MASTER-011-A04",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.011"
+        },
+        {
+          "test_id": "MASTER-011-A05",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.011"
+        },
+        {
+          "test_id": "MASTER-011-A06",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.011"
+        },
+        {
+          "test_id": "MASTER-011-A07",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.011"
+        },
+        {
+          "test_id": "MASTER-011-A08",
+          "result": "passed",
+          "artifact": "tests/master_source_integrity.cmake",
+          "ctest_name": "tllib_master_opaque.source_integrity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-00-MASTER-012",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Locked opaque-provider wrapper oracles reviewed against exact ordered source bundles, explicit dependency/provider refusal, byte-preserving echo, unresolved mode, repeatability, non-invention and pinned source-integrity checks. Requires current commit-bound CTest/JUnit. This qualifies the conditional wrapper only, not a scientific evaluation or authoritative living-symbol resolution.",
+      "evidence": [
+        {
+          "test_id": "MASTER-012-A01",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.012"
+        },
+        {
+          "test_id": "MASTER-012-A02",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.012"
+        },
+        {
+          "test_id": "MASTER-012-A03",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.012"
+        },
+        {
+          "test_id": "MASTER-012-A04",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.012"
+        },
+        {
+          "test_id": "MASTER-012-A05",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.012"
+        },
+        {
+          "test_id": "MASTER-012-A06",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.012"
+        },
+        {
+          "test_id": "MASTER-012-A07",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.012"
+        },
+        {
+          "test_id": "MASTER-012-A08",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.012"
+        },
+        {
+          "test_id": "MASTER-012-A09",
+          "result": "passed",
+          "artifact": "tests/master_source_integrity.cmake",
+          "ctest_name": "tllib_master_opaque.source_integrity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-00-MASTER-013",
@@ -82,9 +498,64 @@
     },
     {
       "feature_id": "TLC-FC-00-MASTER-014",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Locked opaque-provider wrapper oracles reviewed against exact ordered source bundles, explicit dependency/provider refusal, byte-preserving echo, unresolved mode, repeatability, non-invention and pinned source-integrity checks. Requires current commit-bound CTest/JUnit. This qualifies the conditional wrapper only, not a scientific evaluation or authoritative living-symbol resolution.",
+      "evidence": [
+        {
+          "test_id": "MASTER-014-A01",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.014"
+        },
+        {
+          "test_id": "MASTER-014-A02",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.014"
+        },
+        {
+          "test_id": "MASTER-014-A03",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.014"
+        },
+        {
+          "test_id": "MASTER-014-A04",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.014"
+        },
+        {
+          "test_id": "MASTER-014-A05",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.014"
+        },
+        {
+          "test_id": "MASTER-014-A06",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.014"
+        },
+        {
+          "test_id": "MASTER-014-A07",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.014"
+        },
+        {
+          "test_id": "MASTER-014-A08",
+          "result": "passed",
+          "artifact": "tests/master_opaque_examination_test.cpp",
+          "ctest_name": "tllib_master_opaque.014"
+        },
+        {
+          "test_id": "MASTER-014-A09",
+          "result": "passed",
+          "artifact": "tests/master_source_integrity.cmake",
+          "ctest_name": "tllib_master_opaque.source_integrity"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-00-MASTER-015",
