@@ -265,11 +265,53 @@ int main(int argc, char** argv) {
                                        {detail::relation("014"), detail::object("015"), opaque()}};
     std::vector<std::string> missing{detail::unresolved("002"), detail::unresolved("003"),
                                      detail::unresolved("004")};
-    assert(construct_community_stability_state(opaque(), opaque(), objects, edges, missing));
-    assert(!construct_community_stability_state({}, opaque(), objects, edges, missing));
-    assert(!construct_community_stability_state(opaque(), {}, objects, edges, missing));
-    edges[0].target = "unknown";
-    assert(!construct_community_stability_state(opaque(), opaque(), objects, edges, missing));
+    auto sequence = opaque(), limit = opaque();
+    sequence.payload = "sequence";
+    limit.payload = "limit";
+    const auto verify = [&](const StabilityContext& context) {
+      assert(context.sequence.canonical() == sequence.canonical());
+      assert(context.limit.canonical() == limit.canonical());
+      assert(context.objects.size() == objects.size() && context.relations.size() == edges.size());
+      for (const auto& [id, value] : objects)
+        assert(context.objects.at(id).canonical() == value.canonical());
+      for (const auto& edge : edges) {
+        const auto found = std::find_if(context.relations.begin(), context.relations.end(),
+                                        [&](const auto& item) { return item.id == edge.id; });
+        assert(found != context.relations.end() && found->target == edge.target);
+        assert(found->evidence.canonical() == edge.evidence.canonical());
+      }
+      assert(context.unresolved == missing);
+      assert(context.metadata.proof_reference == "PROOF-THEOREMS-001");
+      assert(context.metadata.proof_status == "partial");
+      assert(context.metadata.formalization == "not_formalized");
+      assert(context.metadata.scientific_status == "unevaluated");
+    };
+    const auto result = construct_community_stability_state(sequence, limit, objects, edges, missing);
+    assert(result);
+    verify(*result.value_if());
+    auto reversed = edges;
+    std::reverse(reversed.begin(), reversed.end());
+    const auto repeated =
+        construct_community_stability_state(sequence, limit, objects, reversed, missing);
+    assert(repeated);
+    verify(*repeated.value_if());
+    expect_error(construct_community_stability_state({}, limit, objects, edges, missing),
+                 "MISSING_COMMUNITY_SEQUENCE");
+    expect_error(construct_community_stability_state(sequence, {}, objects, edges, missing),
+                 "MISSING_LIMIT_STATE");
+    auto bad_edges = edges;
+    bad_edges[0].target = "unknown";
+    expect_error(construct_community_stability_state(sequence, limit, objects, bad_edges, missing),
+                 "DANGLING_STABILITY_RELATION");
+    bad_edges = edges;
+    bad_edges[0].id = bad_edges[1].id;
+    expect_error(construct_community_stability_state(sequence, limit, objects, bad_edges, missing),
+                 "DANGLING_STABILITY_RELATION");
+    auto bad_missing = missing;
+    bad_missing[0] = bad_missing[1];
+    expect_error(construct_community_stability_state(sequence, limit, objects, edges, bad_missing),
+                 "DANGLING_STABILITY_RELATION");
+    refuse_evaluation(result.value_if()->metadata.feature_id, sequence);
   } else if (n == "008") {
     std::array<std::string, 8> labels{"Message",    "Principles",   "Values",   "Virtues",
                                       "Capacities", "Competencies", "Practice", "Lived Experience"};
@@ -277,18 +319,42 @@ int main(int argc, char** argv) {
     std::vector<DimensionRole> roles;
     for (std::size_t i = 0; i < 8; ++i)
       roles.push_back({i + 1, labels[i], opaque(), detail::unresolved(ids[i])});
-    std::reverse(roles.begin(), roles.end());
-    auto result = assemble_eight_dimension_sufficiency_roles(roles);
-    assert(result && result.value_if()->roles[0].ordinal == 1);
+    roles[0].role.payload = "distinct opaque role";
+    const auto verify = [&](const SufficiencyRoles& bundle) {
+      assert(bundle.roles.size() == roles.size());
+      for (std::size_t i = 0; i < roles.size(); ++i) {
+        const auto& expected = roles[i];
+        const auto& actual = bundle.roles[i];
+        assert(actual.ordinal == i + 1 && actual.label == expected.label);
+        assert(actual.unresolved_mapping == expected.unresolved_mapping);
+        assert(actual.role.canonical() == expected.role.canonical());
+      }
+      assert(bundle.metadata.scientific_status == "unevaluated");
+      assert(bundle.metadata.proof_reference == "PROOF-THEOREMS-003");
+      assert(bundle.metadata.proof_status == "partial");
+      assert(bundle.metadata.formalization == "not_formalized");
+    };
+    auto reversed = roles;
+    std::reverse(reversed.begin(), reversed.end());
+    const auto result = assemble_eight_dimension_sufficiency_roles(reversed);
+    assert(result);
+    verify(*result.value_if());
+    const auto repeated = assemble_eight_dimension_sufficiency_roles(roles);
+    assert(repeated);
+    verify(*repeated.value_if());
     auto bad = roles;
     bad.pop_back();
-    assert(!assemble_eight_dimension_sufficiency_roles(bad));
+    expect_error(assemble_eight_dimension_sufficiency_roles(bad), "MISSING_DIMENSION_ROLE");
     bad = roles;
     bad[0].ordinal = bad[1].ordinal;
-    assert(!assemble_eight_dimension_sufficiency_roles(bad));
+    expect_error(assemble_eight_dimension_sufficiency_roles(bad), "DUPLICATE_SOURCE_ORDINAL");
     bad = roles;
     bad[0].unresolved_mapping = "unknown";
-    assert(!assemble_eight_dimension_sufficiency_roles(bad));
+    expect_error(assemble_eight_dimension_sufficiency_roles(bad), "DROPPED_CROSS_DOMAIN_UNRESOLVED");
+    bad = roles;
+    bad[0].unresolved_mapping = bad[1].unresolved_mapping;
+    expect_error(assemble_eight_dimension_sufficiency_roles(bad), "DROPPED_CROSS_DOMAIN_UNRESOLVED");
+    refuse_evaluation(result.value_if()->metadata.feature_id, roles[0].role);
   } else if (n == "009") {
     const DimensionRole p{2, "Principles", opaque(82, 82), detail::unresolved("006")};
     auto label = opaque(82, 82);

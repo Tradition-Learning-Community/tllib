@@ -31,3 +31,7 @@ Correct the stable error for wrong source position to WRONG_SOURCE_ORDINAL, as r
 ## #359 / THEOREMS-002, 003, 005, 006
 
 Strengthen existing native structural tests against locked acceptance oracles: exact keyed equation preservation (including equal payloads and reversed order), stable errors and atomic failure, separate CNS families and proof metadata, exact six-entry theorem index with preserved quantifier and proof status, repeatability and forbidden evaluation. No new acceptance markers or scientific execution claims. Compilation and execution pending.
+
+## #359 / THEOREMS-007 and 008
+
+Extend native structural regression for exact context populations, opaque payload and edge preservation, source order of the eight roles, duplicate unresolved rejection, stable errors, repeatability, proof metadata and forbidden evaluation. Compilation and execution pending; no acceptance markers added.
