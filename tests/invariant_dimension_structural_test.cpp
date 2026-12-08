@@ -141,20 +141,19 @@ void check_contract_identity(const tllib::test::PinnedArtifactChain& chain,
 }
 void check_invariant_chain(const inv::DocumentaryResult& result, const std::string& suffix,
                            const std::string& operation, const std::string& input_type,
-                           std::initializer_list<std::string_view> errors,
-                           std::string_view ir_post, std::string_view algorithm_post) {
+                           std::initializer_list<std::string_view> errors, std::string_view ir_post,
+                           std::string_view algorithm_post) {
   using tllib::test::require_tokens;
   const auto chain = chain_for(result.feature_id, "invariants");
   const auto& a = chain.bytes;
   check_contract_identity(chain, result.feature_id, operation, input_type, result.result_type);
   const auto& saved = result.preserved;
   std::vector<std::string> objects, relations, unresolved;
-  const auto registry = locked_file(
-      "registry/scientific-objects/invariants/scientific-objects.candidate.yaml");
-  const auto relation_registry = locked_file(
-      "registry/scientific-objects/invariants/scientific-relations.candidate.yaml");
-  const auto terms =
-      locked_file("registry/scientific-objects/invariants/unresolved-terms.yaml");
+  const auto registry =
+      locked_file("registry/scientific-objects/invariants/scientific-objects.candidate.yaml");
+  const auto relation_registry =
+      locked_file("registry/scientific-objects/invariants/scientific-relations.candidate.yaml");
+  const auto terms = locked_file("registry/scientific-objects/invariants/unresolved-terms.yaml");
   for (const auto& record : saved.records) {
     objects.push_back(record.object_id);
     const auto entry = registry_record(registry, "provisional_object_id", record.object_id);
@@ -169,8 +168,8 @@ void check_invariant_chain(const inv::DocumentaryResult& result, const std::stri
     for (const auto& id : record.unresolved_ids) {
       unresolved.push_back(id);
       const auto term = registry_record(terms, "unresolved_id", id);
-      require_tokens(term, {"affected_object_ids:\n  - " + record.object_id + "\n",
-                            "status: unresolved"});
+      require_tokens(
+          term, {"affected_object_ids:\n  - " + record.object_id + "\n", "status: unresolved"});
     }
   }
   for (const auto& relation : saved.relations) {
@@ -194,14 +193,14 @@ void check_invariant_chain(const inv::DocumentaryResult& result, const std::stri
   assert(json_ids(a[1], "provisional_assumptions_propagated") ==
          std::vector<std::string>{saved.assumption_id});
   require_tokens(a[0], {"catalogue_status_preserved: " + saved.catalogue_status,
-                       saved.assumption_id, "PRE-INVARIANTS-" + suffix + "-SPECIALIZED",
-                       "POST-INVARIANTS-" + suffix + "-EFFECT",
-                       "POST-INVARIANTS-" + suffix + "-RESERVATIONS"});
+                        saved.assumption_id, "PRE-INVARIANTS-" + suffix + "-SPECIALIZED",
+                        "POST-INVARIANTS-" + suffix + "-EFFECT",
+                        "POST-INVARIANTS-" + suffix + "-RESERVATIONS"});
   require_tokens(a[1], {saved.catalogue_status, "PRE-INVARIANTS-" + suffix + "-SPECIALIZED",
-                       "POST-INVARIANTS-" + suffix + "-EFFECT",
-                       "POST-INVARIANTS-" + suffix + "-RESERVATIONS"});
-  require_tokens(a[2], {"source_catalogue_status: " + saved.catalogue_status, "immutable: true",
-                       ir_post});
+                        "POST-INVARIANTS-" + suffix + "-EFFECT",
+                        "POST-INVARIANTS-" + suffix + "-RESERVATIONS"});
+  require_tokens(
+      a[2], {"source_catalogue_status: " + saved.catalogue_status, "immutable: true", ir_post});
   require_tokens(a[3], {algorithm_post});
   for (const auto error : errors) {
     require_tokens(a[2], {error});
@@ -252,17 +251,18 @@ void check_huit_chain(const std::string& feature, const std::string& suffix,
   }
   if (suffix == "002") {
     require_tokens(a[2], {"three source phase labels are present",
-                           "convergence evaluation and feature-boundary identity remain unresolved",
-                           "no operator or payload is evaluated"});
-    require_tokens(a[3], {"Gamma and limit remain opaque", "boundary and identity remain unresolved"});
+                          "convergence evaluation and feature-boundary identity remain unresolved",
+                          "no operator or payload is evaluated"});
+    require_tokens(a[3],
+                   {"Gamma and limit remain opaque", "boundary and identity remain unresolved"});
     require_tokens(a[5], {"named phase bindings remain identical",
-                           "feature_boundary_status and identity_status equal unresolved"});
+                          "feature_boundary_status and identity_status equal unresolved"});
   } else {
     require_tokens(a[2], {"catalogue contains exactly four distinct entries",
-                           "each entry preserves law kind source object and opaque expression",
-                           "no differential or stochastic law is executed"});
+                          "each entry preserves law kind source object and opaque expression",
+                          "no differential or stochastic law is executed"});
     require_tokens(a[3], {"equation payloads and law kinds remain unchanged",
-                           "no state transition is simulated"});
+                          "no state transition is simulated"});
     require_tokens(a[5], {"semantic role catalogue is unchanged"});
   }
 }
@@ -675,71 +675,115 @@ int main(int argc, char** argv) {
   switch (feature) {
   case 1:
     check_invariant_chain(*result.value_if(), "001", "build_admissibility_constraint_set",
-                          "AdmissibilityAxiomRecord[]", {"DuplicateAxiomId", "UnknownAxiomId", "MissingSourceReference", "ScientificEvaluationProhibited"},
+                          "AdmissibilityAxiomRecord[]",
+                          {"DuplicateAxiomId", "UnknownAxiomId", "MissingSourceReference",
+                           "ScientificEvaluationProhibited"},
                           "output cardinality equals validated input cardinality",
                           "no scientific truth value exists in the result");
     publish_proofs(result.value_if()->feature_id, "DEV4-structural-001",
-                   {"INV001-ACCEPT-NOMINAL", "INV001-ACCEPT-PRECONDITION-DUPLICATE", "INV001-ACCEPT-PRECONDITION-UNKNOWN", "INV001-ACCEPT-SOURCE-REFERENCE", "INV001-ACCEPT-OPAQUE", "INV001-ACCEPT-ORDER", "INV001-ACCEPT-DETERMINISM", "INV001-ACCEPT-RESERVATIONS", "INV001-ACCEPT-NO-SCIENCE", "INV001-ACCEPT-CONFORMANCE"});
+                   {"INV001-ACCEPT-NOMINAL", "INV001-ACCEPT-PRECONDITION-DUPLICATE",
+                    "INV001-ACCEPT-PRECONDITION-UNKNOWN", "INV001-ACCEPT-SOURCE-REFERENCE",
+                    "INV001-ACCEPT-OPAQUE", "INV001-ACCEPT-ORDER", "INV001-ACCEPT-DETERMINISM",
+                    "INV001-ACCEPT-RESERVATIONS", "INV001-ACCEPT-NO-SCIENCE",
+                    "INV001-ACCEPT-CONFORMANCE"});
     break;
   case 2:
-    check_invariant_chain(*result.value_if(), "002", "index_definition_fragments",
-                          "DefinitionFragment[]", {"DuplicateDefinitionId", "InvalidCoveredIdentifier", "MissingSourceReference", "FeatureStatusPromotion"},
-                          "every entry is documentary and non-executable",
-                          "no predicate, truth result, executable state, or inferred type is created");
+    check_invariant_chain(
+        *result.value_if(), "002", "index_definition_fragments", "DefinitionFragment[]",
+        {"DuplicateDefinitionId", "InvalidCoveredIdentifier", "MissingSourceReference",
+         "FeatureStatusPromotion"},
+        "every entry is documentary and non-executable",
+        "no predicate, truth result, executable state, or inferred type is created");
     publish_proofs(result.value_if()->feature_id, "DEV4-structural-002",
-                   {"INV002-ACCEPT-NOMINAL", "INV002-ACCEPT-DUPLICATE", "INV002-ACCEPT-UNKNOWN", "INV002-ACCEPT-SOURCE-RANGE", "INV002-ACCEPT-STATUS", "INV002-ACCEPT-OPAQUE", "INV002-ACCEPT-ORDER", "INV002-ACCEPT-DETERMINISM", "INV002-ACCEPT-ASSUMPTION", "INV002-ACCEPT-CONFORMANCE"});
+                   {"INV002-ACCEPT-NOMINAL", "INV002-ACCEPT-DUPLICATE", "INV002-ACCEPT-UNKNOWN",
+                    "INV002-ACCEPT-SOURCE-RANGE", "INV002-ACCEPT-STATUS", "INV002-ACCEPT-OPAQUE",
+                    "INV002-ACCEPT-ORDER", "INV002-ACCEPT-DETERMINISM", "INV002-ACCEPT-ASSUMPTION",
+                    "INV002-ACCEPT-CONFORMANCE"});
     break;
   case 3:
     check_invariant_chain(*result.value_if(), "003", "build_invariant_declaration_catalog",
-                          "InvariantDeclarationEvidence[]", {"UnknownDeclarationId", "DanglingEvidenceRelation", "MissingSourceReference", "ScientificEvaluationProhibited"},
-                          "declaration IDs, object types, source scopes, and linked evidence relations equal the validated source evidence",
+                          "InvariantDeclarationEvidence[]",
+                          {"UnknownDeclarationId", "DanglingEvidenceRelation",
+                           "MissingSourceReference", "ScientificEvaluationProhibited"},
+                          "declaration IDs, object types, source scopes, and linked evidence "
+                          "relations equal the validated source evidence",
                           "no new relation or truth claim exists");
     publish_proofs(result.value_if()->feature_id, "DEV4-structural-003",
-                   {"INV003-ACCEPT-NOMINAL", "INV003-ACCEPT-UNKNOWN-DECLARATION", "INV003-ACCEPT-DANGLING-RELATION", "INV003-ACCEPT-SCOPE", "INV003-ACCEPT-OPAQUE", "INV003-ACCEPT-DETERMINISM", "INV003-ACCEPT-RESERVATIONS", "INV003-ACCEPT-NO-INFERRED-RELATIONS", "INV003-ACCEPT-NO-SCIENCE", "INV003-ACCEPT-CONFORMANCE"});
+                   {"INV003-ACCEPT-NOMINAL", "INV003-ACCEPT-UNKNOWN-DECLARATION",
+                    "INV003-ACCEPT-DANGLING-RELATION", "INV003-ACCEPT-SCOPE",
+                    "INV003-ACCEPT-OPAQUE", "INV003-ACCEPT-DETERMINISM",
+                    "INV003-ACCEPT-RESERVATIONS", "INV003-ACCEPT-NO-INFERRED-RELATIONS",
+                    "INV003-ACCEPT-NO-SCIENCE", "INV003-ACCEPT-CONFORMANCE"});
     break;
   case 4:
-    check_invariant_chain(*result.value_if(), "004", "declare_disciple_invariant_scope",
-                          "DiscipleInvariantScopeEvidence", {"WrongScopeObject", "MissingRootReference", "StatusPromotionProhibited"},
-                          "output scope is disciple and source root reference is unchanged",
-                          "no scope member, predicate, validation result, or truth value is invented");
-    publish_proofs(result.value_if()->feature_id, "DEV4-structural-004",
-                   {"INV004-ACCEPT-NOMINAL", "INV004-ACCEPT-WRONG-OBJECT", "INV004-ACCEPT-MISSING-ROOT", "INV004-ACCEPT-OPAQUE", "INV004-ACCEPT-NO-MEMBERS", "INV004-ACCEPT-PROMOTION", "INV004-ACCEPT-DETERMINISM", "INV004-ACCEPT-RESERVATIONS", "INV004-ACCEPT-CONFORMANCE"});
+    check_invariant_chain(
+        *result.value_if(), "004", "declare_disciple_invariant_scope",
+        "DiscipleInvariantScopeEvidence",
+        {"WrongScopeObject", "MissingRootReference", "StatusPromotionProhibited"},
+        "output scope is disciple and source root reference is unchanged",
+        "no scope member, predicate, validation result, or truth value is invented");
+    publish_proofs(
+        result.value_if()->feature_id, "DEV4-structural-004",
+        {"INV004-ACCEPT-NOMINAL", "INV004-ACCEPT-WRONG-OBJECT", "INV004-ACCEPT-MISSING-ROOT",
+         "INV004-ACCEPT-OPAQUE", "INV004-ACCEPT-NO-MEMBERS", "INV004-ACCEPT-PROMOTION",
+         "INV004-ACCEPT-DETERMINISM", "INV004-ACCEPT-RESERVATIONS", "INV004-ACCEPT-CONFORMANCE"});
     break;
   case 5:
     check_invariant_chain(*result.value_if(), "005", "attach_interpretation_annotations",
-                          "InterpretationAnnotation[]", {"UnknownAnnotationId", "AnnotationTargetMismatch", "DuplicateIdentifier", "StatusPromotionProhibited"},
+                          "InterpretationAnnotation[]",
+                          {"UnknownAnnotationId", "AnnotationTargetMismatch", "DuplicateIdentifier",
+                           "StatusPromotionProhibited"},
                           "annotations are non-normative and cannot change truth or status",
                           "result contains no computed truth, score, or status change");
     publish_proofs(result.value_if()->feature_id, "DEV4-structural-005",
-                   {"INV005-ACCEPT-NOMINAL", "INV005-ACCEPT-UNKNOWN", "INV005-ACCEPT-TARGET", "INV005-ACCEPT-DUPLICATE", "INV005-ACCEPT-OPAQUE", "INV005-ACCEPT-TRUTH-NEUTRALITY", "INV005-ACCEPT-PROMOTION", "INV005-ACCEPT-DETERMINISM", "INV005-ACCEPT-RESERVATIONS", "INV005-ACCEPT-CONFORMANCE"});
+                   {"INV005-ACCEPT-NOMINAL", "INV005-ACCEPT-UNKNOWN", "INV005-ACCEPT-TARGET",
+                    "INV005-ACCEPT-DUPLICATE", "INV005-ACCEPT-OPAQUE",
+                    "INV005-ACCEPT-TRUTH-NEUTRALITY", "INV005-ACCEPT-PROMOTION",
+                    "INV005-ACCEPT-DETERMINISM", "INV005-ACCEPT-RESERVATIONS",
+                    "INV005-ACCEPT-CONFORMANCE"});
     break;
   case 7:
-    check_invariant_chain(*result.value_if(), "007", "construct_disintegration_relation",
-                          "RelationEndpointsAndEvidence", {"UnknownRelationId", "EndpointMismatch", "MissingSourceReference"},
-                          "one relation record exists with exact source, target, relation ID, and evidence reference",
-                          "no inferred edge or relation property exists");
+    check_invariant_chain(
+        *result.value_if(), "007", "construct_disintegration_relation",
+        "RelationEndpointsAndEvidence",
+        {"UnknownRelationId", "EndpointMismatch", "MissingSourceReference"},
+        "one relation record exists with exact source, target, relation ID, and evidence reference",
+        "no inferred edge or relation property exists");
     publish_proofs(result.value_if()->feature_id, "DEV4-structural-007",
-                   {"INV007-ACCEPT-NOMINAL", "INV007-ACCEPT-RELATION-ID", "INV007-ACCEPT-ENDPOINT", "INV007-ACCEPT-EVIDENCE", "INV007-ACCEPT-OPAQUE", "INV007-ACCEPT-NO-INFERENCE", "INV007-ACCEPT-DETERMINISM", "INV007-ACCEPT-RESERVATIONS", "INV007-ACCEPT-CONFORMANCE"});
+                   {"INV007-ACCEPT-NOMINAL", "INV007-ACCEPT-RELATION-ID", "INV007-ACCEPT-ENDPOINT",
+                    "INV007-ACCEPT-EVIDENCE", "INV007-ACCEPT-OPAQUE", "INV007-ACCEPT-NO-INFERENCE",
+                    "INV007-ACCEPT-DETERMINISM", "INV007-ACCEPT-RESERVATIONS",
+                    "INV007-ACCEPT-CONFORMANCE"});
     break;
   case 8:
-    check_invariant_chain(*result.value_if(), "008", "assemble_invariant_state_vocabulary",
-                          "StateTermEvidence[]", {"UnknownStateTermId", "DuplicateIdentifier", "UnresolvedMappingLoss"},
-                          "each of the eleven unresolved IDs is attached exactly to its source-mapped affected term",
-                          "no state execution semantics or resolution claim exists");
-    publish_proofs(result.value_if()->feature_id, "DEV4-structural-008",
-                   {"INV008-ACCEPT-NOMINAL", "INV008-ACCEPT-UNKNOWN-TERM", "INV008-ACCEPT-DUPLICATE", "INV008-ACCEPT-MISSING-UNRESOLVED", "INV008-ACCEPT-EXTRA-UNRESOLVED", "INV008-ACCEPT-MISATTACHED", "INV008-ACCEPT-OPAQUE", "INV008-ACCEPT-NO-TRANSITIONS", "INV008-ACCEPT-DETERMINISM", "INV008-ACCEPT-RESERVATIONS", "INV008-ACCEPT-CONFORMANCE"});
+    check_invariant_chain(
+        *result.value_if(), "008", "assemble_invariant_state_vocabulary", "StateTermEvidence[]",
+        {"UnknownStateTermId", "DuplicateIdentifier", "UnresolvedMappingLoss"},
+        "each of the eleven unresolved IDs is attached exactly to its source-mapped affected term",
+        "no state execution semantics or resolution claim exists");
+    publish_proofs(
+        result.value_if()->feature_id, "DEV4-structural-008",
+        {"INV008-ACCEPT-NOMINAL", "INV008-ACCEPT-UNKNOWN-TERM", "INV008-ACCEPT-DUPLICATE",
+         "INV008-ACCEPT-MISSING-UNRESOLVED", "INV008-ACCEPT-EXTRA-UNRESOLVED",
+         "INV008-ACCEPT-MISATTACHED", "INV008-ACCEPT-OPAQUE", "INV008-ACCEPT-NO-TRANSITIONS",
+         "INV008-ACCEPT-DETERMINISM", "INV008-ACCEPT-RESERVATIONS", "INV008-ACCEPT-CONFORMANCE"});
     break;
   case 10:
-    check_invariant_chain(*result.value_if(), "010", "index_state_interpretation_fragments",
-                          "StateInterpretationFragment[]", {"DuplicateStateFragmentId", "InvalidCoveredIdentifier", "MissingSourceReference", "OperationalStatePromotion"},
-                          "every entry is non-operational and carries rejected_as_feature source metadata",
-                          "no state, transition, ordering, equality, or operational result is created");
+    check_invariant_chain(
+        *result.value_if(), "010", "index_state_interpretation_fragments",
+        "StateInterpretationFragment[]",
+        {"DuplicateStateFragmentId", "InvalidCoveredIdentifier", "MissingSourceReference",
+         "OperationalStatePromotion"},
+        "every entry is non-operational and carries rejected_as_feature source metadata",
+        "no state, transition, ordering, equality, or operational result is created");
     publish_proofs(result.value_if()->feature_id, "DEV4-structural-010",
-                   {"INV010-ACCEPT-NOMINAL", "INV010-ACCEPT-DUPLICATE", "INV010-ACCEPT-UNKNOWN", "INV010-ACCEPT-SOURCE", "INV010-ACCEPT-PROMOTION", "INV010-ACCEPT-OPAQUE", "INV010-ACCEPT-NO-STATE-SEMANTICS", "INV010-ACCEPT-DETERMINISM", "INV010-ACCEPT-STATUS", "INV010-ACCEPT-CONFORMANCE"});
+                   {"INV010-ACCEPT-NOMINAL", "INV010-ACCEPT-DUPLICATE", "INV010-ACCEPT-UNKNOWN",
+                    "INV010-ACCEPT-SOURCE", "INV010-ACCEPT-PROMOTION", "INV010-ACCEPT-OPAQUE",
+                    "INV010-ACCEPT-NO-STATE-SEMANTICS", "INV010-ACCEPT-DETERMINISM",
+                    "INV010-ACCEPT-STATUS", "INV010-ACCEPT-CONFORMANCE"});
     break;
   default:
     assert(false);
   }
 #endif
-
 }
