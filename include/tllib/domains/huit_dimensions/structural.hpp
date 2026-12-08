@@ -97,7 +97,7 @@ index_dimension_dynamics_laws(const std::vector<Law>& laws, const Trace& trace,
                               bool execute = false, bool invented_semantics = false) {
   if (invented_semantics)
     return detail::failure("005", "SCIENTIFIC_INVENTION");
-  if (execute || laws.size() != 4)
+  if (execute || laws.size() > 4)
     return detail::failure("005", "OPERATION");
   if (!detail::trace(trace, "005"))
     return detail::failure("005", "MISSING_TRACE");
@@ -122,6 +122,10 @@ index_dimension_dynamics_laws(const std::vector<Law>& laws, const Trace& trace,
       return detail::failure("005", "MISSING_TRACE");
     result.emplace(law.role, law);
   }
+  // Missing required roles have the missing-trace error specified by HD-005-MISSING.
+  // Validate duplicates and unknown roles first rather than hiding them by a size check.
+  if (result.size() != specs.size())
+    return detail::failure("005", "MISSING_TRACE");
   return DimensionDynamicsCatalogue{std::move(result), trace};
 }
 } // namespace tllib::domains::huit_dimensions

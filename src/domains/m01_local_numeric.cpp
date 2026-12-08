@@ -250,6 +250,22 @@ namespace tllib::domains::expansion {
 core::Result<double> resistance_total(const ResistanceInputs& input) {
   return detail::m01::resistance(input);
 }
+
+core::Result<double>
+resistance_total_checked(const ResistanceInputs& input,
+                         const std::array<core::RepresentationSignature, 4>& signatures) {
+  for (const auto& signature : signatures) {
+    if (!signature.shape.empty() || signature.scalar_type != "float64" ||
+        !core::require_same_representation(signatures.front(), signature))
+      return core::Error{core::ErrorCode::invalid_argument,
+                         "Missing or incompatible resistance addition semantics",
+                         "TLC-FC-30-EXPANSION-014",
+                         std::string(generated::specs_commit),
+                         {},
+                         "ResistanceOperandUnavailable"};
+  }
+  return resistance_total(input);
+}
 } // namespace tllib::domains::expansion
 
 namespace tllib::domains::drift_and_correction {

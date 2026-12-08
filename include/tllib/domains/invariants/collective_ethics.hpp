@@ -41,6 +41,16 @@ struct EthicsNode {
   std::string kind;
   std::optional<shared::OpaqueValue> symbol;
   std::vector<EthicsNode> children;
+  // All nodes instantiate the same cited, source-defined template. This is
+  // separate from the caller-supplied opaque symbol's own provenance.
+  [[nodiscard]] static shared::ScientificReference source_reference() {
+    return {std::string(science_path), "TLC-SO-INVARIANTS-013", "Invariants de la Communauté",
+            R"(Invariant éthique collectif $\mathcal{I}_{\mathrm{eth,c}}$)",
+            "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{114, 126}};
+  }
+  [[nodiscard]] static constexpr bool evaluated() noexcept {
+    return false;
+  }
   [[nodiscard]] std::string canonical() const {
     shared::wire::Writer w("TLLIB-ETHICS-NODE");
     w.add(kind);
@@ -62,7 +72,8 @@ public:
       return err("ScientificEvaluationProhibited", "No scientific evaluation",
                  core::ErrorCode::unavailable_capability);
     for (auto* v : e.symbols.values())
-      if (v->validate() || v->payload.empty())
+      if (v->validate() || v->semantic_type_id != "OpaqueSymbolId" ||
+          v->payload.find_first_not_of(" \t\r\n\f\v") == std::string::npos)
         return err("MissingRequiredSymbol", "Missing opaque symbol");
     if (e.feature_id != feature_id || e.evidence_ids != detail::ids() ||
         !shared::detail::trace_paths(e.source_references, detail::paths()))

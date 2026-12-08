@@ -7,6 +7,8 @@
 #include <string>
 #include <thread>
 #include <tllib/core/composition.hpp>
+#include <tllib/core/numeric_representation.hpp>
+#include <tllib/core/operation_contract.hpp>
 #include <tllib/core/temporal.hpp>
 #include <type_traits>
 using namespace tllib::core;
@@ -62,6 +64,54 @@ int main(int argc, char** argv) {
     other = a;
     other.space.basis.clear();
     assert(!require_same_representation(other, other));
+
+    // AF13-T08: same-shaped actual buffers, but no implicit scientific passage.
+    const std::array<double, 4> left{1, 2, 3, 4}, right{5, 6, 7, 8};
+    const std::array<std::size_t, 2> shape{2, 2};
+    const std::array<std::ptrdiff_t, 2> strides{2 * sizeof(double), sizeof(double)};
+    auto av = ArrayView::create(std::as_bytes(std::span(left)), 0, DType::float64, shape, strides);
+    auto bv = ArrayView::create(std::as_bytes(std::span(right)), 0, DType::float64, shape, strides);
+    assert(av && bv);
+    auto foreign = space;
+    foreign.space = "space/B";
+    auto ad = describe_array(*av.value_if(), space, {"row", "column"});
+    auto bd = describe_array(*bv.value_if(), foreign, {"row", "column"});
+    assert(ad && bd);
+    const auto& as = ad.value_if()->signature;
+    const auto& bs = bd.value_if()->signature;
+    assert(as.shape == bs.shape && as.scalar_type == bs.scalar_type);
+    const RepresentationSignature output{space, {4, 2}, "float64", {"row", "column"}};
+    const OperationContract expected{
+        "explicit-test-concatenation", {{"left", as}, {"right", as}}, {}, {{"output", output}},
+        OperationEffect::pure};
+    auto actual = expected;
+    actual.inputs[1].representation = bs;
+    int calls = 0;
+    auto concatenate = [&]() -> Result<std::vector<double>> {
+      ++calls;
+      std::vector<double> out(left.begin(), left.end());
+      out.insert(out.end(), right.begin(), right.end());
+      return out;
+    };
+    auto refused = invoke_local_pure<std::vector<double>>(expected, actual, {}, concatenate);
+    assert(!refused && !refused.value_if() && refused.error_if()->code == ErrorCode::invalid_domain);
+    assert(calls == 0);
+    actual = expected;
+    actual.inputs[1].representation.axes = {"column", "row"};
+    refused = invoke_local_pure<std::vector<double>>(expected, actual, {}, concatenate);
+    assert(!refused && !refused.value_if() && calls == 0);
+    actual.inputs[1].representation.axes.clear();
+    assert(!invoke_local_pure<std::vector<double>>(expected, actual, {}, concatenate) && calls == 0);
+    assert(!describe_array(*bv.value_if(), space, {"row"}));
+    assert(!describe_array(*bv.value_if(), space, {"row", ""}));
+    assert(!require_array(*bv.value_if(), space, as));
+    assert(require_array(*bv.value_if(), space, as, {}, false, {"row", "column"}));
+    auto accepted = invoke_local_pure<std::vector<double>>(expected, expected, {}, concatenate);
+    assert(accepted && calls == 1);
+    assert(*accepted.value_if() == std::vector<double>({1, 2, 3, 4, 5, 6, 7, 8}));
+#ifdef TLLIB_EVIDENCE_COMMIT
+    tllib::test::emit_acceptance("AF13-T08", "m01_compatibility");
+#endif
   } else if (name == "finite_join") {
     const SpaceSignature base{"space/A", "basis/1", "domain/A", "unit/1", "convention/A"};
     const std::array<int, 3> left{1, 2, 1};

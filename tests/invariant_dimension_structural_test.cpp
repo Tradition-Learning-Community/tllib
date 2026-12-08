@@ -26,6 +26,11 @@ tllib::shared::OpaqueValue huit_value(std::string id, unsigned first, unsigned l
            tllib::shared::LineRange{first, last}},
           {}};
 }
+template <class T>
+void expect_error(const tllib::core::Result<T>& result, std::string_view code) {
+  assert(!result && !result.value_if() && result.error_if());
+  assert(result.error_if()->stable_code == code);
+}
 int main(int argc, char** argv) {
   assert(argc == 2);
   const std::string n = argv[1];
@@ -42,15 +47,54 @@ int main(int argc, char** argv) {
       auto declaration = huit_value("011", 77, 84);
       trace.provenance.categories[0].push_back(declaration.source_reference);
       std::vector<std::string> phases{"germination", "crystallisation", "stabilisation"};
-      auto result = huit::build_message_convergence_constraint(declaration, phases, declaration,
-                                                               declaration, trace);
-      assert(result && result.value_if()->convergence_evaluation == "unresolved" &&
-             result.value_if()->trace.unresolved.size() == 9);
-      assert(!huit::build_message_convergence_constraint(declaration, phases, declaration,
-                                                         declaration, trace, true));
-      phases.pop_back();
-      assert(!huit::build_message_convergence_constraint(declaration, phases, declaration,
-                                                         declaration, trace));
+      auto gamma = declaration, limit = declaration;
+      gamma.payload = "opaque Gamma";
+      limit.payload = "opaque limit";
+      const auto run = [&](const std::vector<std::string>& labels, const huit::Trace& source,
+                           bool execute = false) {
+        return huit::build_message_convergence_constraint(declaration, labels, gamma, limit, source,
+                                                          execute);
+      };
+      const auto verify = [&](const huit::MessageConvergenceConstraint& value) {
+        assert(value.convergence_evaluation == "unresolved");
+        assert(value.feature_boundary_identity == "unresolved");
+        assert(value.declaration.canonical() == declaration.canonical());
+        assert(value.gamma.canonical() == gamma.canonical());
+        assert(value.limit.canonical() == limit.canonical());
+        assert(value.trace.provenance.canonical() == trace.provenance.canonical());
+        assert(value.trace.unresolved == trace.unresolved && value.trace.assumptions == trace.assumptions);
+        assert(value.phase_labels.size() == 3);
+        assert(std::set<std::string>(value.phase_labels.begin(), value.phase_labels.end()) ==
+               std::set<std::string>(phases.begin(), phases.end()));
+      };
+      const auto result = run(phases, trace);
+      assert(result);
+      verify(*result.value_if());
+      const auto repeated = run(phases, trace);
+      assert(repeated && repeated.value_if()->phase_labels == phases);
+      verify(*repeated.value_if());
+      auto reordered = phases;
+      std::reverse(reordered.begin(), reordered.end());
+      const auto transformed = run(reordered, trace);
+      assert(transformed);
+      verify(*transformed.value_if());
+      auto missing = trace;
+      missing.unresolved.pop_back();
+      expect_error(run(phases, missing), "FAIL_HUIT_002_MISSING_TRACE");
+      missing = trace;
+      missing.provenance.categories[0].clear();
+      expect_error(run(phases, missing), "FAIL_HUIT_002_MISSING_TRACE");
+      auto absent = declaration;
+      absent.semantic_type_id.clear();
+      expect_error(huit::build_message_convergence_constraint(absent, phases, gamma, limit, trace),
+                   "FAIL_HUIT_002_MISSING_TRACE");
+      expect_error(run(phases, trace, true), "FAIL_HUIT_002_SCIENTIFIC_INVENTION");
+      auto bad = phases;
+      bad.pop_back();
+      expect_error(run(bad, trace), "FAIL_HUIT_002_OPERATION");
+      bad = phases;
+      bad[0] = bad[1];
+      expect_error(run(bad, trace), "FAIL_HUIT_002_OPERATION");
     } else {
       std::vector<huit::Law> laws{
           {"virtue_development_law", "OpaqueDifferentialLaw", huit_value("085", 138, 140)},
@@ -59,13 +103,40 @@ int main(int argc, char** argv) {
           {"lived_experience_evolution_law", "OpaqueDifferentialLaw", huit_value("115", 258, 260)}};
       for (const auto& law : laws)
         trace.provenance.categories[0].push_back(law.expression.source_reference);
-      auto result = huit::index_dimension_dynamics_laws(laws, trace);
-      assert(result && result.value_if()->entries.size() == 4 &&
-             result.value_if()->entries.at("capacity_evolution_law").expression.payload.size() ==
-                 2);
-      assert(!huit::index_dimension_dynamics_laws(laws, trace, true));
-      laws[0].role = laws[1].role;
-      assert(!huit::index_dimension_dynamics_laws(laws, trace));
+      const auto verify = [&](const huit::DimensionDynamicsCatalogue& value) {
+        assert(value.entries.size() == laws.size());
+        assert(value.scientific_evaluation == "not_performed");
+        assert(value.trace.provenance.canonical() == trace.provenance.canonical());
+        assert(value.trace.unresolved == trace.unresolved && value.trace.assumptions == trace.assumptions);
+        for (const auto& law : laws) {
+          const auto& entry = value.entries.at(law.role);
+          assert(entry.role == law.role && entry.kind == law.kind);
+          assert(entry.expression.canonical() == law.expression.canonical());
+        }
+      };
+      const auto result = huit::index_dimension_dynamics_laws(laws, trace);
+      assert(result);
+      verify(*result.value_if());
+      const auto repeated = huit::index_dimension_dynamics_laws(laws, trace);
+      assert(repeated);
+      verify(*repeated.value_if());
+      auto reversed = laws;
+      std::reverse(reversed.begin(), reversed.end());
+      const auto transformed = huit::index_dimension_dynamics_laws(reversed, trace);
+      assert(transformed);
+      verify(*transformed.value_if());
+      auto bad = laws;
+      bad.erase(bad.begin());
+      expect_error(huit::index_dimension_dynamics_laws(bad, trace), "FAIL_HUIT_005_MISSING_TRACE");
+      bad = laws;
+      bad[0].role = bad[1].role;
+      expect_error(huit::index_dimension_dynamics_laws(bad, trace), "FAIL_HUIT_005_OPERATION");
+      auto missing = trace;
+      missing.unresolved.pop_back();
+      expect_error(huit::index_dimension_dynamics_laws(laws, missing), "FAIL_HUIT_005_MISSING_TRACE");
+      expect_error(huit::index_dimension_dynamics_laws(laws, trace, true), "FAIL_HUIT_005_OPERATION");
+      expect_error(huit::index_dimension_dynamics_laws(laws, trace, false, true),
+                   "FAIL_HUIT_005_SCIENTIFIC_INVENTION");
     }
     return 0;
   }
@@ -146,37 +217,123 @@ int main(int argc, char** argv) {
   if (feature == 8)
     for (unsigned id = 2; id <= 69; ++id)
       add_edge(id);
-  auto result = run(input);
-  assert(result && result.value_if()->result_type == type &&
-         result.value_if()->preserved.records.size() == ids.size());
-  assert(result.value_if()->preserved.records.front().statement.canonical() ==
-         input.records.front().statement.canonical());
+  const auto verify = [&](const inv::DocumentaryResult& result) {
+    assert(result.result_type == type && result.preserved.records.size() == ids.size());
+    assert(result.feature_id == "TLC-FC-04-INVARIANTS-" + n);
+    assert(result.snapshot == tllib::generated::specs_commit && !result.reservations.empty());
+    const auto& saved = result.preserved;
+    assert(saved.catalogue_status == status && saved.assumption_id == input.assumption_id);
+    assert(saved.root == input.root && !saved.request_promotion && !saved.request_scientific_evaluation);
+    assert(saved.relations.size() == input.relations.size());
+    for (std::size_t i = 0; i < saved.records.size(); ++i) {
+      const auto& original = input.records[i];
+      const auto& record = saved.records[i];
+      assert(record.object_id == original.object_id && record.object_type == original.object_type);
+      assert(record.statement.canonical() == original.statement.canonical());
+      assert(record.truth_conditions.canonical() == original.truth_conditions.canonical());
+      assert(record.unresolved_ids == original.unresolved_ids);
+      assert(result.find_object(original.object_id) == &record);
+    }
+    assert(!result.find_object("unknown"));
+    for (std::size_t i = 0; i < saved.relations.size(); ++i) {
+      const auto& original = input.relations[i];
+      const auto& relation = saved.relations[i];
+      assert(relation.relation_id == original.relation_id);
+      assert(relation.source_id == original.source_id && relation.target_id == original.target_id);
+      assert(relation.relation_type == "refers_to" && relation.reference == original.reference);
+    }
+  };
+  const auto result = run(input);
+  assert(result);
+  verify(*result.value_if());
+  const auto repeated = run(input);
+  assert(repeated);
+  verify(*repeated.value_if());
+  assert(repeated.value_if()->reservations == result.value_if()->reservations);
+
+  const std::string_view duplicate =
+      feature == 1 ? "DuplicateAxiomId"
+      : feature == 2 ? "DuplicateDefinitionId"
+      : feature == 10 ? "DuplicateStateFragmentId"
+                      : "DuplicateIdentifier";
+  const std::string_view unknown =
+      feature == 1 ? "UnknownAxiomId"
+      : feature == 3 ? "UnknownDeclarationId"
+      : feature == 4 ? "WrongScopeObject"
+      : feature == 5 ? "UnknownAnnotationId"
+      : feature == 7 ? "EndpointMismatch"
+      : feature == 8 ? "UnknownStateTermId"
+                     : "InvalidCoveredIdentifier";
+  const std::string_view promotion =
+      feature == 2 ? "FeatureStatusPromotion"
+      : feature == 4 || feature == 5 ? "StatusPromotionProhibited"
+      : feature == 10 ? "OperationalStatePromotion"
+                      : "ScientificEvaluationProhibited";
+  const std::string_view endpoint =
+      feature == 3 ? "DanglingEvidenceRelation"
+      : feature == 4 ? "WrongScopeObject"
+      : feature == 5 ? "AnnotationTargetMismatch"
+      : feature == 7 ? "EndpointMismatch"
+                     : "InvalidCoveredIdentifier";
   auto bad = input;
   bad.records.push_back(bad.records.front());
-  assert(!run(bad));
+  expect_error(run(bad), duplicate);
   bad = input;
   bad.records[0].object_id = "unknown";
-  assert(!run(bad));
+  expect_error(run(bad), unknown);
   bad = input;
   bad.request_promotion = true;
-  assert(!run(bad));
+  expect_error(run(bad), promotion);
+  bad = input;
+  bad.request_scientific_evaluation = true;
+  expect_error(run(bad), promotion);
+  bad = input;
+  bad.catalogue_status = "executable";
+  expect_error(run(bad), promotion);
+  bad = input;
+  bad.assumption_id.clear();
+  expect_error(run(bad), "MissingSourceReference");
   bad = input;
   bad.records[0].statement.source_reference.line_range.reset();
-  assert(!run(bad));
+  expect_error(run(bad), "MissingSourceReference");
+  bad = input;
+  bad.relations[0].reference.source_path.clear();
+  expect_error(run(bad), "MissingSourceReference");
   bad = input;
   bad.relations[0].target_id = "unknown";
-  assert(!run(bad));
+  expect_error(run(bad), endpoint);
+  if (feature == 7) {
+    bad = input;
+    bad.relations[0].relation_id = "unknown";
+    expect_error(run(bad), "UnknownRelationId");
+    bad = input;
+    std::swap(bad.relations[0].source_id, bad.relations[0].target_id);
+    expect_error(run(bad), "EndpointMismatch");
+  }
   if (feature == 4 || feature == 5 || feature == 3) {
     bad = input;
     bad.root.reset();
-    assert(!run(bad));
+    expect_error(run(bad), feature == 4 ? "MissingRootReference" : "MissingSourceReference");
   }
   if (feature == 8) {
     bad = input;
     bad.records[1].unresolved_ids.clear();
-    assert(run(bad).error_if()->stable_code == "UnresolvedMappingLoss");
+    expect_error(run(bad), "UnresolvedMappingLoss");
     bad = input;
     std::swap(bad.records[1].unresolved_ids, bad.records[2].unresolved_ids);
-    assert(!run(bad));
+    expect_error(run(bad), "UnresolvedMappingLoss");
+    bad = input;
+    bad.records[1].unresolved_ids.push_back("TLC-UT-INVARIANTS-009");
+    expect_error(run(bad), "UnresolvedMappingLoss");
+    std::set<std::string> unresolved;
+    for (const auto& record : result.value_if()->preserved.records)
+      for (const auto& item : record.unresolved_ids)
+        assert(unresolved.insert(item).second);
+    const std::set<std::string> expected{
+        "TLC-UT-INVARIANTS-001", "TLC-UT-INVARIANTS-002", "TLC-UT-INVARIANTS-003",
+        "TLC-UT-INVARIANTS-004", "TLC-UT-INVARIANTS-005", "TLC-UT-INVARIANTS-006",
+        "TLC-UT-INVARIANTS-007", "TLC-UT-INVARIANTS-008", "TLC-UT-INVARIANTS-010",
+        "TLC-UT-INVARIANTS-011", "TLC-UT-INVARIANTS-012"};
+    assert(unresolved == expected);
   }
 }

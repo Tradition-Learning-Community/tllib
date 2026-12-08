@@ -151,6 +151,9 @@ class OpaqueExaminationResult:
     provenance: bytes
     provider_response: ProviderResponse | None
     external_symbol: bytes | None
+    package_status: str | None = None
+    scientific_status: str | None = None
+    execution_status: str | None = None
 
 
 @dataclass(frozen=True)

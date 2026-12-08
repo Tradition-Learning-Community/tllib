@@ -1,4 +1,5 @@
 #include "acceptance_evidence.hpp"
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <string_view>
@@ -23,6 +24,23 @@ int main() {
   auto e = reset_continuity({1., 4., 0.5, std::nullopt});
   check(!e && e.error_if()->stable_code == "ResetContinuityProviderUnavailable",
         "missing final provider quantity");
+  for (const ContinuityInputs missing :
+       {ContinuityInputs{std::nullopt, 4., 0.5, true},
+        ContinuityInputs{1., std::nullopt, 0.5, true},
+        ContinuityInputs{1., 4., std::nullopt, true}}) {
+    auto result = reset_continuity(missing);
+    check(!result && !result.value_if() &&
+              result.error_if()->stable_code == "ResetContinuityProviderUnavailable",
+          "each required operand");
+  }
+  const auto lower = reset_continuity({1., 4., std::nextafter(0.75, 0.), true});
+  const auto upper = reset_continuity({1., 4., std::nextafter(0.75, 1.), true});
+  check(lower && lower.value_if()->admissible, "strict nextafter lower");
+  check(upper && !upper.value_if()->admissible, "strict nextafter upper");
+  const auto signed_zero = reset_continuity({1., -0., 0.5, true});
+  check(!signed_zero && !signed_zero.value_if() &&
+            signed_zero.error_if()->stable_code == "ResetContinuityDenominatorZero",
+        "signed zero denominator");
   tllib::test::emit_acceptance("DRI015-A01", "m01_reset_predicate");
   tllib::test::emit_acceptance("DRI015-A02", "m01_reset_predicate");
   tllib::test::emit_acceptance("DRI015-A03", "m01_reset_predicate");

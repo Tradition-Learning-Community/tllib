@@ -74,7 +74,7 @@ class DynamicsTransportTests(unittest.TestCase):
         ]
         community = entry(12, 11, "argument", "community", "OpaqueEntityRef")
         master = entry(2, 1, "argument", "master", "OpaqueEntityRef")
-        evolution = entry(8, 7, "expression", "8")
+        evolution = entry(8, 7, "expression", "8", "OpaqueExpression")
         cases = {
             1: dict(
                 community_state=entry(12, 11, "state", "c", "OpaqueCommunityState"),
@@ -88,7 +88,14 @@ class DynamicsTransportTests(unittest.TestCase):
                 symbols={},
             ),
             3: dict(
-                expression=entry(20, 19, "expression", "20", classification="blocked_locally"),
+                expression=entry(
+                    20,
+                    19,
+                    "expression",
+                    "20",
+                    "OpaqueStochasticExpression",
+                    classification="blocked_locally",
+                ),
                 symbols={},
             ),
             4: dict(
@@ -101,7 +108,10 @@ class DynamicsTransportTests(unittest.TestCase):
                 arguments=[community, master, community],
             ),
             6: dict(components=[entry(2, 1, "component", "TLC-SO-DYNAMICS-002")]),
-            7: dict(expression=evolution, hint=evolution["value"]),
+            7: dict(
+                expression=evolution,
+                hint=dict(evolution["value"], semantic_type_id="OpaqueTag"),
+            ),
         }
         for n, fields in cases.items():
             with self.subTest(feature=n):

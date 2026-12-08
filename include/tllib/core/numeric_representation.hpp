@@ -12,12 +12,19 @@ struct NumericRepresentation {
   std::vector<std::ptrdiff_t> strides;
   bool writable;
 };
-inline Result<NumericRepresentation> describe_array(const ArrayView& array, SpaceSignature space) {
+inline Result<NumericRepresentation> describe_array(const ArrayView& array, SpaceSignature space,
+                                                      std::vector<std::string> axes = {}) {
   if (!complete_space_signature(space))
     return Error{ErrorCode::invalid_domain, "Incomplete declared numeric space", {}, {}};
   const auto dtype = array.dtype() == DType::int32 ? "int32" : "float64";
+  RepresentationSignature signature{std::move(space),
+                                    {array.shape().begin(), array.shape().end()}, dtype,
+                                    std::move(axes)};
+  auto valid = require_same_representation(signature, signature);
+  if (!valid)
+    return *valid.error_if();
   return NumericRepresentation{
-      {std::move(space), {array.shape().begin(), array.shape().end()}, dtype},
+      std::move(signature),
       array.layout(),
       {array.strides().begin(), array.strides().end()},
       array.writable()};
@@ -27,8 +34,9 @@ inline Result<NumericRepresentation> describe_array(const ArrayView& array, Spac
 inline Result<SignatureMatch> require_array(const ArrayView& array, const SpaceSignature& space,
                                             const RepresentationSignature& expected,
                                             std::optional<Layout> layout = {},
-                                            bool writable = false) {
-  auto actual = describe_array(array, space);
+                                            bool writable = false,
+                                            std::vector<std::string> axes = {}) {
+  auto actual = describe_array(array, space, std::move(axes));
   if (!actual)
     return *actual.error_if();
   auto match = require_same_representation(expected, actual.value_if()->signature);

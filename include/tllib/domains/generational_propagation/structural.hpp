@@ -12,6 +12,18 @@ inline constexpr std::string_view replication_expression =
 \sum_{x\in\mathcal N_{\text{inv}}}\omega_x
 \left(1-\frac{\delta_x(t)}{\delta_x^{\max}}\right)e^{-\lambda t}.)";
 inline constexpr std::string_view erosion_expression = "||M_n-M_0|| approx ||M_0||(1-exp(-n d))";
+// Verbatim finalized source forms; the legacy display strings remain available.
+inline constexpr std::string_view dynamics_source_form =
+    R"TL(\frac{dx_v}{dt}=\eta\sum_{u\in N(v)}w_{uv}(x_u-x_v)
++\xi(v)(x_{\mathcal M(v)}-x_v)+\sigma dW_v(t)
++\tau\mathcal V\cdot\nabla\mathcal E\cdot x_v.)TL";
+inline constexpr std::string_view replication_source_form =
+    R"TL(Q_{\text{rép}}(t)=\frac1{|\mathcal N_{\text{inv}}|}
+\sum_{x\in\mathcal N_{\text{inv}}}\omega_x
+\left(1-\frac{\delta_x(t)}{\delta_x^{\max}}\right)e^{-\lambda t}.)TL";
+inline constexpr std::string_view erosion_source_form =
+    R"TL(\|\mathbf M_n-\mathbf M_0\|
+\approx\|\mathbf M_0\|(1-e^{-nd}),)TL";
 namespace detail {
 inline std::string feature(unsigned n) {
   return shared::detail::padded_id("TLC-FC-29-GENERATIONAL-PROPAGATION-", n);
@@ -56,7 +68,7 @@ public:
       return detail::error(3, "ScientificBoundaryViolation", "DynamicsExecutionUnavailable",
                            core::ErrorCode::unavailable_capability);
     if (expression.validate() || expression.source_reference.source_path != science_path ||
-        expression.payload != dynamics_expression)
+        (expression.payload != dynamics_expression && expression.payload != dynamics_source_form))
       return detail::error(3, "ScientificBoundaryViolation",
                            "Exact mixed derivative and Brownian source expression required");
     return create(3, {{"source_expression", std::move(expression)}}, std::move(t));
@@ -94,7 +106,7 @@ public:
   [[nodiscard]] static core::Result<GenerationalDescriptor>
   preserve_replication_time_decay(shared::OpaqueValue expression, shared::Traceability t) {
     if (expression.validate() || expression.source_reference.source_path != science_path ||
-        expression.payload != replication_expression)
+        (expression.payload != replication_expression && expression.payload != replication_source_form))
       return detail::error(12, "ScientificBoundaryViolation",
                            "Source expression and exp(-lambda t) must remain exact");
     return create(12, {{"replication_expression", std::move(expression)}}, std::move(t));
@@ -124,6 +136,21 @@ public:
       return replication_expression;
     default:
       return erosion_expression;
+    }
+  }
+  // Source notation is not a solver input or a normalized algebraic expression.
+  [[nodiscard]] std::string_view source_form() const noexcept {
+    switch (n_) {
+    case 3:
+      return dynamics_source_form;
+    case 4:
+      return R"(\sigma dW_v(t))";
+    case 12:
+      return replication_source_form;
+    case 13:
+      return erosion_source_form;
+    default:
+      return {};
     }
   }
   [[nodiscard]] std::vector<std::string> unresolved() const {

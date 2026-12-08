@@ -1,4 +1,5 @@
 // Isolated technical tests for #289. No scientific acceptance is claimed.
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
@@ -8,6 +9,7 @@
 #include <string_view>
 #include <thread>
 #include <tllib/runtime/resources/access.hpp>
+#include <tllib/runtime/resources/array_lease.hpp>
 #include <type_traits>
 #include <utility>
 
@@ -60,6 +62,46 @@ void lease_lifetime_and_move() {
   }
   check(weak.expired());
   error_is(a.acquire(AccessMode::read, ro, {}), "RESOURCE_OWNER_EXPIRED");
+
+  auto data = std::make_shared<std::array<std::int32_t, 2>>(std::array<std::int32_t, 2>{4, 8});
+  auto targets = std::make_shared<std::array<std::int32_t, 2>>(std::array<std::int32_t, 2>{1, 0});
+  res::ResourceBinding data_binding{"data", access(data), ro};
+  res::ResourceBinding target_binding{"target", access(targets), ro};
+  const std::array<std::size_t, 1> shape{2};
+  const std::array<std::ptrdiff_t, 1> strides{sizeof(std::int32_t)};
+  const std::array<std::size_t, 2> indices{1, 0};
+  auto borrow = [&](const res::ResourceBinding& binding, const auto& values) {
+    auto result = res::ArrayLease::borrow_read(binding, std::as_bytes(std::span(*values)), 0,
+                                               tllib::core::DType::int32, shape, strides, {});
+    check(bool(result));
+    return std::move(result).take_value();
+  };
+  {
+    auto moved_data = borrow(data_binding, data);
+    auto held_data = std::move(moved_data);
+    auto failed = res::AlignedRows::create(std::move(moved_data), borrow(target_binding, targets),
+                                            "partition", "partition", indices);
+    error_is(failed, "RESOURCE_ALIGNMENT_MISMATCH");
+    check(!held_data.view().writable());
+    error_is(data_binding.access.acquire(AccessMode::read, ro, {}), "RESOURCE_BUSY");
+    check(bool(target_binding.access.acquire(AccessMode::read, ro, {})));
+  }
+  {
+    auto moved_targets = borrow(target_binding, targets);
+    auto held_targets = std::move(moved_targets);
+    auto failed = res::AlignedRows::create(borrow(data_binding, data), std::move(moved_targets),
+                                            "partition", "partition", indices);
+    error_is(failed, "RESOURCE_ALIGNMENT_MISMATCH");
+    check(!held_targets.view().writable());
+    error_is(target_binding.access.acquire(AccessMode::read, ro, {}), "RESOURCE_BUSY");
+    check(bool(data_binding.access.acquire(AccessMode::read, ro, {})));
+  }
+  auto aligned = res::AlignedRows::create(borrow(data_binding, data), borrow(target_binding, targets),
+                                           "partition", "partition", indices);
+  check(bool(aligned) && aligned.value_if()->indices()[0] == 1);
+  const auto selected = aligned.value_if()->data().view().element_data(
+      aligned.value_if()->indices().first(1));
+  check(bool(selected) && *selected.value_if() == reinterpret_cast<const std::byte*>(&(*data)[1]));
 }
 void aliases_and_independent() {
   auto owner = std::make_shared<int>(7);
@@ -108,6 +150,53 @@ void native_threads() {
   worker.join();
   auto reader = a.acquire(AccessMode::read, ro, {});
   check(bool(reader) && *owner == 42);
+
+  // Distinct consumers of one host resource must share its access gate and data.
+  // The revision is host-owned test data, not a TL scientific revision.
+  struct HostModel {
+    int revision;
+    int output;
+  };
+  auto model = std::make_shared<HostModel>(HostModel{1, 7});
+  auto other = std::make_shared<HostModel>(HostModel{1, 9});
+  auto inspect = access(model, true);
+  auto predict = inspect;
+  auto update = inspect;
+  auto independent = access(other);
+  std::latch readers_held(2), release_readers(1);
+  auto consume = [&](const res::ResourceAccess& port) {
+    auto held_read = port.acquire(AccessMode::read, ro, {});
+    check(bool(held_read) && model->revision == 1 && model->output == 7);
+    readers_held.count_down();
+    release_readers.wait();
+    check(model->revision == 1 && model->output == 7);
+  };
+  std::jthread first([&] { consume(inspect); });
+  std::jthread second([&] { consume(predict); });
+  readers_held.wait();
+  error_is(update.acquire(AccessMode::write, rw, {}), "RESOURCE_BUSY");
+  error_is(inspect.acquire(AccessMode::write, ro, {}), "RESOURCE_ACCESS_DENIED");
+  {
+    auto independent_write = independent.acquire(AccessMode::write, rw, {});
+    check(bool(independent_write));
+    other->output = 10;
+  }
+  release_readers.count_down();
+  first.join();
+  second.join();
+  {
+    auto held_write = update.acquire(AccessMode::write, rw, {});
+    check(bool(held_write));
+    model->revision = 2;
+    model->output = 11;
+    error_is(predict.acquire(AccessMode::read, ro, {}), "RESOURCE_BUSY");
+  }
+  {
+    auto observed = predict.acquire(AccessMode::read, ro, {});
+    check(bool(observed) && model->revision == 2 && model->output == 11);
+    auto independent_read = independent.acquire(AccessMode::read, ro, {});
+    check(bool(independent_read) && other->revision == 1 && other->output == 10);
+  }
 }
 void cancellation_and_deadline() {
   auto owner = std::make_shared<int>(7);

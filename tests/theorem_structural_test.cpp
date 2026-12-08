@@ -34,6 +34,10 @@ void refuse_evaluation(const std::string& feature, const OpaqueValue& property) 
   assert(!result && result.error_if()->stable_code == "EXAMINATION_EXECUTION_FORBIDDEN");
   assert(calls == 0);
 }
+template <class T> void expect_error(const Result<T>& result, std::string_view code) {
+  assert(!result && !result.value_if() && result.error_if());
+  assert(result.error_if()->stable_code == code);
+}
 int main(int argc, char** argv) {
   assert(argc == 2);
   const std::string n = argv[1];
@@ -92,22 +96,60 @@ int main(int argc, char** argv) {
     }
     auto run =
         dynamics ? register_theorem_dynamics_equations : catalogue_explicit_theorem_equations;
-    auto result = run(records);
-    assert(result && result.value_if()->records.size() == records.size());
-    assert(result.value_if()->records[0].expression.canonical() ==
-           records[0].expression.canonical());
-    assert(result.value_if()->find_object(records[0].object_id) &&
-           result.value_if()->find_role(records[0].role));
-    assert(!result.value_if()->find_object("unknown") && !result.value_if()->find_role("unknown"));
+    records[0].expression.payload = "distinct expression";
+    const auto verify = [&](const EquationCatalogue& catalogue) {
+      assert(catalogue.records.size() == records.size());
+      assert(catalogue.metadata.scientific_status == "unevaluated");
+      for (const auto& entry : records) {
+        const auto* by_id = catalogue.find_object(entry.object_id);
+        const auto* by_role = catalogue.find_role(entry.role);
+        assert(by_id && by_id == by_role);
+        assert(by_id->role == entry.role && by_id->object_id == entry.object_id);
+        assert(by_id->expression.canonical() == entry.expression.canonical());
+      }
+      assert(!catalogue.find_object("unknown") && !catalogue.find_role("unknown"));
+    };
+    const auto result = run(records);
+    assert(result);
+    verify(*result.value_if());
+    auto reversed = records;
+    std::reverse(reversed.begin(), reversed.end());
+    const auto repeated = run(reversed);
+    assert(repeated);
+    verify(*repeated.value_if());
     auto bad = records;
     bad.pop_back();
-    assert(!run(bad));
+    expect_error(run(bad), dynamics ? "MISSING_DYNAMICS_EQUATION" : "MISSING_EQUATION_ROLE");
+    bad = records;
+    bad[0].role.clear();
+    expect_error(run(bad), dynamics ? "UNKNOWN_DYNAMICS_ROLE" : "MISSING_EQUATION_ROLE");
     bad = records;
     bad[0].role = bad[1].role;
-    assert(!run(bad));
+    expect_error(run(bad), dynamics ? "UNKNOWN_DYNAMICS_ROLE" : "DUPLICATE_EQUATION_ROLE");
     bad = records;
     bad[0].object_id = bad[1].object_id;
-    assert(!run(bad));
+    expect_error(run(bad), dynamics ? "DUPLICATE_SCIENTIFIC_OBJECT" : "DUPLICATE_EQUATION_ROLE");
+    bad = records;
+    bad[0].expression.source_reference.source_path.clear();
+    expect_error(run(bad), dynamics ? "MISSING_DYNAMICS_EQUATION" : "MISSING_SOURCE_REFERENCE");
+    refuse_evaluation(result.value_if()->metadata.feature_id, records[0].expression);
+    if (dynamics) {
+      tllib::test::emit_acceptance("THEOREMS-002-A01", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A02", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A03", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A04", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A05", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A06", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A07", "DEV4-theorem-002");
+    } else {
+      tllib::test::emit_acceptance("THEOREMS-003-A01", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A02", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A03", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A04", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A05", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A06", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A07", "DEV4-theorem-003");
+    }
   } else if (n == "004") {
     const auto op = opaque();
     auto condition = opaque();
@@ -140,13 +182,47 @@ int main(int argc, char** argv) {
     tllib::test::emit_acceptance("AF15-T11", "DEV4-theorem-004");
   } else if (n == "005") {
     SourcedClaim t{"transform", opaque(54, 55)}, r{"remove", opaque(66, 67)};
-    auto result = register_cns_operator_claims(t, {{"Message", r}});
-    assert(result && result.value_if()->metadata.scientific_status == "blocked_local");
-    assert(!register_cns_operator_claims({}, {{"Message", r}}));
-    assert(!register_cns_operator_claims(t, {}));
-    r.identity = t.identity;
-    assert(register_cns_operator_claims(t, {{"Message", r}}).error_if()->stable_code ==
-           "CLAIM_FAMILY_COLLISION");
+    const std::map<std::string, SourcedClaim> removals{{"Message", r}};
+    const auto verify = [&](const CNSClaims& claims) {
+      assert(claims.metadata.scientific_status == "blocked_local");
+      assert(claims.metadata.proof_reference == "PROOF-THEOREMS-003");
+      assert(claims.metadata.proof_status == "partial");
+      assert(claims.metadata.formalization == "not_formalized");
+      assert(claims.transformation.identity == t.identity);
+      assert(claims.transformation.value.canonical() == t.value.canonical());
+      assert(claims.removals.size() == 1);
+      const auto& removal = claims.removals.at("Message");
+      assert(removal.identity == r.identity && removal.identity != t.identity);
+      assert(removal.value.canonical() == r.value.canonical());
+    };
+    const auto result = register_cns_operator_claims(t, removals);
+    assert(result);
+    verify(*result.value_if());
+    const auto repeated = register_cns_operator_claims(t, removals);
+    assert(repeated);
+    verify(*repeated.value_if());
+    expect_error(register_cns_operator_claims({}, removals), "MISSING_TRANSFORMATION_CLAIM");
+    expect_error(register_cns_operator_claims(t, {}), "MISSING_REMOVAL_CLAIM_SOURCE");
+    auto bad = r;
+    bad.value = opaque(1, 1);
+    expect_error(register_cns_operator_claims(t, {{"Message", bad}}),
+                 "MISSING_REMOVAL_CLAIM_SOURCE");
+    bad = r;
+    bad.value = opaque(54, 55);
+    expect_error(register_cns_operator_claims(t, {{"Message", bad}}), "CLAIM_FAMILY_COLLISION");
+    expect_error(register_cns_operator_claims(r, removals), "CLAIM_FAMILY_COLLISION");
+    bad = r;
+    bad.identity = t.identity;
+    expect_error(register_cns_operator_claims(t, {{"Message", bad}}), "CLAIM_FAMILY_COLLISION");
+    refuse_evaluation(result.value_if()->metadata.feature_id, t.value);
+    tllib::test::emit_acceptance("THEOREMS-005-A01", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A02", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A03", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A04", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A05", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A06", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A07", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A08", "DEV4-theorem-005");
   } else if (n == "006") {
     std::vector<TheoremDeclaration> rows{
         {detail::object("002"),
@@ -172,19 +248,52 @@ int main(int argc, char** argv) {
          "partial",
          "PROOF-THEOREMS-005",
          {}}};
-    auto result = index_theorem_declarations(rows);
+    const auto verify = [&](const TheoremIndex& index) {
+      assert(index.declarations.size() == rows.size());
+      assert(index.metadata.scientific_status == "unevaluated");
+      for (const auto& row : rows) {
+        const auto lookup = index.lookup(row.object_id);
+        assert(lookup);
+        const auto& found = *lookup.value_if();
+        assert(found.object_id == row.object_id && found.result_id == row.result_id);
+        assert(found.statement.canonical() == row.statement.canonical());
+        assert(found.proof_status == row.proof_status && found.proof_reference == row.proof_reference);
+        assert(found.explicit_quantifier_count == row.explicit_quantifier_count);
+        assert(found.proof_status != "complete");
+      }
+      expect_error(index.lookup("unknown"), "UNKNOWN_THEOREM_ID");
+    };
+    const auto result = index_theorem_declarations(rows);
     assert(result);
-    assert(result.value_if()->lookup(detail::object("009")).value_if()->proof_status == "absent");
-    assert(!result.value_if()->lookup("unknown"));
+    verify(*result.value_if());
+    const auto repeated = index_theorem_declarations(rows);
+    assert(repeated);
+    verify(*repeated.value_if());
     auto bad = rows;
     bad[0].proof_status = {};
-    assert(!index_theorem_declarations(bad));
+    expect_error(index_theorem_declarations(bad), "MISSING_PROOF_STATUS");
     bad = rows;
     bad[1].explicit_quantifier_count = {};
-    assert(!index_theorem_declarations(bad));
+    expect_error(index_theorem_declarations(bad), "MISSING_PROOF_STATUS");
     bad = rows;
     bad.push_back(rows[0]);
-    assert(!index_theorem_declarations(bad));
+    expect_error(index_theorem_declarations(bad), "DUPLICATE_THEOREM_ID");
+    bad = rows;
+    bad[0].statement = opaque(1, 2);
+    expect_error(index_theorem_declarations(bad), "UNKNOWN_THEOREM_ID");
+    bad = rows;
+    bad[0].object_id = "unknown";
+    expect_error(index_theorem_declarations(bad), "UNKNOWN_THEOREM_ID");
+    refuse_evaluation(result.value_if()->metadata.feature_id, rows[0].statement);
+    tllib::test::emit_acceptance("THEOREMS-006-A01", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A02", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A03", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A04", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A05", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A06", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A07", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A08", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A09", "DEV4-theorem-006");
   } else if (n == "007") {
     std::map<std::string, OpaqueValue> objects;
     for (auto id : {"001", "012", "013", "015"})
@@ -194,11 +303,60 @@ int main(int argc, char** argv) {
                                        {detail::relation("014"), detail::object("015"), opaque()}};
     std::vector<std::string> missing{detail::unresolved("002"), detail::unresolved("003"),
                                      detail::unresolved("004")};
-    assert(construct_community_stability_state(opaque(), opaque(), objects, edges, missing));
-    assert(!construct_community_stability_state({}, opaque(), objects, edges, missing));
-    assert(!construct_community_stability_state(opaque(), {}, objects, edges, missing));
-    edges[0].target = "unknown";
-    assert(!construct_community_stability_state(opaque(), opaque(), objects, edges, missing));
+    auto sequence = opaque(), limit = opaque();
+    sequence.payload = "sequence";
+    limit.payload = "limit";
+    const auto verify = [&](const StabilityContext& context) {
+      assert(context.sequence.canonical() == sequence.canonical());
+      assert(context.limit.canonical() == limit.canonical());
+      assert(context.objects.size() == objects.size() && context.relations.size() == edges.size());
+      for (const auto& [id, value] : objects)
+        assert(context.objects.at(id).canonical() == value.canonical());
+      for (const auto& edge : edges) {
+        const auto found = std::find_if(context.relations.begin(), context.relations.end(),
+                                        [&](const auto& item) { return item.id == edge.id; });
+        assert(found != context.relations.end() && found->target == edge.target);
+        assert(found->evidence.canonical() == edge.evidence.canonical());
+      }
+      assert(context.unresolved == missing);
+      assert(context.metadata.proof_reference == "PROOF-THEOREMS-001");
+      assert(context.metadata.proof_status == "partial");
+      assert(context.metadata.formalization == "not_formalized");
+      assert(context.metadata.scientific_status == "unevaluated");
+    };
+    const auto result = construct_community_stability_state(sequence, limit, objects, edges, missing);
+    assert(result);
+    verify(*result.value_if());
+    auto reversed = edges;
+    std::reverse(reversed.begin(), reversed.end());
+    const auto repeated =
+        construct_community_stability_state(sequence, limit, objects, reversed, missing);
+    assert(repeated);
+    verify(*repeated.value_if());
+    expect_error(construct_community_stability_state({}, limit, objects, edges, missing),
+                 "MISSING_COMMUNITY_SEQUENCE");
+    expect_error(construct_community_stability_state(sequence, {}, objects, edges, missing),
+                 "MISSING_LIMIT_STATE");
+    auto bad_edges = edges;
+    bad_edges[0].target = "unknown";
+    expect_error(construct_community_stability_state(sequence, limit, objects, bad_edges, missing),
+                 "DANGLING_STABILITY_RELATION");
+    bad_edges = edges;
+    bad_edges[0].id = bad_edges[1].id;
+    expect_error(construct_community_stability_state(sequence, limit, objects, bad_edges, missing),
+                 "DANGLING_STABILITY_RELATION");
+    auto bad_missing = missing;
+    bad_missing[0] = bad_missing[1];
+    expect_error(construct_community_stability_state(sequence, limit, objects, edges, bad_missing),
+                 "DANGLING_STABILITY_RELATION");
+    refuse_evaluation(result.value_if()->metadata.feature_id, sequence);
+    tllib::test::emit_acceptance("THEOREMS-007-A01", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A02", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A03", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A04", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A05", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A06", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A07", "DEV4-theorem-007");
   } else if (n == "008") {
     std::array<std::string, 8> labels{"Message",    "Principles",   "Values",   "Virtues",
                                       "Capacities", "Competencies", "Practice", "Lived Experience"};
@@ -206,29 +364,96 @@ int main(int argc, char** argv) {
     std::vector<DimensionRole> roles;
     for (std::size_t i = 0; i < 8; ++i)
       roles.push_back({i + 1, labels[i], opaque(), detail::unresolved(ids[i])});
-    std::reverse(roles.begin(), roles.end());
-    auto result = assemble_eight_dimension_sufficiency_roles(roles);
-    assert(result && result.value_if()->roles[0].ordinal == 1);
+    roles[0].role.payload = "distinct opaque role";
+    const auto verify = [&](const SufficiencyRoles& bundle) {
+      assert(bundle.roles.size() == roles.size());
+      for (std::size_t i = 0; i < roles.size(); ++i) {
+        const auto& expected = roles[i];
+        const auto& actual = bundle.roles[i];
+        assert(actual.ordinal == i + 1 && actual.label == expected.label);
+        assert(actual.unresolved_mapping == expected.unresolved_mapping);
+        assert(actual.role.canonical() == expected.role.canonical());
+      }
+      assert(bundle.metadata.scientific_status == "unevaluated");
+      assert(bundle.metadata.proof_reference == "PROOF-THEOREMS-003");
+      assert(bundle.metadata.proof_status == "partial");
+      assert(bundle.metadata.formalization == "not_formalized");
+    };
+    auto reversed = roles;
+    std::reverse(reversed.begin(), reversed.end());
+    const auto result = assemble_eight_dimension_sufficiency_roles(reversed);
+    assert(result);
+    verify(*result.value_if());
+    const auto repeated = assemble_eight_dimension_sufficiency_roles(roles);
+    assert(repeated);
+    verify(*repeated.value_if());
     auto bad = roles;
     bad.pop_back();
-    assert(!assemble_eight_dimension_sufficiency_roles(bad));
+    expect_error(assemble_eight_dimension_sufficiency_roles(bad), "MISSING_DIMENSION_ROLE");
     bad = roles;
     bad[0].ordinal = bad[1].ordinal;
-    assert(!assemble_eight_dimension_sufficiency_roles(bad));
+    expect_error(assemble_eight_dimension_sufficiency_roles(bad), "DUPLICATE_SOURCE_ORDINAL");
     bad = roles;
     bad[0].unresolved_mapping = "unknown";
-    assert(!assemble_eight_dimension_sufficiency_roles(bad));
+    expect_error(assemble_eight_dimension_sufficiency_roles(bad), "DROPPED_CROSS_DOMAIN_UNRESOLVED");
+    bad = roles;
+    bad[0].unresolved_mapping = bad[1].unresolved_mapping;
+    expect_error(assemble_eight_dimension_sufficiency_roles(bad), "DROPPED_CROSS_DOMAIN_UNRESOLVED");
+    refuse_evaluation(result.value_if()->metadata.feature_id, roles[0].role);
+    tllib::test::emit_acceptance("THEOREMS-008-A01", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A02", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A03", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A04", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A05", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A06", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A07", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A08", "DEV4-theorem-008");
   } else if (n == "009") {
-    DimensionRole p{2, "Principles", opaque(82, 82), detail::unresolved("006")};
-    assert(construct_principles_role_descriptor(p, opaque(82, 82)));
-    p.label = "Values";
-    assert(!construct_principles_role_descriptor(p, opaque(82, 82)));
-    p.label = "Principles";
-    p.ordinal = 3;
-    assert(!construct_principles_role_descriptor(p, opaque(82, 82)));
-    p.ordinal = 2;
-    p.unresolved_mapping = "";
-    assert(!construct_principles_role_descriptor(p, opaque(82, 82)));
+    const DimensionRole p{2, "Principles", opaque(82, 82), detail::unresolved("006")};
+    auto label = opaque(82, 82);
+    label.payload = "opaque rational coherence";
+    const auto result = construct_principles_role_descriptor(p, label);
+    assert(result);
+    const auto& descriptor = *result.value_if();
+    assert(descriptor.role.label == p.label && descriptor.role.ordinal == p.ordinal);
+    assert(descriptor.role.unresolved_mapping == p.unresolved_mapping);
+    assert(descriptor.role.role.canonical() == p.role.canonical());
+    assert(descriptor.rational_coherence_label.canonical() == label.canonical());
+    assert(descriptor.metadata.scientific_status == "unevaluated");
+
+    const auto reject = [&](DimensionRole role, OpaqueValue coherence, std::string_view code) {
+      const auto failure = construct_principles_role_descriptor(role, coherence);
+      assert(!failure && !failure.value_if() && failure.error_if()->stable_code == code);
+    };
+    auto bad = p;
+    bad.label = "Values";
+    reject(bad, label, "WRONG_DIMENSION_LABEL");
+    bad = p;
+    bad.ordinal = 3;
+    reject(bad, label, "WRONG_SOURCE_ORDINAL");
+    bad = p;
+    bad.role = opaque(81, 81);
+    reject(bad, label, "WRONG_SOURCE_ORDINAL");
+    reject(p, opaque(83, 83), "WRONG_SOURCE_ORDINAL");
+    bad = p;
+    bad.unresolved_mapping = "";
+    reject(bad, label, "MISSING_PRINCIPLES_UNRESOLVED");
+
+    const auto repeated = construct_principles_role_descriptor(p, label);
+    assert(repeated);
+    assert(repeated.value_if()->role.role.canonical() == descriptor.role.role.canonical());
+    assert(repeated.value_if()->rational_coherence_label.canonical() ==
+           descriptor.rational_coherence_label.canonical());
+    assert(repeated.value_if()->role.unresolved_mapping == descriptor.role.unresolved_mapping);
+    assert(repeated.value_if()->metadata.scientific_status == descriptor.metadata.scientific_status);
+    refuse_evaluation(descriptor.metadata.feature_id, p.role);
+    tllib::test::emit_acceptance("THEOREMS-009-A01", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A02", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A03", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A04", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A05", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A06", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A07", "DEV4-theorem-009");
   } else
     assert(false);
 }

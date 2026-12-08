@@ -100,6 +100,107 @@ class M01RuntimeTests(unittest.TestCase):
         with self.assertRaises(tllib.TllibError):
             reversed_registry.inspect_resource_buffer("fixture.cap", reversed_owner)
 
+    def test_opaque_host_and_higher_rank_use_explicit_capabilities(self):
+        class OpaqueModel:
+            def __init__(self):
+                self.calls = 0
+
+            def predict(self, payload):
+                self.calls += 1
+                return payload[::-1]
+
+            @property
+            def weights(self):
+                raise AssertionError("Internal model weights are not accessible")
+
+            @property
+            def activations(self):
+                raise AssertionError("Internal model activations are not accessible")
+
+            def __array__(self, *args, **kwargs):
+                raise AssertionError("No implicit materialization")
+
+            def __dlpack__(self, *args, **kwargs):
+                raise AssertionError("No implicit device exchange")
+
+        model = OpaqueModel()
+        owner = tllib.ResourceOwner("opaque", model)
+        values = array.array("i", range(8))
+        tensor = memoryview(values).cast("B").cast("i", shape=(2, 2, 2))
+        tensor_owner = tllib.ResourceOwner("rank3", tensor)
+        independent = tllib.ResourceOwner("independent", object())
+        calls = []
+
+        def predict(fid, op, payload, corr, specs, metadata):
+            calls.append((fid, metadata["resource_id"]))
+            return "output", model.predict(payload)
+
+        def tensor_op(fid, op, payload, corr, specs, metadata):
+            self.assertEqual(metadata["resource_id"], "rank3")
+            return "output", str(tensor[1, 0, 1]).encode()
+
+        def independent_op(fid, op, payload, corr, specs, metadata):
+            return "output", payload
+
+        registry = tllib.ProviderRegistry(
+            [
+                register(owner, predict, "predict"),
+                register(owner, predict, "restricted", allowed=False),
+                register(tensor_owner, tensor_op, "tensor.lookup"),
+                register(independent, independent_op, "restricted"),
+                replace(
+                    register(owner, predict, "mutate"),
+                    binding=tllib.ResourceBinding(owner, True, True, mode="write"),
+                ),
+            ]
+        )
+        self.assertTrue(registry.inspect_resource("predict", "opaque").available)
+        self.assertFalse(registry.has_capability("missing", "opaque"))
+        with self.assertRaises(tllib.TllibError) as cm:
+            registry.invoke(request("opaque", "missing"))
+        self.assertEqual(cm.exception.code, "PROVIDER_REQUIRED")
+        with self.assertRaises(tllib.TllibError) as cm:
+            registry.invoke(request("opaque", "restricted"))
+        self.assertEqual(cm.exception.code, "RESOURCE_ACCESS_DENIED")
+        with self.assertRaises(tllib.TllibError) as cm:
+            registry.invoke(request("opaque", "mutate"))
+        self.assertEqual(cm.exception.code, "EXTERNAL_MUTATION_UNSUPPORTED")
+        with self.assertRaises(tllib.TllibError) as cm:
+            registry.inspect_resource_buffer("predict", owner)
+        self.assertEqual(cm.exception.code, "NOT_A_BUFFER")
+        with self.assertRaises(tllib.TllibError) as cm:
+            registry.inspect_resource_buffer("tensor.lookup", tensor_owner)
+        self.assertEqual(cm.exception.code, "INVALID_SHAPE")
+        self.assertEqual(model.calls, 0)
+        self.assertEqual(calls, [])
+        self.assertEqual(registry.invoke(request("independent", "restricted")).payload, b"a\0b")
+        self.assertEqual(registry.invoke(request("rank3", "tensor.lookup")).payload, b"5")
+        self.assertEqual(list(values), list(range(8)))
+
+        first = request("opaque", "predict")
+        second = replace(first, feature_id="TLC-FC-00-MASTER-007")
+        self.assertEqual(registry.invoke(first).payload, b"b\0a")
+        self.assertEqual(registry.invoke(second).payload, b"b\0a")
+        self.assertEqual(calls, [(FID, "opaque"), (second.feature_id, "opaque")])
+        self.assertEqual(model.calls, 2)
+
+    def test_wrong_owner_and_alias_registration_are_rejected(self):
+        values = array.array("i", [1, 2, 3])
+        owner = tllib.ResourceOwner("shared", values)
+        conflicting = tllib.ResourceOwner("shared", values)
+
+        def cb(*args):
+            self.fail("Inspection or registration must not invoke provider")
+
+        registry = tllib.ProviderRegistry([register(owner, cb)])
+        with self.assertRaises(tllib.TllibError) as cm:
+            registry.inspect_resource_buffer("fixture.cap", conflicting)
+        self.assertEqual(cm.exception.code, "RESOURCE_ACCESS_DENIED")
+        with self.assertRaises(tllib.TllibError) as cm:
+            tllib.ProviderRegistry([register(owner, cb), register(conflicting, cb, "alias")])
+        self.assertEqual(cm.exception.code, "RESOURCE_ALIAS_MISMATCH")
+        self.assertEqual(registry.inspect_resource_buffer("fixture.cap", owner).shape, (3,))
+
     def test_opaque_modes_and_cancellation(self):
         ref = {"source_path": "fixture/source", "object_id": FID, "source_commit": SNAPSHOT}
         req = tllib.OpaqueExaminationRequest(

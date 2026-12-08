@@ -166,7 +166,7 @@ public:
     if (auto e = detail::check_roles(n, equations, roles, "MISSING_EQUATION_SOURCE",
                                      "DUPLICATE_EQUATION_ROLE", "MISSING_EQUATION_SOURCE"))
       return *e;
-    if (!detail::valid_symbols(equations, symbols))
+    if (symbols.empty() || !detail::valid_symbols(equations, symbols))
       return detail::error(n, "UNBOUND_SYMBOL", "Missing or invalid symbol binding");
     return make(n, "AdmissibleValueDynamicsAst",
                 {"state_domains", "initial_conditions", "solver_and_discretization"},
@@ -283,6 +283,10 @@ public:
     constexpr unsigned n = 11;
     if (execute)
       return detail::unsupported(n);
+    // The handoff requires at least one declaration. No feature-specific
+    // stable error is specified for the empty collection.
+    if (declarations.empty())
+      return core::invalid("A measure catalog requires at least one declaration");
     std::set<std::string> ids;
     for (const auto& e : declarations) {
       if (e.value.source_reference.source_path.empty())

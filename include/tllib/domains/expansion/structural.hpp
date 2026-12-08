@@ -6,9 +6,18 @@ inline constexpr std::string_view
     base_contagion = "∂rho/∂t = D∇²rho + gamma*rho*Phi(r,t) - mu*rho.",
     resistance_contagion =
         "∂rho/∂t = D∇²rho + gamma*rho*Phi*(1-rho/rho_max) - mu*rho - beta*R_resistance*rho.";
+// Exact source notation is kept distinct from the existing readable display.
+inline constexpr std::string_view base_source_form =
+    R"TL(\frac{\partial\rho}{\partial t}=D\nabla^2\rho
++\gamma\rho\Phi(\mathbf r,t)-\mu\rho,)TL";
+inline constexpr std::string_view resistance_source_form =
+    R"TL(\frac{\partial\rho}{\partial t}=D\nabla^2\rho
++\gamma\rho\Phi\left(1-\frac\rho{\rho_{\max}}\right)
+-\mu\rho-\beta R\rho,)TL";
 struct SourceExpression {
   std::string expression;
   shared::ScientificReference source;
+  std::string source_form{};
 };
 namespace detail {
 inline std::string feature(unsigned n) {
@@ -55,7 +64,8 @@ inline SourceExpression source_expression(bool resistance) {
            resistance ? "4. Résistance et greffe culturelle" : "2. Contagion spatiale",
            {},
            {},
-           resistance ? shared::LineRange{67, 69} : shared::LineRange{14, 15}}};
+           resistance ? shared::LineRange{67, 69} : shared::LineRange{14, 15}},
+          std::string(resistance ? resistance_source_form : base_source_form)};
 }
 } // namespace detail
 // The two R occurrences carry distinct source-local meanings; they are not

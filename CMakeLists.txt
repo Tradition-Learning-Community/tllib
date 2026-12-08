@@ -206,12 +206,28 @@ if(BUILD_TESTING)
   foreach(_case IN ITEMS rights_and_owner lease_lifetime_and_move aliases_and_independent concurrent_read_policy native_threads cancellation_and_deadline owner_destruction)
     add_test(NAME tllib_resource_access.${_case} COMMAND tllib_resource_access_test ${_case})
   endforeach()
-  foreach(_case IN ITEMS explicit_selection aliases_and_expiration metadata_stream_and_cancellation native_views_and_aligned_rows negative_stride_and_mutability feature_dispatch_selection)
+  foreach(_case IN ITEMS explicit_selection aliases_and_expiration metadata_stream_and_cancellation native_views_and_aligned_rows negative_stride_and_mutability feature_dispatch_selection
+      shared_reference_unavailable opaque_host_and_restricted_access strided_and_higher_rank_host shared_mutable_capabilities)
     add_test(NAME tllib_resource_binding.${_case} COMMAND tllib_resource_binding_test ${_case})
   endforeach()
   foreach(_id IN ITEMS 003 004 007 008 009 010 011 012 014)
     add_test(NAME tllib_master_opaque.${_id} COMMAND tllib_master_opaque_examination_test TLC-FC-00-MASTER-${_id})
   endforeach()
+  # Source-integrity oracles require the actual locked checkout. No marker is
+  # emitted for these nine cases in a source-only or wheel-only build.
+  if(TLLIB_HC_SPECS_DIR)
+    set(_master_integrity_source "tests/master_source_integrity.cmake")
+    file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/${_master_integrity_source}" _master_integrity_sha)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+      "${CMAKE_CURRENT_SOURCE_DIR}/${_master_integrity_source}")
+    add_test(NAME tllib_master_opaque.source_integrity COMMAND "${CMAKE_COMMAND}"
+      "-DSPECS_DIR=${TLLIB_HC_SPECS_DIR}"
+      "-DLOCKED_COMMIT=${_evidence_snapshot}"
+      "-DTLLIB_COMMIT=${_evidence_commit}"
+      "-DPROOF_SOURCE_SHA=${_master_integrity_sha}"
+      "-DPROOF_EXECUTABLE=$<TARGET_FILE:tllib_master_opaque_examination_test>"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/${_master_integrity_source}")
+  endif()
 
   foreach(_state_test IN ITEMS state_reference_test state_commit_test)
     add_executable(tllib_${_state_test} tests/${_state_test}.cpp)
@@ -229,6 +245,9 @@ if(BUILD_TESTING)
   tllib_acceptance_metadata(m01_state_test tests/m01_structures/state_test.cpp)
   tllib_acceptance_metadata(m01_representations_test tests/m01_structures/representations_test.cpp)
   tllib_acceptance_metadata(m01_composition_temporal_test tests/m01_structures/composition_temporal_test.cpp)
+  tllib_acceptance_metadata(m01_domain_test tests/m01_structures/domain_test.cpp)
+  tllib_acceptance_metadata(m01_model_test tests/m01_structures/model_test.cpp)
+  tllib_acceptance_metadata(m01_boundary_test tests/m01_structures/boundary_test.cpp)
   tllib_acceptance_metadata(tllib_m01_reset_predicate_test tests/m01_reset_predicate_test.cpp)
   tllib_acceptance_metadata(tllib_m01_local_numeric_test tests/m01_local_numeric_test.cpp)
 

@@ -185,13 +185,15 @@ struct CNSClaims {
 [[nodiscard]] inline Result<CNSClaims>
 register_cns_operator_claims(const std::optional<SourcedClaim>& transformation,
                              const std::map<std::string, SourcedClaim>& removals) {
+  if (transformation && detail::source(transformation->value, 66, 67))
+    return detail::error("005", "CLAIM_FAMILY_COLLISION");
   if (!transformation || transformation->identity.empty() ||
       !detail::source(transformation->value, 54, 55))
     return detail::error("005", "MISSING_TRANSFORMATION_CLAIM");
   if (removals.empty())
     return detail::error("005", "MISSING_REMOVAL_CLAIM_SOURCE");
   for (const auto& [dimension, claim] : removals) {
-    if (claim.identity == transformation->identity)
+    if (claim.identity == transformation->identity || detail::source(claim.value, 54, 55))
       return detail::error("005", "CLAIM_FAMILY_COLLISION");
     if (dimension.empty() || claim.identity.empty() || !detail::source(claim.value, 66, 67))
       return detail::error("005", "MISSING_REMOVAL_CLAIM_SOURCE");
@@ -351,7 +353,7 @@ construct_principles_role_descriptor(DimensionRole role, OpaqueValue rational_co
   if (role.unresolved_mapping != detail::unresolved("006"))
     return detail::error("009", "MISSING_PRINCIPLES_UNRESOLVED");
   if (!detail::source(role.role, 82, 82) || !detail::source(rational_coherence_label, 82, 82))
-    return detail::error("009", "MISSING_SOURCE_REFERENCE");
+    return detail::error("009", "WRONG_SOURCE_ORDINAL");
   return PrinciplesRole{std::move(role), std::move(rational_coherence_label),
                         detail::metadata("009", "unevaluated", "PROOF-THEOREMS-003", "partial")};
 }

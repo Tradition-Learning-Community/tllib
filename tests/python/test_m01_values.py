@@ -66,12 +66,12 @@ class ValuesTransportTests(unittest.TestCase):
             1: dict(statements=[entry(38, 37, "axiom", "a")]),
             3: dict(
                 equations=[
-                    entry(93, 92, "short_term"),
+                    entry(93, 92, "short_term", symbols=("lambda",)),
                     entry(95, 94, "context_orientation"),
                     entry(96, 95, "context_hierarchy"),
                     entry(99, 98, "group_impact"),
                 ],
-                symbols={},
+                symbols={"lambda": entry(93, 92, "short_term")["value"]},
             ),
             4: dict(
                 equations=[
@@ -137,6 +137,10 @@ class ValuesTransportTests(unittest.TestCase):
                     self.assertEqual(
                         result.fields["entries"][0]["value"]["payload"], b"\x00opaque\xff"
                     )
+                if n == 3:
+                    with self.assertRaises(tllib.TllibError) as error:
+                        tllib.construct_scientific_descriptor(fid, dict(request, symbols={}))
+                    self.assertEqual(error.exception.code, "VALUES_UNBOUND_SYMBOL")
                 if n == 10:
                     self.assertEqual(result.fields["entries"][0]["role"], "invariance")
                 if n == 12:

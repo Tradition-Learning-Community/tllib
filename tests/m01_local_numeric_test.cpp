@@ -144,8 +144,17 @@ int main(int argc, char** argv) {
   if (group == "health" || group == "all") {
     m::HealthInputs x{1., 2., 3., 4., 5., 2., 3., 4., 5., 6.};
     scalar(tllib::domains::evaluation::system_health(x), 70);
-    x.synergy_weight = std::nullopt;
-    fail(tllib::domains::evaluation::system_health(x), "HealthMetricOperandRequired");
+    for (auto member : {&m::HealthInputs::cohesion, &m::HealthInputs::diversity,
+                        &m::HealthInputs::resilience, &m::HealthInputs::adaptability,
+                        &m::HealthInputs::synergy, &m::HealthInputs::cohesion_weight,
+                        &m::HealthInputs::diversity_weight, &m::HealthInputs::resilience_weight,
+                        &m::HealthInputs::adaptability_weight, &m::HealthInputs::synergy_weight}) {
+      auto missing = x;
+      missing.*member = std::nullopt;
+      fail(tllib::domains::evaluation::system_health(missing), "HealthMetricOperandRequired");
+    }
+    scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 0., 0., 0., 0.}), 0);
+    scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., -2., 3., 0., 0., 0.}), 4);
     scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 1., 0., 0., 0., 0.}), 1);
     scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 2., 0., 0., 0.}), 4);
     scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 0., 3., 0., 0.}), 9);
@@ -162,7 +171,42 @@ int main(int argc, char** argv) {
     fail(tllib::domains::expansion::resistance_total({1., 2., 3., std::nullopt}),
          "ResistanceOperandUnavailable");
     scalar(m::resistance({-1., 2., 3., 4.}), 8);
+    scalar(m::resistance({7., 0., 0., 0.}), 7);
+    scalar(m::resistance({0., 7., 0., 0.}), 7);
+    scalar(m::resistance({0., 0., 7., 0.}), 7);
+    scalar(m::resistance({0., 0., 0., 7.}), 7);
+    fail(m::resistance({std::nullopt, 2., 3., 4.}), "ResistanceOperandUnavailable");
+    fail(m::resistance({1., std::nullopt, 3., 4.}), "ResistanceOperandUnavailable");
+    fail(m::resistance({1., 2., std::nullopt, 4.}), "ResistanceOperandUnavailable");
+    fail(m::resistance({}), "ResistanceOperandUnavailable");
+    check(!m::resistance({1., 2., nan, 4.}), "nonfinite resistance");
+    const tllib::core::RepresentationSignature sig{
+        {"resistance-space", "basis", "domain", "unit", "convention"}, {}, "float64"};
+    const std::array compatible{sig, sig, sig, sig};
+    const m::ResistanceInputs input{1., 2., 3., 4.};
+    using tllib::domains::expansion::resistance_total_checked;
+    scalar(resistance_total_checked(input, compatible), 10);
+    for (std::size_t i = 0; i < compatible.size(); ++i) {
+      auto incompatible = compatible;
+      incompatible[i].space.unit = "different";
+      fail(resistance_total_checked(input, incompatible), "ResistanceOperandUnavailable");
+      incompatible = compatible;
+      incompatible[i].space.space = "different";
+      fail(resistance_total_checked(input, incompatible), "ResistanceOperandUnavailable");
+      incompatible = compatible;
+      incompatible[i].shape = {1};
+      fail(resistance_total_checked(input, incompatible), "ResistanceOperandUnavailable");
+      incompatible = compatible;
+      incompatible[i].scalar_type = "int64";
+      fail(resistance_total_checked(input, incompatible), "ResistanceOperandUnavailable");
+    }
+    auto unavailable = compatible;
+    unavailable[3].space.convention.clear();
+    fail(resistance_total_checked(input, unavailable), "ResistanceOperandUnavailable");
+    fail(resistance_total_checked({}, compatible), "ResistanceOperandUnavailable");
     if (group == "resistance") {
+      tllib::test::emit_acceptance("AF12-T14", "m01_resistance");
+      tllib::test::emit_acceptance("EXP030014-A01", "m01_resistance");
       tllib::test::emit_acceptance("EXP030014-A03", "m01_resistance");
       tllib::test::emit_acceptance("EXP030014-A04", "m01_resistance");
     }
@@ -190,6 +234,10 @@ int main(int argc, char** argv) {
         bad{{{true, nan}}};
     fail(m::artifact_reference(p), "ProjectionProviderUnavailable");
     fail(m::artifact_reference(norm), "NormProviderUnavailable");
+    const std::array<m::ArtifactDistance, 2> late_projection{{{true, 1.}, {false, 0.}}};
+    const std::array<m::ArtifactDistance, 2> late_norm{{{true, 1.}, {true, std::nullopt}}};
+    fail(m::artifact_reference(late_projection), "ProjectionProviderUnavailable");
+    fail(m::artifact_reference(late_norm), "NormProviderUnavailable");
     check(!m::artifact_reference(bad), "nonfinite norm");
     fail(m::artifact_count_guard(0), "EmptyValidatedArtifactSet");
     guard(m::artifact_count_guard(1));
@@ -244,6 +292,9 @@ int main(int argc, char** argv) {
          "ZeroMaximumDeviation");
     fail(m::finite_core_guard(0), "EmptyInvariantCore");
     guard(m::finite_core_guard(2));
+    const std::array<m::ReplicationRow, 2> late_zero{{{2., 1., 2.}, {4., 1., -0.}}};
+    fail(m::replication_quality(std::span<const m::ReplicationRow>(late_zero), 0),
+         "ZeroMaximumDeviation");
     fail(m::maximum_deviation_guard(0), "ZeroMaximumDeviation");
     guard(m::maximum_deviation_guard(2));
     if (group == "replication") {
