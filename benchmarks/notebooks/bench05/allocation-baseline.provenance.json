@@ -1,5 +1,7 @@
 {
   "commit": "68c783ab6ff263cff7cef04185bb328bc0a732c8",
+  "run_id": "RUN003-48163788674-base",
+  "date_utc": "2026-12-08T21:19:59.009169+00:00",
   "head": "21c7bc43bff4202765bb16115dcb3ef9653aea76",
   "sdk": {
     "commit": "68c783ab6ff263cff7cef04185bb328bc0a732c8",
@@ -17,8 +19,10 @@
     "scope": "development C++ package; relocated consumer tested; not scientific milestone reception or V1 release"
   },
   "sdk_zip_sha256": "cd4cb942a7cd726d78f0b8778606cfbef38024a61327ab75c290d1aa8fba6664",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "python": "3.13.18",
   "pinned_cpu": 0,
-  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
   "flags": [
     "-std=c++20",
     "-O3",
@@ -28,12 +32,12 @@
     "-Wno-mismatched-new-delete"
   ],
   "source_sha256": {
-    "diagnostic.cpp": "4eaa041b67113a46544fdd8ea90df1ccca4f0d03a84375fba088e11a21be0016",
-    "numerical_dynamics.cpp": "b0181241e8b6131c72a2d00eade8edaae6d8579d46f18ab04cea28adf47f2336",
-    "allocation_probe.py": "6ac724554930fa7c3541be3e5222446ed063fd589965009654dcc2f477598746",
-    "run.py": "9bd623ed161c9ffcc890bcd2f1f5da6a2618681df2339750e61afd8d6a2abaac"
+    "diagnostic.cpp": "78b77bf2c5c1513b0d35e082132feb39e5de7a3f85b7c49b461365100ef32f1e",
+    "numerical_dynamics.cpp": "68c2b70c37311b39a3f73de52f6ba1b6145afc07a09abff03517c01be1430ede",
+    "allocation_probe.py": "8048d416c5f3db5f73872de011bc6cb78a30658bae61672238b1665683b56262",
+    "run.py": "83b8ef2aeaf9e8ba9232bf293f56fece4ff4ed7a17e849ec4e761ed854a077ad"
   },
-  "csv_sha256": "e9295cd9797b015dd93182c9d2c3478140fbd34d999301212ffb0ded1f5a16a2",
+  "csv_sha256": "9f84bb02b96ba1aa5505bf1432687cedbd13a623b3f6773af10410fe2b5c0750",
   "scope": "ordinary global C++ new/new[] calls only; not malloc or aligned allocations; separate allocation pass, no live-byte/peak-memory inference",
   "allocation_summary": {
     "cohort": [

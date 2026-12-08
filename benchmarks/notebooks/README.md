@@ -30,22 +30,27 @@ The notebook verifies both outer and inner digests and shared provenance. Do not
 
 ## M01 integrated performance experiments
 
-Initial measured revision: 2026-12-08. Product source `21c7bc43bff4202765bb16115dcb3ef9653aea76`; tested CI merge `68c783ab6ff263cff7cef04185bb328bc0a732c8`; specs `8d45656a9384c437bc972e0414735e2b689617c2`.
+Active paired revision: **RUN003-48163788674**, 2026-12-08. Baseline source `21c7bc43bff4202765bb16115dcb3ef9653aea76`, baseline CI `68c783ab6ff263cff7cef04185bb328bc0a732c8`; qualified candidate source/CI `6af09adbc0970fcb7daa0f6b5eacdec1246390ee`. Snapshot `8d45656a9384c437bc972e0414735e2b689617c2`; catalogue `97162403570e220861b6583c6d3c851a8e1d7fe387dd9792a0264c27daae4b54`.
 
-| Permanent experiment | Executed notebook | Scope |
+| Permanent experiment | Executed notebook | Raw evidence |
 | --- | --- | --- |
-| BENCH04 | [Living Population](bench04/TLC-BENCH04-Living-Population.ipynb) | Native state, revisions, associations, memory |
-| BENCH05 | [Numerical Dynamics](bench05/TLC-BENCH05-Numerical-Dynamics.ipynb) | Numerical operations, allocations, representations and buffers |
-| BENCH06 | [Intelligent Runtime](bench06/TLC-BENCH06-Intelligent-Runtime.ipynb) | Provider dispatch, registration, concurrency, incidents and endurance |
+| BENCH04 | [Living Population](bench04/TLC-BENCH04-Living-Population.ipynb) | [Directory](bench04/) |
+| BENCH05 | [Numerical Dynamics](bench05/TLC-BENCH05-Numerical-Dynamics.ipynb) | [Directory](bench05/) |
+| BENCH06 | [Intelligent Runtime](bench06/TLC-BENCH06-Intelligent-Runtime.ipynb) | [Directory](bench06/) |
 
-Open each notebook from its own directory. Sources, original executed outputs, raw observations and replay evidence accompany the notebooks. The original [SDK](https://github.com/Tradition-Learning-Community/tllib/actions/runs/48105188837/artifacts/16187579629) and [ABI3 wheel](https://github.com/Tradition-Learning-Community/tllib/actions/runs/48105188427/artifacts/16189340081) are not committed. CI archives have limited retention; durable transfer is still pending. Engineering experiments are not scientific learning or full M01 reception evidence.
+All three notebooks were executed with embedded charts by [paired CI 48163788674](https://github.com/Tradition-Learning-Community/tllib/actions/runs/48163788674); the raw files are verified byte-for-byte against the downloaded CI ZIPs. Five repetitions for the main timing series; each pair uses the same host and inputs. Separate benchmark jobs may use different hosts. See the [optimization record](../../docs/v1/m01/completion/performance-optimization.md) for results and reservations.
 
-### Versioning policy
+### Verified package archives
 
-Keep one permanent notebook and directory per experiment. RUN001 data retain their original filenames and bytes for baseline provenance. At the next revision, migrate active evidence files to stable names (e.g. results.json and diagnostics.csv) together with references and runners; record each actual run ID, date, tested source/CI SHA, snapshot, hashes, compiler, environment and settings inside the evidence. Update the same notebook and active files in Git, not new numbered experiments for a repeat of the same question. Historical versions remain in Git. Temporary runs and binaries stay outside Git. Preserve the baseline commit and compare old/new packages in the same session where feasible. Explicitly parameterize verified package provenance in runners that currently pin RUN001; never silently substitute a binary.
+| Package | Actions artifact | Outer ZIP SHA-256 |
+| --- | --- | --- |
+| Baseline C++ SDK | [16187579629](https://github.com/Tradition-Learning-Community/tllib/actions/runs/48105188837/artifacts/16187579629) | `cd4cb942a7cd726d78f0b8778606cfbef38024a61327ab75c290d1aa8fba6664` |
+| Baseline ABI3 | [16189340081](https://github.com/Tradition-Learning-Community/tllib/actions/runs/48105188427/artifacts/16189340081) | `165d6b60f8a6718747e41daa855ca6f2cc5e93cb8c52bcbdba2915ae0c94c7a3` |
+| Candidate C++ SDK | [16220275657](https://github.com/Tradition-Learning-Community/tllib/actions/runs/48162983402/artifacts/16220275657) | `aa6a3bfc782d5f7970f98451870116b543eb38d052546f89df8a59be62defcc2` |
+| Candidate ABI3 | [16216657668](https://github.com/Tradition-Learning-Community/tllib/actions/runs/48162983501/artifacts/16216657668) | `c73d90e70651c0d232ce7329397f52b192a63ca9ab3f23e8da33444a50d678c3` |
 
-See [M01 performance optimization specification](../../docs/v1/m01/completion/performance-optimization.md).
+### Reproduction and versioning
 
-### Checking the initial evidence
+The [paired workflow](../../.github/workflows/m01-performance-qualification.yml) records the exact commands, explicit commit/hash/run-ID flags and dependencies for fresh installed packages. For manual replay use those same arguments with a new output path; never substitute packages silently. Run `sha256sum -c SHA256SUMS-M01` from this directory and each per-benchmark manifest from its directory. Regenerate the notebook with the local build/make script (Python, NumPy, matplotlib, nbformat, nbclient and ipykernel). The common generator is `tools/m01_benchmark_notebooks.py`.
 
-From `benchmarks/notebooks/`, run `sha256sum -c SHA256SUMS-M01`. This covers the tracked experiment files, including revised runners. The original 41-file manifest is preserved at commit `97a1c437a8532882c2a6e4b2c04d8704418a8b0e`. RUN001 raw observations and notebooks are unchanged in this runner revision. The original per-experiment `SHA256SUMS` files in BENCH05 and BENCH06 describe their full local export bundles and also list derived HTML/PNG exports intentionally not committed here. The executed notebook already embeds its figures; HTML/PNG exports can be regenerated. Do not mistake absent derived exports for missing raw evidence. The initial evidence commit is `dc4ed7c1e43e422b8dc51c2558dfaa31dd7fd0ec`. Future revisions update the Git-specific manifest along with the current evidence, keeping the original manifest reachable in Git history.
+The active data use stable names, with run identifiers inside the metadata. Original RUN001 remains accessible at [dc4ed7c](https://github.com/Tradition-Learning-Community/tllib/tree/dc4ed7c1e43e422b8dc51c2558dfaa31dd7fd0ec/benchmarks/notebooks); no historical observation was overwritten in its original commit. CI archives are time-limited; durable binary transfer to the private delivery repository remains pending. No new benchmark identity or production feature was introduced.
