@@ -805,45 +805,436 @@
     },
     {
       "feature_id": "TLC-FC-05-DYNAMICS-001",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked structural acceptance contracts reviewed against native assertions: exact source and role preservation, opaque payloads, unresolved semantics, deterministic reconstruction, invalid shape/source refusal and prohibited scientific execution. No solver or scientific dynamics claimed; current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "DYN-001-NOMINAL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_1"
+        },
+        {
+          "test_id": "DYN-001-OPAQUE-BOUNDARY",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_1"
+        },
+        {
+          "test_id": "DYN-001-UNKNOWN-SOURCE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_1"
+        },
+        {
+          "test_id": "DYN-001-TYPE-SHAPE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_1"
+        },
+        {
+          "test_id": "DYN-001-UNRESOLVED",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_1"
+        },
+        {
+          "test_id": "DYN-001-DETERMINISM",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_1"
+        },
+        {
+          "test_id": "DYN-001-METAMORPHIC-OPAQUE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_1"
+        },
+        {
+          "test_id": "DYN-001-FORBIDDEN-SEMANTICS",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_1"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-05-DYNAMICS-002",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked structural acceptance contracts reviewed against native assertions: exact source and role preservation, opaque payloads, unresolved semantics, deterministic reconstruction, invalid shape/source refusal and prohibited scientific execution. No solver or scientific dynamics claimed; current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "DYN-002-NOMINAL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_2"
+        },
+        {
+          "test_id": "DYN-002-OPAQUE-EQUATION",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_2"
+        },
+        {
+          "test_id": "DYN-002-MISSING-SYMBOL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_2"
+        },
+        {
+          "test_id": "DYN-002-TYPE-SHAPE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_2"
+        },
+        {
+          "test_id": "DYN-002-ORDER",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_2"
+        },
+        {
+          "test_id": "DYN-002-UNRESOLVED",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_2"
+        },
+        {
+          "test_id": "DYN-002-DETERMINISM",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_2"
+        },
+        {
+          "test_id": "DYN-002-METAMORPHIC-PAYLOAD",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_2"
+        },
+        {
+          "test_id": "DYN-002-FORBIDDEN-SEMANTICS",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_2"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-05-DYNAMICS-003",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked structural acceptance contracts reviewed against native assertions: exact source and role preservation, opaque payloads, unresolved semantics, deterministic reconstruction, invalid shape/source refusal and prohibited scientific execution. No solver or scientific dynamics claimed; current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "DYN-003-NOMINAL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_3"
+        },
+        {
+          "test_id": "DYN-003-OPAQUE-STOCHASTICITY",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_3"
+        },
+        {
+          "test_id": "DYN-003-WRONG-SHAPE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_3"
+        },
+        {
+          "test_id": "DYN-003-UNKNOWN-SOURCE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_3"
+        },
+        {
+          "test_id": "DYN-003-UNRESOLVED",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_3"
+        },
+        {
+          "test_id": "DYN-003-ROUND-TRIP",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_3"
+        },
+        {
+          "test_id": "DYN-003-DETERMINISM",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_3"
+        },
+        {
+          "test_id": "DYN-003-METAMORPHIC-HANDLE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_3"
+        },
+        {
+          "test_id": "DYN-003-FORBIDDEN-SEMANTICS",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_3"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-05-DYNAMICS-004",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked structural acceptance contracts reviewed against native assertions: exact source and role preservation, opaque payloads, unresolved semantics, deterministic reconstruction, invalid shape/source refusal and prohibited scientific execution. No solver or scientific dynamics claimed; current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "DYN-004-NOMINAL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_4"
+        },
+        {
+          "test_id": "DYN-004-OPAQUE-KERNEL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_4"
+        },
+        {
+          "test_id": "DYN-004-UNKNOWN-PARAMETER",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_4"
+        },
+        {
+          "test_id": "DYN-004-TYPE-SHAPE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_4"
+        },
+        {
+          "test_id": "DYN-004-UNRESOLVED",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_4"
+        },
+        {
+          "test_id": "DYN-004-CONSERVATION",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_4"
+        },
+        {
+          "test_id": "DYN-004-DETERMINISM",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_4"
+        },
+        {
+          "test_id": "DYN-004-METAMORPHIC-KERNEL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_4"
+        },
+        {
+          "test_id": "DYN-004-FORBIDDEN-SEMANTICS",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_4"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-05-DYNAMICS-005",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked structural acceptance contracts reviewed against native assertions: exact source and role preservation, opaque payloads, unresolved semantics, deterministic reconstruction, invalid shape/source refusal and prohibited scientific execution. No solver or scientific dynamics claimed; current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "DYN-005-NOMINAL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_5"
+        },
+        {
+          "test_id": "DYN-005-OPAQUE-SIGNATURE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_5"
+        },
+        {
+          "test_id": "DYN-005-UNKNOWN-OPERATOR",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_5"
+        },
+        {
+          "test_id": "DYN-005-TYPE-SHAPE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_5"
+        },
+        {
+          "test_id": "DYN-005-ORDER",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_5"
+        },
+        {
+          "test_id": "DYN-005-UNRESOLVED",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_5"
+        },
+        {
+          "test_id": "DYN-005-DETERMINISM",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_5"
+        },
+        {
+          "test_id": "DYN-005-METAMORPHIC-ARGUMENT",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_5"
+        },
+        {
+          "test_id": "DYN-005-FORBIDDEN-SEMANTICS",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_5"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-05-DYNAMICS-006",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked structural acceptance contracts reviewed against native assertions: exact source and role preservation, opaque payloads, unresolved semantics, deterministic reconstruction, invalid shape/source refusal and prohibited scientific execution. No solver or scientific dynamics claimed; current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "DYN-006-NOMINAL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_6"
+        },
+        {
+          "test_id": "DYN-006-PARTIAL-CANDIDATE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_6"
+        },
+        {
+          "test_id": "DYN-006-EMPTY-CANDIDATE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_6"
+        },
+        {
+          "test_id": "DYN-006-UNKNOWN-COMPONENT",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_6"
+        },
+        {
+          "test_id": "DYN-006-TYPE-SHAPE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_6"
+        },
+        {
+          "test_id": "DYN-006-CONSERVATION",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_6"
+        },
+        {
+          "test_id": "DYN-006-UNRESOLVED",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_6"
+        },
+        {
+          "test_id": "DYN-006-DETERMINISM",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_6"
+        },
+        {
+          "test_id": "DYN-006-METAMORPHIC-SUBSET",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_6"
+        },
+        {
+          "test_id": "DYN-006-FORBIDDEN-SEMANTICS",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_6"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-05-DYNAMICS-007",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "structural",
+      "reason": "Locked structural acceptance contracts reviewed against native assertions: exact source and role preservation, opaque payloads, unresolved semantics, deterministic reconstruction, invalid shape/source refusal and prohibited scientific execution. No solver or scientific dynamics claimed; current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "DYN-007-NOMINAL",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_7"
+        },
+        {
+          "test_id": "DYN-007-OPAQUE-HINT",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_7"
+        },
+        {
+          "test_id": "DYN-007-NO-HINT",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_7"
+        },
+        {
+          "test_id": "DYN-007-WRONG-EXPRESSION-SHAPE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_7"
+        },
+        {
+          "test_id": "DYN-007-WRONG-HINT-SHAPE",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_7"
+        },
+        {
+          "test_id": "DYN-007-UNRESOLVED",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_7"
+        },
+        {
+          "test_id": "DYN-007-CONSERVATION",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_7"
+        },
+        {
+          "test_id": "DYN-007-DETERMINISM",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_7"
+        },
+        {
+          "test_id": "DYN-007-METAMORPHIC-HINT",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_7"
+        },
+        {
+          "test_id": "DYN-007-FORBIDDEN-SEMANTICS",
+          "result": "passed",
+          "artifact": "tests/m01_structures/domain_test.cpp",
+          "ctest_name": "m01_dynamics_7"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-06-THEOREMS-001",
@@ -1792,9 +2183,70 @@
     },
     {
       "feature_id": "TLC-FC-09-VALUES-018",
-      "disposition": "unimplemented",
-      "reason": "No feature-specific implementation or acceptance proof has been delivered in tllib; catalog metadata alone is not support.",
-      "evidence": []
+      "disposition": "covered",
+      "reason": "Native float64 matrix validator executes exact locked active-contract shape and entry-domain checks, returns traceable accepted result, preserves unresolved reservations and comparison-only historical artifacts. No category mapping or opaque scalar interpretation. Active authority verified against pinned source. Historical handoff fingerprint discrepancies documented separately; current-commit CTest/JUnit required.",
+      "evidence": [
+        {
+          "test_id": "VALUES-018-ACTIVE-AUTHORITY",
+          "result": "passed",
+          "artifact": "tests/m01_values_matrix_test.cpp",
+          "ctest_name": "m01_values_matrix"
+        },
+        {
+          "test_id": "VALUES-018-BOUNDARIES",
+          "result": "passed",
+          "artifact": "tests/m01_values_matrix_test.cpp",
+          "ctest_name": "m01_values_matrix"
+        },
+        {
+          "test_id": "VALUES-018-DETERMINISM",
+          "result": "passed",
+          "artifact": "tests/m01_values_matrix_test.cpp",
+          "ctest_name": "m01_values_matrix"
+        },
+        {
+          "test_id": "VALUES-018-NO-CATEGORY",
+          "result": "passed",
+          "artifact": "tests/m01_values_matrix_test.cpp",
+          "ctest_name": "m01_values_matrix"
+        },
+        {
+          "test_id": "VALUES-018-NOMINAL",
+          "result": "passed",
+          "artifact": "tests/m01_values_matrix_test.cpp",
+          "ctest_name": "m01_values_matrix"
+        },
+        {
+          "test_id": "VALUES-018-NON-SQUARE",
+          "result": "passed",
+          "artifact": "tests/m01_values_matrix_test.cpp",
+          "ctest_name": "m01_values_matrix"
+        },
+        {
+          "test_id": "VALUES-018-ORDER-MISMATCH",
+          "result": "passed",
+          "artifact": "tests/m01_values_matrix_test.cpp",
+          "ctest_name": "m01_values_matrix"
+        },
+        {
+          "test_id": "VALUES-018-OUTSIDE",
+          "result": "passed",
+          "artifact": "tests/m01_values_matrix_test.cpp",
+          "ctest_name": "m01_values_matrix"
+        },
+        {
+          "test_id": "VALUES-018-PRESERVATION",
+          "result": "passed",
+          "artifact": "tests/m01_values_matrix_test.cpp",
+          "ctest_name": "m01_values_matrix"
+        },
+        {
+          "test_id": "VALUES-018-UNRESOLVED",
+          "result": "passed",
+          "artifact": "tests/m01_values_matrix_test.cpp",
+          "ctest_name": "m01_values_matrix"
+        }
+      ]
     },
     {
       "feature_id": "TLC-FC-10-VIRTUES-001",
