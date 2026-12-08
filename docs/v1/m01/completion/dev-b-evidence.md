@@ -23,3 +23,7 @@ This supports private arithmetic portions of AF12-T15/16 only. No normative acce
 EXPANSION-014 locked package 1.0.1 and #231 authorize the sum of four compatible supplied operands, not upstream resistance construction or reproduction threshold. Baseline native implementation and A03/A04 tests exist; registry still says unimplemented. Registry changes remain with orchestrator. Full acceptance not executed here.
 
 The preceding CI format correction touches only the reported C++ and Python formatter violations. GitHub connector cannot provide personal DCO attestation; no sign-off was fabricated. Branch publication is provisional pending authentic DCO and CI. No PR, merge, issue, spec, workflow or reserved conformance file change.
+
+## #359 / THEOREMS-009
+
+Correct the stable error for wrong source position to WRONG_SOURCE_ORDINAL, as required by the pinned contract and A03. Extend the existing native test with exact error checks, no partial result, opaque preservation, repeated construction and structural execution refusal. No theorem proof or scientific evaluation is introduced. Native compilation and execution of this change have not been performed; no new acceptance markers are claimed. The DEV B branch has no automatic push CI under the existing workflow filters.

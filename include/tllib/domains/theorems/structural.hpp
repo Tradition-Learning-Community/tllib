@@ -351,7 +351,7 @@ construct_principles_role_descriptor(DimensionRole role, OpaqueValue rational_co
   if (role.unresolved_mapping != detail::unresolved("006"))
     return detail::error("009", "MISSING_PRINCIPLES_UNRESOLVED");
   if (!detail::source(role.role, 82, 82) || !detail::source(rational_coherence_label, 82, 82))
-    return detail::error("009", "MISSING_SOURCE_REFERENCE");
+    return detail::error("009", "WRONG_SOURCE_ORDINAL");
   return PrinciplesRole{std::move(role), std::move(rational_coherence_label),
                         detail::metadata("009", "unevaluated", "PROOF-THEOREMS-003", "partial")};
 }

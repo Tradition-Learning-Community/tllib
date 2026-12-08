@@ -219,16 +219,44 @@ int main(int argc, char** argv) {
     bad[0].unresolved_mapping = "unknown";
     assert(!assemble_eight_dimension_sufficiency_roles(bad));
   } else if (n == "009") {
-    DimensionRole p{2, "Principles", opaque(82, 82), detail::unresolved("006")};
-    assert(construct_principles_role_descriptor(p, opaque(82, 82)));
-    p.label = "Values";
-    assert(!construct_principles_role_descriptor(p, opaque(82, 82)));
-    p.label = "Principles";
-    p.ordinal = 3;
-    assert(!construct_principles_role_descriptor(p, opaque(82, 82)));
-    p.ordinal = 2;
-    p.unresolved_mapping = "";
-    assert(!construct_principles_role_descriptor(p, opaque(82, 82)));
+    const DimensionRole p{2, "Principles", opaque(82, 82), detail::unresolved("006")};
+    auto label = opaque(82, 82);
+    label.payload = "opaque rational coherence";
+    const auto result = construct_principles_role_descriptor(p, label);
+    assert(result);
+    const auto& descriptor = *result.value_if();
+    assert(descriptor.role.label == p.label && descriptor.role.ordinal == p.ordinal);
+    assert(descriptor.role.unresolved_mapping == p.unresolved_mapping);
+    assert(descriptor.role.role.canonical() == p.role.canonical());
+    assert(descriptor.rational_coherence_label.canonical() == label.canonical());
+    assert(descriptor.metadata.scientific_status == "unevaluated");
+
+    const auto reject = [&](DimensionRole role, OpaqueValue coherence, std::string_view code) {
+      const auto failure = construct_principles_role_descriptor(role, coherence);
+      assert(!failure && !failure.value_if() && failure.error_if()->stable_code == code);
+    };
+    auto bad = p;
+    bad.label = "Values";
+    reject(bad, label, "WRONG_DIMENSION_LABEL");
+    bad = p;
+    bad.ordinal = 3;
+    reject(bad, label, "WRONG_SOURCE_ORDINAL");
+    bad = p;
+    bad.role = opaque(81, 81);
+    reject(bad, label, "WRONG_SOURCE_ORDINAL");
+    reject(p, opaque(83, 83), "WRONG_SOURCE_ORDINAL");
+    bad = p;
+    bad.unresolved_mapping = "";
+    reject(bad, label, "MISSING_PRINCIPLES_UNRESOLVED");
+
+    const auto repeated = construct_principles_role_descriptor(p, label);
+    assert(repeated);
+    assert(repeated.value_if()->role.role.canonical() == descriptor.role.role.canonical());
+    assert(repeated.value_if()->rational_coherence_label.canonical() ==
+           descriptor.rational_coherence_label.canonical());
+    assert(repeated.value_if()->role.unresolved_mapping == descriptor.role.unresolved_mapping);
+    assert(repeated.value_if()->metadata.scientific_status == descriptor.metadata.scientific_status);
+    refuse_evaluation(descriptor.metadata.feature_id, p.role);
   } else
     assert(false);
 }
