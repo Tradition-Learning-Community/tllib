@@ -16,6 +16,7 @@ class Echo final : public Provider {
 public:
   core::Result<ProviderResponse> invoke(const ProviderRequest& request,
                                         const ExecutionContext&) const override {
+    assert(request.configuration.empty());
     return ProviderResponse{"out", request.payload};
   }
 };
@@ -79,4 +80,11 @@ int main() {
   auto complete = original.freeze();
   assert(complete && complete.value_if()->find(capability("one"), "b"));
   assert(complete.value_if()->binding(capability("two"), "a")->access.same_resource(a));
+  // Caller configuration is discarded without mutating the caller's request.
+  auto feature = std::move(core::FeatureId::parse("TLC-FC-00-MASTER-003")).take_value();
+  ProviderRequest request{feature, capability("legacy"), "op", "in", "data", "specs", "corr"};
+  request.configuration.emplace("forged", "caller");
+  const auto response = complete.value_if()->invoke(request, {1, 0, 0}, {});
+  assert(response && response.value_if()->payload == "data");
+  assert(request.configuration.at("forged") == "caller");
 }

@@ -246,7 +246,7 @@ class ProviderRegistry {
       std::shared_ptr<std::atomic_flag> flag;
       bool release;
       ~Guard(){if(release)flag->clear(std::memory_order_release);}
-    } guard{slot.active,!d.concurrent_safe};
+    } guard{d.concurrent_safe ? nullptr : slot.active, !d.concurrent_safe};
     try {
       if(!slot.registration.input_validator(request.payload))
         return fail("INVALID_PROVIDER_INPUT","Provider input failed declared validation");
@@ -256,9 +256,12 @@ class ProviderRegistry {
         return *e;
       }
       // Callbacks receive the registry's configuration, never caller overrides.
-      auto effective = request;
-      effective.configuration =
-          binding ? binding->configuration : std::map<std::string, std::string>{};
+      const ProviderRequest effective{
+          request.feature_id, request.capability, request.operation_id, request.input_contract,
+          request.payload, request.specs_fingerprint, request.correlation_id, request.resource_id,
+          request.expected_output_contract,
+          binding ? binding->configuration : std::map<std::string, std::string>{},
+          request.examination};
       auto response = slot.registration.implementation->invoke(effective, context);
       if (auto e = context.after_external_call()) {
         e->feature_id = request.feature_id.str();
