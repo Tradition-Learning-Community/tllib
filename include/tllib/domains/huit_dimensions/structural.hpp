@@ -110,11 +110,15 @@ index_dimension_dynamics_laws(const std::vector<Law>& laws, const Trace& trace,
        {"capacity_evolution_law", "094", "OpaqueStochasticLaw", 179, 181},
        {"practice_acquisition_law", "108", "OpaqueDifferentialLaw", 234, 236},
        {"lived_experience_evolution_law", "115", "OpaqueDifferentialLaw", 258, 260}}};
+  std::set<std::string> roles;
+  for (const auto& law : laws)
+    if (!roles.insert(law.role).second)
+      return detail::failure("005", "OPERATION");
   std::map<std::string, Law> result;
   for (const auto& law : laws) {
     auto found =
         std::find_if(specs.begin(), specs.end(), [&](const auto& e) { return e.role == law.role; });
-    if (found == specs.end() || result.contains(law.role))
+    if (found == specs.end())
       return detail::failure("005", "OPERATION");
     if (law.kind != found->kind ||
         !detail::source(law.expression, found->id, found->first, found->last) ||

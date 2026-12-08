@@ -322,9 +322,10 @@ assemble_eight_dimension_sufficiency_roles(std::vector<DimensionRole> roles) {
                                        detail::unresolved("011"), detail::unresolved("012")};
   std::set<std::size_t> ordinals;
   std::set<std::string> mappings;
-  for (const auto& role : roles) {
+  for (const auto& role : roles)
     if (!ordinals.insert(role.ordinal).second)
       return detail::error("008", "DUPLICATE_SOURCE_ORDINAL");
+  for (const auto& role : roles) {
     if (role.ordinal < 1 || role.ordinal > labels.size() ||
         role.label != labels[role.ordinal - 1] || !detail::valid(role.role))
       return detail::error("008", "MISSING_DIMENSION_ROLE");

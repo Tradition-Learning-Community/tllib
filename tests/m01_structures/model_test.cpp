@@ -492,10 +492,17 @@ void ethics() {
   }
   for (auto j : {0u, 1u, 2u, 3u}) {
     const auto& artifact = pinned_after.bytes[j];
-    tllib::test::require_tokens(artifact, {"construct_collective_ethics_invariant_expression",
-        "CollectiveEthicsExpressionSymbols", "SymbolicCollectiveEthicsInvariant",
-        "MissingRequiredSymbol", "MissingCollectiveEthicsEvidence"});
+    tllib::test::require_tokens(artifact, {"CollectiveEthicsExpressionSymbols",
+                                          "SymbolicCollectiveEthicsInvariant",
+                                          "MissingRequiredSymbol", "MissingCollectiveEthicsEvidence"});
   }
+  for (auto j : {0u, 1u, 3u})
+    tllib::test::require_tokens(pinned_after.bytes[j],
+                                {"construct_collective_ethics_invariant_expression"});
+  // The optimized IR names the three AST construction operations independently.
+  tllib::test::require_tokens(pinned_after.bytes[2],
+                              {"construct_integral_ast", "construct_time_conservation_ast",
+                               "construct_gradient_conservation_ast"});
   for (auto j : {0u, 1u, 2u}) {
     tllib::test::require_tokens(pinned_after.bytes[j], {"TLC-EA-INVARIANTS-006-001",
                                                         "deferred_for_targeted_extraction"});
