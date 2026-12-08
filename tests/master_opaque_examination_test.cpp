@@ -1,14 +1,83 @@
 #include "acceptance_evidence.hpp"
+#include <array>
 #include <cassert>
 #include <iostream>
 #include <string>
 #include <tllib/domains/master/opaque_examination.hpp>
+#include <vector>
 
 using namespace tllib;
 using namespace tllib::domains::master;
 namespace p = providers;
 namespace r = runtime;
 namespace rs = runtime::resources;
+// Independent oracle fixtures, not a second production contract catalogue.
+// Transcribed from the nine pinned oracle.yaml and handoff contract.json files.
+// Host provenance/symbols below remain technical fixtures only.
+struct OracleFixture {
+  std::string_view feature_id, operation_id;
+  std::vector<std::string_view> objects, relations, unresolved;
+  std::string_view dependency, payload;
+};
+static const std::array<OracleFixture, 9> oracle_fixtures = {{
+    {"TLC-FC-00-MASTER-003", "EVALUATE-ADMISSIBLE-MASTER-CONSTRAINTS",
+     {"TLC-SO-MASTER-007", "TLC-SO-MASTER-032", "TLC-SO-MASTER-033"},
+     {"TLC-SR-MASTER-006", "TLC-SR-MASTER-030"},
+     {},
+     "community", R"({"token":"preserved_without_interpretation"})"},
+    {"TLC-FC-00-MASTER-004", "EVALUATE-RESERVED-MASTER-CONSTRAINTS",
+     {"TLC-SO-MASTER-004", "TLC-SO-MASTER-006", "TLC-SO-MASTER-017", "TLC-SO-MASTER-018",
+      "TLC-SO-MASTER-019", "TLC-SO-MASTER-020", "TLC-SO-MASTER-021", "TLC-SO-MASTER-034"},
+     {"TLC-SR-MASTER-003", "TLC-SR-MASTER-005", "TLC-SR-MASTER-016", "TLC-SR-MASTER-017",
+      "TLC-SR-MASTER-018", "TLC-SR-MASTER-019", "TLC-SR-MASTER-020", "TLC-SR-MASTER-031",
+      "TLC-SR-MASTER-036", "TLC-SR-MASTER-037"},
+     {"TLC-GU-00319", "TLC-GU-00321", "TLC-GU-00328", "TLC-GU-00329", "TLC-GU-00330",
+      "TLC-GU-00332", "TLC-GU-00339", "TLC-RELISS-MASTER-003", "TLC-UT-MASTER-002",
+      "TLC-UT-MASTER-004", "TLC-UT-MASTER-011", "TLC-UT-MASTER-012", "TLC-UT-MASTER-013",
+      "TLC-UT-MASTER-015", "TLC-UT-MASTER-022"},
+     "disciple", R"({"token":"preserved_without_interpretation"})"},
+    {"TLC-FC-00-MASTER-007", "EVALUATE-ADMISSIBLE-MASTER-DYNAMICS",
+     {"TLC-SO-MASTER-026", "TLC-SO-MASTER-036"},
+     {"TLC-SR-MASTER-026", "TLC-SR-MASTER-033"},
+     {},
+     "", R"({"trajectory":"opaque"})"},
+    {"TLC-FC-00-MASTER-008", "EVALUATE-RESERVED-MASTER-DYNAMICS",
+     {"TLC-SO-MASTER-025", "TLC-SO-MASTER-027", "TLC-SO-MASTER-028"},
+     {"TLC-SR-MASTER-025", "TLC-SR-MASTER-027", "TLC-SR-MASTER-028"},
+     {"TLC-GU-00333", "TLC-GU-00334", "TLC-GU-00335", "TLC-UT-MASTER-016", "TLC-UT-MASTER-017",
+      "TLC-UT-MASTER-018"},
+     "", R"({"dynamics":"opaque"})"},
+    {"TLC-FC-00-MASTER-009", "EVALUATE-MASTER-RUPTURE-EQUATION",
+     {"TLC-SO-MASTER-031"},
+     {},
+     {"TLC-GU-00338", "TLC-UT-MASTER-021"},
+     "", R"({"equation_result":"opaque"})"},
+    {"TLC-FC-00-MASTER-010", "EVALUATE-MASTER-INVARIANTS",
+     {"TLC-SO-MASTER-022", "TLC-SO-MASTER-023", "TLC-SO-MASTER-024"},
+     {"TLC-SR-MASTER-021", "TLC-SR-MASTER-022", "TLC-SR-MASTER-023", "TLC-SR-MASTER-024",
+      "TLC-SR-MASTER-031"},
+     {"TLC-GU-00331", "TLC-GU-00332", "TLC-RELISS-MASTER-001", "TLC-RELISS-MASTER-003",
+      "TLC-UT-MASTER-014", "TLC-UT-MASTER-015"},
+     "", R"({"invariant_checks":"opaque"})"},
+    {"TLC-FC-00-MASTER-011", "EVALUATE-MASTER-METRICS",
+     {"TLC-SO-MASTER-005", "TLC-SO-MASTER-011", "TLC-SO-MASTER-030"},
+     {"TLC-SR-MASTER-004", "TLC-SR-MASTER-010", "TLC-SR-MASTER-026", "TLC-SR-MASTER-029"},
+     {"TLC-GU-00320", "TLC-GU-00324", "TLC-GU-00337", "TLC-RELISS-MASTER-002",
+      "TLC-UT-MASTER-003", "TLC-UT-MASTER-007", "TLC-UT-MASTER-020"},
+     "", R"({"metrics":"opaque"})"},
+    {"TLC-FC-00-MASTER-012", "EVALUATE-MASTER-OPERATORS",
+     {"TLC-SO-MASTER-013", "TLC-SO-MASTER-014", "TLC-SO-MASTER-029"},
+     {"TLC-SR-MASTER-012", "TLC-SR-MASTER-013", "TLC-SR-MASTER-028"},
+     {"TLC-GU-00321", "TLC-GU-00325", "TLC-GU-00326", "TLC-GU-00328", "TLC-GU-00336",
+      "TLC-UT-MASTER-004", "TLC-UT-MASTER-008", "TLC-UT-MASTER-009", "TLC-UT-MASTER-011",
+      "TLC-UT-MASTER-019"},
+     "community", R"({"operator_result":"opaque"})"},
+    {"TLC-FC-00-MASTER-014", "EVALUATE-MASTER-DISCIPLE-RELATION",
+     {"TLC-SO-MASTER-003"},
+     {"TLC-SR-MASTER-002", "TLC-SR-MASTER-029"},
+     {"TLC-GU-00343", "TLC-RELISS-MASTER-002", "TLC-UT-MASTER-026"},
+     "disciple", R"({"relation_result":"opaque"})"},
+}};
 static shared::ScientificReference ref(std::string id) {
   // Technical provenance fixture, not a new scientific source or entity.
   return {"fixture/source", std::move(id), {}, {}, std::string(specs_snapshot), {}};
@@ -25,7 +94,7 @@ static shared::ReferenceCollection refs(std::span<const std::string_view> ids) {
     out.members.emplace_back(ref(std::string(id)));
   return out;
 }
-static OpaqueExaminationRequest fixture(const OpaqueContract& contract) {
+static OpaqueExaminationRequest fixture(const OpaqueContract& contract, std::string_view payload) {
   OpaqueExaminationRequest req{*core::FeatureId::parse(contract.feature_id).value_if(),
                                refs(contract.objects),
                                refs(contract.relations),
@@ -36,7 +105,7 @@ static OpaqueExaminationRequest fixture(const OpaqueContract& contract) {
                               shared::UnresolvedStatus::preserved_unresolved});
   req.source_provenance.categories[0].push_back(ref(std::string(contract.feature_id)));
   req.opaque_inputs =
-      shared::OpaqueValue{"fixture.opaque", std::string("a\0b", 3), ref("opaque-input"), "bytes"};
+      shared::OpaqueValue{"fixture.opaque", std::string(payload), ref("opaque-input"), "bytes"};
   return req;
 }
 template <class T> static bool is_error(const core::Result<T>& result, std::string_view code) {
@@ -85,8 +154,10 @@ public:
                                               : std::optional<std::string>(reported_status)};
   }
 };
-static void run_contract(const OpaqueContract& contract) {
-  auto req = fixture(contract);
+static void run_contract(const OracleFixture& oracle, std::string_view payload) {
+  const OpaqueContract contract{oracle.feature_id, oracle.operation_id, oracle.objects,
+                                oracle.relations, oracle.unresolved, oracle.dependency};
+  auto req = fixture(contract, payload);
   auto callback = std::make_shared<Echo>();
   callback->expected = &req;
   callback->contract = &contract;
@@ -192,19 +263,26 @@ static void run_contract(const OpaqueContract& contract) {
   // A reported provider status does not alter the native scientific envelope.
   // The external provider failure cannot manufacture a result or change source data.
   assert(req.source_provenance.canonical() == envelope.provenance.canonical());
-  assert(req.opaque_inputs->payload == std::string("a\0b", 3));
+  assert(req.opaque_inputs->payload == payload);
+}
+static void run_oracle(const OracleFixture& oracle) {
+  run_contract(oracle, oracle.payload);
+  // Embedded NUL and empty bytes must not be interpreted by the adapter.
+  run_contract(oracle, std::string_view("a\0b", 3));
+  if (oracle.feature_id == "TLC-FC-00-MASTER-003")
+    run_contract(oracle, {});
 }
 int main(int argc, char** argv) {
-  if (argc == 2) {
-    const auto* contract = find_opaque_contract(argv[1]);
-    assert(contract);
-    run_contract(*contract);
-    if (contract->feature_id == "TLC-FC-00-MASTER-003")
-      tllib::test::emit_acceptance("AF13-T16", "tllib_master_opaque.003");
-    return 0;
+  for (const auto& oracle : oracle_fixtures) {
+    if (argc == 1 || (argc == 2 && oracle.feature_id == argv[1])) {
+      run_oracle(oracle);
+      if (argc == 2) {
+        if (oracle.feature_id == "TLC-FC-00-MASTER-003")
+          tllib::test::emit_acceptance("AF13-T16", "tllib_master_opaque.003");
+        return 0;
+      }
+      std::cout << oracle.feature_id << " independent oracle technical cases OK\n";
+    }
   }
-  for (const auto& contract : opaque_contracts) {
-    run_contract(contract);
-    std::cout << contract.feature_id << " local technical cases OK\n";
-  }
+  return argc == 1 ? 0 : 1;
 }
