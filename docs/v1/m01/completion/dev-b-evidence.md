@@ -35,3 +35,7 @@ Strengthen existing native structural tests against locked acceptance oracles: e
 ## #359 / THEOREMS-007 and 008
 
 Extend native structural regression for exact context populations, opaque payload and edge preservation, source order of the eight roles, duplicate unresolved rejection, stable errors, repeatability, proof metadata and forbidden evaluation. Compilation and execution pending; no acceptance markers added.
+
+## #344 / PC29 finite examination
+
+Added native finite quantifier examination in qualified_examination.hpp, only on an explicit complete finite population bound to the exact supplied domain reference and a compatible pure callable. Budget exhaustion, decisive witness/counterexample and exhaustive verification are distinct; no attribution of scientific capacity, no wider-domain proof or provider invented. Empty-domain interpretation deferred to the consumer. Tests exercise witness, incomplete search, established absence, universal sample/exhaustive distinction, counterexample, callback failure, incompatible effects/domain, duplicate occurrences, zero budget, and structural refusal. AF12-T10, AF15-T08/T09 candidates; not marked received before execution. New native surface needs parity review by DEV C. Compilation and execution pending.

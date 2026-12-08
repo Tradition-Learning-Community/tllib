@@ -1,4 +1,5 @@
 #pragma once
+#include <span>
 #include <tllib/core/operation_contract.hpp>
 #include <tllib/domains/contextual_examination.hpp>
 #include <tllib/shared/reference_resolution.hpp>
@@ -86,5 +87,103 @@ struct ResolvedScope {
       return annotate(*result.error_if());
     return result;
   });
+}
+
+// Mathematical quantifier chosen by the scientific consumer, not inferred from
+// the property. The caller supplies the complete finite population for this
+// exact domain reference. No claim is made about a wider or unknown domain.
+enum class FiniteQuantifier { exists, for_all };
+
+struct FiniteExaminationDomain {
+  shared::ScientificReference reference;
+  std::span<const shared::OpaqueValue> members;
+};
+
+// Evaluate an explicitly supplied finite domain with a compatible pure predicate.
+// The observation budget limits invocations; exhaustion of a budget is not
+// exhaustion of the domain. A decisive witness/counterexample can end early.
+// Empty domains are not interpreted by this generic path.
+[[nodiscard]] inline core::Result<ExaminationResult> examine_finite_predicate(
+    const Request& request, const Scope& evaluator_scope, const shared::ScientificReference& method,
+    const core::OperationContract& expected, const core::OperationContract& actual,
+    const runtime::ExecutionContext& context, FiniteExaminationDomain domain,
+    FiniteQuantifier quantifier, std::size_t observation_budget,
+    const std::function<core::Result<bool>(const shared::OpaqueValue&)>& evaluator) {
+  if (auto failure = detail::validate_request(request))
+    return *failure;
+  if (request.mode == Mode::inspect)
+    return inspect(request);
+  if (evaluator_scope != request.scope || domain.reference != request.scope.domain ||
+      method.validate())
+    return detail::error(request.scope, core::ErrorCode::invalid_domain,
+                         "Finite examination scope differs", "EXAMINATION_INCOMPATIBLE_SCOPE");
+  if (request.execution_status != core::ExecutionStatus::executable || !evaluator)
+    return detail::error(request.scope, core::ErrorCode::unavailable_capability,
+                         "Compatible finite evaluator unavailable", "EXAMINATION_MEANS_UNAVAILABLE");
+  if (quantifier != FiniteQuantifier::exists && quantifier != FiniteQuantifier::for_all)
+    return core::invalid("Unknown finite quantifier");
+  if (domain.members.empty())
+    return core::invalid("Empty finite examination requires an explicit consumer rule");
+
+  // Own the validated population before invoking any callback. This preserves
+  // occurrence identities and prevents a callback changing the supplied range.
+  const std::vector<shared::OpaqueValue> members(domain.members.begin(), domain.members.end());
+  std::vector<shared::ScientificReference> identities;
+  identities.reserve(members.size());
+  for (const auto& member : members) {
+    if (member.validate() ||
+        std::find(identities.begin(), identities.end(), member.source_reference) != identities.end())
+      return detail::error(request.scope, core::ErrorCode::invalid_argument,
+                           "Invalid or duplicate finite member", "EXAMINATION_INVALID_EVIDENCE");
+    identities.push_back(member.source_reference);
+  }
+  auto annotate = [&](core::Error error) {
+    if (!error.feature_id)
+      error.feature_id = request.scope.feature.str();
+    if (!error.provenance)
+      error.provenance = request.scope.snapshot.str();
+    return error;
+  };
+  auto match = core::require_operation_signature(expected, actual);
+  if (!match)
+    return annotate(*match.error_if());
+  if (expected.effect != core::OperationEffect::pure)
+    return annotate(core::invalid("Finite local predicate must be pure"));
+  if (auto error = context.check())
+    return annotate(*error);
+
+  Evidence evidence{request.scope, EvidenceKind::incomplete_search, method, {}, {}, {}, {}};
+  const auto count = std::min(observation_budget, members.size());
+  try {
+    for (std::size_t i = 0; i < count; ++i) {
+      auto observed = core::invoke_local_pure<bool>(expected, actual, context, evaluator, members[i]);
+      if (!observed)
+        return annotate(*observed.error_if());
+      evidence.observations.push_back(members[i].source_reference);
+      const bool value = *observed.value_if();
+      if ((quantifier == FiniteQuantifier::exists && value) ||
+          (quantifier == FiniteQuantifier::for_all && !value)) {
+        evidence.kind = EvidenceKind::witness_found;
+        evidence.content = members[i];
+        evidence.reported_predicate = value;
+        return ExaminationResult{request.scope, request.property,
+                                 value ? Conclusion::satisfied : Conclusion::refuted,
+                                 std::move(evidence)};
+      }
+    }
+    if (count == members.size()) {
+      const bool value = quantifier == FiniteQuantifier::for_all;
+      evidence.kind = EvidenceKind::finite_exhaustive;
+      evidence.reported_predicate = value;
+      return ExaminationResult{request.scope, request.property,
+                               value ? Conclusion::satisfied : Conclusion::refuted,
+                               std::move(evidence)};
+    }
+    return ExaminationResult{request.scope, request.property, Conclusion::not_established,
+                             std::move(evidence)};
+  } catch (...) {
+    return detail::error(request.scope, core::ErrorCode::internal_error, "Local evaluator failed",
+                         "EXAMINATION_EVALUATOR_FAILED");
+  }
 }
 } // namespace tllib::examination

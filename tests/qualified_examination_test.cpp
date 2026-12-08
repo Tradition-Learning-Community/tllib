@@ -115,7 +115,71 @@ int main() {
   request.mode = Mode::evaluate;
   tllib::test::emit_acceptance("AF15-T05", "DEV4-PC29-qualified");
 
+  // Finite search tests: the supplied domain is exactly these three occurrences.
+  const std::vector<shared::OpaqueValue> members{
+      {"fixture", "no", reference("candidate-1"), {}},
+      {"fixture", "yes", reference("candidate-2"), {}},
+      {"fixture", "no", reference("candidate-3"), {}}};
+  int visits = 0;
+  auto predicate = [&](const shared::OpaqueValue& candidate) -> core::Result<bool> {
+    ++visits;
+    return candidate.payload == "yes";
+  };
+  auto finite = [&](FiniteQuantifier quantifier, std::size_t budget,
+                    const std::function<core::Result<bool>(const shared::OpaqueValue&)>& check) {
+    return examine_finite_predicate(request, request.scope, method, expected, actual, {},
+                                    {request.scope.domain, members}, quantifier, budget, check);
+  };
+  const auto partial = finite(FiniteQuantifier::exists, 1, predicate);
+  assert(partial && partial.value_if()->conclusion == Conclusion::not_established);
+  assert(partial.value_if()->evidence->kind == EvidenceKind::incomplete_search);
+  assert(!partial.value_if()->evidence->reported_predicate && visits == 1);
+  const auto witness = finite(FiniteQuantifier::exists, 3, predicate);
+  assert(witness && witness.value_if()->conclusion == Conclusion::satisfied && visits == 3);
+  assert(witness.value_if()->evidence->kind == EvidenceKind::witness_found);
+  assert(witness.value_if()->evidence->content->canonical() == members[1].canonical());
+  assert(witness.value_if()->evidence->observations.size() == 2);
+  const auto absent = finite(FiniteQuantifier::exists, 3,
+                             [](const auto&) -> core::Result<bool> { return false; });
+  assert(absent && absent.value_if()->conclusion == Conclusion::refuted);
+  assert(absent.value_if()->evidence->kind == EvidenceKind::finite_exhaustive);
+  assert(absent.value_if()->evidence->observations.size() == members.size());
+  const auto all_true = [](const auto&) -> core::Result<bool> { return true; };
+  const auto sample = finite(FiniteQuantifier::for_all, 2, all_true);
+  assert(sample && sample.value_if()->conclusion == Conclusion::not_established);
+  const auto exhaustive = finite(FiniteQuantifier::for_all, 3, all_true);
+  assert(exhaustive && exhaustive.value_if()->conclusion == Conclusion::satisfied);
+  assert(exhaustive.value_if()->evidence->kind == EvidenceKind::finite_exhaustive);
+  const auto counterexample = finite(FiniteQuantifier::for_all, 3, predicate);
+  assert(counterexample && counterexample.value_if()->conclusion == Conclusion::refuted);
+  assert(counterexample.value_if()->evidence->content->canonical() == members[0].canonical());
+  const auto failed_search = finite(FiniteQuantifier::exists, 3,
+                                    [](const auto&) -> core::Result<bool> {
+                                      return core::invalid("fixture failure");
+                                    });
+  assert(!failed_search && !failed_search.value_if());
+  const auto before = visits;
+  actual.effect = core::OperationEffect::writes;
+  assert(!finite(FiniteQuantifier::exists, 3, predicate) && visits == before);
+  actual = expected;
+  assert(!examine_finite_predicate(request, request.scope, method, expected, actual, {},
+                                   {reference("wrong-domain"), members}, FiniteQuantifier::exists, 3,
+                                   predicate));
+  assert(visits == before);
+  auto duplicates = members;
+  duplicates[1] = duplicates[0];
+  assert(!examine_finite_predicate(request, request.scope, method, expected, actual, {},
+                                   {request.scope.domain, duplicates}, FiniteQuantifier::exists, 3,
+                                   predicate));
+  assert(visits == before);
+  const auto zero_budget = finite(FiniteQuantifier::exists, 0, predicate);
+  assert(zero_budget && zero_budget.value_if()->conclusion == Conclusion::not_established);
+  assert(visits == before);
+  const auto forbidden_search = [&] {
+    return finite(FiniteQuantifier::exists, 3, predicate);
+  };
   request.scope.feature = *core::FeatureId::parse("TLC-FC-06-THEOREMS-004").value_if();
   request.execution_status = core::ExecutionStatus::structural_only;
+  assert(!forbidden_search() && visits == before);
   assert(!run() && calls == 1);
 }
