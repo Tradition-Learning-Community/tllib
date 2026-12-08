@@ -24,10 +24,9 @@ int main() {
   auto e = reset_continuity({1., 4., 0.5, std::nullopt});
   check(!e && e.error_if()->stable_code == "ResetContinuityProviderUnavailable",
         "missing final provider quantity");
-  for (const ContinuityInputs missing :
-       {ContinuityInputs{std::nullopt, 4., 0.5, true},
-        ContinuityInputs{1., std::nullopt, 0.5, true},
-        ContinuityInputs{1., 4., std::nullopt, true}}) {
+  for (const ContinuityInputs missing : {ContinuityInputs{std::nullopt, 4., 0.5, true},
+                                         ContinuityInputs{1., std::nullopt, 0.5, true},
+                                         ContinuityInputs{1., 4., std::nullopt, true}}) {
     auto result = reset_continuity(missing);
     check(!result && !result.value_if() &&
               result.error_if()->stable_code == "ResetContinuityProviderUnavailable",

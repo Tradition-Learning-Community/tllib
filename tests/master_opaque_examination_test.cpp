@@ -21,12 +21,15 @@ struct OracleFixture {
   std::string_view dependency, payload;
 };
 static const std::array<OracleFixture, 9> oracle_fixtures = {{
-    {"TLC-FC-00-MASTER-003", "EVALUATE-ADMISSIBLE-MASTER-CONSTRAINTS",
+    {"TLC-FC-00-MASTER-003",
+     "EVALUATE-ADMISSIBLE-MASTER-CONSTRAINTS",
      {"TLC-SO-MASTER-007", "TLC-SO-MASTER-032", "TLC-SO-MASTER-033"},
      {"TLC-SR-MASTER-006", "TLC-SR-MASTER-030"},
      {},
-     "community", R"({"token":"preserved_without_interpretation"})"},
-    {"TLC-FC-00-MASTER-004", "EVALUATE-RESERVED-MASTER-CONSTRAINTS",
+     "community",
+     R"({"token":"preserved_without_interpretation"})"},
+    {"TLC-FC-00-MASTER-004",
+     "EVALUATE-RESERVED-MASTER-CONSTRAINTS",
      {"TLC-SO-MASTER-004", "TLC-SO-MASTER-006", "TLC-SO-MASTER-017", "TLC-SO-MASTER-018",
       "TLC-SO-MASTER-019", "TLC-SO-MASTER-020", "TLC-SO-MASTER-021", "TLC-SO-MASTER-034"},
      {"TLC-SR-MASTER-003", "TLC-SR-MASTER-005", "TLC-SR-MASTER-016", "TLC-SR-MASTER-017",
@@ -36,48 +39,63 @@ static const std::array<OracleFixture, 9> oracle_fixtures = {{
       "TLC-GU-00332", "TLC-GU-00339", "TLC-RELISS-MASTER-003", "TLC-UT-MASTER-002",
       "TLC-UT-MASTER-004", "TLC-UT-MASTER-011", "TLC-UT-MASTER-012", "TLC-UT-MASTER-013",
       "TLC-UT-MASTER-015", "TLC-UT-MASTER-022"},
-     "disciple", R"({"token":"preserved_without_interpretation"})"},
-    {"TLC-FC-00-MASTER-007", "EVALUATE-ADMISSIBLE-MASTER-DYNAMICS",
+     "disciple",
+     R"({"token":"preserved_without_interpretation"})"},
+    {"TLC-FC-00-MASTER-007",
+     "EVALUATE-ADMISSIBLE-MASTER-DYNAMICS",
      {"TLC-SO-MASTER-026", "TLC-SO-MASTER-036"},
      {"TLC-SR-MASTER-026", "TLC-SR-MASTER-033"},
      {},
-     "", R"({"trajectory":"opaque"})"},
-    {"TLC-FC-00-MASTER-008", "EVALUATE-RESERVED-MASTER-DYNAMICS",
+     "",
+     R"({"trajectory":"opaque"})"},
+    {"TLC-FC-00-MASTER-008",
+     "EVALUATE-RESERVED-MASTER-DYNAMICS",
      {"TLC-SO-MASTER-025", "TLC-SO-MASTER-027", "TLC-SO-MASTER-028"},
      {"TLC-SR-MASTER-025", "TLC-SR-MASTER-027", "TLC-SR-MASTER-028"},
      {"TLC-GU-00333", "TLC-GU-00334", "TLC-GU-00335", "TLC-UT-MASTER-016", "TLC-UT-MASTER-017",
       "TLC-UT-MASTER-018"},
-     "", R"({"dynamics":"opaque"})"},
-    {"TLC-FC-00-MASTER-009", "EVALUATE-MASTER-RUPTURE-EQUATION",
+     "",
+     R"({"dynamics":"opaque"})"},
+    {"TLC-FC-00-MASTER-009",
+     "EVALUATE-MASTER-RUPTURE-EQUATION",
      {"TLC-SO-MASTER-031"},
      {},
      {"TLC-GU-00338", "TLC-UT-MASTER-021"},
-     "", R"({"equation_result":"opaque"})"},
-    {"TLC-FC-00-MASTER-010", "EVALUATE-MASTER-INVARIANTS",
+     "",
+     R"({"equation_result":"opaque"})"},
+    {"TLC-FC-00-MASTER-010",
+     "EVALUATE-MASTER-INVARIANTS",
      {"TLC-SO-MASTER-022", "TLC-SO-MASTER-023", "TLC-SO-MASTER-024"},
      {"TLC-SR-MASTER-021", "TLC-SR-MASTER-022", "TLC-SR-MASTER-023", "TLC-SR-MASTER-024",
       "TLC-SR-MASTER-031"},
      {"TLC-GU-00331", "TLC-GU-00332", "TLC-RELISS-MASTER-001", "TLC-RELISS-MASTER-003",
       "TLC-UT-MASTER-014", "TLC-UT-MASTER-015"},
-     "", R"({"invariant_checks":"opaque"})"},
-    {"TLC-FC-00-MASTER-011", "EVALUATE-MASTER-METRICS",
+     "",
+     R"({"invariant_checks":"opaque"})"},
+    {"TLC-FC-00-MASTER-011",
+     "EVALUATE-MASTER-METRICS",
      {"TLC-SO-MASTER-005", "TLC-SO-MASTER-011", "TLC-SO-MASTER-030"},
      {"TLC-SR-MASTER-004", "TLC-SR-MASTER-010", "TLC-SR-MASTER-026", "TLC-SR-MASTER-029"},
-     {"TLC-GU-00320", "TLC-GU-00324", "TLC-GU-00337", "TLC-RELISS-MASTER-002",
-      "TLC-UT-MASTER-003", "TLC-UT-MASTER-007", "TLC-UT-MASTER-020"},
-     "", R"({"metrics":"opaque"})"},
-    {"TLC-FC-00-MASTER-012", "EVALUATE-MASTER-OPERATORS",
+     {"TLC-GU-00320", "TLC-GU-00324", "TLC-GU-00337", "TLC-RELISS-MASTER-002", "TLC-UT-MASTER-003",
+      "TLC-UT-MASTER-007", "TLC-UT-MASTER-020"},
+     "",
+     R"({"metrics":"opaque"})"},
+    {"TLC-FC-00-MASTER-012",
+     "EVALUATE-MASTER-OPERATORS",
      {"TLC-SO-MASTER-013", "TLC-SO-MASTER-014", "TLC-SO-MASTER-029"},
      {"TLC-SR-MASTER-012", "TLC-SR-MASTER-013", "TLC-SR-MASTER-028"},
      {"TLC-GU-00321", "TLC-GU-00325", "TLC-GU-00326", "TLC-GU-00328", "TLC-GU-00336",
       "TLC-UT-MASTER-004", "TLC-UT-MASTER-008", "TLC-UT-MASTER-009", "TLC-UT-MASTER-011",
       "TLC-UT-MASTER-019"},
-     "community", R"({"operator_result":"opaque"})"},
-    {"TLC-FC-00-MASTER-014", "EVALUATE-MASTER-DISCIPLE-RELATION",
+     "community",
+     R"({"operator_result":"opaque"})"},
+    {"TLC-FC-00-MASTER-014",
+     "EVALUATE-MASTER-DISCIPLE-RELATION",
      {"TLC-SO-MASTER-003"},
      {"TLC-SR-MASTER-002", "TLC-SR-MASTER-029"},
      {"TLC-GU-00343", "TLC-RELISS-MASTER-002", "TLC-UT-MASTER-026"},
-     "disciple", R"({"relation_result":"opaque"})"},
+     "disciple",
+     R"({"relation_result":"opaque"})"},
 }};
 static shared::ScientificReference ref(std::string id) {
   // Technical provenance fixture, not a new scientific source or entity.
@@ -157,7 +175,7 @@ public:
 };
 static void run_contract(const OracleFixture& oracle, std::string_view payload) {
   const OpaqueContract contract{oracle.feature_id, oracle.operation_id, oracle.objects,
-                                oracle.relations, oracle.unresolved, oracle.dependency};
+                                oracle.relations,  oracle.unresolved,   oracle.dependency};
   auto req = fixture(contract, payload);
   const auto original = req;
   const auto original_opaque = req.opaque_inputs->canonical();
@@ -234,8 +252,8 @@ static void run_contract(const OracleFixture& oracle, std::string_view payload) 
   if (!req.unresolved.empty()) {
     wrong = req;
     // Exercise the named oracle mutation, including relation issues where specified.
-    const auto issue = std::find_if(
-        wrong.unresolved.begin(), wrong.unresolved.end(), [](const auto& item) {
+    const auto issue =
+        std::find_if(wrong.unresolved.begin(), wrong.unresolved.end(), [](const auto& item) {
           return item.unresolved_id.starts_with("TLC-RELISS-");
         });
     wrong.unresolved.erase(issue == wrong.unresolved.end() ? wrong.unresolved.end() - 1 : issue);
@@ -311,12 +329,12 @@ static void run_contract(const OracleFixture& oracle, std::string_view payload) 
   const auto calls_before_expiration = callback->calls;
   owner.reset();
   assert(!access.value_if()->available());
-  const auto unavailable = examine_opaque(contract.feature_id, req, ExaminationMode::evaluated,
-                                          reg, {}, selection, symbol);
+  const auto unavailable = examine_opaque(contract.feature_id, req, ExaminationMode::evaluated, reg,
+                                          {}, selection, symbol);
   assert(is_error(unavailable, "MASTER_OPAQUE_PROVIDER_FAILURE"));
   assert(unavailable.error_if()->context.at("cause") == "RESOURCE_OWNER_EXPIRED");
-  const auto retained = examine_opaque(contract.feature_id, req, ExaminationMode::unresolved,
-                                       reg, {}, selection);
+  const auto retained =
+      examine_opaque(contract.feature_id, req, ExaminationMode::unresolved, reg, {}, selection);
   assert(retained && retained.value_if()->descriptor().canonical() == envelope.canonical());
   assert(retained.value_if()->evaluation_status() == "unresolved");
   assert(!retained.value_if()->provider_response());

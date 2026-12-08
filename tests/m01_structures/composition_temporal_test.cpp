@@ -81,9 +81,11 @@ int main(int argc, char** argv) {
     const auto& bs = bd.value_if()->signature;
     assert(as.shape == bs.shape && as.scalar_type == bs.scalar_type);
     const RepresentationSignature output{space, {4, 2}, "float64", {"row", "column"}};
-    const OperationContract expected{
-        "explicit-test-concatenation", {{"left", as}, {"right", as}}, {}, {{"output", output}},
-        OperationEffect::pure};
+    const OperationContract expected{"explicit-test-concatenation",
+                                     {{"left", as}, {"right", as}},
+                                     {},
+                                     {{"output", output}},
+                                     OperationEffect::pure};
     auto actual = expected;
     actual.inputs[1].representation = bs;
     int calls = 0;
@@ -94,14 +96,16 @@ int main(int argc, char** argv) {
       return out;
     };
     auto refused = invoke_local_pure<std::vector<double>>(expected, actual, {}, concatenate);
-    assert(!refused && !refused.value_if() && refused.error_if()->code == ErrorCode::invalid_domain);
+    assert(!refused && !refused.value_if() &&
+           refused.error_if()->code == ErrorCode::invalid_domain);
     assert(calls == 0);
     actual = expected;
     actual.inputs[1].representation.axes = {"column", "row"};
     refused = invoke_local_pure<std::vector<double>>(expected, actual, {}, concatenate);
     assert(!refused && !refused.value_if() && calls == 0);
     actual.inputs[1].representation.axes.clear();
-    assert(!invoke_local_pure<std::vector<double>>(expected, actual, {}, concatenate) && calls == 0);
+    assert(!invoke_local_pure<std::vector<double>>(expected, actual, {}, concatenate) &&
+           calls == 0);
     assert(!describe_array(*bv.value_if(), space, {"row"}));
     assert(!describe_array(*bv.value_if(), space, {"row", ""}));
     assert(!require_array(*bv.value_if(), space, as));

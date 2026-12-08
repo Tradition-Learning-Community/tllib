@@ -1,8 +1,8 @@
 #ifdef TLLIB_EVIDENCE_COMMIT
 #include "../acceptance_evidence.hpp"
 #endif
-#include <cassert>
 #include "pinned_artifacts.hpp"
+#include <cassert>
 #include <tllib/domains/community/specification.hpp>
 #include <tllib/domains/disciple/deferred.hpp>
 #include <tllib/domains/huit_dimensions/equations.hpp>
@@ -42,42 +42,36 @@ struct DiscipleOracle {
 DiscipleOracle disciple_oracle(unsigned n) {
   switch (n) {
   case 3:
-    return {{
-             {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-037",
-              "Structure interne du Disciple (8‑uplet)",
-              "Générateur d’identité émergente $\\mathcal{G}$",
-              "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{81, 83}},
-             {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-053",
-              "Équations dynamiques du Disciple",
-              "Dynamique de génération d’identité",
-              "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{162, 164}},
-             {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-054",
-              "Équations dynamiques du Disciple",
-              "Évolution de la réceptivité",
-              "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{170, 172}},
-             {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-060",
-              "Limites et capacités du Disciple",
-              "Bornes supérieures de transformation",
-              "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{198, 200}}},
-            {"TLC-SR-DISCIPLE-036", "TLC-SR-DISCIPLE-052", "TLC-SR-DISCIPLE-053", "TLC-SR-DISCIPLE-059"},
-            "TLC-FC-01-DISCIPLE-003-OP-UNRESOLVED",
-            "Evaluate the evolution laws expressed by the cited differential or stochastic equations.",
-            "deferred_computational_operation"};
+    return {
+        {{"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-037",
+          "Structure interne du Disciple (8‑uplet)",
+          "Générateur d’identité émergente $\\mathcal{G}$",
+          "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{81, 83}},
+         {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-053",
+          "Équations dynamiques du Disciple", "Dynamique de génération d’identité",
+          "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{162, 164}},
+         {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-054",
+          "Équations dynamiques du Disciple", "Évolution de la réceptivité",
+          "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{170, 172}},
+         {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-060",
+          "Limites et capacités du Disciple", "Bornes supérieures de transformation",
+          "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{198, 200}}},
+        {"TLC-SR-DISCIPLE-036", "TLC-SR-DISCIPLE-052", "TLC-SR-DISCIPLE-053",
+         "TLC-SR-DISCIPLE-059"},
+        "TLC-FC-01-DISCIPLE-003-OP-UNRESOLVED",
+        "Evaluate the evolution laws expressed by the cited differential or stochastic equations.",
+        "deferred_computational_operation"};
   case 4:
-    return {{
-             {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-052",
-              "Équations dynamiques du Disciple",
-              "Évolution par trajectoire $\\mathcal{T}$",
+    return {{{"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-052",
+              "Équations dynamiques du Disciple", "Évolution par trajectoire $\\mathcal{T}$",
               "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{152, 158}}},
             {"TLC-SR-DISCIPLE-051"},
             "",
             "",
             "blocked_structural_descriptor"};
   case 5:
-    return {{
-             {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-031",
-              "Structure interne du Disciple (8‑uplet)",
-              std::nullopt,
+    return {{{"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-031",
+              "Structure interne du Disciple (8‑uplet)", std::nullopt,
               "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{17, 19}},
              {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-034",
               "Structure interne du Disciple (8‑uplet)",
@@ -96,20 +90,20 @@ DiscipleOracle disciple_oracle(unsigned n) {
               "Contrôleur de cohérence interne $\\mathcal{C}$",
               "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{102, 104}},
              {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-055",
-              "Équations dynamiques du Disciple",
-              "Traitement du feedback",
+              "Équations dynamiques du Disciple", "Traitement du feedback",
               "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{176, 178}},
              {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-056",
-              "Limites et capacités du Disciple",
-              "Horizon d’apprentissage",
+              "Limites et capacités du Disciple", "Horizon d’apprentissage",
               "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{185, 187}}},
-            {"TLC-SR-DISCIPLE-030", "TLC-SR-DISCIPLE-033", "TLC-SR-DISCIPLE-034", "TLC-SR-DISCIPLE-035", "TLC-SR-DISCIPLE-038", "TLC-SR-DISCIPLE-054", "TLC-SR-DISCIPLE-055"},
+            {"TLC-SR-DISCIPLE-030", "TLC-SR-DISCIPLE-033", "TLC-SR-DISCIPLE-034",
+             "TLC-SR-DISCIPLE-035", "TLC-SR-DISCIPLE-038", "TLC-SR-DISCIPLE-054",
+             "TLC-SR-DISCIPLE-055"},
             "TLC-FC-01-DISCIPLE-005-OP-UNRESOLVED",
-            "Evaluate the transformations expressed by the cited equations once their mathematical contract is selected.",
+            "Evaluate the transformations expressed by the cited equations once their mathematical "
+            "contract is selected.",
             "deferred_computational_operation"};
   case 8:
-    return {{
-             {"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-010",
+    return {{{"maths/01-disciple/disciple.md", "TLC-SO-DISCIPLE-010",
               "Structure interne du Disciple (8‑uplet)",
               "Opérateur d’actualisation progressive $\\mathcal{A}$",
               "68a4d4c728bab655631543b3e1788d4f0da31e8e", shared::LineRange{91, 92}},
@@ -227,9 +221,9 @@ void community(unsigned n) {
   auto r = call(e, t, u);
   const std::vector<std::string> objects =
       n == 3 ? std::vector<std::string>{"TLC-SO-COMMUNITY-029", "TLC-SO-COMMUNITY-040",
-                                       "TLC-SO-COMMUNITY-044"}
+                                        "TLC-SO-COMMUNITY-044"}
              : std::vector<std::string>{"TLC-SO-COMMUNITY-027", "TLC-SO-COMMUNITY-028",
-                                       "TLC-SO-COMMUNITY-030"};
+                                        "TLC-SO-COMMUNITY-030"};
   assert(r && r.value_if()->unresolved().size() == 29);
   assert(r.value_if()->feature_id() == "TLC-FC-02-COMMUNITY-00" + std::to_string(n));
   assert(r.value_if()->state() == "completed" && r.value_if()->status() == "preserved_unresolved");
@@ -273,12 +267,12 @@ void community(unsigned n) {
   tt.categories[2].clear();
   code(call(e, tt, u), "COMMUNITY_ERR_SOURCE_ARTIFACT_MISSING");
 #ifdef TLLIB_M01_SPEC_ROOT
-  const auto pinned_after = tllib::test::read_pinned_chain(
-      e.feature_id, "community", r.value_if()->source_artifacts());
+  const auto pinned_after =
+      tllib::test::read_pinned_chain(e.feature_id, "community", r.value_if()->source_artifacts());
   assert(pinned_after.bytes == pinned_before.bytes);
   const auto& ir = pinned_after.bytes[2];
   tllib::test::require_tokens(ir, {"source_contract_preserved: true", "source_ir_preserved: true",
-                                    "scientific_source_modified: false"});
+                                   "scientific_source_modified: false"});
   auto pos = ir.find("source_objects:");
   assert(pos != std::string::npos);
   for (const auto& object : objects) {
@@ -311,14 +305,15 @@ void equations() {
       {"TLC-EA-HUIT-006-001"}};
   using R = huit::SymbolicEquationSet;
 #ifdef TLLIB_M01_SPEC_ROOT
-  const auto pinned_before = tllib::test::read_pinned_chain(
-      "TLC-FC-03-HUIT-DIMENSIONS-DE-TL-006", "huit-dimensions", t);
+  const auto pinned_before =
+      tllib::test::read_pinned_chain("TLC-FC-03-HUIT-DIMENSIONS-DE-TL-006", "huit-dimensions", t);
 #endif
   auto r = R::bind_symbolic_equation_definitions(e);
   assert(r);
   const auto& actual = r.value_if()->evidence();
   assert(actual.equations.size() == 2);
-  assert(actual.equations.at("principle_message_equation").semantic_type_id == "OpaqueLimitEquation");
+  assert(actual.equations.at("principle_message_equation").semantic_type_id ==
+         "OpaqueLimitEquation");
   assert(actual.equations.at("just_mean_equation").semantic_type_id == "OpaqueArgminEquation");
   assert(actual.traceability.canonical() == t.canonical());
   assert(actual.assumption_refs == e.assumption_refs);
@@ -360,25 +355,26 @@ void equations() {
   code(R::bind_symbolic_equation_definitions(bad), "FAIL_HUIT_006_MISSING_TRACE");
   code(R::bind_symbolic_equation_definitions(e, false, true), "FAIL_HUIT_006_SCIENTIFIC_INVENTION");
 #ifdef TLLIB_M01_SPEC_ROOT
-  const auto pinned_after = tllib::test::read_pinned_chain(
-      "TLC-FC-03-HUIT-DIMENSIONS-DE-TL-006", "huit-dimensions", actual.traceability);
+  const auto pinned_after = tllib::test::read_pinned_chain("TLC-FC-03-HUIT-DIMENSIONS-DE-TL-006",
+                                                           "huit-dimensions", actual.traceability);
   assert(pinned_before.bytes == pinned_after.bytes);
   const std::vector<std::string> ids{
-      "TLC-UNRES-HUIT-006-TYPE", "TLC-UNRES-HUIT-006-SIGNATURE", "TLC-UNRES-HUIT-006-UNITS",
-      "TLC-UNRES-HUIT-006-ORDER", "TLC-UNRES-HUIT-006-AGGREGATION",
-      "TLC-UNRES-HUIT-006-NUMERICS", "TLC-UNRES-HUIT-006-ORACLE", "TLC-UNRES-HUIT-006-BOUNDARY"};
+      "TLC-UNRES-HUIT-006-TYPE",   "TLC-UNRES-HUIT-006-SIGNATURE",   "TLC-UNRES-HUIT-006-UNITS",
+      "TLC-UNRES-HUIT-006-ORDER",  "TLC-UNRES-HUIT-006-AGGREGATION", "TLC-UNRES-HUIT-006-NUMERICS",
+      "TLC-UNRES-HUIT-006-ORACLE", "TLC-UNRES-HUIT-006-BOUNDARY"};
   for (std::size_t j = 0; j < 4; ++j) {
     const auto& artifact = pinned_after.bytes[j];
-    tllib::test::require_tokens(artifact, {"principle_message_equation", "just_mean_equation",
-        "OpaqueLimitEquation", "OpaqueArgminEquation", "SymbolicEquationSet",
-        "FAIL-HUIT-006-MISSING-TRACE", "FAIL-HUIT-006-OPERATION",
-        "FAIL-HUIT-006-SCIENTIFIC-INVENTION"});
+    tllib::test::require_tokens(
+        artifact, {"principle_message_equation", "just_mean_equation", "OpaqueLimitEquation",
+                   "OpaqueArgminEquation", "SymbolicEquationSet", "FAIL-HUIT-006-MISSING-TRACE",
+                   "FAIL-HUIT-006-OPERATION", "FAIL-HUIT-006-SCIENTIFIC-INVENTION"});
     for (const auto& id : ids)
       tllib::test::require_tokens(artifact, {id});
   }
   for (std::size_t j = 0; j < ids.size(); ++j)
     assert(actual.unresolved_refs[j].unresolved_id == ids[j]);
-  tllib::test::require_tokens(pinned_after.bytes[0], {"ready_for_production_implementation: false"});
+  tllib::test::require_tokens(pinned_after.bytes[0],
+                              {"ready_for_production_implementation: false"});
   tllib::test::require_tokens(pinned_after.bytes[2], {"scientific_execution_ready: false"});
   tllib::test::require_tokens(pinned_after.bytes[5], {"HD-006-CONFORMANCE"});
 #ifdef TLLIB_EVIDENCE_COMMIT
@@ -387,9 +383,8 @@ void equations() {
 #endif
 #ifdef TLLIB_EVIDENCE_COMMIT
   for (auto id : {"HD-006-NOMINAL", "HD-006-MISSING", "HD-006-ALIAS", "HD-006-TYPES",
-                  "HD-006-CARDINALITY", "HD-006-OPAQUE", "HD-006-UNRESOLVED",
-                  "HD-006-DETERMINISM", "HD-006-METAMORPHIC", "HD-006-NO-EVAL",
-                  "HD-006-NO-SIMPLIFY"})
+                  "HD-006-CARDINALITY", "HD-006-OPAQUE", "HD-006-UNRESOLVED", "HD-006-DETERMINISM",
+                  "HD-006-METAMORPHIC", "HD-006-NO-EVAL", "HD-006-NO-SIMPLIFY"})
     tllib::test::emit_acceptance(id, "m01_huit_6");
 #endif
 }
@@ -411,8 +406,8 @@ void ethics() {
                                   {v}};
   using R = inv::SymbolicCollectiveEthicsInvariant;
 #ifdef TLLIB_M01_SPEC_ROOT
-  const auto pinned_before = tllib::test::read_pinned_chain(
-      e.feature_id, "invariants", e.source_references);
+  const auto pinned_before =
+      tllib::test::read_pinned_chain(e.feature_id, "invariants", e.source_references);
 #endif
   auto r = R::construct_collective_ethics_invariant_expression(e);
   assert(r);

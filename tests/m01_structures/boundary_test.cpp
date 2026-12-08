@@ -1,8 +1,8 @@
 #ifdef TLLIB_EVIDENCE_COMMIT
 #include "../acceptance_evidence.hpp"
 #endif
-#include <cassert>
 #include "pinned_artifacts.hpp"
+#include <cassert>
 #include <tllib/domains/capacities/dynamics.hpp>
 #include <tllib/domains/competencies/dynamics.hpp>
 #include <tllib/domains/expansion/structural.hpp>
@@ -57,9 +57,12 @@ void virtues() {
   b.line_range = shared::LineRange{289, 291};
   // Opaque bundle is caller data, including unknown symbols and an empty parameter slot.
   constexpr char artifact[] = "rhs_a\0rhs_b\0unknown_symbol\0parameters=[]";
-  v::DevelopmentalEvidence e{
-      std::string(v::feature_id), opaque(a, std::string(artifact, sizeof(artifact) - 1)),
-      {a, b}, {}, {opaque(b)}, {opaque(a)}};
+  v::DevelopmentalEvidence e{std::string(v::feature_id),
+                             opaque(a, std::string(artifact, sizeof(artifact) - 1)),
+                             {a, b},
+                             {},
+                             {opaque(b)},
+                             {opaque(a)}};
   auto r = R::package_developmental_dynamics_rhs(e);
   assert(r && r.value_if()->accepted());
   auto bytes = r.value_if()->canonical();
@@ -135,8 +138,9 @@ void capacities(unsigned n) {
     assert(r.value_if()->unresolved() == std::vector<std::string>{"scientific decision required"});
     assert(r.value_if()->evidence().objects[0].object_id == "TLC-SO-CAPACITIES-089");
     assert(r.value_if()->evidence().objects[1].object_id == "TLC-SO-CAPACITIES-092");
-    evidence("m01_capacities_6", {"CAP-006-NOMINAL", "CAP-006-ORDER", "CAP-006-SYMBOLS",
-                                  "CAP-006-BLOCKER", "CAP-006-NO-EXECUTION", "CAP-006-DETERMINISM"});
+    evidence("m01_capacities_6",
+             {"CAP-006-NOMINAL", "CAP-006-ORDER", "CAP-006-SYMBOLS", "CAP-006-BLOCKER",
+              "CAP-006-NO-EXECUTION", "CAP-006-DETERMINISM"});
   }
 }
 void competencies(unsigned n) {
@@ -151,7 +155,8 @@ void competencies(unsigned n) {
     return n == 4 ? R::build_004(std::move(z), resolve) : R::build_005(std::move(z), resolve);
   };
 #ifdef TLLIB_M01_SPEC_ROOT
-  const auto pinned_before = tllib::test::read_pinned_chain(e.feature_id, "competencies", e.traceability);
+  const auto pinned_before =
+      tllib::test::read_pinned_chain(e.feature_id, "competencies", e.traceability);
 #endif
   auto r = call(e);
   assert(r && r.value_if()->boundary_label() == (n == 4 ? "admissible" : "blocked_locally"));
@@ -191,9 +196,9 @@ void competencies(unsigned n) {
   bad = e;
   const auto forbidden_modes =
       n == 4 ? std::vector<std::string>{"acquisition_step", "stochastic_sample",
-                                       "long_term_trajectory", "dynamic_system_integration"}
-             : std::vector<std::string>{"temporal_evolution", "motivation_effect",
-                                       "social_kernel", "collective_influence"};
+                                        "long_term_trajectory", "dynamic_system_integration"}
+             : std::vector<std::string>{"temporal_evolution", "motivation_effect", "social_kernel",
+                                        "collective_influence"};
   for (const auto& mode : forbidden_modes) {
     bad = e;
     bad.request_mode = mode;
@@ -201,12 +206,12 @@ void competencies(unsigned n) {
   }
   code(call(e, true), "BlockedScientificDecision");
 #ifdef TLLIB_M01_SPEC_ROOT
-  const auto pinned_after = tllib::test::read_pinned_chain(
-      e.feature_id, "competencies", r.value_if()->evidence().traceability);
+  const auto pinned_after = tllib::test::read_pinned_chain(e.feature_id, "competencies",
+                                                           r.value_if()->evidence().traceability);
   assert(pinned_before.bytes == pinned_after.bytes);
   const auto& ir = pinned_after.bytes[2];
   tllib::test::require_tokens(ir, {"ordered_object_ids:", "CompetenciesCanonicalDescriptor",
-                                  "source_ir_preserved: true", "source_contract_preserved: true"});
+                                   "source_ir_preserved: true", "source_contract_preserved: true"});
   auto pos = ir.find("ordered_object_ids:");
   assert(pos != std::string::npos);
   for (const auto& object : r.value_if()->evidence().objects) {
@@ -214,27 +219,26 @@ void competencies(unsigned n) {
     assert(pos != std::string::npos);
     pos += object.object_id.size();
   }
-  evidence("m01_competencies_" + std::to_string(n),
-           {n == 4 ? "C004-TRACE-001" : "C005-TRACE-001"});
+  evidence("m01_competencies_" + std::to_string(n), {n == 4 ? "C004-TRACE-001" : "C005-TRACE-001"});
 #endif
   if (n == 4)
     evidence("m01_competencies_4",
-             {"C004-NOM-001", "C004-PRE-001", "C004-ERR-001", "C004-ERR-002",
-              "C004-REF-001", "C004-ID-001", "C004-SCOPE-001", "C004-PROP-001",
-              "C004-META-001", "C004-DET-001", "C004-DEP-001", "C004-REJ-001",
-              "C004-REJ-002", "C004-REJ-003"});
+             {"C004-NOM-001", "C004-PRE-001", "C004-ERR-001", "C004-ERR-002", "C004-REF-001",
+              "C004-ID-001", "C004-SCOPE-001", "C004-PROP-001", "C004-META-001", "C004-DET-001",
+              "C004-DEP-001", "C004-REJ-001", "C004-REJ-002", "C004-REJ-003"});
   else
-    evidence("m01_competencies_5",
-             {"C005-NOM-001", "C005-PRE-001", "C005-ERR-001", "C005-ERR-002",
-              "C005-REF-001", "C005-ID-001", "C005-PROP-001", "C005-META-001", "C005-DET-001",
-              "C005-REJ-001", "C005-REJ-002"});
+    evidence("m01_competencies_5", {"C005-NOM-001", "C005-PRE-001", "C005-ERR-001", "C005-ERR-002",
+                                    "C005-REF-001", "C005-ID-001", "C005-PROP-001", "C005-META-001",
+                                    "C005-DET-001", "C005-REJ-001", "C005-REJ-002"});
 }
 // Independent source fixtures: locked tllib-specs maths/29 and maths/30.
 void generational(unsigned n) {
-  constexpr std::string_view dynamics_source = R"TL(\frac{dx_v}{dt}=\eta\sum_{u\in N(v)}w_{uv}(x_u-x_v)
+  constexpr std::string_view dynamics_source =
+      R"TL(\frac{dx_v}{dt}=\eta\sum_{u\in N(v)}w_{uv}(x_u-x_v)
 +\xi(v)(x_{\mathcal M(v)}-x_v)+\sigma dW_v(t)
 +\tau\mathcal V\cdot\nabla\mathcal E\cdot x_v.)TL";
-  constexpr std::string_view replication_source = R"TL(Q_{\text{rép}}(t)=\frac1{|\mathcal N_{\text{inv}}|}
+  constexpr std::string_view replication_source =
+      R"TL(Q_{\text{rép}}(t)=\frac1{|\mathcal N_{\text{inv}}|}
 \sum_{x\in\mathcal N_{\text{inv}}}\omega_x
 \left(1-\frac{\delta_x(t)}{\delta_x^{\max}}\right)e^{-\lambda t}.)TL";
   constexpr std::string_view erosion_source = R"TL(\|\mathbf M_n-\mathbf M_0\|
@@ -266,7 +270,8 @@ void generational(unsigned n) {
   assert(!R::from_wire(bytes.substr(0, bytes.size() - 1), n));
   if (n == 3) {
     assert(r.value_if()->source_form() == dynamics_source);
-    auto exact = R::expose_generational_dynamics_descriptor(opaque(src, std::string(dynamics_source)), t);
+    auto exact =
+        R::expose_generational_dynamics_descriptor(opaque(src, std::string(dynamics_source)), t);
     assert(exact && exact.value_if()->source_form() == dynamics_source);
     assert(exact.value_if()->supplied().at("source_expression").payload == dynamics_source);
     assert(R::from_wire(exact.value_if()->canonical(), n));
@@ -278,7 +283,8 @@ void generational(unsigned n) {
          "ScientificBoundaryViolation");
     evidence("m01_generational_3", {"GP003-A01"});
   } else if (n == 4) {
-    assert(r.value_if()->supplied().at("dW_v_t").canonical() == opaque(src, "brownian").canonical());
+    assert(r.value_if()->supplied().at("dW_v_t").canonical() ==
+           opaque(src, "brownian").canonical());
     assert(!r.value_if()->executable());
     code(R::expose_stochastic_provider_boundary(opaque(src), {}, t, true),
          "BrownianIncrementUnavailable");
@@ -295,12 +301,16 @@ void generational(unsigned n) {
     evidence("m01_generational_8", {"GP008-A01"});
   } else if (n == 12) {
     assert(r.value_if()->source_form() == replication_source);
-    auto exact = R::preserve_replication_time_decay(opaque(src, std::string(replication_source)), t);
-    assert(exact && exact.value_if()->supplied().at("replication_expression").payload == replication_source);
+    auto exact =
+        R::preserve_replication_time_decay(opaque(src, std::string(replication_source)), t);
+    assert(exact &&
+           exact.value_if()->supplied().at("replication_expression").payload == replication_source);
     assert(R::from_wire(exact.value_if()->canonical(), n));
     auto without_decay = std::string(replication_source);
-    without_decay.erase(without_decay.find(R"(e^{-\lambda t})"), std::string(R"(e^{-\lambda t})").size());
-    code(R::preserve_replication_time_decay(opaque(src, without_decay), t), "ScientificBoundaryViolation");
+    without_decay.erase(without_decay.find(R"(e^{-\lambda t})"),
+                        std::string(R"(e^{-\lambda t})").size());
+    code(R::preserve_replication_time_decay(opaque(src, without_decay), t),
+         "ScientificBoundaryViolation");
     code(R::preserve_replication_time_decay(opaque(src, "Q_rep=1"), t),
          "ScientificBoundaryViolation");
     evidence("m01_generational_12", {"GP012-A01"});
@@ -357,7 +367,8 @@ void expansion(unsigned n) {
     assert(ns.size() == 2 && ns[0].source.source_path != ns[1].source.source_path &&
            ns[0].spelling != ns[1].spelling);
     assert(ns[0].spelling == "R" && ns[1].spelling == "R_resistance");
-    assert(ns[0].source.source_path == "maths/29-generational-propagation/generational-propagation.md");
+    assert(ns[0].source.source_path ==
+           "maths/29-generational-propagation/generational-propagation.md");
     assert(ns[1].source.source_path == "maths/30-expansion/expansion.md");
     assert(r.value_if()->scientific_dependencies() == std::vector<unsigned>{29});
     assert(r.value_if()->unresolved() == std::vector<std::string>{"TLC-UR-EXP-014"});

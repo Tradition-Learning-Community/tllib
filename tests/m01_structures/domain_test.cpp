@@ -87,8 +87,9 @@ void dynamics(unsigned n) {
       assert(r.value_if()->equations()[i].canonical() == e[i].canonical());
     assert(r.value_if()->metadata().representation == "DynamicsBundle[OpaqueEquation]");
     assert(r.value_if()->status() == "unevaluated");
-    assert((r.value_if()->metadata().unresolved == std::vector<std::string>{
-        "types_initial_conditions_stochastic_details", "solver_and_discretization"}));
+    assert((r.value_if()->metadata().unresolved ==
+            std::vector<std::string>{"types_initial_conditions_stochastic_details",
+                                     "solver_and_discretization"}));
     assert(r.value_if()->metadata().provenance.canonical() == t.canonical());
     auto repeated = dyn::DynamicsBundle::create(e, {}, t);
     assert(repeated && repeated.value_if()->canonical() == r.value_if()->canonical());
@@ -139,7 +140,8 @@ void dynamics(unsigned n) {
     auto changed_result = dyn::UnevaluatedStochasticEquation::create(changed, {}, t);
     assert(changed_result);
     assert(changed_result.value_if()->expression().canonical() == changed.canonical());
-    assert(changed_result.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
+    assert(changed_result.value_if()->metadata().canonical() ==
+           r.value_if()->metadata().canonical());
     changed = e;
     changed.value.semantic_type_id = "OpaqueScalar";
     code(dyn::UnevaluatedStochasticEquation::create(changed, {}, t), "TYPE_SHAPE_MISMATCH");
@@ -165,11 +167,12 @@ void dynamics(unsigned n) {
     assert(empty.value_if()->metadata().canonical() == r.value_if()->metadata().canonical());
     assert(empty.value_if()->completeness() == "unasserted");
     assert(r.value_if()->metadata().representation == "StateCandidateRecord");
-    assert((r.value_if()->metadata().unresolved == std::vector<std::string>{
-        "TLC-UT-DYNAMICS-001", "TLC-UT-DYNAMICS-002", "TLC-UT-DYNAMICS-003",
-        "TLC-UT-DYNAMICS-004", "TLC-UT-DYNAMICS-005", "TLC-UT-DYNAMICS-006",
-        "TLC-UT-DYNAMICS-008", "TLC-UT-DYNAMICS-009", "TLC-UT-DYNAMICS-010",
-        "TLC-UT-DYNAMICS-011", "TLC-UT-DYNAMICS-012"}));
+    assert((r.value_if()->metadata().unresolved ==
+            std::vector<std::string>{
+                "TLC-UT-DYNAMICS-001", "TLC-UT-DYNAMICS-002", "TLC-UT-DYNAMICS-003",
+                "TLC-UT-DYNAMICS-004", "TLC-UT-DYNAMICS-005", "TLC-UT-DYNAMICS-006",
+                "TLC-UT-DYNAMICS-008", "TLC-UT-DYNAMICS-009", "TLC-UT-DYNAMICS-010",
+                "TLC-UT-DYNAMICS-011", "TLC-UT-DYNAMICS-012"}));
     auto other = entry(true, 12, 11, "component", "TLC-SO-DYNAMICS-012");
     const std::vector<SourceEntry> supplied{other, e};
     auto pair = dyn::StateCandidateRecord::create(supplied, t);
@@ -248,11 +251,12 @@ void dynamics(unsigned n) {
       assert(r.value_if()->bounds()[i].canonical() == bounds[i].canonical());
     assert(r.value_if()->metadata().representation == "UnevaluatedPredicateSet");
     assert(r.value_if()->community_state().canonical() == state.canonical());
-    assert((r.value_if()->metadata().unresolved == std::vector<std::string>{
-        "UNRES-TIME", "UNRES-L", "UNRES-NORM", "UNRES-MEMORY-NOTATION", "UNRES-OUTPUT"}));
+    assert((r.value_if()->metadata().unresolved ==
+            std::vector<std::string>{"UNRES-TIME", "UNRES-L", "UNRES-NORM", "UNRES-MEMORY-NOTATION",
+                                     "UNRES-OUTPUT"}));
     assert(r.value_if()->metadata().provenance.canonical() == t.canonical());
-    const std::array<std::string_view, 4> expected_ids{
-        "SYM-NMIN", "SYM-LAMBDAMIN", "SYM-DELTAMAX", "SYM-MMAX"};
+    const std::array<std::string_view, 4> expected_ids{"SYM-NMIN", "SYM-LAMBDAMIN", "SYM-DELTAMAX",
+                                                       "SYM-MMAX"};
     for (std::size_t i = 0; i < expected_ids.size(); ++i) {
       assert(r.value_if()->bounds()[i].identity == expected_ids[i]);
       assert(r.value_if()->bounds()[i].source_object == "TLC-SO-DYNAMICS-015");
@@ -290,8 +294,8 @@ void dynamics(unsigned n) {
     code(dyn::UnevaluatedIntegralExpression::create(signal, kernel, {p}, t, true),
          "UNRESOLVED_SCIENTIFIC_SEMANTICS");
     assert(r.value_if()->metadata().representation == "UnevaluatedIntegralExpression");
-    assert((r.value_if()->metadata().unresolved == std::vector<std::string>{
-        "domains_and_convergence", "kernel_parameter_types"}));
+    assert((r.value_if()->metadata().unresolved ==
+            std::vector<std::string>{"domains_and_convergence", "kernel_parameter_types"}));
     assert(r.value_if()->external_input().canonical() == signal.canonical());
     assert(r.value_if()->kernel().canonical() == kernel.canonical());
     assert(r.value_if()->parameters().size() == 1);
@@ -326,8 +330,9 @@ void dynamics(unsigned n) {
     code(dyn::UnevaluatedOperatorApplication::create(op, {a}, t, true),
          "UNRESOLVED_SCIENTIFIC_SEMANTICS");
     assert(r.value_if()->metadata().representation == "UnevaluatedOperatorApplication");
-    assert((r.value_if()->metadata().unresolved == std::vector<std::string>{
-        "operator_signatures_absent", "community_symbol_reconciliation"}));
+    assert((
+        r.value_if()->metadata().unresolved ==
+        std::vector<std::string>{"operator_signatures_absent", "community_symbol_reconciliation"}));
     assert(r.value_if()->operation().canonical() == op.canonical());
     assert(r.value_if()->metadata().provenance.canonical() == t.canonical());
     const std::vector<SourceEntry> args{b, a, b};
@@ -353,29 +358,37 @@ void dynamics(unsigned n) {
   const auto emit = [&](std::initializer_list<std::string_view> suffixes) {
     for (auto suffix : suffixes)
       tllib::test::emit_acceptance("DYN-00" + std::to_string(n) + "-" + std::string(suffix),
-                                  "m01_dynamics_" + std::to_string(n));
+                                   "m01_dynamics_" + std::to_string(n));
   };
   switch (n) {
   case 1:
-    emit({"NOMINAL", "OPAQUE-BOUNDARY", "UNKNOWN-SOURCE", "TYPE-SHAPE", "UNRESOLVED", "DETERMINISM", "METAMORPHIC-OPAQUE", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-BOUNDARY", "UNKNOWN-SOURCE", "TYPE-SHAPE", "UNRESOLVED", "DETERMINISM",
+          "METAMORPHIC-OPAQUE", "FORBIDDEN-SEMANTICS"});
     break;
   case 2:
-    emit({"NOMINAL", "OPAQUE-EQUATION", "MISSING-SYMBOL", "TYPE-SHAPE", "ORDER", "UNRESOLVED", "DETERMINISM", "METAMORPHIC-PAYLOAD", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-EQUATION", "MISSING-SYMBOL", "TYPE-SHAPE", "ORDER", "UNRESOLVED",
+          "DETERMINISM", "METAMORPHIC-PAYLOAD", "FORBIDDEN-SEMANTICS"});
     break;
   case 3:
-    emit({"NOMINAL", "OPAQUE-STOCHASTICITY", "WRONG-SHAPE", "UNKNOWN-SOURCE", "UNRESOLVED", "ROUND-TRIP", "DETERMINISM", "METAMORPHIC-HANDLE", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-STOCHASTICITY", "WRONG-SHAPE", "UNKNOWN-SOURCE", "UNRESOLVED",
+          "ROUND-TRIP", "DETERMINISM", "METAMORPHIC-HANDLE", "FORBIDDEN-SEMANTICS"});
     break;
   case 4:
-    emit({"NOMINAL", "OPAQUE-KERNEL", "UNKNOWN-PARAMETER", "TYPE-SHAPE", "UNRESOLVED", "CONSERVATION", "DETERMINISM", "METAMORPHIC-KERNEL", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-KERNEL", "UNKNOWN-PARAMETER", "TYPE-SHAPE", "UNRESOLVED",
+          "CONSERVATION", "DETERMINISM", "METAMORPHIC-KERNEL", "FORBIDDEN-SEMANTICS"});
     break;
   case 5:
-    emit({"NOMINAL", "OPAQUE-SIGNATURE", "UNKNOWN-OPERATOR", "TYPE-SHAPE", "ORDER", "UNRESOLVED", "DETERMINISM", "METAMORPHIC-ARGUMENT", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-SIGNATURE", "UNKNOWN-OPERATOR", "TYPE-SHAPE", "ORDER", "UNRESOLVED",
+          "DETERMINISM", "METAMORPHIC-ARGUMENT", "FORBIDDEN-SEMANTICS"});
     break;
   case 6:
-    emit({"NOMINAL", "PARTIAL-CANDIDATE", "EMPTY-CANDIDATE", "UNKNOWN-COMPONENT", "TYPE-SHAPE", "CONSERVATION", "UNRESOLVED", "DETERMINISM", "METAMORPHIC-SUBSET", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "PARTIAL-CANDIDATE", "EMPTY-CANDIDATE", "UNKNOWN-COMPONENT", "TYPE-SHAPE",
+          "CONSERVATION", "UNRESOLVED", "DETERMINISM", "METAMORPHIC-SUBSET",
+          "FORBIDDEN-SEMANTICS"});
     break;
   case 7:
-    emit({"NOMINAL", "OPAQUE-HINT", "NO-HINT", "WRONG-EXPRESSION-SHAPE", "WRONG-HINT-SHAPE", "UNRESOLVED", "CONSERVATION", "DETERMINISM", "METAMORPHIC-HINT", "FORBIDDEN-SEMANTICS"});
+    emit({"NOMINAL", "OPAQUE-HINT", "NO-HINT", "WRONG-EXPRESSION-SHAPE", "WRONG-HINT-SHAPE",
+          "UNRESOLVED", "CONSERVATION", "DETERMINISM", "METAMORPHIC-HINT", "FORBIDDEN-SEMANTICS"});
     break;
   }
 #endif
@@ -426,10 +439,10 @@ void values(unsigned n) {
     code(V::compile_axiomatic_foundation_constraint_ast(entries, t, true),
          "UNRESOLVED_SCIENTIFIC_SEMANTICS");
 #ifdef TLLIB_EVIDENCE_COMMIT
-    for (const auto id : {"VALUES-001-NOMINAL", "VALUES-001-EMPTY", "VALUES-001-UNKNOWN",
-                          "VALUES-001-DUPLICATE", "VALUES-001-ORDER", "VALUES-001-OPAQUE",
-                          "VALUES-001-UNRESOLVED", "VALUES-001-DETERMINISM",
-                          "VALUES-001-NO-INVENTION"})
+    for (const auto id :
+         {"VALUES-001-NOMINAL", "VALUES-001-EMPTY", "VALUES-001-UNKNOWN", "VALUES-001-DUPLICATE",
+          "VALUES-001-ORDER", "VALUES-001-OPAQUE", "VALUES-001-UNRESOLVED",
+          "VALUES-001-DETERMINISM", "VALUES-001-NO-INVENTION"})
       tllib::test::emit_acceptance(id, "m01_values_1");
 #endif
   } else if (n == 3) {
@@ -445,8 +458,8 @@ void values(unsigned n) {
     const auto& record = *nominal.value_if();
     assert(record.metadata().representation == "AdmissibleValueDynamicsAst");
     assert(record.entries().size() == 4);
-    const std::array<std::string_view, 4> expected_roles{
-        "short_term", "context_orientation", "context_hierarchy", "group_impact"};
+    const std::array<std::string_view, 4> expected_roles{"short_term", "context_orientation",
+                                                         "context_hierarchy", "group_impact"};
     const std::array<std::string_view, 4> expected_objects{
         "TLC-SO-VALUES-093", "TLC-SO-VALUES-095", "TLC-SO-VALUES-096", "TLC-SO-VALUES-099"};
     const std::array<std::string_view, 4> expected_relations{
@@ -459,8 +472,8 @@ void values(unsigned n) {
     }
     assert(record.symbols().at("lambda").canonical() == s.at("lambda").canonical());
     assert(record.metadata().provenance.canonical() == t.canonical());
-    const std::vector<std::string> unresolved{
-        "state_domains", "initial_conditions", "solver_and_discretization"};
+    const std::vector<std::string> unresolved{"state_domains", "initial_conditions",
+                                              "solver_and_discretization"};
     assert(record.metadata().unresolved == unresolved);
     assert(record.metadata().assumption_id == "TLC-EA-TLC-FC-09-VALUES-003-001");
     auto repeated = V::assemble_admissible_value_dynamics_ast(e, s, t);
@@ -481,9 +494,8 @@ void values(unsigned n) {
     e.push_back(e[0]);
     code(V::assemble_admissible_value_dynamics_ast(e, s, t), "VALUES_DUPLICATE_EQUATION_ROLE");
 #ifdef TLLIB_EVIDENCE_COMMIT
-    for (const auto id : {"VALUES-003-NOMINAL", "VALUES-003-MISSING-SOURCE",
-                          "VALUES-003-UNBOUND", "VALUES-003-DUPLICATE-ROLE",
-                          "VALUES-003-ORDER", "VALUES-003-UNRESOLVED",
+    for (const auto id : {"VALUES-003-NOMINAL", "VALUES-003-MISSING-SOURCE", "VALUES-003-UNBOUND",
+                          "VALUES-003-DUPLICATE-ROLE", "VALUES-003-ORDER", "VALUES-003-UNRESOLVED",
                           "VALUES-003-DETERMINISM", "VALUES-003-NO-SOLVER"})
       tllib::test::emit_acceptance(id, "m01_values_3");
 #endif
@@ -495,10 +507,9 @@ void values(unsigned n) {
     e[1].classification = "motivation-blocker";
     e[2].classification = "collective-feedback-blocker";
     auto r = V::assemble_deferred_value_dynamics_ast(e, t);
-    check_value_record(r, "TLC-FC-09-VALUES-004", "DeferredValueDynamicsAst",
-                       {"consolidation_semantics", "motivation_semantics",
-                        "collective_feedback_semantics"},
-                       e, t);
+    check_value_record(
+        r, "TLC-FC-09-VALUES-004", "DeferredValueDynamicsAst",
+        {"consolidation_semantics", "motivation_semantics", "collective_feedback_semantics"}, e, t);
     check_value_repeat(r, V::assemble_deferred_value_dynamics_ast(e, t));
     auto bad = e;
     bad.erase(bad.begin() + 1);
@@ -511,10 +522,10 @@ void values(unsigned n) {
     code(V::assemble_deferred_value_dynamics_ast(bad, t), "VALUES_UNKNOWN_SOURCE_IDENTIFIER");
     code(V::assemble_deferred_value_dynamics_ast(e, t, true), "UNRESOLVED_SCIENTIFIC_SEMANTICS");
 #ifdef TLLIB_EVIDENCE_COMMIT
-    for (const auto id : {"VALUES-004-NOMINAL", "VALUES-004-MISSING-ROLE",
-                          "VALUES-004-ROLE-MISMATCH", "VALUES-004-UNKNOWN",
-                          "VALUES-004-ROLE-SEPARATION", "VALUES-004-UNRESOLVED",
-                          "VALUES-004-DETERMINISM", "VALUES-004-EXTERNAL"})
+    for (const auto id :
+         {"VALUES-004-NOMINAL", "VALUES-004-MISSING-ROLE", "VALUES-004-ROLE-MISMATCH",
+          "VALUES-004-UNKNOWN", "VALUES-004-ROLE-SEPARATION", "VALUES-004-UNRESOLVED",
+          "VALUES-004-DETERMINISM", "VALUES-004-EXTERNAL"})
       tllib::test::emit_acceptance(id, "m01_values_4");
 #endif
   } else if (n == 6) {
@@ -536,10 +547,10 @@ void values(unsigned n) {
     code(V::assemble_value_transformation_ast(e, {}, t), "VALUES_UNBOUND_SYMBOL");
     code(V::assemble_value_transformation_ast(e, s, t, true), "UNRESOLVED_SCIENTIFIC_SEMANTICS");
 #ifdef TLLIB_EVIDENCE_COMMIT
-    for (const auto id : {"VALUES-006-NOMINAL", "VALUES-006-MISSING-BRANCH",
-                          "VALUES-006-SOURCE-MISMATCH", "VALUES-006-UNBOUND",
-                          "VALUES-006-BRANCHES", "VALUES-006-UNRESOLVED",
-                          "VALUES-006-DETERMINISM", "VALUES-006-NO-INVENTION"})
+    for (const auto id :
+         {"VALUES-006-NOMINAL", "VALUES-006-MISSING-BRANCH", "VALUES-006-SOURCE-MISMATCH",
+          "VALUES-006-UNBOUND", "VALUES-006-BRANCHES", "VALUES-006-UNRESOLVED",
+          "VALUES-006-DETERMINISM", "VALUES-006-NO-INVENTION"})
       tllib::test::emit_acceptance(id, "m01_values_6");
 #endif
   } else if (n == 8) {
@@ -549,8 +560,8 @@ void values(unsigned n) {
     after.payload = std::string("after\0", 6);
     auto r = V::compile_fundamental_principle_invariant(before, after, c, t);
     check_value_record(r, "TLC-FC-09-VALUES-008", "FundamentalPrincipleInvariant",
-                       {"principle_equality_semantics", "permitted_transformation_scope"}, {c},
-                       t, {{"before", before}, {"after", after}});
+                       {"principle_equality_semantics", "permitted_transformation_scope"}, {c}, t,
+                       {{"before", before}, {"after", after}});
     check_value_repeat(r, V::compile_fundamental_principle_invariant(before, after, c, t));
     code(V::compile_fundamental_principle_invariant(before, {}, c, t),
          "VALUES_MISSING_PRINCIPLE_REFERENCE");
@@ -561,10 +572,10 @@ void values(unsigned n) {
     code(V::compile_fundamental_principle_invariant(before, after, c, t, true),
          "UNRESOLVED_SCIENTIFIC_SEMANTICS");
 #ifdef TLLIB_EVIDENCE_COMMIT
-    for (const auto id : {"VALUES-008-NOMINAL", "VALUES-008-MISSING-REF",
-                          "VALUES-008-CLAIM-MISMATCH", "VALUES-008-PRESERVE",
-                          "VALUES-008-UNRESOLVED", "VALUES-008-DETERMINISM",
-                          "VALUES-008-NO-EQUALITY"})
+    for (const auto id :
+         {"VALUES-008-NOMINAL", "VALUES-008-MISSING-REF", "VALUES-008-CLAIM-MISMATCH",
+          "VALUES-008-PRESERVE", "VALUES-008-UNRESOLVED", "VALUES-008-DETERMINISM",
+          "VALUES-008-NO-EQUALITY"})
       tllib::test::emit_acceptance(id, "m01_values_8");
 #endif
   } else if (n == 9) {
@@ -588,10 +599,10 @@ void values(unsigned n) {
     code(V::compile_partial_invariance_predicate(perturbation, radius, c, t, true),
          "UNRESOLVED_SCIENTIFIC_SEMANTICS");
 #ifdef TLLIB_EVIDENCE_COMMIT
-    for (const auto id : {"VALUES-009-NOMINAL", "VALUES-009-MISSING-RADIUS",
-                          "VALUES-009-MISSING-ORDER", "VALUES-009-CLAIM-MISMATCH",
-                          "VALUES-009-PRESERVE", "VALUES-009-UNRESOLVED",
-                          "VALUES-009-DETERMINISM", "VALUES-009-NO-EVALUATION"})
+    for (const auto id :
+         {"VALUES-009-NOMINAL", "VALUES-009-MISSING-RADIUS", "VALUES-009-MISSING-ORDER",
+          "VALUES-009-CLAIM-MISMATCH", "VALUES-009-PRESERVE", "VALUES-009-UNRESOLVED",
+          "VALUES-009-DETERMINISM", "VALUES-009-NO-EVALUATION"})
       tllib::test::emit_acceptance(id, "m01_values_9");
 #endif
   } else if (n == 10) {
@@ -616,10 +627,10 @@ void values(unsigned n) {
     code(V::assemble_essential_property_predicates(bad, t), "VALUES_UNKNOWN_PROPERTY_KIND");
     code(V::assemble_essential_property_predicates(e, t, true), "UNRESOLVED_SCIENTIFIC_SEMANTICS");
 #ifdef TLLIB_EVIDENCE_COMMIT
-    for (const auto id : {"VALUES-010-NOMINAL", "VALUES-010-MISSING", "VALUES-010-DUPLICATE",
-                          "VALUES-010-UNKNOWN", "VALUES-010-ORDER-SEPARATION",
-                          "VALUES-010-UNRESOLVED", "VALUES-010-DETERMINISM",
-                          "VALUES-010-NO-EVALUATION"})
+    for (const auto id :
+         {"VALUES-010-NOMINAL", "VALUES-010-MISSING", "VALUES-010-DUPLICATE", "VALUES-010-UNKNOWN",
+          "VALUES-010-ORDER-SEPARATION", "VALUES-010-UNRESOLVED", "VALUES-010-DETERMINISM",
+          "VALUES-010-NO-EVALUATION"})
       tllib::test::emit_acceptance(id, "m01_values_10");
 #endif
   } else if (n == 11) {
@@ -697,10 +708,10 @@ void values(unsigned n) {
     code(V::compile_validity_domain_membership_ast(a, tuple, preds, t),
          "VALUES_EXPRESSION_PARSE_ERROR");
 #ifdef TLLIB_EVIDENCE_COMMIT
-    for (const auto id : {"VALUES-007-NOMINAL", "VALUES-007-MISSING-COMPONENT",
-                          "VALUES-007-UNKNOWN-PREDICATE", "VALUES-007-PARSE",
-                          "VALUES-007-ORDER", "VALUES-007-UNRESOLVED", "VALUES-007-DETERMINISM",
-                          "VALUES-007-NO-MEMBERSHIP-EVAL"})
+    for (const auto id :
+         {"VALUES-007-NOMINAL", "VALUES-007-MISSING-COMPONENT", "VALUES-007-UNKNOWN-PREDICATE",
+          "VALUES-007-PARSE", "VALUES-007-ORDER", "VALUES-007-UNRESOLVED", "VALUES-007-DETERMINISM",
+          "VALUES-007-NO-MEMBERSHIP-EVAL"})
       tllib::test::emit_acceptance(id, "m01_values_7");
 #endif
   } else if (n == 12) {
@@ -719,9 +730,8 @@ void values(unsigned n) {
     code(V::declare_value_space_structure({a, b}, {bad}, t), "VALUES_UNKNOWN_STRUCTURE_EDGE");
 #ifdef TLLIB_EVIDENCE_COMMIT
     for (const auto id : {"VALUES-012-NOMINAL", "VALUES-012-DUPLICATE", "VALUES-012-ENDPOINT",
-                          "VALUES-012-EDGE-KIND", "VALUES-012-SEPARATION",
-                          "VALUES-012-UNRESOLVED", "VALUES-012-DETERMINISM",
-                          "VALUES-012-NO-GEOMETRY"})
+                          "VALUES-012-EDGE-KIND", "VALUES-012-SEPARATION", "VALUES-012-UNRESOLVED",
+                          "VALUES-012-DETERMINISM", "VALUES-012-NO-GEOMETRY"})
       tllib::test::emit_acceptance(id, "m01_values_12");
 #endif
   } else if (n == 13) {
@@ -744,10 +754,10 @@ void values(unsigned n) {
     bad[0].source_relation = "other";
     code(V::bind_value_function_operator_descriptors(bad, t), "VALUES_DESCRIPTOR_SOURCE_MISMATCH");
 #ifdef TLLIB_EVIDENCE_COMMIT
-    for (const auto id : {"VALUES-013-NOMINAL", "VALUES-013-MISSING", "VALUES-013-DUPLICATE",
-                          "VALUES-013-SOURCE-MISMATCH", "VALUES-013-OPAQUE",
-                          "VALUES-013-UNRESOLVED", "VALUES-013-DETERMINISM",
-                          "VALUES-013-NO-INVOKE"})
+    for (const auto id :
+         {"VALUES-013-NOMINAL", "VALUES-013-MISSING", "VALUES-013-DUPLICATE",
+          "VALUES-013-SOURCE-MISMATCH", "VALUES-013-OPAQUE", "VALUES-013-UNRESOLVED",
+          "VALUES-013-DETERMINISM", "VALUES-013-NO-INVOKE"})
       tllib::test::emit_acceptance(id, "m01_values_13");
 #endif
   } else
