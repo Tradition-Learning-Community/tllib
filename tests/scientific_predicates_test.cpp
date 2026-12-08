@@ -44,6 +44,7 @@ int main(int argc, char** argv) {
     static_assert(!std::is_invocable_v<decltype(assess_fairness_017), double, double>);
     assert(!value(evaluate_robustness_034(0.7)));
     assert(value(assess_fairness_017(0.7)));
+    tllib::test::emit_acceptance("ROB034-A03", "DEV4-ROB034-A03-interface");
   } else if (test == "unordered") {
     const auto nan = std::numeric_limits<double>::quiet_NaN();
     const auto fairness = assess_fairness_017(nan);

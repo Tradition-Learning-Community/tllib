@@ -68,3 +68,43 @@ class LocalProfileResistanceTests(unittest.TestCase):
         self.assertEqual(err.exception.code, "ResistanceOperandUnavailable")
         with self.assertRaises(TypeError):
             tllib.resistance_total(1, 2.0, 3.0, 4.0)
+
+    def test_resistance_checked(self):
+        signature = dict(
+            space=dict(space="R", basis="B", domain="D", unit="U", convention="C"),
+            shape=(),
+            scalar_type="float64",
+        )
+        signatures = [signature] * 4
+        self.assertEqual(
+            tllib.resistance_total(1.0, 2.0, 3.0, 4.0, representations=signatures), 10.0
+        )
+        signatures[2] = dict(signature, space=dict(signature["space"], unit="different"))
+        with self.assertRaises(tllib.ValidationError) as err:
+            tllib.resistance_total(1.0, 2.0, 3.0, 4.0, representations=signatures)
+        self.assertEqual(err.exception.code, "ResistanceOperandUnavailable")
+
+    def test_fidelity_and_guards(self):
+        self.assertEqual(tllib.fidelity_artifact_reference([3.0, 1.0, 2.0], [True] * 3), 1.0)
+        self.assertEqual(tllib.fidelity_elder_average([2.0, 4.0]), 3.0)
+        self.assertTrue(tllib.fidelity_artifact_count_guard(1))
+        self.assertTrue(tllib.fidelity_elder_count_guard(2))
+        self.assertTrue(tllib.continuity_denominator_guard(2.0))
+        cases = (
+            (lambda: tllib.fidelity_artifact_reference([], []), "EmptyValidatedArtifactSet"),
+            (lambda: tllib.fidelity_artifact_reference([1.0], [False]), "ProjectionProviderUnavailable"),
+            (lambda: tllib.fidelity_artifact_reference([None], [True]), "NormProviderUnavailable"),
+            (lambda: tllib.fidelity_elder_average([]), "EmptyElderCouncil"),
+            (lambda: tllib.fidelity_elder_average([None]), "ElderDistanceProviderUnavailable"),
+            (lambda: tllib.fidelity_artifact_count_guard(0), "EmptyValidatedArtifactSet"),
+            (lambda: tllib.fidelity_elder_count_guard(0), "EmptyElderCouncil"),
+            (lambda: tllib.continuity_denominator_guard(-0.0), "ResetContinuityDenominatorZero"),
+        )
+        for operation, code in cases:
+            with self.subTest(code=code), self.assertRaises(tllib.TllibError) as err:
+                operation()
+            self.assertEqual(err.exception.code, code)
+        with self.assertRaises(TypeError):
+            tllib.fidelity_artifact_reference([1.0], [])
+        with self.assertRaises(TypeError):
+            tllib.fidelity_elder_average([1.0], 0.01)

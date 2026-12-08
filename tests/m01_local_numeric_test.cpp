@@ -10,6 +10,8 @@
 #include <iostream>
 #include <limits>
 #include <string_view>
+#include <type_traits>
+#include <tllib/domains/drift_and_correction/continuity.hpp>
 #include <tllib/domains/contextual_examination.hpp>
 namespace m = tllib::detail::m01;
 namespace n = tllib::detail::numeric;
@@ -139,9 +141,18 @@ int main(int argc, char** argv) {
     const auto snapshot = core::Fingerprint::parse(tllib::generated::specs_commit);
     check(fid && snapshot, "locked feature identity");
     const tllib::shared::ScientificReference ref{"fixture/profile", "geometry", {}, {}, {}, {}};
-    const ex::Scope scope{*fid.value_if(), *snapshot.value_if(), {1, 0, 0}, ref, ref,
-                          ref, ref, "profile-comparison", {}};
-    ex::Request request{scope, core::ExecutionStatus::structural_only, ex::Mode::inspect,
+    const ex::Scope scope{*fid.value_if(),
+                          *snapshot.value_if(),
+                          {1, 0, 0},
+                          ref,
+                          ref,
+                          ref,
+                          ref,
+                          "profile-comparison",
+                          {}};
+    ex::Request request{scope,
+                        core::ExecutionStatus::structural_only,
+                        ex::Mode::inspect,
                         {"opaque", "unresolved geometry", ref, {}}};
     const auto inspection = ex::inspect(request);
     check(inspection && inspection.value_if()->conclusion == ex::Conclusion::not_examined &&
@@ -155,10 +166,11 @@ int main(int argc, char** argv) {
     });
     fail(rejected, "EXAMINATION_EXECUTION_FORBIDDEN");
     request.execution_status = core::ExecutionStatus::executable;
-    fail(ex::examine_local_predicate(request, scope, ref, [&]() -> Result<bool> {
-           ++calls;
-           return true;
-         }),
+    fail(ex::examine_local_predicate(request, scope, ref,
+                                     [&]() -> Result<bool> {
+                                       ++calls;
+                                       return true;
+                                     }),
          "EXAMINATION_INCOMPATIBLE_SCOPE");
     check(calls == 0, "no inferred geometry evaluation");
     if (group == "cohort") {
@@ -207,8 +219,8 @@ int main(int argc, char** argv) {
     // The unnormalized sum permits zero weights; no division by their sum.
     const std::array values{1., 2.}, weights{1., -1.};
     scalar(n::weighted_sum_nonempty(values, weights, fixture, fixture, fixture), -1);
-    const Error empty{ErrorCode::invalid_argument, "fixture empty population", {}, {}, {},
-                      "FIXTURE_EMPTY"};
+    const Error empty{
+        ErrorCode::invalid_argument, "fixture empty population", {}, {}, {}, "FIXTURE_EMPTY"};
     fail(n::weighted_sum_nonempty({}, {}, fixture, empty, fixture), "FIXTURE_EMPTY");
     if (group == "health") {
       tllib::test::emit_acceptance("AF12-T15", "m01_health");
@@ -258,6 +270,7 @@ int main(int argc, char** argv) {
     if (group == "resistance") {
       tllib::test::emit_acceptance("AF12-T14", "m01_resistance");
       tllib::test::emit_acceptance("EXP030014-A01", "m01_resistance");
+      tllib::test::emit_acceptance("EXP030014-A02", "m01_resistance");
       tllib::test::emit_acceptance("EXP030014-A03", "m01_resistance");
       tllib::test::emit_acceptance("EXP030014-A04", "m01_resistance");
     }
@@ -279,35 +292,53 @@ int main(int argc, char** argv) {
   }
   if (group == "fidelity" || group == "all") {
     const std::array<m::ArtifactDistance, 3> a{{{true, 3.}, {true, 1.}, {true, 2.}}};
-    scalar(m::artifact_reference(a), 1);
-    fail(m::artifact_reference({}), "EmptyValidatedArtifactSet");
+    scalar(tllib::domains::fidelity_to_invariant_core::artifact_reference(a), 1);
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference({}), "EmptyValidatedArtifactSet");
     const std::array<m::ArtifactDistance, 1> p{{{false, 1.}}}, norm{{{true, std::nullopt}}},
         bad{{{true, nan}}};
-    fail(m::artifact_reference(p), "ProjectionProviderUnavailable");
-    fail(m::artifact_reference(norm), "NormProviderUnavailable");
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(p), "ProjectionProviderUnavailable");
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(norm), "NormProviderUnavailable");
     const std::array<m::ArtifactDistance, 2> late_projection{{{true, 1.}, {false, 0.}}};
     const std::array<m::ArtifactDistance, 2> late_norm{{{true, 1.}, {true, std::nullopt}}};
-    fail(m::artifact_reference(late_projection), "ProjectionProviderUnavailable");
-    fail(m::artifact_reference(late_norm), "NormProviderUnavailable");
-    check(!m::artifact_reference(bad), "nonfinite norm");
-    fail(m::artifact_count_guard(0), "EmptyValidatedArtifactSet");
-    guard(m::artifact_count_guard(1));
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(late_projection), "ProjectionProviderUnavailable");
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_reference(late_norm), "NormProviderUnavailable");
+    check(!tllib::domains::fidelity_to_invariant_core::artifact_reference(bad), "nonfinite norm");
+    fail(tllib::domains::fidelity_to_invariant_core::artifact_count_guard(0), "EmptyValidatedArtifactSet");
+    guard(tllib::domains::fidelity_to_invariant_core::artifact_count_guard(1));
     const std::array<m::Scalar, 2> elders{2., 4.}, missing{2., std::nullopt};
-    scalar(m::elder_average(elders), 3);
-    fail(m::elder_average({}), "EmptyElderCouncil");
-    fail(m::elder_average(missing), "ElderDistanceProviderUnavailable");
-    fail(m::elder_count_guard(0), "EmptyElderCouncil");
-    guard(m::elder_count_guard(2));
+    scalar(tllib::domains::fidelity_to_invariant_core::elder_average(elders), 3);
+    fail(tllib::domains::fidelity_to_invariant_core::elder_average({}), "EmptyElderCouncil");
+    fail(tllib::domains::fidelity_to_invariant_core::elder_average(missing), "ElderDistanceProviderUnavailable");
+    fail(tllib::domains::fidelity_to_invariant_core::elder_count_guard(0), "EmptyElderCouncil");
+    guard(tllib::domains::fidelity_to_invariant_core::elder_count_guard(2));
+    namespace fid = tllib::domains::fidelity_to_invariant_core;
+    // Unsupported fallback and selection policies have no callable interface.
+    static_assert(!std::is_invocable_v<decltype(fid::artifact_reference),
+                                       std::span<const fid::ArtifactDistance>, double>);
+    static_assert(!std::is_invocable_v<decltype(fid::artifact_count_guard), std::size_t, double>);
+    static_assert(!std::is_invocable_v<decltype(fid::elder_average),
+                                       std::span<const std::optional<double>>, std::size_t>);
+    static_assert(!std::is_invocable_v<decltype(fid::elder_count_guard), std::size_t, double>);
+    // No finite, infinite or NaN sentinel may escape in a failed Result.
+    const auto no_artifacts = fid::artifact_reference({});
+    const auto no_elders = fid::elder_average({});
+    check(!no_artifacts.value_if() && !no_elders.value_if(), "no empty-set fallback");
+    fail(fid::elder_average(std::array<m::Scalar, 1>{std::nullopt}),
+         "ElderDistanceProviderUnavailable");
     if (group == "fidelity") {
       tllib::test::emit_acceptance("FID006-A01", "m01_fidelity");
       tllib::test::emit_acceptance("FID006-A02", "m01_fidelity");
+      tllib::test::emit_acceptance("FID006-A03", "m01_fidelity");
       tllib::test::emit_acceptance("AF13-T20", "m01_fidelity");
       tllib::test::emit_acceptance("FID007-A01", "m01_fidelity");
       tllib::test::emit_acceptance("FID007-A02", "m01_fidelity");
+      tllib::test::emit_acceptance("FID007-A03", "m01_fidelity");
       tllib::test::emit_acceptance("FID008-A01", "m01_fidelity");
       tllib::test::emit_acceptance("FID008-A02", "m01_fidelity");
+      tllib::test::emit_acceptance("FID008-A03", "m01_fidelity");
       tllib::test::emit_acceptance("FID009-A01", "m01_fidelity");
       tllib::test::emit_acceptance("FID009-A02", "m01_fidelity");
+      tllib::test::emit_acceptance("FID009-A03", "m01_fidelity");
     }
   }
   if (group == "drift" || group == "all") {
@@ -321,14 +352,20 @@ int main(int argc, char** argv) {
     check(c && !c.value_if()->vitality_increase, "false provider predicate preserved");
     fail(m::continuity({1., 0., 0.5, true}), "ResetContinuityDenominatorZero");
     fail(m::continuity({1., 4., 0.5, std::nullopt}), "ResetContinuityProviderUnavailable");
-    fail(m::continuity_denominator_guard(0.), "ResetContinuityDenominatorZero");
-    fail(m::continuity_denominator_guard(-0.), "ResetContinuityDenominatorZero");
-    guard(m::continuity_denominator_guard(2));
+    fail(tllib::domains::drift_and_correction::continuity_denominator_guard(0.), "ResetContinuityDenominatorZero");
+    fail(tllib::domains::drift_and_correction::continuity_denominator_guard(-0.), "ResetContinuityDenominatorZero");
+    guard(tllib::domains::drift_and_correction::continuity_denominator_guard(2));
     auto neg = m::continuity({8., 4., 0.5, true});
     check(neg && neg.value_if()->continuity == -1, "no clamp");
+    static_assert(!std::is_invocable_v<
+                  decltype(tllib::domains::drift_and_correction::continuity_denominator_guard),
+                  double, double>);
+    fail(tllib::domains::drift_and_correction::continuity_denominator_guard(0.),
+         "ResetContinuityDenominatorZero");
     if (group == "drift") {
       tllib::test::emit_acceptance("DRI016-A01", "m01_drift");
       tllib::test::emit_acceptance("DRI016-A02", "m01_drift");
+      tllib::test::emit_acceptance("DRI016-A03", "m01_drift");
     }
   }
   if (group == "replication" || group == "all") {

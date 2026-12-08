@@ -6,6 +6,7 @@
 #include <span>
 #include <tllib/domains/cohort/metrics.hpp>
 #include <tllib/domains/expansion/resistance.hpp>
+#include <tllib/domains/fidelity_to_invariant_core/local_metrics.hpp>
 // Private arithmetic consumers: compatible operands and provider results are supplied.
 namespace tllib::detail::m01 {
 using core::Result;
@@ -20,10 +21,7 @@ using ResistanceInputs = tllib::domains::expansion::ResistanceInputs;
 [[nodiscard]] Result<bool> matrix_structure(std::size_t order, std::span<const Values> rows);
 [[nodiscard]] Result<bool> artifact_count_guard(std::size_t count);
 [[nodiscard]] Result<bool> elder_count_guard(std::size_t count);
-struct ArtifactDistance {
-  bool projection_available;
-  Scalar norm;
-};
+using ArtifactDistance = tllib::domains::fidelity_to_invariant_core::ArtifactDistance;
 [[nodiscard]] Result<double> artifact_reference(std::span<const ArtifactDistance> candidates);
 [[nodiscard]] Result<double> elder_average(std::span<const Scalar> distances);
 [[nodiscard]] Result<bool> continuity_denominator_guard(double norm);

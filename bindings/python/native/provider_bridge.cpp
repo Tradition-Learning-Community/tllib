@@ -18,8 +18,10 @@
 #include <tllib/build_info.hpp>
 #include <tllib/core/array_view.hpp>
 #include <tllib/domains/cohort/metrics.hpp>
+#include <tllib/domains/drift_and_correction/continuity.hpp>
 #include <tllib/domains/evaluation/health.hpp>
 #include <tllib/domains/expansion/resistance.hpp>
+#include <tllib/domains/fidelity_to_invariant_core/local_metrics.hpp>
 #include <tllib/domains/master/opaque_examination.hpp>
 #include <tllib/providers/provider.hpp>
 #include <tllib/runtime/execution_context.hpp>
@@ -704,6 +706,7 @@ PyObject* same_buffer_start(PyObject*,PyObject* args){
 
 #include "m01_health.inc"
 #include "m01_profile_resistance.inc"
+#include "m01_fidelity.inc"
 
 PyObject* bind_assess_fairness_017(PyObject*, PyObject* args) {
   return tllib::python_scientific::fairness(args, set_error);
@@ -766,6 +769,8 @@ PyMethodDef methods[] = {
      "Evaluate metrics on supplied compatible profiles."},
     {"resistance_total", safe_m01_resistance, METH_VARARGS,
      "Evaluate the four-term resistance sum."},
+    {"local_fidelity", safe_m01_fidelity, METH_VARARGS,
+     "Evaluate supplied fidelity operands and local guards."},
     {"system_health", safe_m01_health, METH_VARARGS,
      "Evaluate the native five-term health expression."},
     {"construct_scientific_descriptor", safe_construct_scientific_descriptor, METH_VARARGS,

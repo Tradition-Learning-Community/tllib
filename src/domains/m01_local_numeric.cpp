@@ -281,4 +281,22 @@ core::Result<ResetContinuityResult> reset_continuity(const ContinuityInputs& inp
     return *above.error_if();
   return ResetContinuityResult{v.continuity, *above.value_if() && v.vitality_increase};
 }
+core::Result<bool> continuity_denominator_guard(double norm) {
+  return detail::m01::continuity_denominator_guard(norm);
+}
 } // namespace tllib::domains::drift_and_correction
+
+namespace tllib::domains::fidelity_to_invariant_core {
+core::Result<double> artifact_reference(std::span<const ArtifactDistance> candidates) {
+  return detail::m01::artifact_reference(candidates);
+}
+core::Result<bool> artifact_count_guard(std::size_t count) {
+  return detail::m01::artifact_count_guard(count);
+}
+core::Result<double> elder_average(std::span<const std::optional<double>> distances) {
+  return detail::m01::elder_average(distances);
+}
+core::Result<bool> elder_count_guard(std::size_t count) {
+  return detail::m01::elder_count_guard(count);
+}
+} // namespace tllib::domains::fidelity_to_invariant_core

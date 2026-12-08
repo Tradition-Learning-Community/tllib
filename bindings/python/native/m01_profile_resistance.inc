@@ -60,7 +60,8 @@ PyObject* m01_cohort_impl(PyObject*,PyObject* args) {
 PyObject* safe_m01_cohort(PyObject* self,PyObject* args){return guarded(m01_cohort_impl,self,args);}
 PyObject* m01_resistance_impl(PyObject*,PyObject* args){
   std::array<PyObject*,4> supplied{};
-  if(!PyArg_ParseTuple(args,"OOOO",&supplied[0],&supplied[1],&supplied[2],&supplied[3]))return nullptr;
+  PyObject* signatures = Py_None;
+  if(!PyArg_ParseTuple(args,"OOOO|O",&supplied[0],&supplied[1],&supplied[2],&supplied[3],&signatures))return nullptr;
   std::array<std::optional<double>,4> v{};
   for(std::size_t i=0;i<v.size();++i){
     if(supplied[i]==Py_None)continue;
@@ -68,8 +69,18 @@ PyObject* m01_resistance_impl(PyObject*,PyObject* args){
     v[i]=PyFloat_AsDouble(supplied[i]);
     if(PyErr_Occurred())return nullptr;
   }
-  auto r=tllib::domains::expansion::resistance_total({v[0],v[1],v[2],v[3]});
-  if(!r)return set_error(*r.error_if());
-  return PyFloat_FromDouble(*r.value_if());
+  try {
+    const tllib::domains::expansion::ResistanceInputs input{v[0],v[1],v[2],v[3]};
+    const auto r = signatures == Py_None
+        ? tllib::domains::expansion::resistance_total(input)
+        : tllib::domains::expansion::resistance_total_checked(input,
+            tllib::python_records::read<std::array<tllib::core::RepresentationSignature, 4>>(signatures));
+    if(!r)return set_error(*r.error_if());
+    return PyFloat_FromDouble(*r.value_if());
+  } catch(const tllib::python_records::PythonFailure&) {
+    return nullptr;
+  } catch(const Error& error) {
+    return set_error(error);
+  }
 }
 PyObject* safe_m01_resistance(PyObject* self,PyObject* args){return guarded(m01_resistance_impl,self,args);}

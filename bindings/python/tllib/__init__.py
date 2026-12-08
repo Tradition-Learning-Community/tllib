@@ -484,9 +484,33 @@ def cohort_metrics(
 
 
 def resistance_total(cultural: float | None, social: float | None,
-                     political: float | None, economic: float | None) -> float:
-    """Sum four supplied compatible source components, without normalization."""
-    return _native.resistance_total(cultural, social, political, economic)
+                     political: float | None, economic: float | None, *,
+                     representations: Sequence[Mapping[str, object]] | None = None) -> float:
+    """Sum four supplied compatible components; validate explicit signatures if provided."""
+    return _native.resistance_total(cultural, social, political, economic, representations)
+
+
+def fidelity_artifact_reference(distances: Sequence[float | None],
+                                projection_available: Sequence[bool]) -> float:
+    """Minimum of already validated artifact distances, with explicit projection availability."""
+    return _native.local_fidelity("artifact_reference", distances, projection_available)
+
+
+def fidelity_elder_average(distances: Sequence[float | None]) -> float:
+    """Mean of supplied elder distances; never select elders or construct norms."""
+    return _native.local_fidelity("elder_average", distances)
+
+
+def fidelity_artifact_count_guard(count: int) -> bool:
+    return _native.local_fidelity("artifact_count_guard", count)
+
+
+def fidelity_elder_count_guard(count: int) -> bool:
+    return _native.local_fidelity("elder_count_guard", count)
+
+
+def continuity_denominator_guard(norm: float) -> bool:
+    return _native.local_fidelity("continuity_denominator_guard", norm)
 
 
 def assess_fairness_017(value: float) -> bool:
@@ -670,6 +694,11 @@ def check_scientific_value(value: ScientificValueRecord | Mapping[str, object], 
 __all__ = [
     "cohort_metrics",
     "resistance_total",
+    "fidelity_artifact_reference",
+    "fidelity_elder_average",
+    "fidelity_artifact_count_guard",
+    "fidelity_elder_count_guard",
+    "continuity_denominator_guard",
     "system_health",
     "ScientificReferenceRecord",
     "OpaqueScientificRecord",

@@ -13,4 +13,5 @@ struct ResetContinuityResult {
   bool admissible;
 };
 [[nodiscard]] core::Result<ResetContinuityResult> reset_continuity(const ContinuityInputs& input);
+[[nodiscard]] core::Result<bool> continuity_denominator_guard(double norm);
 } // namespace tllib::domains::drift_and_correction

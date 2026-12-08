@@ -1056,6 +1056,30 @@
       "result": "passed",
       "artifact": "tests/m01_local_numeric_test.cpp",
       "ctest_name": "m01_resistance"
+    },
+    {
+      "test_id": "AF12-T15",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_health"
+    },
+    {
+      "test_id": "AF12-T16",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_information"
+    },
+    {
+      "test_id": "AF12-T22",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_cohort"
+    },
+    {
+      "test_id": "AF13-T19",
+      "result": "passed",
+      "artifact": "tests/m01_local_numeric_test.cpp",
+      "ctest_name": "m01_cohort"
     }
   ]
 }
