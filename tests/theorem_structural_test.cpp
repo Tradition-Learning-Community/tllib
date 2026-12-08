@@ -22,11 +22,9 @@ void refuse_evaluation(const std::string& feature, const OpaqueValue& property) 
   auto snapshot = core::Fingerprint::parse(generated::specs_commit);
   assert(id && snapshot);
   const auto& ref = property.source_reference;
-  Request request{{*id.value_if(), *snapshot.value_if(), {1, 0, 0}, ref, ref, ref, ref,
-                   "fixture", {}},
-                  core::ExecutionStatus::structural_only,
-                  Mode::evaluate,
-                  property};
+  const Scope scope{*id.value_if(), *snapshot.value_if(), {1, 0, 0}, ref, ref,
+                    ref, ref, "fixture", {}};
+  Request request{scope, core::ExecutionStatus::structural_only, Mode::evaluate, property};
   int calls = 0;
   auto result = examine_local_predicate(request, request.scope, ref, [&]() -> core::Result<bool> {
     ++calls;

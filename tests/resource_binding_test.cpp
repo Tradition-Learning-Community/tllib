@@ -141,7 +141,8 @@ static void metadata_stream_and_cancellation() {
   const auto& reg = *registry.value_if();
   assert(reg.binding(cap("stream"), "stream")->replayability == Replayability::non_replayable);
   assert(reg.find(cap("stream"), "stream") && calls == 0);
-  tllib::test::emit_acceptance("AF13-T09", "tllib_resource_binding.metadata_stream_and_cancellation");
+  tllib::test::emit_acceptance("AF13-T09",
+                              "tllib_resource_binding.metadata_stream_and_cancellation");
   r::ExecutionContext ctx;
   ctx.cancellation = cancellation.token();
   assert(
