@@ -1,6 +1,7 @@
 #include "acceptance_evidence.hpp"
 #include "detail/numeric/composition.hpp"
 #include "detail/numeric/information.hpp"
+#include "detail/numeric/reduction.hpp"
 #include "detail/numeric/vector.hpp"
 #include "domains/m01_local_numeric.hpp"
 #include <array>
@@ -9,6 +10,7 @@
 #include <iostream>
 #include <limits>
 #include <string_view>
+#include <tllib/domains/contextual_examination.hpp>
 namespace m = tllib::detail::m01;
 namespace n = tllib::detail::numeric;
 using tllib::core::Error;
@@ -128,6 +130,41 @@ int main(int argc, char** argv) {
     scalar(n::norm(x, fixture, fixture), 5);
     scalar(n::dot(x, x, fixture, fixture, fixture), 25);
     fail(n::euclidean(x, std::span(x).first(1), fixture, fixture, fixture), "FIXTURE");
+    scalar(n::minimum_nonempty(x, fixture, fixture), 3);
+
+    // COHORT-002 remains usable independently of the unresolved geometry of 004.
+    namespace ex = tllib::examination;
+    namespace core = tllib::core;
+    const auto fid = core::FeatureId::parse("TLC-FC-16-COHORT-004");
+    const auto snapshot = core::Fingerprint::parse(tllib::generated::specs_commit);
+    check(fid && snapshot, "locked feature identity");
+    const tllib::shared::ScientificReference ref{"fixture/profile", "geometry", {}, {}, {}, {}};
+    const ex::Scope scope{*fid.value_if(), *snapshot.value_if(), {1, 0, 0}, ref, ref,
+                          ref, ref, "profile-comparison", {}};
+    ex::Request request{scope, core::ExecutionStatus::structural_only, ex::Mode::inspect,
+                        {"opaque", "unresolved geometry", ref, {}}};
+    const auto inspection = ex::inspect(request);
+    check(inspection && inspection.value_if()->conclusion == ex::Conclusion::not_examined &&
+              !inspection.value_if()->evidence,
+          "typological distance inspection only");
+    request.mode = ex::Mode::evaluate;
+    int calls = 0;
+    const auto rejected = ex::examine_local_predicate(request, scope, ref, [&]() -> Result<bool> {
+      ++calls;
+      return true;
+    });
+    fail(rejected, "EXAMINATION_EXECUTION_FORBIDDEN");
+    request.execution_status = core::ExecutionStatus::executable;
+    fail(ex::examine_local_predicate(request, scope, ref, [&]() -> Result<bool> {
+           ++calls;
+           return true;
+         }),
+         "EXAMINATION_INCOMPATIBLE_SCOPE");
+    check(calls == 0, "no inferred geometry evaluation");
+    if (group == "cohort") {
+      tllib::test::emit_acceptance("AF12-T22", "m01_cohort");
+      tllib::test::emit_acceptance("AF13-T19", "m01_cohort");
+    }
   }
   if (group == "information" || group == "all") {
     const std::array p{0.25, 0.75}, q{0.5, 0.5}, z{0., 1.};
@@ -140,6 +177,13 @@ int main(int argc, char** argv) {
     fail(n::kl_natural_positive(p, std::span(q).first(1), fixture, fixture, fixture, fixture),
          "FIXTURE");
     fail(n::kl_natural_positive({}, {}, fixture, fixture, fixture, fixture), "FIXTURE");
+    const Error domain{ErrorCode::invalid_domain, "fixture positive support", {}, {}, {},
+                       "FIXTURE_KL_DOMAIN"};
+    fail(n::kl_natural_positive(p, z, fixture, fixture, domain, fixture), "FIXTURE_KL_DOMAIN");
+    fail(n::kl_natural_positive(z, p, fixture, fixture, domain, fixture), "FIXTURE_KL_DOMAIN");
+    fail(n::kl_natural_positive(z, z, fixture, fixture, domain, fixture), "FIXTURE_KL_DOMAIN");
+    if (group == "information")
+      tllib::test::emit_acceptance("AF12-T16", "m01_information");
   }
   if (group == "health" || group == "all") {
     m::HealthInputs x{1., 2., 3., 4., 5., 2., 3., 4., 5., 6.};
@@ -160,7 +204,14 @@ int main(int argc, char** argv) {
     scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 0., 3., 0., 0.}), 9);
     scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 0., 0., 4., 0.}), 16);
     scalar(tllib::domains::evaluation::system_health({1., 2., 3., 4., 5., 0., 0., 0., 0., 5.}), 25);
+    // The unnormalized sum permits zero weights; no division by their sum.
+    const std::array values{1., 2.}, weights{1., -1.};
+    scalar(n::weighted_sum_nonempty(values, weights, fixture, fixture, fixture), -1);
+    const Error empty{ErrorCode::invalid_argument, "fixture empty population", {}, {}, {},
+                      "FIXTURE_EMPTY"};
+    fail(n::weighted_sum_nonempty({}, {}, fixture, empty, fixture), "FIXTURE_EMPTY");
     if (group == "health") {
+      tllib::test::emit_acceptance("AF12-T15", "m01_health");
       tllib::test::emit_acceptance("EVALUATION-016-AT-001", "m01_health");
       tllib::test::emit_acceptance("EVALUATION-016-AT-002", "m01_health");
       tllib::test::emit_acceptance("EVALUATION-016-AT-003", "m01_health");
