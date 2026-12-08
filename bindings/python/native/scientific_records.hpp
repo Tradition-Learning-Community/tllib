@@ -388,10 +388,24 @@ RECORD(inv::Evidence, F(object_id), F(object_type), F(statement), F(truth_condit
        F(unresolved_ids));
 RECORD(inv::RelationEvidence, F(relation_id), F(source_id), F(target_id), F(relation_type),
        F(reference));
+RECORD(inv::RootEvidence, F(statement), F(truth_conditions), F(catalogue_status));
 RECORD(inv::DocumentaryInput, F(records), F(relations), F(root), F(catalogue_status),
-       F(assumption_id), F(request_scientific_evaluation), F(request_promotion));
+       F(assumption_id), F(request_scientific_evaluation), F(request_promotion), F(root_evidence));
+template <> inline inv::DocumentaryInput Codec<inv::DocumentaryInput>::read(PyObject* p) {
+  if (!PyDict_Check(p))
+    bad("Scientific record must be a dictionary");
+  auto* evidence = PyDict_GetItemString(p, "root_evidence");
+  return {python_records::read<std::vector<inv::Evidence>>(field(p, "records")),
+          python_records::read<std::vector<inv::RelationEvidence>>(field(p, "relations")),
+          python_records::read<std::optional<shared::ScientificReference>>(field(p, "root")),
+          python_records::read<std::string>(field(p, "catalogue_status")),
+          python_records::read<std::string>(field(p, "assumption_id")),
+          python_records::read<bool>(field(p, "request_scientific_evaluation")),
+          python_records::read<bool>(field(p, "request_promotion")),
+          evidence ? python_records::read<std::optional<inv::RootEvidence>>(evidence) : std::nullopt};
+}
 RECORD(inv::DocumentaryResult, F(feature_id), F(result_type), F(snapshot), F(preserved),
-       F(reservations));
+       F(reservations), F(ir_reservations), F(scope));
 RECORD(th::DeclarationMetadata, F(feature_id), F(provisional_assumption), F(proof_status),
        F(proof_reference), F(formalization), F(scientific_status), F(snapshot));
 RECORD(th::ConservationClaim, F(axiom), F(experience), F(clauses), F(metadata));

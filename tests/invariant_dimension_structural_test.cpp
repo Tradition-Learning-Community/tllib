@@ -1,4 +1,5 @@
 #include <cassert>
+#include <map>
 #include <tllib/domains/huit_dimensions/structural.hpp>
 #include <tllib/domains/invariants/structural.hpp>
 namespace inv = tllib::domains::invariants;
@@ -29,6 +30,18 @@ tllib::shared::OpaqueValue huit_value(std::string id, unsigned first, unsigned l
 template <class T> void expect_error(const tllib::core::Result<T>& result, std::string_view code) {
   assert(!result && !result.value_if() && result.error_if());
   assert(result.error_if()->stable_code == code);
+}
+// Independent fixture from the locked unresolved-terms registry (009/065 is excluded).
+std::vector<std::string> expected_unresolved(unsigned object) {
+  const std::map<unsigned, std::string> mapping{
+      {41, "TLC-UT-INVARIANTS-001"}, {50, "TLC-UT-INVARIANTS-002"},
+      {51, "TLC-UT-INVARIANTS-003"}, {52, "TLC-UT-INVARIANTS-004"},
+      {54, "TLC-UT-INVARIANTS-005"}, {59, "TLC-UT-INVARIANTS-006"},
+      {61, "TLC-UT-INVARIANTS-007"}, {63, "TLC-UT-INVARIANTS-008"},
+      {66, "TLC-UT-INVARIANTS-010"}, {67, "TLC-UT-INVARIANTS-011"},
+      {69, "TLC-UT-INVARIANTS-012"}};
+  const auto it = mapping.find(object);
+  return it == mapping.end() ? std::vector<std::string>{} : std::vector<std::string>{it->second};
 }
 int main(int argc, char** argv) {
   assert(argc == 2);
@@ -206,6 +219,11 @@ int main(int argc, char** argv) {
   input.catalogue_status = status;
   input.assumption_id = "TLC-EA-INVARIANTS-" + n + "-001";
   input.root = ref(1);
+  if (feature == 5) {
+    auto truth = opaque(1);
+    truth.payload = "unknown root truth";
+    input.root_evidence = inv::RootEvidence{opaque(1), truth, "unresolved root status"};
+  }
   auto add_edge = [&](unsigned id) {
     input.relations.push_back({inv::detail::relation_id(id - 1), inv::detail::object_id(id),
                                inv::detail::object_id(1), "refers_to", ref(id)});
@@ -213,7 +231,7 @@ int main(int argc, char** argv) {
   for (auto id : ids) {
     input.records.push_back({inv::detail::object_id(id),
                              std::string(inv::detail::objects[id - 1].type), opaque(id), opaque(id),
-                             feature == 8 ? inv::detail::mapping(id) : std::vector<std::string>{}});
+                             feature == 8 ? expected_unresolved(id) : std::vector<std::string>{}});
     if (feature != 8 && id > 1)
       add_edge(id);
   }
@@ -224,7 +242,16 @@ int main(int argc, char** argv) {
     assert(result.result_type == type && result.preserved.records.size() == ids.size());
     assert(result.feature_id == "TLC-FC-04-INVARIANTS-" + n);
     assert(result.snapshot == tllib::generated::specs_commit && !result.reservations.empty());
+    assert(result.scope == (feature == 4 ? std::optional<std::string>{"disciple"} : std::nullopt));
+    assert(!result.ir_reservations.empty());
     const auto& saved = result.preserved;
+    if (feature == 5) {
+      assert(saved.root_evidence && input.root_evidence);
+      assert(saved.root_evidence->statement.canonical() == input.root_evidence->statement.canonical());
+      assert(saved.root_evidence->truth_conditions.canonical() ==
+             input.root_evidence->truth_conditions.canonical());
+      assert(saved.root_evidence->catalogue_status == input.root_evidence->catalogue_status);
+    }
     assert(saved.catalogue_status == status && saved.assumption_id == input.assumption_id);
     assert(saved.root == input.root && !saved.request_promotion &&
            !saved.request_scientific_evaluation);
@@ -286,7 +313,7 @@ int main(int argc, char** argv) {
   expect_error(run(bad), promotion);
   bad = input;
   bad.request_scientific_evaluation = true;
-  expect_error(run(bad), promotion);
+  expect_error(run(bad), feature == 4 ? "ScientificEvaluationProhibited" : promotion);
   bad = input;
   bad.catalogue_status = "executable";
   expect_error(run(bad), promotion);
@@ -302,6 +329,29 @@ int main(int argc, char** argv) {
   bad = input;
   bad.relations[0].target_id = "unknown";
   expect_error(run(bad), endpoint);
+  if (feature == 3) {
+    bad = input;
+    bad.records.erase(bad.records.begin());
+    expect_error(run(bad), "DanglingEvidenceRelation");
+  }
+  if (feature == 5) {
+    bad = input;
+    bad.root_evidence.reset();
+    expect_error(run(bad), "MissingSourceReference");
+    bad = input;
+    bad.root_evidence->truth_conditions.source_reference = ref(31);
+    expect_error(run(bad), "MissingSourceReference");
+    bad = input;
+    std::swap(bad.records[0], bad.records[1]);
+    expect_error(run(bad), "PreservationViolation");
+    bad = input;
+    bad.records[0].truth_conditions.payload = "different annotation";
+    const auto changed = run(bad);
+    assert(changed && changed.value_if()->preserved.root_evidence->truth_conditions.canonical() ==
+                          input.root_evidence->truth_conditions.canonical());
+    assert(changed.value_if()->preserved.root_evidence->catalogue_status ==
+           input.root_evidence->catalogue_status);
+  }
   if (feature == 7) {
     bad = input;
     bad.relations[0].relation_id = "unknown";
@@ -317,8 +367,11 @@ int main(int argc, char** argv) {
   }
   if (feature == 8) {
     bad = input;
-    bad.records[1].unresolved_ids.clear();
-    expect_error(run(bad), "UnresolvedMappingLoss");
+    for (std::size_t i = 1; i < input.records.size(); ++i) {
+      bad = input;
+      bad.records[i].unresolved_ids.clear();
+      expect_error(run(bad), "UnresolvedMappingLoss");
+    }
     bad = input;
     std::swap(bad.records[1].unresolved_ids, bad.records[2].unresolved_ids);
     expect_error(run(bad), "UnresolvedMappingLoss");

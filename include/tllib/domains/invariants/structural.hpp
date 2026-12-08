@@ -21,17 +21,24 @@ struct RelationEvidence {
   std::string relation_id, source_id, target_id, relation_type;
   shared::ScientificReference reference;
 };
+struct RootEvidence {
+  shared::OpaqueValue statement, truth_conditions;
+  std::string catalogue_status;
+};
 struct DocumentaryInput {
   std::vector<Evidence> records;
   std::vector<RelationEvidence> relations;
   std::optional<shared::ScientificReference> root;
   std::string catalogue_status, assumption_id;
   bool request_scientific_evaluation{false}, request_promotion{false};
+  std::optional<RootEvidence> root_evidence{};
 };
 struct DocumentaryResult {
   const std::string feature_id, result_type, snapshot;
   const DocumentaryInput preserved;
   const std::vector<std::string> reservations;
+  const std::vector<std::string> ir_reservations;
+  const std::optional<std::string> scope;
   [[nodiscard]] const Evidence* find_object(std::string_view id) const& noexcept {
     for (const auto& record : preserved.records)
       if (record.object_id == id)
@@ -146,6 +153,49 @@ inline constexpr std::array<Spec, 8> specs{
      {10, "21 26 39", "rejected_as_feature", "RejectedStateAnnotationIndex",
       "InvalidCoveredIdentifier", "DuplicateStateFragmentId", "InvalidCoveredIdentifier",
       "OperationalStatePromotion", false}}};
+// Preserve the feature-specific optimized IR reservations separately from the contract.
+inline std::vector<std::string> ir_reservations(unsigned feature) {
+  switch (feature) {
+  case 1:
+    return {"axiom bodies may remain opaque source statements",
+            "no concrete runtime type or truth evaluator is supplied",
+            "source catalogue status is preserved without scientific promotion"};
+  case 2:
+    return {"definition text remains opaque and is never interpreted as a predicate",
+            "concrete types and scientific truth conditions remain unspecified",
+            "source catalogue status rejected_as_feature is preserved as metadata while "
+            "the baseline-active feature is not rejected by finalization"};
+  case 3:
+    return {"equation bodies and scientific truth conditions remain opaque",
+            "no truth evaluator or formula execution is supplied",
+            "concrete types, dimensions, units, ordering, cardinality, time, and "
+            "precision remain unspecified"};
+  case 4:
+    return {"exact scope members and validation rule remain unspecified",
+            "scientific semantics remain deferred",
+            "no concrete runtime type or truth evaluator is supplied"};
+  case 5:
+    return {"interpretation contents remain opaque and non-normative",
+            "no truth evaluator or status-changing rule is supplied",
+            "concrete types and scientific conditions remain unspecified"};
+  case 7:
+    return {"causality, symmetry, transitivity, and temporal meaning are not inferred",
+            "scientific truth conditions and concrete runtime types remain unspecified"};
+  case 8:
+    return {"no transition graph, chronology, state detector, or scientific state "
+            "equivalence is inferred",
+            "all eleven unresolved scientific term meanings remain unresolved",
+            "concrete types, dimensions, units, ordering, cardinality, time, and "
+            "precision remain unspecified"};
+  case 10:
+    return {"fragments do not define states, transitions, ordering, or state equality",
+            "source catalogue status rejected_as_feature is preserved as metadata while "
+            "the baseline-active feature is not rejected by finalization",
+            "concrete runtime types and scientific truth conditions remain unspecified"};
+  default:
+    return {};
+  }
+}
 inline core::Error failure(const Spec& s, std::string_view code) {
   return {core::ErrorCode::invalid_argument,
           std::string(code),
@@ -155,13 +205,20 @@ inline core::Error failure(const Spec& s, std::string_view code) {
           std::string(code)};
 }
 inline core::Result<DocumentaryResult> construct(const Spec& s, const DocumentaryInput& input) {
-  if (input.catalogue_status != s.status || input.request_promotion ||
-      input.request_scientific_evaluation)
+  if (input.catalogue_status != s.status || input.request_promotion)
     return failure(s, s.promotion);
+  if (input.request_scientific_evaluation)
+    return failure(s, s.feature == 4 ? "ScientificEvaluationProhibited" : s.promotion);
   if (input.assumption_id != "TLC-EA-INVARIANTS-" + pad(s.feature) + "-001")
     return failure(s, "MissingSourceReference");
   if (s.root_required && (!input.root || !ref(*input.root, 1)))
     return failure(s, s.feature == 4 ? "MissingRootReference" : "MissingSourceReference");
+  if (s.feature == 5 &&
+      (!input.root_evidence || input.root_evidence->catalogue_status.empty() ||
+       input.root_evidence->statement.validate() || input.root_evidence->truth_conditions.validate() ||
+       input.root_evidence->statement.source_reference != *input.root ||
+       input.root_evidence->truth_conditions.source_reference != *input.root))
+    return failure(s, "MissingSourceReference");
   const auto expected = numbers(s.population);
   std::set<unsigned> actual;
   for (const auto& record : input.records) {
@@ -177,8 +234,19 @@ inline core::Result<DocumentaryResult> construct(const Spec& s, const Documentar
     if (record.unresolved_ids != (s.feature == 8 ? mapping(n) : std::vector<std::string>{}))
       return failure(s, "UnresolvedMappingLoss");
   }
+  if (s.feature == 3) {
+    for (const auto& relation : input.relations) {
+      const auto n = number(relation.relation_id, "TLC-SR-INVARIANTS-", 68);
+      if (n && expected.contains(n + 1) && !actual.contains(n + 1))
+        return failure(s, "DanglingEvidenceRelation");
+    }
+  }
   if (actual != expected)
     return failure(s, s.unknown);
+  if (s.feature == 5 &&
+      (input.records[0].object_id != object_id(31) || input.records[1].object_id != object_id(44) ||
+       input.records[2].object_id != object_id(49)))
+    return failure(s, "PreservationViolation");
   std::set<unsigned> expected_relations;
   if (s.feature == 8) {
     for (unsigned i = 1; i <= 68; ++i)
@@ -209,7 +277,9 @@ inline core::Result<DocumentaryResult> construct(const Spec& s, const Documentar
                            {"scientific semantics remain exactly at preparation status",
                             "no truth evaluator or formula is supplied",
                             "types, dimensions, units, ordering, cardinality, time, and numeric "
-                            "precision remain unspecified"}};
+                            "precision remain unspecified"},
+                           ir_reservations(s.feature),
+                           s.feature == 4 ? std::optional<std::string>{"disciple"} : std::nullopt};
 }
 } // namespace detail
 

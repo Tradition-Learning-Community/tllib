@@ -260,7 +260,8 @@ INVARIANT_CASES = {
 }
 MAPPING = {
     obj: f"TLC-UT-INVARIANTS-{i:03}"
-    for i, obj in enumerate((41, 50, 51, 52, 54, 59, 61, 63, 65, 66, 67, 69), 1)
+    for obj, i in ((41, 1), (50, 2), (51, 3), (52, 4), (54, 5), (59, 6),
+                   (61, 7), (63, 8), (66, 10), (67, 11), (69, 12))
 }
 
 
@@ -298,6 +299,11 @@ def invariant_input(n):
         records=records,
         relations=relations,
         root=invariant_ref(1),
+        root_evidence=dict(
+            statement=opaque(invariant_ref(1)),
+            truth_conditions=opaque(invariant_ref(1), b"unknown root truth"),
+            catalogue_status="unresolved root status",
+        ) if n == 5 else None,
         catalogue_status=status,
         assumption_id=f"TLC-EA-INVARIANTS-{n:03}-001",
         request_scientific_evaluation=False,
@@ -381,6 +387,23 @@ class ScientificRecordsTests(unittest.TestCase):
                 self.assertEqual(output["result_type"], result_type)
                 self.assertEqual(output["snapshot"], SNAPSHOT)
                 self.assertEqual(output["preserved"]["catalogue_status"], status)
+                self.assertEqual(output["scope"], "disciple" if n == 4 else None)
+                self.assertTrue(output["ir_reservations"])
+                if n == 5:
+                    self.assertEqual(output["preserved"]["root_evidence"], request["root_evidence"])
+                    bad = copy.deepcopy(request)
+                    bad["root_evidence"] = None
+                    self.reject("MissingSourceReference", lambda: run(bad))
+                    bad = copy.deepcopy(request)
+                    bad["records"].reverse()
+                    self.reject("PreservationViolation", lambda: run(bad))
+                    bad = copy.deepcopy(request)
+                    bad["records"][0]["truth_conditions"]["payload"] = b"changed annotation"
+                    self.assertEqual(run(bad)["preserved"]["root_evidence"], request["root_evidence"])
+                if n == 3:
+                    bad = copy.deepcopy(request)
+                    bad["records"].pop(0)
+                    self.reject("DanglingEvidenceRelation", lambda: run(bad))
                 self.assertEqual(
                     tuple(x["object_id"] for x in output["preserved"]["records"]),
                     tuple(invariant_ref(i)["object_id"] for i in ids),
