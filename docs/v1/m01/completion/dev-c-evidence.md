@@ -89,3 +89,35 @@ None of these twelve design cases is marked fully received by this manifest.
 - Run the existing native, Python wheel (CPython 3.12), quality and pinned
   specs workflows on the integration revision. Record actual acceptance-level
   evidence and DCO attestations without weakening the gates.
+
+## Follow-up — individual proofs and twelve design scenarios
+
+The previous statement that no new individual acceptance markers had been emitted
+is superseded by this follow-up. Code HEAD before this index: `459a05b26a63f8f68ffb871d2673aabb4a0889cf`.
+
+| Commit | Scope |
+| --- | --- |
+| f81fad5 | 68 individual behavioral markers linked to native assertion groups, with stronger envelope/identity/error checks |
+| 75bd43d | Nine source-integrity markers in a separate CTest using the exact pinned checkout before and after the native exercise |
+| 354218a | Twelve named design markers in native resource tests, including actual two-feature reuse, opaque host, strided/rank-three boundary and resource-level alias coordination |
+| 459a05b | Explicit PC11 domain checks, two independent read capabilities observe the same host revision; source package and IR integrity strengthened |
+
+[dev-c-proof-index.json](dev-c-proof-index.json) contains the **77/77** individual
+acceptance associations and **12/12** assigned design associations, with exact
+testcase names, artifact paths and pending execution status. Nine source-integrity
+cases use `tests/master_source_integrity.cmake`, registered only if the existing
+`TLLIB_HC_SPECS_DIR` is supplied. The remaining 68 use native C++ oracle tests.
+No results are marked passed in the index. The earlier AF13-T07, AF13-T09 and
+AF13-T16 markers are retained and already belong to global reception scope.
+
+Design cases exercise the available technical contracts; they are not substitutes
+for scientific attribution, living-symbol authority or external-effect
+reconciliation. AF11-T19 uses shared read-only documentary resolution and
+AF13-T29/AF16-T03 use local host-owned writes protected by the declared gates.
+No external mutating provider has been enabled.
+
+Only the DEV C test registration block in CMakeLists.txt was extended. No global
+decisions/scope, workflow, other branch, specification, PR or issue was modified.
+Actual new native/wheel/formatter runs remain required; source mappings and marker
+presence have been checked through the GitHub connector. No current-commit CI
+result is claimed. DCO remains pending.
