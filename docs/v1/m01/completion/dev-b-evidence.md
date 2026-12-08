@@ -27,3 +27,7 @@ The preceding CI format correction touches only the reported C++ and Python form
 ## #359 / THEOREMS-009
 
 Correct the stable error for wrong source position to WRONG_SOURCE_ORDINAL, as required by the pinned contract and A03. Extend the existing native test with exact error checks, no partial result, opaque preservation, repeated construction and structural execution refusal. No theorem proof or scientific evaluation is introduced. Native compilation and execution of this change have not been performed; no new acceptance markers are claimed. The DEV B branch has no automatic push CI under the existing workflow filters.
+
+## #359 / THEOREMS-002, 003, 005, 006
+
+Strengthen existing native structural tests against locked acceptance oracles: exact keyed equation preservation (including equal payloads and reversed order), stable errors and atomic failure, separate CNS families and proof metadata, exact six-entry theorem index with preserved quantifier and proof status, repeatability and forbidden evaluation. No new acceptance markers or scientific execution claims. Compilation and execution pending.
