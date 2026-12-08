@@ -88,3 +88,5 @@ endforeach()
 foreach(case IN ITEMS 3 13 15 16)
   add_test(NAME m01_expansion_${case} COMMAND m01_boundary_test expansion ${case})
 endforeach()
+
+include(pinned_artifacts.cmake)
