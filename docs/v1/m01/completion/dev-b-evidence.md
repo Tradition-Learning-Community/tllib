@@ -63,3 +63,7 @@ Reconstructed and verified exact Git blob hashes for six native files at 381c98d
 ## Explicit compatibility and coverage (#231 #343 #344)
 
 Added the native resistance_total_checked overload by distinct name (no ambiguity in existing bindings): exact four scalar float64 representation signatures, rejection of heterogeneous spaces/units/shapes/types and incomplete signatures before arithmetic with ResistanceOperandUnavailable; the trusted compatible scalar route remains unchanged. This provides a concrete AF12-T14 candidate without inventing conversion or a scientific type. Finite examinations require an explicitly complete domain to conclude exhaustive satisfaction/absence; the default is partial, even when every supplied sample has been visited. Added tests for this distinction and markers emitted only following successful assertions. Full native execution pending. DEV C can assess the new native surface independently.
+
+## Executable acceptance instrumentation (#359 #344)
+
+Added explicit per-ID acceptance emission for the exercised seven theorem groups 002/003/005/006/007/008/009, omitting 007-A08 until its complete preservation status is checked. Emission follows all assertions in the corresponding existing CTest target; no generated proof result or theorem evaluation. AF12-T08 uses a preserved expression descriptor and a separately declared, fixture-only compatible evaluator, observing the same result and scope as the callable on three inputs. The fixture establishes no general equivalence or implicit parser. Native CI execution pending.

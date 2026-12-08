@@ -1,6 +1,7 @@
 #include "acceptance_evidence.hpp"
 #include <cassert>
 #include <tllib/domains/qualified_examination.hpp>
+#include <tllib/shared/expression.hpp>
 
 using namespace tllib;
 using namespace tllib::examination;
@@ -114,6 +115,38 @@ int main() {
          resolutions == 5 && evaluations == 1);
   request.mode = Mode::evaluate;
   tllib::test::emit_acceptance("AF15-T05", "DEV4-PC29-qualified");
+
+  // AF12-T08: the same supplied property, expression or compatible callable.
+  // The evaluator below is explicit and deliberately restricted to this fixture;
+  // the descriptive expression record has no implicit execution semantics.
+  const auto original_property = request.property;
+  request.property.payload = "x > 0.6";
+  const auto expression = shared::ExpressionDescriptor::create(
+      {*id.value_if(), "fairness-fixture", "literal-fixture", request.property,
+       "domain", "bool-space", {}, {}, {}, {}});
+  assert(expression);
+  for (const double input : {0.59, 0.6, 0.61}) {
+    const auto callable = examine_qualified_predicate(
+        request, request.scope, method, expected, actual, {},
+        [&]() -> core::Result<bool> { return input > 0.6; });
+    const auto interpreted = examine_qualified_predicate(
+        request, request.scope, method, expected, actual, {}, [&]() -> core::Result<bool> {
+          const auto& declared = expression.value_if()->evidence();
+          if (declared.expression.canonical() != request.property.canonical() ||
+              declared.expression.payload != "x > 0.6")
+            return core::invalid("Unsupported fixture expression");
+          return input > 0.6;
+        });
+    assert(callable && interpreted);
+    assert(callable.value_if()->conclusion == interpreted.value_if()->conclusion);
+    assert(callable.value_if()->scope == interpreted.value_if()->scope);
+    assert(callable.value_if()->property.canonical() ==
+           interpreted.value_if()->property.canonical());
+    assert(callable.value_if()->evidence->kind == EvidenceKind::local_predicate);
+    assert(interpreted.value_if()->evidence->kind == EvidenceKind::local_predicate);
+  }
+  request.property = original_property;
+  tllib::test::emit_acceptance("AF12-T08", "DEV4-PC29-qualified");
 
   // Finite search tests: the supplied domain is exactly these three occurrences.
   expected.inputs.front().representation.scalar_type = "fixture";

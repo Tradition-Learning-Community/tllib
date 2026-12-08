@@ -133,6 +133,23 @@ int main(int argc, char** argv) {
     bad[0].expression.source_reference.source_path.clear();
     expect_error(run(bad), dynamics ? "MISSING_DYNAMICS_EQUATION" : "MISSING_SOURCE_REFERENCE");
     refuse_evaluation(result.value_if()->metadata.feature_id, records[0].expression);
+    if (dynamics) {
+      tllib::test::emit_acceptance("THEOREMS-002-A01", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A02", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A03", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A04", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A05", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A06", "DEV4-theorem-002");
+      tllib::test::emit_acceptance("THEOREMS-002-A07", "DEV4-theorem-002");
+    } else {
+      tllib::test::emit_acceptance("THEOREMS-003-A01", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A02", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A03", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A04", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A05", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A06", "DEV4-theorem-003");
+      tllib::test::emit_acceptance("THEOREMS-003-A07", "DEV4-theorem-003");
+    }
   } else if (n == "004") {
     const auto op = opaque();
     auto condition = opaque();
@@ -198,6 +215,14 @@ int main(int argc, char** argv) {
     bad.identity = t.identity;
     expect_error(register_cns_operator_claims(t, {{"Message", bad}}), "CLAIM_FAMILY_COLLISION");
     refuse_evaluation(result.value_if()->metadata.feature_id, t.value);
+    tllib::test::emit_acceptance("THEOREMS-005-A01", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A02", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A03", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A04", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A05", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A06", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A07", "DEV4-theorem-005");
+    tllib::test::emit_acceptance("THEOREMS-005-A08", "DEV4-theorem-005");
   } else if (n == "006") {
     std::vector<TheoremDeclaration> rows{
         {detail::object("002"),
@@ -260,6 +285,15 @@ int main(int argc, char** argv) {
     bad[0].object_id = "unknown";
     expect_error(index_theorem_declarations(bad), "UNKNOWN_THEOREM_ID");
     refuse_evaluation(result.value_if()->metadata.feature_id, rows[0].statement);
+    tllib::test::emit_acceptance("THEOREMS-006-A01", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A02", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A03", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A04", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A05", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A06", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A07", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A08", "DEV4-theorem-006");
+    tllib::test::emit_acceptance("THEOREMS-006-A09", "DEV4-theorem-006");
   } else if (n == "007") {
     std::map<std::string, OpaqueValue> objects;
     for (auto id : {"001", "012", "013", "015"})
@@ -316,6 +350,13 @@ int main(int argc, char** argv) {
     expect_error(construct_community_stability_state(sequence, limit, objects, edges, bad_missing),
                  "DANGLING_STABILITY_RELATION");
     refuse_evaluation(result.value_if()->metadata.feature_id, sequence);
+    tllib::test::emit_acceptance("THEOREMS-007-A01", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A02", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A03", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A04", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A05", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A06", "DEV4-theorem-007");
+    tllib::test::emit_acceptance("THEOREMS-007-A07", "DEV4-theorem-007");
   } else if (n == "008") {
     std::array<std::string, 8> labels{"Message",    "Principles",   "Values",   "Virtues",
                                       "Capacities", "Competencies", "Practice", "Lived Experience"};
@@ -359,6 +400,14 @@ int main(int argc, char** argv) {
     bad[0].unresolved_mapping = bad[1].unresolved_mapping;
     expect_error(assemble_eight_dimension_sufficiency_roles(bad), "DROPPED_CROSS_DOMAIN_UNRESOLVED");
     refuse_evaluation(result.value_if()->metadata.feature_id, roles[0].role);
+    tllib::test::emit_acceptance("THEOREMS-008-A01", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A02", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A03", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A04", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A05", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A06", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A07", "DEV4-theorem-008");
+    tllib::test::emit_acceptance("THEOREMS-008-A08", "DEV4-theorem-008");
   } else if (n == "009") {
     const DimensionRole p{2, "Principles", opaque(82, 82), detail::unresolved("006")};
     auto label = opaque(82, 82);
@@ -398,6 +447,13 @@ int main(int argc, char** argv) {
     assert(repeated.value_if()->role.unresolved_mapping == descriptor.role.unresolved_mapping);
     assert(repeated.value_if()->metadata.scientific_status == descriptor.metadata.scientific_status);
     refuse_evaluation(descriptor.metadata.feature_id, p.role);
+    tllib::test::emit_acceptance("THEOREMS-009-A01", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A02", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A03", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A04", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A05", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A06", "DEV4-theorem-009");
+    tllib::test::emit_acceptance("THEOREMS-009-A07", "DEV4-theorem-009");
   } else
     assert(false);
 }
