@@ -542,8 +542,7 @@ inline PyObject* examine(PyObject* args, ErrorMapper mapper) {
         bad("Documentary resolver must be callable");
       if (expected == Py_None || actual == Py_None)
         bad("Resolved examination requires both operation signatures");
-      auto resolve = [&](const shared::ScientificReference& reference)
-          -> core::Result<shared::OpaqueValue> {
+      auto resolve = [&](const auto& reference) -> core::Result<shared::OpaqueValue> {
         try {
           auto argument = write(reference);
           Object value(PyObject_CallFunctionObjArgs(resolver, argument.get(), nullptr));
@@ -559,8 +558,12 @@ inline PyObject* examine(PyObject* args, ErrorMapper mapper) {
           return read<shared::OpaqueValue>(value.get());
         } catch (const PythonFailure&) {
           PyErr_Clear();
-          return core::Error{core::ErrorCode::internal_error, "Documentary resolver failed", {}, {},
-                             {}, "REFERENCE_RESOLVER_FAILED"};
+          return core::Error{core::ErrorCode::internal_error,
+                             "Documentary resolver failed",
+                             {},
+                             {},
+                             {},
+                             "REFERENCE_RESOLVER_FAILED"};
         }
       };
       auto evaluate = [&](const ex::ResolvedScope& values) -> core::Result<bool> {
@@ -577,8 +580,11 @@ inline PyObject* examine(PyObject* args, ErrorMapper mapper) {
         } catch (const PythonFailure&) {
         }
         PyErr_Clear();
-        return core::Error{core::ErrorCode::internal_error, "Evaluator did not return a boolean",
-                           data.scope.feature.str(), data.scope.snapshot.str(), {},
+        return core::Error{core::ErrorCode::internal_error,
+                           "Evaluator did not return a boolean",
+                           data.scope.feature.str(),
+                           data.scope.snapshot.str(),
+                           {},
                            "EXAMINATION_EVALUATOR_FAILED"};
       };
       return outcome(ex::examine_resolved_predicate(

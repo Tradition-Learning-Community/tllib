@@ -52,6 +52,7 @@ struct SituatedExaminationResult {
                                             context, invoke);
   if (!result)
     return *result.error_if();
-  return SituatedExaminationResult{revision.ref, view.publication(), std::move(result).take_value()};
+  return SituatedExaminationResult{revision.ref, view.publication(),
+                                   std::move(result).take_value()};
 }
 } // namespace tllib::examination

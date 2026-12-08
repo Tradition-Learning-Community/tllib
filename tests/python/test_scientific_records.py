@@ -899,7 +899,6 @@ class ScientificRecordsTests(unittest.TestCase):
             lambda: tllib.check_scientific_value(value, identity, "ml_parameter_learning"),
         )
 
-
     def test_resolved_documentary_examination(self):
         scope = dict(
             feature=feature("21-FAIRNESS", 17),
@@ -918,9 +917,7 @@ class ScientificRecordsTests(unittest.TestCase):
             mode="evaluate",
             property=opaque(scope["property"]),
         )
-        operation = dict(
-            identity="predicate", inputs=(), parameters=(), outputs=(), effect="pure"
-        )
+        operation = dict(identity="predicate", inputs=(), parameters=(), outputs=(), effect="pure")
         resolved = []
         evaluated = []
 
@@ -961,9 +958,7 @@ class ScientificRecordsTests(unittest.TestCase):
         self.reject("REFERENCE_RESOLVER_FAILED", lambda: run(failure))
         self.reject(
             "EXAMINATION_INCOMPATIBLE_SCOPE",
-            lambda: run(
-                lambda reference: opaque(reference, b"different")
-            ),
+            lambda: run(lambda reference: opaque(reference, b"different")),
         )
         with self.assertRaises(tllib.TllibError):
             run(resolver, actual_operation=dict(operation, identity="other"))
@@ -971,6 +966,15 @@ class ScientificRecordsTests(unittest.TestCase):
         self.assertEqual(run(resolver).conclusion, "not_examined")
         self.assertEqual(len(resolved), 5)
         self.assertEqual(len(evaluated), 1)
+
+        request["mode"] = "evaluate"
+        self.assertEqual(run(resolver, evaluator=lambda _: True).conclusion, "satisfied")
+        self.reject(
+            "EXAMINATION_EVALUATOR_FAILED", lambda: run(resolver, evaluator=lambda _: 1)
+        )
+        self.assertEqual(len(resolved), 15)
+        self.assertEqual(len(evaluated), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

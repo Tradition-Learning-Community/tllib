@@ -24,13 +24,22 @@ int main() {
   const auto id = core::FeatureId::parse("TLC-FC-21-FAIRNESS-017");
   const auto snapshot = core::Fingerprint::parse(generated::specs_commit);
   assert(id && snapshot);
-  const Scope scope{*id.value_if(), *snapshot.value_if(), {1, 0, 0}, ref("subject"),
-                    ref("property"), ref("rule"), ref("domain"), "fixture", {}};
-  Request request{scope, core::ExecutionStatus::executable, Mode::evaluate,
+  const Scope scope{*id.value_if(),
+                    *snapshot.value_if(),
+                    {1, 0, 0},
+                    ref("subject"),
+                    ref("property"),
+                    ref("rule"),
+                    ref("domain"),
+                    "fixture",
+                    {}};
+  Request request{scope,
+                  core::ExecutionStatus::executable,
+                  Mode::evaluate,
                   {"property", "opaque", scope.property, {}}};
   const SituatedScope situated{scope, revision};
-  const core::OperationContract operation{"fixture.predicate", {}, {}, {},
-                                          core::OperationEffect::pure};
+  const core::OperationContract operation{
+      "fixture.predicate", {}, {}, {}, core::OperationEffect::pure};
   int calls = 0;
   const auto evaluator = [&](const state::Revision& value) -> core::Result<bool> {
     ++calls;
