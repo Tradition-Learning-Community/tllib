@@ -50,7 +50,7 @@ were reformatted or identifiers renamed; the harness is not a full checkout
 of this Git commit. 12/12 CTest groups in Release; 12/12 in ASan/UBSan.
 Seven Python tests passed in an isolated CPython module using M00 error
 mapping and buffer lease; health direct CLI parity; profile/resistance
-independent arithmetic fixtures and errors. Raw logs in tests/evidence/m01-numerics.
+independent arithmetic fixtures and errors. Raw logs in [the M01 archive](https://github.com/Tradition-Learning-Community/tllib-artifacts/blob/main/milestones/M01/evidence/tests/evidence/m01-numerics/); original public files at the [historical product commit](https://github.com/Tradition-Learning-Community/tllib/blob/97a1c437a8532882c2a6e4b2c04d8704418a8b0e/tests/evidence/m01-numerics/).
 No full product build, wheel, Windows/MSVC, all 41 acceptance runs or conformity
 disposition changes are claimed. Remaining reconciliation: shared representations,
 provider evidence, traceable envelopes for conditional operations, common

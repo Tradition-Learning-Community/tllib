@@ -86,3 +86,7 @@ La CI de fondation effectue effectivement build C++/CTest, consommateur CMake ex
 Les contributions restent à **qualifier individuellement** via `status:ready` : aucune décision d'architecture générale ne doit être laissée aux contributeurs. Les contributions documentation/QA/tooling peuvent être proposées sans travail C++ pour des tâches suffisamment autonomes et testables.
 
 Pour signaler un problème logiciel indépendant, utiliser le formulaire **Défaut logiciel tllib**. Les questions normatives relèvent uniquement de `tllib-specs`.
+
+## Dépôt des preuves et campagnes expérimentales
+
+Les tests, fixtures, contrôles de conformité et bancs de qualification invoqués par la CI appartiennent à `tllib`. Les résultats bruts produits, rapports historiques et campagnes expérimentales indépendantes (notebooks, runners et observations) sont versionnés dans [tllib-artifacts](https://github.com/Tradition-Learning-Community/tllib-artifacts). Réutiliser la même identité de benchmark lors d'un rejeu et enregistrer la révision de protocole, le run, le SHA produit/CI/specs et les paramètres. Les ZIP originaux sont conservés dans les Releases privées ; ne pas dupliquer les observations dans le dépôt produit. Le build et les tests publics ne doivent pas dépendre du dépôt privé.

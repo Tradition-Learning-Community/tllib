@@ -1,6 +1,6 @@
 # Performance engineering — lessons from M00 experiments
 
-Status: engineering guidance, not a scientific contract or acceptance threshold. Evidence: [BENCH02 RUN001](../../benchmarks/notebooks/results/BENCH02-RUN001.json), Linux CPython 3.13.5, NumPy 2.3.5, five repetitions, tested merge commit `43f001767a03913e6b71872a8b4518fdd8a1ea2e`. BENCH01 remains a complementary exploratory study.
+Status: engineering guidance, not a scientific contract or acceptance threshold. Evidence: [BENCH02 RUN001](https://github.com/Tradition-Learning-Community/tllib-artifacts/blob/main/benchmarks/notebooks/bench02/results/BENCH02-RUN001.json), Linux CPython 3.13.5, NumPy 2.3.5, five repetitions, tested merge commit `43f001767a03913e6b71872a8b4518fdd8a1ea2e`. BENCH01 remains a complementary exploratory study.
 
 ## Measured evidence
 
@@ -19,7 +19,7 @@ These findings inform implementation of the runtime, resources, numeric and stat
 
 ## BENCH03 — Native residency and interaction granularity
 
-Evidence: [BENCH03 RUN001](../../benchmarks/notebooks/results/BENCH03-RUN001.json), test merge `fa800cf2b0564913f10c0e5e98e8d8f8bca994d0`, Linux CPython 3.13.5, five repetitions. Synthetic population of 10,000 objects, 20,000 links and 10 iterations. Identical integer update kernel for B/B2/C; exact output equivalence checked. The wheel and SDK were verified, but the population implementation and ctypes bridge are experimental, not public tllib entity APIs.
+Evidence: [BENCH03 RUN001](https://github.com/Tradition-Learning-Community/tllib-artifacts/blob/main/benchmarks/notebooks/bench03/results/BENCH03-RUN001.json), test merge `fa800cf2b0564913f10c0e5e98e8d8f8bca994d0`, Linux CPython 3.13.5, five repetitions. Synthetic population of 10,000 objects, 20,000 links and 10 iterations. Identical integer update kernel for B/B2/C; exact output equivalence checked. The wheel and SDK were verified, but the population implementation and ctypes bridge are experimental, not public tllib entity APIs.
 
 | Variant | Resident median (ms) | Prepared-input E2E median (ms) | Execution + snapshot native calls |
 | --- | ---: | ---: | ---: |
@@ -47,3 +47,5 @@ C is 143.54x faster than A and 291.62x faster than B in resident mode; prepared-
 - Optional Release IPO: `cmake -S . -B build/ipo -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DTLLIB_ENABLE_IPO=ON`. CI qualifies native Linux IPO separately; default SDK/wheels remain portable and unchanged. An IPO SDK is toolchain-specific and not the default distribution.
 - Optional Linux native ThreadSanitizer: configure with `-DTLLIB_ENABLE_TSAN=ON -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON`, build and run CTest. The native-core workflow runs native TSan on relevant pull requests and exposes a manual thread_sanitizer input. ASan/UBSan remain mandatory. No claim of TSan qualification until a run passes.
 - Prefer contiguous layouts and auto-vectorizable kernels where actual numerical operators warrant them. No global fast-math, host-only march flags, mandatory ISA, or hidden thread pool. Explicit executor remains caller-owned. SIMD specialization, broader parallel execution and PGO require representative workloads and numerical/concurrency correctness tests; no speculative kernel or training workload is installed in M00.
+
+Historical evidence is also reachable at the public source commit [97a1c437a853](https://github.com/Tradition-Learning-Community/tllib/blob/97a1c437a8532882c2a6e4b2c04d8704418a8b0e/benchmarks/notebooks/README.md); the living experimental catalogue is maintained in the private archive, not as a product dependency.
