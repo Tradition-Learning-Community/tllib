@@ -43,3 +43,7 @@ Added native finite quantifier examination in qualified_examination.hpp, only on
 ## #361 and #343 / native numeric and reproduction regressions
 
 GP022/023/024 already implement the three locked operations and their individual acceptance tests. Strengthened technical count/ratio boundaries, strict classification of calculated rates, source provenance and singularity, absent/nonfinite operand and overflow refusals without changing the source expression or scientific policy. Added direct vector primitive oracles for norm, dot, Euclidean and cosine, including zero, subnormal, maximal finite, incompatible shape, empty and overflow. No new dependency or provider. Native execution pending.
+
+## #295 / dimensions and invariants (10 contracts)
+
+Correct HD-005-MISSING: absent required law now returns FAIL_HUIT_005_MISSING_TRACE, as the authoritative oracle prescribes; duplicate/unknown roles and execution requests remain OPERATION. Extended both dimension tests with all-field preservation, trace and exact unresolved identities, repeatability, reordered semantic keys, missing data and execution refusals. Extended the eight separate invariant cases with exact record and relation preservation, source/provenance, stable error codes, rejection of promotion and evaluation, missing references, exact eleven unresolved IDs and bad attachments. No scientific meaning or executable semantics added. Native execution pending; individual catalogue reception not claimed.
