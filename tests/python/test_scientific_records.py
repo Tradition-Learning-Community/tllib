@@ -882,6 +882,16 @@ class ScientificRecordsTests(unittest.TestCase):
         with self.assertRaises(tllib.TllibError):
             run(**qualified, actual_operation=dict(operation, effect="writes"))
         self.assertEqual(calls, [1, 1])
+        tensor = dict(representation, shape=(2, 2), scalar_type="float64", axes=("row", "col"))
+        declared = dict(operation, inputs=(dict(role="sample", representation=tensor),))
+        qualified["expected_operation"] = declared
+        self.assertEqual(run(**qualified, actual_operation=declared).conclusion, "refuted")
+        for axes in (("col", "row"), (), ("row",), ("row", "")):
+            mismatched = dict(tensor, axes=axes)
+            actual = dict(declared, inputs=(dict(role="sample", representation=mismatched),))
+            with self.assertRaises(tllib.TllibError):
+                run(**qualified, actual_operation=actual)
+        self.assertEqual(calls, [1, 1, 1])
         identity = dict(quantity=ref("P"), occurrence="1", context=ref("context"), unit=None)
         value = dict(
             identity=identity,

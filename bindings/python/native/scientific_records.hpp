@@ -279,7 +279,24 @@ ENUM_CODEC(shared::UnresolvedStatus, "preserved_unresolved", "external_provider_
     }                                                                                              \
   }
 RECORD(core::SpaceSignature, F(space), F(basis), F(domain), F(unit), F(convention));
-RECORD(core::RepresentationSignature, F(space), F(shape), F(scalar_type));
+template <> struct Codec<core::RepresentationSignature> {
+  static core::RepresentationSignature read(PyObject* p) {
+    auto space = python_records::read<core::SpaceSignature>(field(p, "space"));
+    auto shape = python_records::read<std::vector<std::size_t>>(field(p, "shape"));
+    auto scalar_type = python_records::read<std::string>(field(p, "scalar_type"));
+    auto* axes = PyDict_GetItemString(p, "axes");
+    return {std::move(space), std::move(shape), std::move(scalar_type),
+            axes ? python_records::read<std::vector<std::string>>(axes) : std::vector<std::string>{}};
+  }
+  static Object write(const core::RepresentationSignature& v) {
+    auto out = own(PyDict_New());
+    put(out.get(), "space", python_records::write(v.space));
+    put(out.get(), "shape", python_records::write(v.shape));
+    put(out.get(), "scalar_type", python_records::write(v.scalar_type));
+    put(out.get(), "axes", python_records::write(v.axes));
+    return out;
+  }
+};
 RECORD(core::OperationPort, F(role), F(representation));
 RECORD(core::OperationContract, F(identity), F(inputs), F(parameters), F(outputs), F(effect));
 RECORD(shared::LineRange, F(start), F(end));
