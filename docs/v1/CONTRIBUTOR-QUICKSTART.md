@@ -60,6 +60,15 @@ ctest --test-dir build/python-provider -R 'tllib_python_(provider_bridge|identit
 
 La CI de wheel découvre tous les `test_*.py` de `tests/python` dans un environnement propre, avec NumPy et le consommateur C++ de parité. Les nouveaux tests destinés à vérifier l'API installée suivent cette convention. Les fichiers `bindings/python/tllib/__init__.pyi` et `py.typed` décrivent la surface typée ; `tllib._native` maintient la source C++ de vérité. Les wrappers Python ne possèdent pas les TLC-FC. Consulter [PYTHON-WHEEL-PACKAGING.md](PYTHON-WHEEL-PACKAGING.md), [PYTHON-CXX-PARITY.md](PYTHON-CXX-PARITY.md) et [PYTHON-BUFFER-INTEROP.md](PYTHON-BUFFER-INTEROP.md).
 
+### Diagnostic du package installé
+
+`python -m tllib --version` affiche la version du moteur natif ;
+`python -m tllib --info` appelle `tllib.show_config()` et affiche sa provenance
+ainsi que l'environnement Python courant. En Python, `tllib.get_version()`
+et `tllib.__version__` renvoient la version complète, et `tllib.VERSION`
+ses trois composantes numériques. Le nombre de fonctionnalités du catalogue
+ne représente pas une couverture scientifique.
+
 ## 3. Parcours tooling, snapshot et conformité
 
 Un checkout **local, propre et exactement au SHA du lock** de `tllib-specs` doit être fourni ; les outils ne téléchargent ni ne mettent à jour la science. Le checkout dans l'exemple est en lecture seule :
@@ -126,7 +135,7 @@ Chaque PR indique la commande ciblée, les dépendances et les preuves de raccor
 
 ## Installation incrémentale
 
-Le workflow [Python wheel smoke](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/python-wheel.yml) publie les wheels testées des PR et de main pour CPython 3.12/Linux x86-64. Télécharger l'artefact du commit souhaité, extraire le ZIP et installer le fichier .whl dans un environnement propre. Aucun compilateur nécessaire pour cette wheel compatible.
+Le workflow [Python wheel smoke](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/python-wheel.yml) publie les wheels testées des PR et de main pour CPython 3.12/Linux x86-64 et, après qualification réussie, Windows x86-64. Télécharger l'artefact du commit souhaité, extraire le ZIP et installer le fichier .whl dans un environnement propre. Aucun compilateur nécessaire pour cette wheel compatible. Sous Windows, depuis un environnement CPython 3.12 activé, installer le fichier `.whl` extrait de l'artefact Windows du commit choisi avec `python -m pip install <chemin-vers-la-wheel>` puis vérifier `python -c "import tllib; print(tllib.native_build_info())"`. Ne pas utiliser `pip install git+...` si l'on veut éviter la compilation locale. Les dépendances éventuelles du runtime MSVC sont distinctes de l'installation de Visual Studio.
 
 Le workflow [Native core C++20](https://github.com/Tradition-Learning-Community/tllib/actions/workflows/native-core.yml) publie également le paquet C++ Release testé, sans Python, sur la même plateforme. Télécharger l'artefact, extraire le ZIP externe d'Actions, vérifier son SHA-256 avec `provenance.json`, puis extraire le paquet dans un préfixe neuf :
 

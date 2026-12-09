@@ -20,7 +20,7 @@ class CompatibilityTests(unittest.TestCase):
         self.commit = "a"*40
         self.catalog_hash = "b"*64
         self.put("CMakeLists.txt", "project(tllib VERSION 0.1.0 LANGUAGES CXX)\nCOMPATIBILITY SameMinorVersion\n")
-        self.put("pyproject.toml", '[project]\nversion = "0.1.0"\nrequires-python = ">=3.12,<3.13"\n')
+        self.put("pyproject.toml", '[project]\nversion = "0.1.0"\nrequires-python = ">=3.11,<3.15"\n')
         self.put("include/tllib/generated/feature_metadata.hpp",
                  f'inline constexpr std::string_view specs_commit = "{self.commit}";\n'
                  f'inline constexpr std::string_view catalog_sha256 = "{self.catalog_hash}";\n')

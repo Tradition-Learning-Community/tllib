@@ -2,7 +2,8 @@
 """Offline, non-executing tllib-specs handoff verifier and deterministic structural generator.
 
 Requires an explicitly supplied, clean Git checkout at the exact commit pinned by
-specs.lock.json. Never clones, imports source artifacts or reads beyond handoff/.
+specs.lock.json. Never clones or imports source artifacts. Only handoff/ is read
+as specification input; HC-TRC-003 additionally checks one committed reference.
 """
 from __future__ import annotations
 
@@ -263,6 +264,7 @@ def validate_catalog(lock: dict, handoff: Handoff, catalog: dict) -> dict:
     acceptance = {}
     acceptance_cases = {}
     shared_info = {}
+    shared_acceptance_cases = {}
     for cid in sorted(shared_by_id):
         base = f"handoff/shared/{cid}"
         meta = handoff.json(base + "/manifest.json")
@@ -281,8 +283,13 @@ def validate_catalog(lock: dict, handoff: Handoff, catalog: dict) -> dict:
             require(file in {"README.md", "manifest.json", "contract.json", "acceptance.json",
                              "examples.json", "traceability.json"}, "INVALID_MANIFEST", base, "allowed file", file)
             handoff.bytes(base + "/" + file)
-        shared_info[cid] = sorted(t["test_id"] for t in tests.get("tests", []))
+        cases = tests.get("tests")
+        require(isinstance(cases, list) and all(isinstance(t, dict) and
+                isinstance(t.get("test_id"), str) and t["test_id"] for t in cases),
+                "INVALID_ACCEPTANCE", base, "shared acceptance test list", cases)
+        shared_info[cid] = sorted(t["test_id"] for t in cases)
         unique(shared_info[cid], base + "/acceptance.json")
+        shared_acceptance_cases[cid] = sorted(cases, key=lambda t: t["test_id"])
     for fid in sorted(features_by_id):
         entry = features_by_id[fid]
         base = entry["path"]
@@ -330,7 +337,7 @@ def validate_catalog(lock: dict, handoff: Handoff, catalog: dict) -> dict:
         acceptance_cases[fid] = sorted(tests, key=lambda item: item['test_id'])
     return {"features": features_by_id, "domains": domains_by_name, "shared": shared_by_id,
             "acceptance": acceptance, "acceptance_cases": acceptance_cases,
-            "shared_acceptance": shared_info}
+            "shared_acceptance": shared_info, "shared_acceptance_cases": shared_acceptance_cases}
 
 def generated(lock: dict, index: dict) -> dict[str, bytes]:
     items = index["features"]
@@ -423,10 +430,35 @@ def read_decisions(path: Path, index: dict, lock: dict) -> tuple[dict, list[dict
                             "observed": "not present in catalog"})
     return mapped, diagnostics
 
-def junit_passes(test_results: Path | None) -> set[str]:
-    """Only test runner output, never a decision's asserted result, proves a pass."""
+def read_shared_decisions(path: Path, index: dict) -> tuple[dict, list[dict]]:
+    source = parse_json(path.read_bytes(), str(path))
+    entries = source.get("shared_contracts")
+    require(isinstance(entries, list), "INVALID_SHARED_DECISIONS", str(path),
+            "explicit shared contract decisions", entries)
+    mapped, diagnostics = {}, []
+    for entry in entries:
+        require(isinstance(entry, dict), "INVALID_SHARED_DECISIONS", str(path), "object", entry)
+        cid = entry.get("shared_contract_id")
+        require(isinstance(cid, str) and bool(SHARED.fullmatch(cid)) and cid not in mapped and
+                entry.get("disposition") in ("structural", "unimplemented", "invalid") and
+                isinstance(entry.get("reason"), str) and bool(entry["reason"].strip()) and
+                isinstance(entry.get("evidence"), list),
+                "INVALID_SHARED_DECISIONS", str(path), "unique shared decision", entry)
+        mapped[cid] = entry
+    for cid in sorted(set(index["shared"]) - set(mapped)):
+        diagnostics.append({"code": "MISSING_SHARED_DECISION", "shared_contract_id": cid,
+                            "path": "conformance/decisions.json", "expected": "explicit decision",
+                            "observed": "none"})
+    for cid in sorted(set(mapped) - set(index["shared"])):
+        diagnostics.append({"code": "STALE_SHARED_DECISION", "shared_contract_id": cid,
+                            "path": "conformance/decisions.json", "expected": "shared contract",
+                            "observed": "not present in catalog"})
+    return mapped, diagnostics
+
+def junit_evidence(test_results: Path | None) -> tuple[set[str], dict[str, set[str]]]:
+    """Only successful runner output with build-bound acceptance markers proves a pass."""
     if test_results is None:
-        return set()
+        return set(), {}
     require(test_results.is_file() and test_results.stat().st_size <= 16 * 1024 * 1024,
             "INVALID_TEST_RESULTS", str(test_results), "bounded existing JUnit XML", "absent/oversize")
     data = test_results.read_bytes()
@@ -436,21 +468,107 @@ def junit_passes(test_results: Path | None) -> set[str]:
         root = ET.fromstring(data)
     except ET.ParseError as exc:
         raise PipelineError("INVALID_TEST_RESULTS", str(test_results), "valid JUnit XML", str(exc)) from exc
+    require(root.tag in ("testsuite", "testsuites"), "INVALID_TEST_RESULTS", str(test_results),
+            "JUnit testsuite or testsuites", root.tag)
     observed: dict[str, bool] = {}
+    markers: dict[str, set[str]] = {}
     for node in root.iter("testcase"):
         name = node.get("name")
         require(isinstance(name, str) and bool(name) and name not in observed,
                 "INVALID_TEST_RESULTS", str(test_results), "unique JUnit testcase name", name)
-        bad = (node.get("status") in ("skipped", "failed", "error") or
+        bad = (node.get("status") not in (None, "run", "passed") or
                any(child.tag in ("failure", "error", "skipped") for child in node))
         observed[name] = not bad
-    return {name for name, passed in observed.items() if passed}
+        if not bad:
+            lines = [line for out in node.findall("system-out")
+                     for line in (out.text or "").splitlines()
+                     if line.startswith("TLLIB_ACCEPTANCE_V1|")]
+            require(len(lines) == len(set(lines)), "INVALID_TEST_RESULTS", name,
+                    "unique acceptance markers", lines)
+            markers[name] = set(lines)
+    return {name for name, passed in observed.items() if passed}, markers
+
+def junit_passes(test_results: Path | None) -> set[str]:
+    return junit_evidence(test_results)[0]
+
+def verify_evidence(evidence: list, accepted_ids: set[str], passed: set[str],
+                    markers: dict[str, set[str]], root: Path, lock: dict,
+                    software_commit: str | None, shared: bool = False,
+                    verify_git_sources: bool = False) -> tuple[list[dict], list[dict]]:
+    verified, rejected = [], []
+    seen: set[str] = set()
+    for proof in evidence:
+        tid = proof.get("test_id") if isinstance(proof, dict) else None
+        test_name = proof.get("ctest_name") if isinstance(proof, dict) else None
+        artifact = proof.get("artifact") if isinstance(proof, dict) else None
+        def reject(code: str) -> None:
+            rejected.append({"test_id": tid, "ctest_name": test_name, "artifact": artifact, "code": code})
+        if (not isinstance(tid, str) or tid not in accepted_ids or tid in seen or
+                proof.get("result") != "passed" or not isinstance(test_name, str) or
+                not isinstance(artifact, str) or not artifact.startswith("tests/")):
+            reject("INVALID_ACCEPTANCE_PROOF")
+            continue
+        seen.add(tid)
+        if shared and test_name != tid:
+            reject("ACCEPTANCE_TESTCASE_MISMATCH")
+            continue
+        if test_name not in passed:
+            reject("TESTCASE_NOT_PASSED")
+            continue
+        safe_name(artifact)
+        source = root / artifact
+        if not source.is_file() or source.is_symlink() or not source.resolve().is_relative_to(root):
+            reject("PROOF_SOURCE_MISSING")
+            continue
+        if not software_commit or not COMMIT.fullmatch(software_commit):
+            reject("PROOF_COMMIT_MISSING")
+            continue
+        if verify_git_sources:
+            try:
+                committed = git(root, "rev-parse", software_commit + ":" + artifact)
+                actual = git(root, "hash-object", artifact)
+            except PipelineError:
+                reject("PROOF_SOURCE_NOT_COMMITTED")
+                continue
+            if committed != actual:
+                reject("PROOF_SOURCE_NOT_COMMITTED")
+                continue
+        source_sha256 = hashlib.sha256(source.read_bytes()).hexdigest()
+        marker = "|".join(("TLLIB_ACCEPTANCE_V1", tid, test_name, artifact, software_commit,
+                           lock["commit"], source_sha256))
+        if marker not in markers.get(test_name, set()):
+            reject("PROOF_BINDING_OR_PROVENANCE_MISMATCH")
+            continue
+        verified.append({"test_id": tid, "ctest_name": test_name, "artifact": artifact,
+                         "source_sha256": source_sha256, "tllib_commit": software_commit,
+                         "specs_commit": lock["commit"], "result": "passed"})
+    return sorted(verified, key=lambda p: p["test_id"]), rejected
+
+def verify_traceability_acceptance(handoff: Handoff, index: dict) -> None:
+    """For HC-TRC-003 only, verify the committed reference without interpreting its contents."""
+    for case in index["shared_acceptance_cases"].get("TLC-HC-TRACEABILITY", []):
+        if case["test_id"] != "HC-TRC-003":
+            continue
+        relative = safe_name(case["given"]["path"])
+        root = handoff.repository
+        current = root
+        for component in relative.split("/"):
+            current = current / component
+            require(not current.is_symlink(), "TRACEABILITY_REFERENCE_UNSAFE", relative,
+                    "no symlink", component)
+        require(current.is_file() and current.resolve().is_relative_to(root),
+                "TRACEABILITY_REFERENCE_UNRESOLVED", relative, "inside pinned repository", "absent")
+        tracked = git(root, "rev-parse", "HEAD:" + relative)
+        observed = git(root, "hash-object", relative)
+        require(tracked == observed, "TRACEABILITY_REFERENCE_MISMATCH", relative, tracked, observed)
 
 def report(lock: dict, index: dict, decisions_path: Path, enforce_release: bool,
-           test_results: Path | None = None, software_commit: str | None = None
-           ) -> tuple[dict, str, int]:
+           test_results: Path | None = None, software_commit: str | None = None,
+           verify_git_sources: bool = False) -> tuple[dict, str, int]:
     decisions, diagnostics = read_decisions(decisions_path, index, lock)
-    passed_runner_tests = junit_passes(test_results)
+    shared_decisions, shared_diagnostics = read_shared_decisions(decisions_path, index)
+    diagnostics.extend(shared_diagnostics)
+    passed_runner_tests, runner_markers = junit_evidence(test_results)
     implementation_root = decisions_path.resolve().parent.parent
     coverage = []
     counts = Counter()
@@ -461,24 +579,13 @@ def report(lock: dict, index: dict, decisions_path: Path, enforce_release: bool,
         evidence = decision["evidence"] if decision else []
         acceptance_ids = index["acceptance"][fid]
         accepted_ids = set(acceptance_ids)
+        verified, rejected = [], []
         if disposition in ("covered", "structural"):
-            passed: set[str] = set()
-            for proof in evidence:
-                if not isinstance(proof, dict) or not isinstance(proof.get("test_id"), str):
-                    continue
-                if proof["test_id"] not in accepted_ids or proof.get("result") != "passed":
-                    continue
-                artifact, test_name = proof.get("artifact"), proof.get("ctest_name")
-                if not isinstance(artifact, str) or not artifact.startswith("tests/"):
-                    continue
-                if not isinstance(test_name, str) or test_name not in passed_runner_tests:
-                    continue
-                safe_name(artifact)
-                source = implementation_root / artifact
-                if not source.is_file() or source.is_symlink() or not source.resolve().is_relative_to(implementation_root):
-                    continue
-                passed.add(proof["test_id"])
-            if not accepted_ids or not accepted_ids.issubset(passed):
+            verified, rejected = verify_evidence(evidence, accepted_ids, passed_runner_tests,
+                                                 runner_markers, implementation_root, lock, software_commit,
+                                                 verify_git_sources=verify_git_sources)
+            passed = {proof["test_id"] for proof in verified}
+            if not accepted_ids or passed != accepted_ids or rejected:
                 diagnostics.append({"code": "MISSING_ACCEPTANCE_PROOF", "feature_id": fid,
                                     "path": entry["path"] + "/acceptance.json",
                                     "expected": sorted(accepted_ids), "observed": sorted(passed)})
@@ -511,7 +618,47 @@ def report(lock: dict, index: dict, decisions_path: Path, enforce_release: bool,
                          "scientific_status": entry["statuses"]["scientific"],
                          "execution_status": entry["statuses"]["execution"],
                          "disposition": disposition, "reason": reason,
-                         "acceptance_ids": acceptance_ids, "evidence": evidence})
+                         "acceptance_ids": acceptance_ids, "evidence": evidence,
+                         "verified_evidence": verified, "proof_rejections": rejected,
+                         "runtime_registry": "not_evaluated_by_this_report"})
+    shared_coverage = []
+    shared_counts = Counter()
+    for cid in sorted(index["shared"]):
+        decision = shared_decisions.get(cid)
+        disposition = decision["disposition"] if decision else "invalid"
+        reason = decision["reason"] if decision else "No explicit shared contract decision"
+        evidence = decision["evidence"] if decision else []
+        acceptance_ids = index["shared_acceptance"][cid]
+        accepted_ids = set(acceptance_ids)
+        verified, rejected = [], []
+        if disposition == "structural":
+            verified, rejected = verify_evidence(evidence, accepted_ids, passed_runner_tests,
+                                                 runner_markers, implementation_root, lock,
+                                                 software_commit, shared=True,
+                                                 verify_git_sources=verify_git_sources)
+            passed = {proof["test_id"] for proof in verified}
+            if not accepted_ids or passed != accepted_ids or rejected:
+                diagnostics.append({"code": "MISSING_SHARED_ACCEPTANCE_PROOF",
+                                    "shared_contract_id": cid,
+                                    "path": f"handoff/shared/{cid}/acceptance.json",
+                                    "expected": sorted(accepted_ids), "observed": sorted(passed)})
+                disposition = "invalid"
+        else:
+            require(not evidence, "INVALID_SHARED_DECISIONS", cid, "no asserted evidence", evidence)
+        if disposition == "invalid" and not any(d.get("shared_contract_id") == cid for d in diagnostics):
+            diagnostics.append({"code": "INVALID_SHARED_DECISION", "shared_contract_id": cid,
+                                "path": "conformance/decisions.json",
+                                "expected": "valid explicit decision", "observed": reason})
+        shared_counts[disposition] += 1
+        shared_coverage.append({"shared_contract_id": cid, "disposition": disposition,
+                                "reason": reason, "acceptance_ids": acceptance_ids,
+                                "evidence": evidence, "verified_evidence": verified,
+                                "proof_rejections": rejected})
+    domain_counts: dict[str, Counter] = {}
+    for row in coverage:
+        domain_counts.setdefault(row["domain"], Counter())[row["disposition"]] += 1
+    shared_gate = ("failed" if shared_counts["invalid"] or shared_diagnostics else
+                   "incomplete" if shared_counts["unimplemented"] else "passed")
     if enforce_release:
         for row in coverage:
             if row["disposition"] not in ("covered", "structural"):
@@ -519,6 +666,11 @@ def report(lock: dict, index: dict, decisions_path: Path, enforce_release: bool,
                                     "path": "conformance/decisions.json",
                                     "expected": "verified covered or structural",
                                     "observed": row["disposition"]})
+    if enforce_release and shared_gate != "passed":
+        diagnostics.append({"code": "RELEASE_SHARED_NOT_READY",
+                            "path": "conformance/decisions.json",
+                            "expected": "all shared contracts verified",
+                            "observed": shared_gate})
     machine = {
         "schema_version": "1.0",
         "specs_commit": lock["commit"],
@@ -532,6 +684,14 @@ def report(lock: dict, index: dict, decisions_path: Path, enforce_release: bool,
         "feature_count": len(index["features"]),
         "decisions_count": len(decisions),
         "summary": {c: counts[c] for c in CATEGORIES},
+        "domain_summary": {d: {c: values[c] for c in CATEGORIES}
+                           for d, values in sorted(domain_counts.items())},
+        "shared_summary": {"contract_count": len(shared_coverage),
+                           "acceptance_count": sum(len(x["acceptance_ids"]) for x in shared_coverage),
+                           "verified_acceptances": sum(len(x["verified_evidence"]) for x in shared_coverage),
+                           "dispositions": dict(sorted(shared_counts.items())), "gate": shared_gate},
+        "shared_contracts": shared_coverage,
+        "test_results_sha256": hashlib.sha256(test_results.read_bytes()).hexdigest() if test_results else None,
         "gate": "failed" if diagnostics else "passed",
         "diagnostics": diagnostics,
         "features": coverage
@@ -555,10 +715,19 @@ def report(lock: dict, index: dict, decisions_path: Path, enforce_release: bool,
                   "| --- | --- | --- | ---: |"])
     for item in coverage:
         lines.append(f"| {item['feature_id']} | {item['execution_status']} | {item['disposition']} | {len(item['acceptance_ids'])} |")
+    lines.extend(["", "## Shared contracts (HC, not TLC-FC)", "",
+                  f"HC gate: **{shared_gate}**; "
+                  f"{machine['shared_summary']['verified_acceptances']}/"
+                  f"{machine['shared_summary']['acceptance_count']} acceptance proofs.",
+                  "", "| HC | Decision | Verified / expected |", "| --- | --- | ---: |"])
+    for item in shared_coverage:
+        lines.append(f"| {item['shared_contract_id']} | {item['disposition']} | "
+                     f"{len(item['verified_evidence'])}/{len(item['acceptance_ids'])} |")
     if diagnostics:
         lines.extend(["", "## Diagnostics", ""])
         for d in diagnostics:
-            lines.append(f"- {d['code']} — {d['feature_id']} / {d['path']}: expected {d['expected']}, observed {d['observed']}")
+            identity = d.get("feature_id", d.get("shared_contract_id"))
+            lines.append(f"- {d['code']} — {identity} / {d['path']}: expected {d['expected']}, observed {d['observed']}")
     return machine, "\n".join(lines) + "\n", (1 if diagnostics else 0)
 
 def main(argv: list[str] | None = None) -> int:
@@ -576,9 +745,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.command in ("generate", "check-generated"):
             write_generated(generated(lock, index), root, args.command == "check-generated")
         if args.command in ("report", "release-gate"):
+            software_commit = git(root, "rev-parse", "HEAD")
+            if args.test_results:
+                actual_root = Path(git(root, "rev-parse", "--show-toplevel")).resolve()
+                require(actual_root == root, "INVALID_PRODUCT_ROOT", str(root), str(root), str(actual_root))
+                changes = git(root, "status", "--porcelain", "--untracked-files=no")
+                require(not changes, "DIRTY_PRODUCT_EVIDENCE", str(root), "clean committed product",
+                        changes[:200])
+                verify_traceability_acceptance(handoff, index)
             machine, markdown, status = report(lock, index, root / "conformance/decisions.json",
                                                args.command == "release-gate", args.test_results,
-                                               git(root, "rev-parse", "HEAD"))
+                                               software_commit, verify_git_sources=True)
             output = args.output or root / "build/specs-report"
             output.mkdir(parents=True, exist_ok=True)
             (output / "coverage.json").write_bytes(canonical(machine))
@@ -587,9 +764,14 @@ def main(argv: list[str] | None = None) -> int:
             cases = {"schema_version": "1.0", "specs_commit": lock["commit"],
                      "catalog_sha256": lock["catalog_sha256"],
                      "features": [{"feature_id": fid, "tests": tests}
-                                  for fid, tests in sorted(index["acceptance_cases"].items())]}
+                                  for fid, tests in sorted(index["acceptance_cases"].items())],
+                     "shared_contracts": [{"shared_contract_id": cid, "tests": tests}
+                                          for cid, tests in sorted(index["shared_acceptance_cases"].items())]}
             (output / "acceptance_cases.json").write_bytes(canonical(cases))
-            print(f"{args.command}: {machine['feature_count']} features, {machine['decisions_count']} decisions, gate={machine['gate']}")
+            hc = machine["shared_summary"]
+            print(f"{args.command}: {machine['feature_count']} features, {machine['decisions_count']} decisions, "
+                  f"gate={machine['gate']}, HC={hc['verified_acceptances']}/{hc['acceptance_count']}, "
+                  f"HC_gate={hc['gate']}")
             return status
         print(f"{args.command}: verified {len(index['features'])} features, {len(index['domains'])} domains, {len(index['shared'])} shared contracts at {lock['commit']}")
         return 0

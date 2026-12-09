@@ -6,6 +6,31 @@ include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(CTest)
 
+# Opt-in toolchain modes. Default redistributable builds retain their baseline ISA.
+option(TLLIB_ENABLE_IPO "Enable compiler-supported IPO/LTO in Release builds" OFF)
+option(TLLIB_ENABLE_TSAN "Instrument native tests with ThreadSanitizer" OFF)
+if(TLLIB_ENABLE_IPO AND TLLIB_ENABLE_TSAN)
+  message(FATAL_ERROR "Qualify IPO and ThreadSanitizer in separate builds")
+endif()
+if(TLLIB_ENABLE_IPO)
+  include(CheckIPOSupported)
+  check_ipo_supported(RESULT _tllib_ipo OUTPUT _tllib_ipo_error LANGUAGES CXX)
+  if(NOT _tllib_ipo)
+    message(FATAL_ERROR "IPO unavailable: ${_tllib_ipo_error}")
+  endif()
+  set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+endif()
+if(TLLIB_ENABLE_TSAN)
+  if(MSVC OR NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$" OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "ThreadSanitizer mode requires GCC or Clang on Linux")
+  endif()
+  if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE OR SKBUILD)
+    message(FATAL_ERROR "ThreadSanitizer mode is for native-only qualification")
+  endif()
+  add_compile_options(-fsanitize=thread -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=thread)
+endif()
+
 add_library(tllib_core INTERFACE)
 add_library(tllib::core ALIAS tllib_core)
 target_compile_features(tllib_core INTERFACE cxx_std_20)
@@ -84,6 +109,28 @@ if(BUILD_TESTING)
     target_compile_options(tllib_shared_contracts_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endif()
   add_test(NAME tllib_shared_contracts_test COMMAND tllib_shared_contracts_test)
+  # Independent normative HC results, not the aggregate foundation smoke test.
+  foreach(_hc IN ITEMS
+      HC-FID-001 HC-FID-002 HC-FID-003 HC-SREF-001 HC-SREF-002 HC-SREF-003 HC-RCOL-001 HC-RCOL-002 HC-RCOL-003 HC-OPA-001 HC-OPA-002 HC-OPA-003 HC-ERR-001 HC-ERR-002 HC-ERR-003 HC-TRC-001 HC-TRC-002 HC-UNR-001 HC-UNR-002 HC-UNR-003 HC-ENV-001 HC-ENV-002 HC-ENV-003)
+    add_test(NAME ${_hc} COMMAND tllib_shared_contracts_test ${_hc})
+  endforeach()
+  set(TLLIB_HC_SPECS_DIR "" CACHE PATH "Verified pinned specs checkout for HC-TRC-003")
+  if(TLLIB_HC_SPECS_DIR)
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/specs.lock.json" _hc_lock)
+    string(JSON _hc_snapshot GET "${_hc_lock}" commit)
+    execute_process(COMMAND git -C "${TLLIB_HC_SPECS_DIR}" rev-parse HEAD
+      RESULT_VARIABLE _hc_git_result OUTPUT_VARIABLE _hc_commit OUTPUT_STRIP_TRAILING_WHITESPACE)
+    set(_hc_path "registry/math-contracts/TLC-FC-00-MASTER-005/contract.yaml")
+    execute_process(COMMAND git -C "${TLLIB_HC_SPECS_DIR}" ls-files --error-unmatch -- "${_hc_path}"
+      RESULT_VARIABLE _hc_tracked OUTPUT_QUIET ERROR_QUIET)
+    execute_process(COMMAND git -C "${TLLIB_HC_SPECS_DIR}" status --porcelain --untracked-files=all -- "${_hc_path}"
+      RESULT_VARIABLE _hc_status_result OUTPUT_VARIABLE _hc_changes OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(NOT _hc_git_result EQUAL 0 OR NOT _hc_commit STREQUAL _hc_snapshot OR
+       NOT _hc_tracked EQUAL 0 OR NOT _hc_status_result EQUAL 0 OR NOT _hc_changes STREQUAL "")
+      message(FATAL_ERROR "HC-TRC-003 requires the exact pinned checkout and committed reference")
+    endif()
+    add_test(NAME HC-TRC-003 COMMAND tllib_shared_contracts_test HC-TRC-003 "${TLLIB_HC_SPECS_DIR}")
+  endif()
   add_executable(tllib_message_preexistence_test tests/message_preexistence_test.cpp)
   target_link_libraries(tllib_message_preexistence_test PRIVATE tllib::core)
   if(MSVC)
@@ -92,6 +139,40 @@ if(BUILD_TESTING)
     target_compile_options(tllib_message_preexistence_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endif()
   add_test(NAME tllib_message_preexistence_test COMMAND tllib_message_preexistence_test)
+
+  # CTest defaults to 1024 bytes of output for passing tests. Keep the eight
+  # MESSAGE-002 proof markers and future grouped proof output intact.
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/CTestCustom.cmake"
+    CONTENT "set(CTEST_CUSTOM_MAXIMUM_PASSED_TEST_OUTPUT_SIZE 65536)\n")
+
+  # Evidence metadata is compiled into the actual proof executables, not supplied
+  # by the decisions file or by the test runner at report time.
+  file(READ "${CMAKE_CURRENT_SOURCE_DIR}/specs.lock.json" _evidence_lock)
+  string(JSON _evidence_snapshot GET "${_evidence_lock}" commit)
+  execute_process(COMMAND git -C "${CMAKE_CURRENT_SOURCE_DIR}" rev-parse HEAD
+    RESULT_VARIABLE _evidence_git_result OUTPUT_VARIABLE _evidence_commit
+    OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  execute_process(COMMAND git -C "${CMAKE_CURRENT_SOURCE_DIR}" rev-parse --show-toplevel
+    RESULT_VARIABLE _evidence_root_result OUTPUT_VARIABLE _evidence_root
+    OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  if(NOT _evidence_git_result EQUAL 0 OR NOT _evidence_root_result EQUAL 0 OR
+     NOT _evidence_root STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(_evidence_commit "unavailable")
+  endif()
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/specs.lock.json")
+  function(tllib_acceptance_metadata target source)
+    file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/${source}" _source_sha)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+      "${CMAKE_CURRENT_SOURCE_DIR}/${source}")
+    target_compile_definitions(${target} PRIVATE
+      TLLIB_EVIDENCE_COMMIT="${_evidence_commit}"
+      TLLIB_EVIDENCE_SNAPSHOT="${_evidence_snapshot}"
+      TLLIB_EVIDENCE_SOURCE="${source}"
+      TLLIB_EVIDENCE_SOURCE_SHA256="${_source_sha}")
+  endfunction()
+  tllib_acceptance_metadata(tllib_shared_contracts_test tests/shared_contracts_test.cpp)
+  tllib_acceptance_metadata(tllib_message_preexistence_test tests/message_preexistence_test.cpp)
   add_executable(tllib_runtime_provider_test tests/runtime_provider_test.cpp)
   target_link_libraries(tllib_runtime_provider_test PRIVATE tllib::tllib Threads::Threads)
   if(MSVC)
@@ -136,12 +217,32 @@ endif()
 # One extension: existing CPython adapters and nanobind share the same native handles.
 option(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE "Build opt-in Python provider adapter" OFF)
 if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
-  find_package(Python 3.12...<3.13 REQUIRED COMPONENTS Interpreter Development.Module)
+  option(TLLIB_PYTHON_STABLE_ABI "Experimental CPython 3.12+ stable ABI bridge" OFF)
+  if(TLLIB_PYTHON_STABLE_ABI)
+    find_package(Python 3.12...<3.15 REQUIRED COMPONENTS Interpreter Development.Module Development.SABIModule)
+    if(NOT Python_VERSION_MAJOR EQUAL 3 OR NOT Python_VERSION_MINOR EQUAL 12)
+      message(FATAL_ERROR "Build the experimental abi3 wheel with CPython 3.12")
+    endif()
+    if(SKBUILD AND NOT SKBUILD_SABI_COMPONENT STREQUAL "Development.SABIModule")
+      message(FATAL_ERROR "Stable ABI packaging requires wheel.py-api=cp312")
+    endif()
+  else()
+    find_package(Python 3.11...<3.15 REQUIRED COMPONENTS Interpreter Development.Module)
+    if(SKBUILD AND SKBUILD_SABI_COMPONENT)
+      message(FATAL_ERROR "Stable ABI wheel tag requires TLLIB_PYTHON_STABLE_ABI=ON")
+    endif()
+  endif()
   execute_process(COMMAND "${Python_EXECUTABLE}" -m nanobind --cmake_dir
     OUTPUT_VARIABLE _nanobind_dir OUTPUT_STRIP_TRAILING_WHITESPACE
     COMMAND_ERROR_IS_FATAL ANY)
   find_package(nanobind 2.15.0 EXACT CONFIG REQUIRED PATHS "${_nanobind_dir}" NO_DEFAULT_PATH)
-  nanobind_add_module(_native bindings/python/native/provider_bridge.cpp)
+  if(TLLIB_PYTHON_STABLE_ABI)
+    nanobind_add_module(_native STABLE_ABI bindings/python/native/provider_bridge.cpp)
+    target_compile_definitions(_native PRIVATE Py_LIMITED_API=0x030C0000)
+    target_link_libraries(_native PRIVATE Python::SABIModule)
+  else()
+    nanobind_add_module(_native bindings/python/native/provider_bridge.cpp)
+  endif()
   target_link_libraries(_native PRIVATE tllib::tllib)
   target_compile_features(_native PRIVATE cxx_std_20)
   if(MSVC)
@@ -150,24 +251,27 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
     target_compile_options(_native PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endif()
   set_target_properties(_native PROPERTIES
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python/tllib")
+    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python/tllib/$<0:>"
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python/tllib/$<0:>"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python/tllib/$<0:>")
   install(TARGETS _native LIBRARY DESTINATION tllib RUNTIME DESTINATION tllib)
   if(NOT SKBUILD)
     install(FILES
       "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/__init__.py"
+      "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/__main__.py"
       "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/__init__.pyi"
       "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/py.typed"
       DESTINATION tllib)
   endif()
   file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python/tllib")
-  foreach(_file IN ITEMS __init__.py __init__.pyi py.typed)
+  foreach(_file IN ITEMS __init__.py __main__.py __init__.pyi py.typed)
     configure_file(
       "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/${_file}"
       "${CMAKE_CURRENT_BINARY_DIR}/python/tllib/${_file}" COPYONLY)
   endforeach()
   if(BUILD_TESTING)
     add_executable(tllib_identity_parity_cli tests/parity/identity_cli.cpp)
-    target_link_libraries(tllib_identity_parity_cli PRIVATE tllib::core)
+    target_link_libraries(tllib_identity_parity_cli PRIVATE tllib::tllib)
     if(MSVC)
       target_compile_options(tllib_identity_parity_cli PRIVATE /W4 /WX)
     else()
@@ -184,5 +288,38 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
         -p "test_provider_bridge.py" -v)
     set_tests_properties(tllib_python_provider_bridge PROPERTIES
       ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
+
+    # Integration-only build of the same bridge source; never install this target.
+    # A separate Python process loads only this _native, not both extensions.
+    if(NOT SKBUILD)
+      nanobind_add_module(tllib_native_consumer_test bindings/python/native/provider_bridge.cpp)
+      target_compile_definitions(tllib_native_consumer_test PRIVATE TLLIB_TEST_NATIVE_CONSUMER=1)
+      target_include_directories(tllib_native_consumer_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests/parity")
+      target_link_libraries(tllib_native_consumer_test PRIVATE tllib::tllib Threads::Threads)
+      target_compile_features(tllib_native_consumer_test PRIVATE cxx_std_20)
+      if(MSVC)
+        target_compile_options(tllib_native_consumer_test PRIVATE /W4 /WX)
+      else()
+        target_compile_options(tllib_native_consumer_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
+      endif()
+      set_target_properties(tllib_native_consumer_test PROPERTIES
+        OUTPUT_NAME "_native"
+        ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib/$<0:>"
+        LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib/$<0:>"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib/$<0:>")
+      file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib")
+      foreach(_file IN ITEMS __init__.py __main__.py __init__.pyi py.typed)
+        configure_file(
+          "${CMAKE_CURRENT_SOURCE_DIR}/bindings/python/tllib/${_file}"
+          "${CMAKE_CURRENT_BINARY_DIR}/python-integration/tllib/${_file}" COPYONLY)
+      endforeach()
+      add_test(NAME tllib_python_native_consumer
+        COMMAND "${Python_EXECUTABLE}" -m unittest discover
+          -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python"
+          -p "_native_consumer_integration.py" -v)
+      set_tests_properties(tllib_python_native_consumer PROPERTIES
+        ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python-integration"
+        TIMEOUT 60)
+    endif()
   endif()
 endif()

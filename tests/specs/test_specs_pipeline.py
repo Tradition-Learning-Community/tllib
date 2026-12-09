@@ -20,6 +20,10 @@ CID = "TLC-HC-FEATURE-ID"
 STATUS = {"package": "finalized", "scientific": "partially_defined", "execution": "structural_only"}
 
 def write_json(path: Path, value: dict) -> None:
+    if path.name == "decisions.json" and "shared_contracts" not in value:
+        value = dict(value, shared_contracts=[{"shared_contract_id": CID,
+                     "disposition": "unimplemented", "reason": "Synthetic shared inventory only.",
+                     "evidence": []}])
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(pipeline.canonical(value))
 
@@ -244,7 +248,15 @@ class SyntheticCase(unittest.TestCase):
         artifact.parent.mkdir(parents=True, exist_ok=True)
         artifact.write_text("// Owned by tllib, not by tllib-specs\n", encoding="utf-8")
         junit = self.tllib / "ctest-results.xml"
-        junit.write_text('<testsuite><testcase name="structural-fixture" /></testsuite>', encoding="utf-8")
+        software_commit = "c" * 40
+        source_sha = hashlib.sha256(artifact.read_bytes()).hexdigest()
+        marker = "|".join(("TLLIB_ACCEPTANCE_V1", "MASTER-001-A01", "structural-fixture",
+                           "tests/feature_acceptance.cpp", software_commit, self.commit, source_sha))
+        def write_runner(line, status="run", name="structural-fixture", child=""):
+            junit.write_text(f'<testsuite><testcase name="{name}" status="{status}">'
+                             f'<system-out>{line}</system-out>{child}</testcase></testsuite>',
+                             encoding="utf-8")
+        write_runner(marker)
         proof = {"test_id": "MASTER-001-A01", "result": "passed",
                  "artifact": "tests/feature_acceptance.cpp", "ctest_name": "structural-fixture"}
         write_json(self.decisions_path, {
@@ -255,17 +267,90 @@ class SyntheticCase(unittest.TestCase):
         missing, _, state = pipeline.report(lock, index, self.decisions_path, False)
         self.assertEqual(state, 1)
         self.assertEqual(missing["diagnostics"][0]["code"], "MISSING_ACCEPTANCE_PROOF")
-        accepted, _, state = pipeline.report(lock, index, self.decisions_path, True, junit)
-        self.assertEqual(state, 0)
-        self.assertEqual(accepted["summary"]["structural"], 1)
-        junit.write_text('<testsuite><testcase name="structural-fixture"><failure /></testcase></testsuite>',
-                         encoding="utf-8")
-        rejected, _, state = pipeline.report(lock, index, self.decisions_path, True, junit)
+        accepted, _, state = pipeline.report(lock, index, self.decisions_path, True, junit, software_commit)
         self.assertEqual(state, 1)
-        self.assertEqual(rejected["summary"]["invalid"], 1)
+        self.assertEqual(accepted["summary"]["structural"], 1)
+        self.assertEqual(accepted["shared_summary"]["gate"], "incomplete")
+        self.assertEqual([d["code"] for d in accepted["diagnostics"]],
+                         ["RELEASE_SHARED_NOT_READY"])
+        partial, _, state = pipeline.report(lock, index, self.decisions_path, False, junit, software_commit)
+        self.assertEqual(state, 0)
+        self.assertEqual(partial["shared_summary"]["gate"], "incomplete")
+        hc_id = "HC-FID-001"
+        hc_marker = "|".join(("TLLIB_ACCEPTANCE_V1", hc_id, hc_id,
+                              "tests/feature_acceptance.cpp", software_commit,
+                              self.commit, source_sha))
+        decisions = json.loads(self.decisions_path.read_bytes())
+        decisions["shared_contracts"] = [{"shared_contract_id": CID,
+            "disposition": "structural", "reason": "Synthetic shared proof.",
+            "evidence": [{"test_id": hc_id, "result": "passed",
+                          "artifact": "tests/feature_acceptance.cpp", "ctest_name": hc_id}]}]
+        write_json(self.decisions_path, decisions)
+        junit.write_text(f'<testsuite><testcase name="structural-fixture" status="run">'
+                         f'<system-out>{marker}</system-out></testcase>'
+                         f'<testcase name="{hc_id}" status="run"><system-out>{hc_marker}'
+                         '</system-out></testcase></testsuite>', encoding="utf-8")
+        complete, _, state = pipeline.report(lock, index, self.decisions_path, True, junit, software_commit)
+        self.assertEqual(state, 0)
+        self.assertEqual(complete["shared_summary"]["gate"], "passed")
+        self.assertEqual(complete["diagnostics"], [])
+        self.assertEqual(accepted["features"][0]["verified_evidence"][0]["source_sha256"], source_sha)
+        variants = [
+            ("missing marker", "", "run", "structural-fixture", ""),
+            ("unrelated acceptance", marker.replace("MASTER-001-A01", "OTHER"), "run", "structural-fixture", ""),
+            ("wrong snapshot", marker.replace(self.commit, "0" * 40), "run", "structural-fixture", ""),
+            ("stale software", marker.replace(software_commit, "0" * 40), "run", "structural-fixture", ""),
+            ("wrong source", marker.replace(source_sha, "0" * 64), "run", "structural-fixture", ""),
+            ("missing testcase", marker, "run", "other-testcase", ""),
+            ("skipped", marker, "notrun", "structural-fixture", ""),
+            ("failed", marker, "run", "structural-fixture", "<failure />"),
+        ]
+        for label, line, status, name, child in variants:
+            with self.subTest(label=label):
+                write_runner(line, status, name, child)
+                rejected, _, state = pipeline.report(lock, index, self.decisions_path, True, junit, software_commit)
+                self.assertEqual(state, 1)
+                self.assertEqual(rejected["summary"]["invalid"], 1)
+                self.assertEqual(rejected["features"][0]["verified_evidence"], [])
         junit.write_text('<!DOCTYPE foo><testsuite />', encoding="utf-8")
         self.check_error("INVALID_TEST_RESULTS",
                          lambda: pipeline.report(lock, index, self.decisions_path, False, junit))
+
+    def test_individual_shared_proof_and_missing_shared_decision(self):
+        lock, index = self.validate()
+        artifact = self.tllib / "tests" / "shared_acceptance.cpp"
+        artifact.parent.mkdir(parents=True, exist_ok=True)
+        artifact.write_text("// synthetic fixture only", encoding="utf-8")
+        tid = "HC-FID-001"
+        commit = "d" * 40
+        marker = "|".join(("TLLIB_ACCEPTANCE_V1", tid, tid, "tests/shared_acceptance.cpp",
+                           commit, self.commit, hashlib.sha256(artifact.read_bytes()).hexdigest()))
+        junit = self.tllib / "ctest-results.xml"
+        junit.write_text(f'<testsuite><testcase name="{tid}" status="run"><system-out>{marker}'
+                         '</system-out></testcase></testsuite>', encoding="utf-8")
+        decisions = json.loads(self.decisions_path.read_bytes())
+        decision = {"shared_contract_id": CID, "disposition": "structural",
+                    "reason": "Synthetic HC proof binding.",
+                    "evidence": [{"test_id": tid, "result": "passed",
+                                  "artifact": "tests/shared_acceptance.cpp", "ctest_name": tid}]}
+        decisions["shared_contracts"] = [decision]
+        write_json(self.decisions_path, decisions)
+        report, _, status = pipeline.report(lock, index, self.decisions_path, False, junit, commit)
+        self.assertEqual(status, 0)
+        self.assertEqual(report["shared_summary"]["verified_acceptances"], 1)
+        self.assertEqual(report["shared_summary"]["gate"], "passed")
+        self.assertEqual(report["summary"]["unimplemented"], 1)
+        decision["evidence"][0]["ctest_name"] = "unrelated"
+        write_json(self.decisions_path, decisions)
+        report, _, status = pipeline.report(lock, index, self.decisions_path, False, junit, commit)
+        self.assertEqual(status, 1)
+        self.assertEqual(report["shared_contracts"][0]["proof_rejections"][0]["code"],
+                         "ACCEPTANCE_TESTCASE_MISMATCH")
+        decisions["shared_contracts"] = []
+        write_json(self.decisions_path, decisions)
+        report, _, status = pipeline.report(lock, index, self.decisions_path, False)
+        self.assertEqual(status, 1)
+        self.assertEqual(report["diagnostics"][0]["code"], "MISSING_SHARED_DECISION")
 
     def test_explicit_invalid_decision_cannot_pass_gate(self):
         lock, index = self.validate()

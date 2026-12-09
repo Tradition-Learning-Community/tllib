@@ -1,3 +1,5 @@
+#include "acceptance_evidence.hpp"
+
 #include <tllib/domains/message/preexistence.hpp>
 
 #include <cassert>
@@ -233,4 +235,15 @@ int main() {
   invalid.evaluation_requested = true;
   assert(
       has_error(register_message_preexistence_claim(invalid), "OracleEvaluationRequested", true));
+
+  // Keep the existing aggregate test; publish its eight individual evidence bindings
+  // only after all normative assertions have succeeded.
+  tllib::test::emit_acceptance("MSG-002-A01", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A02", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A03", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A04", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A05", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A06", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A07", "tllib_message_preexistence_test");
+  tllib::test::emit_acceptance("MSG-002-A08", "tllib_message_preexistence_test");
 }

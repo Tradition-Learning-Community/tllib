@@ -1,7 +1,7 @@
 #pragma once
+#include <atomic>
 #include <compare>
 #include <cstdint>
-#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -109,7 +109,7 @@ public:
 
 private:
   mutable std::mutex mutex_;
-  std::shared_ptr<const SituationView::Index> index_;
+  std::atomic<std::shared_ptr<const SituationView::Index>> index_;
 };
 
 } // namespace tllib::detail::state

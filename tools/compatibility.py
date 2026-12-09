@@ -39,7 +39,7 @@ def check(root: Path) -> dict:
     if "COMPATIBILITY SameMinorVersion" not in cmake:
         issues.append("CMAKE_VERSION_POLICY_MISMATCH")
     require_python = project.get("requires-python")
-    if require_python != ">=3.12,<3.13":
+    if require_python != ">=3.11,<3.15":
         issues.append("PYTHON_SUPPORT_METADATA_MISMATCH")
     if lock.get("repository") != pipeline.EXPECTED_REPOSITORY:
         issues.append("INVALID_SPECS_ORIGIN")

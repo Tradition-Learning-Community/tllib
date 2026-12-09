@@ -3,6 +3,9 @@ from dataclasses import dataclass
 from enum import Enum
 
 __version__: str
+VERSION: tuple[int, int, int]
+def get_version() -> str: ...
+def show_config() -> None: ...
 
 @dataclass(frozen=True)
 class NativeBuildInfo:

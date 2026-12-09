@@ -138,6 +138,25 @@ int main() {
   runtime::ExecutionContext cc{};cc.cancellation=during.token();
   assert(is_error(cancelled_provider.value_if()->invoke(direct,{1,0,0},cc),"OUTCOME_INDETERMINATE"));
 
+  // Output validation happens after possible provider effects and is also a safe point.
+  runtime::CancellationSource output_stop;
+  auto completed_provider = std::make_shared<FakeProvider>();
+  auto output_registration = provider_registration(completed_provider);
+  output_registration.output_validator = [&](std::string_view) {
+    output_stop.request_stop();
+    return true;
+  };
+  providers::ProviderRegistry::Builder output_builder;
+  assert(output_builder.add(std::move(output_registration)));
+  auto output_registry = output_builder.freeze();
+  assert(output_registry);
+  runtime::ExecutionContext output_context{};
+  output_context.cancellation = output_stop.token();
+  auto output_cancelled = output_registry.value_if()->invoke(direct, {1, 0, 0}, output_context);
+  assert(is_error(output_cancelled, "OUTCOME_INDETERMINATE"));
+  assert(output_cancelled.error_if()->context.at("retry") == "reconciliation_required");
+  assert(completed_provider->calls == 1);
+
   runtime::FeatureRegistry::Builder rb(snapshot());
   auto structural=feature_impl("TLC-FC-16-COHORT-001",core::ExecutionStatus::structural_only);
   auto unstated=structural;unstated.scientific_status.reset();
@@ -189,6 +208,26 @@ int main() {
   auto bad_output_registry=bad_output_builder.freeze();
   runtime::Invocation bad_output_req{wrong_output.id,"fixture.op","in","corr"};
   assert(is_error(bad_output_registry.value_if()->dispatch(bad_output_req,pr,ctx),"INVALID_FEATURE_OUTPUT"));
+  // Feature output validation is an external safe point just like provider validation.
+  runtime::CancellationSource feature_output_stop;
+  auto stopped_feature = feature_impl("TLC-FC-16-COHORT-014", core::ExecutionStatus::executable,
+                                      std::make_shared<EchoHandler>());
+  stopped_feature.output_validator = [&](std::string_view) {
+    feature_output_stop.request_stop();
+    return true;
+  };
+  runtime::FeatureRegistry::Builder feature_output_builder(snapshot());
+  assert(feature_output_builder.add(stopped_feature));
+  auto feature_output_registry = feature_output_builder.freeze();
+  assert(feature_output_registry);
+  runtime::ExecutionContext feature_output_context{};
+  feature_output_context.cancellation = feature_output_stop.token();
+  runtime::Invocation feature_output_request{stopped_feature.id, "fixture.op", "in", "corr"};
+  const auto& dispatcher = *feature_output_registry.value_if();
+  auto feature_output = dispatcher.dispatch(feature_output_request, pr, feature_output_context);
+  assert(is_error(feature_output, "OUTCOME_INDETERMINATE"));
+  assert(feature_output.error_if()->context.at("retry") == "reconciliation_required");
+
   auto skip=feature_impl("TLC-FC-16-COHORT-007",core::ExecutionStatus::conditionally_executable,std::make_shared<ConditionalHandler>(false));
   runtime::FeatureRegistry::Builder skip_builder(snapshot());assert(skip_builder.add(skip));
   auto skip_registry=skip_builder.freeze();

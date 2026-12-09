@@ -55,6 +55,9 @@ def expect_code(case, error, code):
 
 
 class NativeProviderTests(unittest.TestCase):
+    def test_integration_fixture_not_exported_by_production_extension(self):
+        self.assertFalse(hasattr(_native, "_test_dispatch_provider"))
+
     def test_native_build_provenance(self):
         info = native_build_info()
         self.assertEqual(info.version, __version__)
@@ -219,6 +222,26 @@ class NativeProviderTests(unittest.TestCase):
         self.assertEqual(len(outcomes), 1)
         self.assertIsInstance(outcomes[0], TllibError)
         self.assertEqual(outcomes[0].code, "OUTCOME_INDETERMINATE")
+
+    def test_cancel_during_output_validation_is_indeterminate(self):
+        source = CancellationSource()
+        calls = []
+
+        def callback(*args):
+            calls.append(args)
+            return "test.output", b"out\x00"
+
+        def validate_output(payload):
+            self.assertEqual(payload, b"out\x00")
+            source.request_stop()
+            return True
+
+        registry = ProviderRegistry([registration(callback, output_validation=validate_output)])
+        with self.assertRaises(TllibError) as cancelled:
+            registry.invoke(REQUEST, cancellation=source)
+        expect_code(self, cancelled, "OUTCOME_INDETERMINATE")
+        self.assertEqual(cancelled.exception.context["retry"], "reconciliation_required")
+        self.assertEqual(len(calls), 1)
 
     def test_non_concurrent_provider_busy(self):
         entered, proceed = threading.Event(), threading.Event()

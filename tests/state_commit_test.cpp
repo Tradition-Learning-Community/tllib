@@ -1,4 +1,5 @@
 #include "detail/state/situation.hpp"
+#include <atomic>
 #include <cassert>
 #include <thread>
 
@@ -58,4 +59,26 @@ int main() {
   assert((*current.current(b).value_if())->ref == b2);
   assert((*committed.value_if()->current(a).value_if())->data->provenance == "A3");
   assert((*committed.value_if()->current(b).value_if())->data->provenance == "B3");
+
+  // Readers observe complete immutable publications while a writer publishes batches.
+  std::atomic<bool> done{false};
+  std::thread reader([&] {
+    do {
+      const auto view = state.inspect();
+      const auto av = *view.current(a).value_if();
+      const auto bv = *view.current(b).value_if();
+      assert(av->ref.number == bv->ref.number);
+    } while (!done.load(std::memory_order_acquire));
+  });
+  auto previous = state.inspect();
+  for (int i = 0; i < 128; ++i) {
+    const auto ra = (*previous.current(a).value_if())->ref;
+    const auto rb = (*previous.current(b).value_if())->ref;
+    auto next = state.apply({{}, {put(a, ra, "next"), put(b, rb, "next")}}, {});
+    assert(next);
+    previous = *next.value_if();
+  }
+  done.store(true, std::memory_order_release);
+  reader.join();
+  assert(previous.publication() == 132);
 }

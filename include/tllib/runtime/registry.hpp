@@ -218,9 +218,15 @@ class FeatureRegistry {
       }
       if(f.execution_status==core::ExecutionStatus::conditionally_executable && !access.complete())
         return fail("PROVIDER_NOT_INVOKED","Conditional feature did not use every declared provider");
-      if(!f.output_validator(*result.value_if()))
-        return fail("INVALID_FEATURE_OUTPUT","Feature result failed validation");
-      return *result.value_if();
+      const bool output_valid = f.output_validator(*result.value_if());
+      if (auto e = context.after_external_call()) {
+        e->feature_id = f.id.str();
+        e->provenance = snapshot_.str();
+        return *e;
+      }
+      if (!output_valid)
+        return fail("INVALID_FEATURE_OUTPUT", "Feature result failed validation");
+      return std::move(result).take_value();
     } catch (...) {
       return fail("OUTCOME_INDETERMINATE","Feature callback failed; reconcile effects before retry");
     }
