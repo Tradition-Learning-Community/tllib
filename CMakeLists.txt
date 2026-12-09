@@ -57,6 +57,8 @@ else()
   target_compile_options(tllib_native PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
+include(cmake/M01Numerics.cmake)
+
 install(TARGETS tllib_core tllib_native EXPORT tllibTargets
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY include/tllib DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
@@ -191,6 +193,60 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME tllib_result_ownership_test COMMAND tllib_result_ownership_test)
 
+  add_executable(tllib_provider_registry_index_test tests/provider_registry_index_test.cpp)
+  target_link_libraries(tllib_provider_registry_index_test PRIVATE tllib::core Threads::Threads)
+  if(MSVC)
+    target_compile_options(tllib_provider_registry_index_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_provider_registry_index_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  add_test(NAME tllib_provider_registry_index_test COMMAND tllib_provider_registry_index_test)
+
+  add_executable(tllib_m01_lazy_numeric_errors_test tests/m01_lazy_numeric_errors_test.cpp)
+  target_include_directories(tllib_m01_lazy_numeric_errors_test PRIVATE src)
+  target_link_libraries(tllib_m01_lazy_numeric_errors_test PRIVATE tllib::core)
+  if(MSVC)
+    target_compile_options(tllib_m01_lazy_numeric_errors_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_m01_lazy_numeric_errors_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  add_test(NAME tllib_m01_lazy_numeric_errors_test COMMAND tllib_m01_lazy_numeric_errors_test)
+  foreach(_resource_test IN ITEMS resource_access_test resource_binding_test master_opaque_examination_test)
+    add_executable(tllib_${_resource_test} tests/${_resource_test}.cpp)
+    tllib_acceptance_metadata(tllib_${_resource_test} tests/${_resource_test}.cpp)
+    target_link_libraries(tllib_${_resource_test} PRIVATE tllib::core Threads::Threads)
+    if(MSVC)
+      target_compile_options(tllib_${_resource_test} PRIVATE /W4 /WX /UNDEBUG)
+    else()
+      target_compile_options(tllib_${_resource_test} PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+    endif()
+  endforeach()
+  foreach(_case IN ITEMS rights_and_owner lease_lifetime_and_move aliases_and_independent concurrent_read_policy native_threads cancellation_and_deadline owner_destruction)
+    add_test(NAME tllib_resource_access.${_case} COMMAND tllib_resource_access_test ${_case})
+  endforeach()
+  foreach(_case IN ITEMS explicit_selection aliases_and_expiration metadata_stream_and_cancellation native_views_and_aligned_rows negative_stride_and_mutability feature_dispatch_selection
+      shared_reference_unavailable opaque_host_and_restricted_access strided_and_higher_rank_host shared_mutable_capabilities)
+    add_test(NAME tllib_resource_binding.${_case} COMMAND tllib_resource_binding_test ${_case})
+  endforeach()
+  foreach(_id IN ITEMS 003 004 007 008 009 010 011 012 014)
+    add_test(NAME tllib_master_opaque.${_id} COMMAND tllib_master_opaque_examination_test TLC-FC-00-MASTER-${_id})
+  endforeach()
+  # Source-integrity oracles require the actual locked checkout. No marker is
+  # emitted for these nine cases in a source-only or wheel-only build.
+  if(TLLIB_HC_SPECS_DIR)
+    set(_master_integrity_source "tests/master_source_integrity.cmake")
+    file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/${_master_integrity_source}" _master_integrity_sha)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+      "${CMAKE_CURRENT_SOURCE_DIR}/${_master_integrity_source}")
+    add_test(NAME tllib_master_opaque.source_integrity COMMAND "${CMAKE_COMMAND}"
+      "-DSPECS_DIR=${TLLIB_HC_SPECS_DIR}"
+      "-DLOCKED_COMMIT=${_evidence_snapshot}"
+      "-DTLLIB_COMMIT=${_evidence_commit}"
+      "-DPROOF_SOURCE_SHA=${_master_integrity_sha}"
+      "-DPROOF_EXECUTABLE=$<TARGET_FILE:tllib_master_opaque_examination_test>"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/${_master_integrity_source}")
+  endif()
+
   foreach(_state_test IN ITEMS state_reference_test state_commit_test)
     add_executable(tllib_${_state_test} tests/${_state_test}.cpp)
     target_include_directories(tllib_${_state_test} PRIVATE src)
@@ -202,6 +258,49 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME tllib_${_state_test} COMMAND tllib_${_state_test})
   endforeach()
+
+  add_subdirectory(tests/m01_structures)
+  tllib_acceptance_metadata(m01_state_test tests/m01_structures/state_test.cpp)
+  tllib_acceptance_metadata(m01_representations_test tests/m01_structures/representations_test.cpp)
+  tllib_acceptance_metadata(m01_composition_temporal_test tests/m01_structures/composition_temporal_test.cpp)
+  tllib_acceptance_metadata(m01_domain_test tests/m01_structures/domain_test.cpp)
+  tllib_acceptance_metadata(m01_model_test tests/m01_structures/model_test.cpp)
+  tllib_acceptance_metadata(m01_boundary_test tests/m01_structures/boundary_test.cpp)
+  tllib_acceptance_metadata(tllib_m01_reset_predicate_test tests/m01_reset_predicate_test.cpp)
+  tllib_acceptance_metadata(tllib_m01_local_numeric_test tests/m01_local_numeric_test.cpp)
+  add_executable(tllib_m01_values_matrix_test tests/m01_values_matrix_test.cpp)
+  target_link_libraries(tllib_m01_values_matrix_test PRIVATE tllib::tllib)
+  tllib_acceptance_metadata(tllib_m01_values_matrix_test tests/m01_values_matrix_test.cpp)
+  if(MSVC)
+    target_compile_options(tllib_m01_values_matrix_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_m01_values_matrix_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  add_test(NAME m01_values_matrix COMMAND tllib_m01_values_matrix_test)
+  if(TLLIB_HC_SPECS_DIR)
+    # Active IR/selector match handoff fingerprints. Historical comparison blobs
+    # use the immutable locked Git tree (handoff fingerprints differ; see integration-reservations.md).
+    foreach(_values_entry IN ITEMS
+        "registry/ir/TLC-FC-09-VALUES-018/ir.yaml|12d2cf81fe9db2856bb0b336242744461b02479b"
+        "ir/TLC-FC-09-VALUES-018/active-ir.yaml|7259b94ed33490ff62a59d9a0776a3c13d791360"
+        "ir/TLC-FC-09-VALUES-018/ir-functional.candidate.json|0c3dd7852d24b34fe3e1e4dcccaa915a4af312e6"
+        "ir/TLC-FC-09-VALUES-018/ir-semantic.candidate.json|337cf1decc9b93e17c4c62088b424ab6635f189d")
+      string(REPLACE "|" ";" _values_pair "${_values_entry}")
+      list(GET _values_pair 0 _values_path)
+      list(GET _values_pair 1 _values_hash)
+      execute_process(COMMAND git -C "${TLLIB_HC_SPECS_DIR}" hash-object --no-filters "${_values_path}"
+        RESULT_VARIABLE _values_rc OUTPUT_VARIABLE _values_actual OUTPUT_STRIP_TRAILING_WHITESPACE)
+      if(NOT _values_rc EQUAL 0 OR NOT _values_actual STREQUAL _values_hash)
+        message(FATAL_ERROR "VALUES-018 active or historical source mismatch: ${_values_path}")
+      endif()
+    endforeach()
+    file(READ "${TLLIB_HC_SPECS_DIR}/ir/TLC-FC-09-VALUES-018/active-ir.yaml" _values_selector)
+    if(NOT _values_selector MATCHES "active_artifact: registry/ir/TLC-FC-09-VALUES-018/ir.yaml" OR
+       NOT _values_selector MATCHES "historical_comparison_only")
+      message(FATAL_ERROR "VALUES-018 active authority not preserved")
+    endif()
+    target_compile_definitions(tllib_m01_values_matrix_test PRIVATE TLLIB_M01_VALUES_ACTIVE_IR_VERIFIED)
+  endif()
 
   # Existing tests use assert. Keep those checks enabled in Release, only for test targets.
   foreach(_target IN ITEMS tllib_array_view_test tllib_build_smoke tllib_core_identity_test
@@ -289,6 +388,40 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
     set_tests_properties(tllib_python_provider_bridge PROPERTIES
       ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
 
+    add_test(NAME tllib_python_m01_health
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
+        -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_m01_health.py" -v)
+    set_tests_properties(tllib_python_m01_health PROPERTIES
+      ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python;TLLIB_M01_HEALTH_CLI=$<TARGET_FILE:tllib_m01_health_cli>")
+
+    add_test(NAME tllib_python_m01_profile_resistance
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
+        -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_m01_profile_resistance.py" -v)
+    set_tests_properties(tllib_python_m01_profile_resistance PROPERTIES
+      ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
+
+    add_test(NAME tllib_python_scientific_records
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
+        -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_scientific_records.py" -v)
+    set_tests_properties(tllib_python_scientific_records PROPERTIES
+      ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
+
+    set(_model_proof_source "tests/python/test_m01_models.py")
+    file(SHA256 "${CMAKE_CURRENT_SOURCE_DIR}/${_model_proof_source}" _model_proof_sha)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+      "${CMAKE_CURRENT_SOURCE_DIR}/${_model_proof_source}")
+    add_test(NAME m01_python_model_transport
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
+        -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_m01_models.py" -v)
+    set_tests_properties(m01_python_model_transport PROPERTIES
+      ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python;TLLIB_MODEL_PROOF_METADATA=${_model_proof_source}|${_evidence_commit}|${_evidence_snapshot}|${_model_proof_sha}")
+
+    add_test(NAME tllib_python_m01_runtime
+      COMMAND "${Python_EXECUTABLE}" -m unittest discover
+        -s "${CMAKE_CURRENT_SOURCE_DIR}/tests/python" -p "test_m01_runtime.py" -v)
+    set_tests_properties(tllib_python_m01_runtime PROPERTIES
+      ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/python")
+
     # Integration-only build of the same bridge source; never install this target.
     # A separate Python process loads only this _native, not both extensions.
     if(NOT SKBUILD)
@@ -322,4 +455,121 @@ if(TLLIB_BUILD_PYTHON_PROVIDER_BRIDGE)
         TIMEOUT 60)
     endif()
   endif()
+endif()
+
+# M01 #344: independent examination foundation tests, no scientific coverage claim.
+if(BUILD_TESTING)
+  add_executable(tllib_examination_foundation_test tests/examination_foundation_test.cpp)
+  target_link_libraries(tllib_examination_foundation_test PRIVATE tllib::core)
+  if(MSVC)
+    target_compile_options(tllib_examination_foundation_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_examination_foundation_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  foreach(case IN ITEMS mode_inspect mode_forbidden mode_requested mode_invalid strict_order unordered integral_exact)
+    add_test(NAME PC29-${case} COMMAND tllib_examination_foundation_test ${case})
+  endforeach()
+endif()
+
+# DEV 4 uses the private PC12 arithmetic supplied by DEV 2.
+target_sources(tllib_native PRIVATE src/domains/reproduction.cpp)
+
+if(BUILD_TESTING)
+  add_executable(tllib_qualified_examination_test tests/qualified_examination_test.cpp)
+  tllib_acceptance_metadata(tllib_qualified_examination_test tests/qualified_examination_test.cpp)
+  target_link_libraries(tllib_qualified_examination_test PRIVATE tllib::core)
+  if(MSVC)
+    target_compile_options(tllib_qualified_examination_test PRIVATE /UNDEBUG)
+  else()
+    target_compile_options(tllib_qualified_examination_test PRIVATE -UNDEBUG)
+  endif()
+  add_test(NAME DEV4-PC29-qualified COMMAND tllib_qualified_examination_test)
+
+  add_executable(tllib_situated_examination_test tests/situated_examination_test.cpp)
+  target_link_libraries(tllib_situated_examination_test PRIVATE tllib::tllib)
+  if(MSVC)
+    target_compile_options(tllib_situated_examination_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_situated_examination_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  add_test(NAME m01_situated_examination COMMAND tllib_situated_examination_test)
+endif()
+
+# M01 DEV 4: local scientific consumers. Acceptance qualification requires integration.
+if(BUILD_TESTING)
+  add_executable(tllib_scientific_predicates_test tests/scientific_predicates_test.cpp)
+  tllib_acceptance_metadata(tllib_scientific_predicates_test tests/scientific_predicates_test.cpp)
+  target_link_libraries(tllib_scientific_predicates_test PRIVATE tllib::tllib)
+  if(MSVC)
+    target_compile_options(tllib_scientific_predicates_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_scientific_predicates_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  foreach(case IN ITEMS FAIR-017-A01 FAIR-017-A02 ROB034-A01 ROB034-A02 ROB034-A03-interface unordered GP022-A01 GP023-A01 GP024-A01 GP024-refusals)
+    add_test(NAME DEV4-${case} COMMAND tllib_scientific_predicates_test ${case})
+  endforeach()
+endif()
+
+if(BUILD_TESTING)
+  add_executable(tllib_contextual_examination_test tests/contextual_examination_test.cpp)
+  tllib_acceptance_metadata(tllib_contextual_examination_test tests/contextual_examination_test.cpp)
+  target_link_libraries(tllib_contextual_examination_test PRIVATE tllib::core)
+  if(MSVC)
+    target_compile_options(tllib_contextual_examination_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_contextual_examination_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  foreach(case IN ITEMS inspection forbidden false_and_true unavailable_and_error scope evidence_kinds value_provenance)
+    add_test(NAME PC29-context-${case} COMMAND tllib_contextual_examination_test ${case})
+  endforeach()
+endif()
+
+if(BUILD_TESTING)
+  add_executable(tllib_scientific_boundaries_test tests/scientific_boundaries_test.cpp)
+  tllib_acceptance_metadata(tllib_scientific_boundaries_test tests/scientific_boundaries_test.cpp)
+  target_link_libraries(tllib_scientific_boundaries_test PRIVATE tllib::core)
+  if(MSVC)
+    target_compile_options(tllib_scientific_boundaries_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_scientific_boundaries_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  foreach(case IN ITEMS 17-CASCADE-TRANSMISSION-039 17-CASCADE-TRANSMISSION-040 17-CASCADE-TRANSMISSION-041 17-CASCADE-TRANSMISSION-042 17-CASCADE-TRANSMISSION-043 17-CASCADE-TRANSMISSION-044 17-CASCADE-TRANSMISSION-064 21-FAIRNESS-018 29-GENERATIONAL-PROPAGATION-028 30-EXPANSION-029 31-INSTITUTIONALIZATION-037 32-DRIFT-AND-CORRECTION-018 35-FIDELITY-TO-INVARIANT-CORE-018)
+    add_test(NAME DEV4-boundary-${case} COMMAND tllib_scientific_boundaries_test ${case})
+  endforeach()
+endif()
+
+if(BUILD_TESTING)
+  add_executable(tllib_theorem_structural_test tests/theorem_structural_test.cpp)
+  tllib_acceptance_metadata(tllib_theorem_structural_test tests/theorem_structural_test.cpp)
+  if(TLLIB_HC_SPECS_DIR)
+    target_compile_definitions(tllib_theorem_structural_test PRIVATE
+      TLLIB_M01_SPEC_ROOT="${TLLIB_HC_SPECS_DIR}")
+  endif()
+  target_link_libraries(tllib_theorem_structural_test PRIVATE tllib::core)
+  if(MSVC)
+    target_compile_options(tllib_theorem_structural_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_theorem_structural_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  foreach(case IN ITEMS 001 002 003 004 005 006 007 008 009)
+    add_test(NAME DEV4-theorem-${case} COMMAND tllib_theorem_structural_test ${case})
+  endforeach()
+endif()
+
+if(BUILD_TESTING)
+  add_executable(tllib_invariant_dimension_structural_test tests/invariant_dimension_structural_test.cpp)
+  tllib_acceptance_metadata(tllib_invariant_dimension_structural_test tests/invariant_dimension_structural_test.cpp)
+  if(TLLIB_HC_SPECS_DIR)
+    target_compile_definitions(tllib_invariant_dimension_structural_test PRIVATE
+      TLLIB_M01_SPEC_ROOT="${TLLIB_HC_SPECS_DIR}")
+  endif()
+  target_link_libraries(tllib_invariant_dimension_structural_test PRIVATE tllib::core)
+  if(MSVC)
+    target_compile_options(tllib_invariant_dimension_structural_test PRIVATE /W4 /WX /UNDEBUG)
+  else()
+    target_compile_options(tllib_invariant_dimension_structural_test PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+  endif()
+  foreach(case IN ITEMS 001 002 003 004 005 007 008 010 huit002 huit005)
+    add_test(NAME DEV4-structural-${case} COMMAND tllib_invariant_dimension_structural_test ${case})
+  endforeach()
 endif()

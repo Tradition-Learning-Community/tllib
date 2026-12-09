@@ -2,6 +2,7 @@ name: Native core C++20
 on:
   pull_request:
     paths:
+      - 'conformance/**'
       - 'benchmarks/milestone00/**'
       - '.github/workflows/milestone-native-measurements.yml'
       - 'include/tllib/**'
@@ -23,8 +24,9 @@ on:
       - 'cmake/**'
       - '.github/workflows/native-core.yml'
   push:
-    branches: [main]
+    branches: [main, integration/milestone-01-fundamentals]
     paths:
+      - 'conformance/**'
       - 'include/tllib/**'
       - 'src/**'
       - 'bindings/python/**'
@@ -302,7 +304,7 @@ jobs:
           if-no-files-found: error
 
   native-thread-sanitizer:
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.thread_sanitizer)
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/integration/milestone-01-fundamentals' || (github.event_name == 'workflow_dispatch' && inputs.thread_sanitizer)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

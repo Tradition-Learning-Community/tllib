@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)"
+	tests="57"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname=""
+	time="0"
+	timestamp="2026-12-07T20:35:58"
+	>
+	<testcase name="m01_selection" classname="m01_selection" time="0.00157186" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_products" classname="m01_products" time="0.00156561" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_compatibility" classname="m01_compatibility" time="0.00150058" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_finite_join" classname="m01_finite_join" time="0.00153926" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_time" classname="m01_time" time="0.00142871" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_precedence" classname="m01_precedence" time="0.0024256" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_state_references" classname="m01_state_references" time="0.00152007" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_state_history" classname="m01_state_history" time="0.00179451" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_state_atomicity" classname="m01_state_atomicity" time="0.00350749" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_numeric" classname="m01_numeric" time="0.0019605" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_operation" classname="m01_operation" time="0.0017886" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_expression" classname="m01_expression" time="0.00255074" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_cohort_nominal" classname="m01_cohort_nominal" time="0.00286506" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_cohort_count" classname="m01_cohort_count" time="0.00205777" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_cohort_preserve" classname="m01_cohort_preserve" time="0.00295074" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_dynamics_1" classname="m01_dynamics_1" time="0.00352789" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_dynamics_2" classname="m01_dynamics_2" time="0.00351287" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_dynamics_3" classname="m01_dynamics_3" time="0.0022768" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_dynamics_4" classname="m01_dynamics_4" time="0.00254676" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_dynamics_5" classname="m01_dynamics_5" time="0.00282758" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_dynamics_6" classname="m01_dynamics_6" time="0.00269385" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_dynamics_7" classname="m01_dynamics_7" time="0.00275346" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_1" classname="m01_values_1" time="0.00296929" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_3" classname="m01_values_3" time="0.00368261" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_4" classname="m01_values_4" time="0.00292543" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_5" classname="m01_values_5" time="0.00250549" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_6" classname="m01_values_6" time="0.00265994" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_7" classname="m01_values_7" time="0.00279452" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_8" classname="m01_values_8" time="0.00224785" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_9" classname="m01_values_9" time="0.00269202" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_10" classname="m01_values_10" time="0.00248642" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_11" classname="m01_values_11" time="0.00222399" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_12" classname="m01_values_12" time="0.00249915" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values_13" classname="m01_values_13" time="0.00261516" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_message_preexistence_regression" classname="m01_message_preexistence_regression" time="0.00516404" status="run">
+		<properties/>
+		<system-out>TLLIB_ACCEPTANCE_V1|MSG-002-A01|tllib_message_preexistence_test|tests/message_preexistence_test.cpp|UNCOMMITTED_LOCAL_PATCH|8d45656a9384c437bc972e0414735e2b689617c2|251775870928464dd5f77b0a248fc265fa9316c1ae8663b11906167d7bf77cb8
+TLLIB_ACCEPTANCE_V1|MSG-002-A02|tllib_message_preexistence_test|tests/message_preexistence_test.cpp|UNCOMMITTED_LOCAL_PATCH|8d45656a9384c437bc972e0414735e2b689617c2|251775870928464dd5f77b0a248fc265fa9316c1ae8663b11906167d7bf77cb8
+TLLIB_ACCEPTANCE_V1|MSG-002-A03|tllib_message_preexistence_test|tests/message_preexistence_test.cpp|UNCOMMITTED_LOCAL_PATCH|8d45656a9384c437bc972e0414735e2b689617c2|251775870928464dd5f77b0a248fc265fa9316c1ae8663b11906167d7bf77cb8
+TLLIB_ACCEPTANCE_V1|MSG-002-A04|tllib_message_preexistence_test|tests/message_preexistence_test.cpp|UNCOMMITTED_LOCAL_PATCH|8d45656a9384c437bc972e0414735e2b689617c2|251775870928464dd5f77b0a248fc265fa9316c1ae8663b11906167d7bf77cb8
+TLLIB_ACCEPTANCE_V1|MSG-002-A05|tllib_message_preexistence_test|tests/message_preexistence_test.cpp|UNCO...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="m01_disciple_3" classname="m01_disciple_3" time="0.00288091" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_disciple_4" classname="m01_disciple_4" time="0.00290034" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_disciple_5" classname="m01_disciple_5" time="0.00272884" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_disciple_8" classname="m01_disciple_8" time="0.00268149" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_community_3" classname="m01_community_3" time="0.00433249" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_community_4" classname="m01_community_4" time="0.00399964" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_huit_6" classname="m01_huit_6" time="0.00293273" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_invariants_6" classname="m01_invariants_6" time="0.00316446" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_virtues_5" classname="m01_virtues_5" time="0.00221529" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_capacities_5" classname="m01_capacities_5" time="0.00377932" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_capacities_6" classname="m01_capacities_6" time="0.00250993" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_competencies_4" classname="m01_competencies_4" time="0.00307958" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_competencies_5" classname="m01_competencies_5" time="0.00277472" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_generational_3" classname="m01_generational_3" time="0.00198119" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_generational_4" classname="m01_generational_4" time="0.00278452" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_generational_8" classname="m01_generational_8" time="0.00233026" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_generational_12" classname="m01_generational_12" time="0.0023269" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_generational_13" classname="m01_generational_13" time="0.0021798" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_expansion_3" classname="m01_expansion_3" time="0.00223061" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_expansion_13" classname="m01_expansion_13" time="0.00213219" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_expansion_15" classname="m01_expansion_15" time="0.0023328" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_expansion_16" classname="m01_expansion_16" time="0.00225428" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+</testsuite>

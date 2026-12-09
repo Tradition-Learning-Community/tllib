@@ -38,11 +38,17 @@ class WorkflowScopeTests(unittest.TestCase):
             ["native-core.yml", "pinned-specs.yml", "python-wheel.yml", "quality.yml"],
         )
 
-    def test_python_triggers_native_bridge_wheel_and_quality(self) -> None:
-        self.assertEqual(
-            triggered_by("bindings/python/tllib/__init__.py"),
-            ["native-core.yml", "python-wheel.yml", "quality.yml"],
-        )
+    def test_python_triggers_native_bridge_conformance_wheel_and_quality(self) -> None:
+        for path in (
+            "bindings/python/tllib/__init__.py",
+            "bindings/python/native/scientific_records.hpp",
+            "tests/python/test_scientific_records.py",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    triggered_by(path),
+                    ["native-core.yml", "pinned-specs.yml", "python-wheel.yml", "quality.yml"],
+                )
 
     def test_specs_pipeline_checks_conformance_and_quality(self) -> None:
         self.assertEqual(
@@ -50,6 +56,15 @@ class WorkflowScopeTests(unittest.TestCase):
             ["pinned-specs.yml", "quality.yml"],
         )
         self.assertEqual(triggered_by("generated/specs/feature_index.json"), ["pinned-specs.yml"])
+
+    def test_m01_qualification_changes_trigger_conformance(self) -> None:
+        self.assertIn("pinned-specs.yml", triggered_by("tools/m01_qualification.py"))
+        source = (WORKFLOWS / "pinned-specs.yml").read_text(encoding="utf-8")
+        gate = source.split("name: Enforce M01 reception on the integration pull request", 1)[1]
+        gate = gate.split("name: Publish machine-readable", 1)[0]
+        self.assertIn("github.event_name == 'pull_request'", gate)
+        self.assertIn("github.head_ref == 'integration/milestone-01-fundamentals'", gate)
+        self.assertIn("--require-complete", gate)
 
     def test_new_native_acceptance_tests_trigger_conformance(self) -> None:
         for path in ("tests/new_numeric_test.cpp", "tests/numeric/test_case.cpp", "tests/numeric/helper.hpp"):

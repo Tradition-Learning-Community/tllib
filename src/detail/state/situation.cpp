@@ -7,11 +7,13 @@
 #include <stdexcept>
 #include <string_view>
 #include <utility>
+#include <vector>
 
-namespace tllib::detail::state {
+namespace tllib::state {
 namespace {
 using core::Error;
 using core::ErrorCode;
+using detail::state::PersistentIndex;
 struct History {
   PersistentIndex<std::uint64_t, RevisionView> revisions;
   RevisionView latest;
@@ -31,6 +33,12 @@ bool valid_ref(const InstanceRef& ref, const SystemId& system) {
 }
 
 bool valid_data(const RecordData& data, const InstanceRef& target) {
+  if (data.observed_at && !core::valid_time_convention(data.observed_at->convention))
+    return false;
+  for (const auto& revision : data.revision_references)
+    if (!valid_ref(revision.target, target.system) || !valid_key(revision.authority) ||
+        revision.number == 0)
+      return false;
   if (const auto* instance = std::get_if<InstanceData>(&data.value)) {
     if (target.id.kind == InstanceKind::association)
       return false;
@@ -112,10 +120,13 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
     return *error;
   const auto base = index_.load(std::memory_order_acquire);
   const auto& before = *base;
-  const auto check_read = [&before](const ReadDependency& read) -> std::optional<Error> {
+  const auto check_read = [&before](const ReadDependency& read,
+                                    const History** resolved = nullptr) -> std::optional<Error> {
     if (!valid_ref(read.target, before.system))
       return failure("STATE_INVALID_REFERENCE", "Invalid or out-of-scope dependency");
     const auto* history = before.histories.find(read.target.id);
+    if (resolved)
+      *resolved = history;
     if (!read.expected) {
       if (history)
         return failure("STATE_REVISION_CONFLICT", "Expected an unallocated key");
@@ -132,13 +143,18 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
   std::pmr::monotonic_buffer_resource scratch(scratch_buffer, sizeof(scratch_buffer));
   const auto less = [](const InstanceId* lhs, const InstanceId* rhs) { return *lhs < *rhs; };
   std::pmr::set<const InstanceId*, decltype(less)> touched(less, &scratch);
+  // Reuse validated lookups against the immutable base. They remain valid
+  // until publication; no pointer is retained by the next index.
+  std::pmr::vector<const History*> previous(&scratch);
+  previous.reserve(set.changes.size());
   for (const auto& change : set.changes) {
     const auto& ref = change.dependency.target;
-    if (const auto error = check_read(change.dependency))
+    const History* history = nullptr;
+    if (const auto error = check_read(change.dependency, &history))
       return *error;
     if (!touched.insert(&ref.id).second)
       return failure("STATE_DUPLICATE_CHANGE", "A batch may update each instance once");
-    if (change.dependency.expected && !before.histories.find(ref.id)->latest->data)
+    if (history && !history->latest->data)
       return failure("STATE_ASSOCIATION_RETIRED", "A retired identity cannot be reused");
     if (change.replacement) {
       if (!valid_data(*change.replacement, ref))
@@ -146,6 +162,7 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
     } else if (ref.id.kind != InstanceKind::association || !change.dependency.expected) {
       return failure("STATE_INVALID_RETIREMENT", "Only a current association can be retired");
     }
+    previous.push_back(history);
   }
   if (const auto error = context.check())
     return *error;
@@ -158,12 +175,14 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
   // their immutable roots. All allocations precede the single publication.
   // Model/resource payloads are not copied and no callback runs under lock.
   auto next = std::make_shared<SituationView::Index>(before);
-  for (const auto& change : set.changes) {
+  const bool initial = before.histories.empty();
+  PersistentIndex<InstanceId, History>::InitialBuilder builder;
+  for (std::size_t i = 0; i < set.changes.size(); ++i) {
+    const auto& change = set.changes[i];
     const auto& ref = change.dependency.target;
     if (const auto error = context.check())
       return *error;
-    const auto* previous = before.histories.find(ref.id);
-    History history = previous ? *previous : History{};
+    History history = previous[i] ? *previous[i] : History{};
     const auto number = history.latest ? history.latest->ref.number : 0;
     if (number == std::numeric_limits<std::uint64_t>::max())
       return failure("STATE_REVISION_OVERFLOW", "Instance revision counter exhausted");
@@ -171,8 +190,15 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
     auto revision = std::make_shared<const Revision>(Revision{revision_ref, change.replacement});
     history.revisions.insert_or_assign(revision_ref.number, revision);
     history.latest = std::move(revision);
-    next->histories.insert_or_assign(ref.id, history);
+    if (initial)
+      builder.insert_unique(ref.id, history);
+    else
+      next->histories.insert_or_assign(ref.id, history);
   }
+  // Use the original insertion order: different initial AVL shapes alter
+  // later path sharing and can increase the cost of retained views.
+  if (initial)
+    next->histories = std::move(builder).finish();
   ++next->publication;
   if (const auto error = context.check())
     return *error;
@@ -181,4 +207,4 @@ core::Result<SituationView> Situation::apply(const ChangeSet& set,
   return SituationView(std::move(published));
 }
 
-} // namespace tllib::detail::state
+} // namespace tllib::state

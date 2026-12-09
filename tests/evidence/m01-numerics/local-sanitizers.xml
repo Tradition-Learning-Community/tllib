@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)"
+	tests="12"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname=""
+	time="0"
+	timestamp="2026-12-07T20:08:08"
+	>
+	<testcase name="m01_scalar" classname="m01_scalar" time="0.0138709" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_reduction" classname="m01_reduction" time="0.00831294" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_composition" classname="m01_composition" time="0.00804044" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_cohort" classname="m01_cohort" time="0.00841827" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_information" classname="m01_information" time="0.00938634" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_health" classname="m01_health" time="0.00889414" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_resistance" classname="m01_resistance" time="0.00823394" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_values" classname="m01_values" time="0.00779886" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_fidelity" classname="m01_fidelity" time="0.0083627" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_drift" classname="m01_drift" time="0.00823153" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_replication" classname="m01_replication" time="0.00929963" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="m01_reset_predicate" classname="m01_reset_predicate" time="0.00872356" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+</testsuite>
