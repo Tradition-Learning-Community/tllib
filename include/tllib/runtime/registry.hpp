@@ -23,27 +23,37 @@ struct Invocation {
   std::string operation_id;
   std::string payload;
   std::string correlation_id;
+  std::map<std::string, std::string> resource_selection{};
 };
 class ProviderAccess {
  public:
-  ProviderAccess(const core::FeatureId& feature, std::string_view operation,
-    std::string_view snapshot, std::string_view correlation,
-    const std::vector<CapabilityRequirement>& declared,
-    const providers::ProviderRegistry& providers,
-    const ExecutionContext& context)
-    :feature_(feature),operation_(operation),snapshot_(snapshot),
-     correlation_(correlation),declared_(declared),providers_(providers),context_(context){}
-  [[nodiscard]] core::Result<providers::ProviderResponse> invoke(
-      const providers::CapabilityId& capability,std::string payload) {
-    const auto it=std::find_if(declared_.begin(),declared_.end(),
-      [&](const auto& d){return d.id==capability;});
-    if(it==declared_.end())return error("UNDECLARED_CAPABILITY","Capability not declared by feature");
-    providers::ProviderRequest req{feature_,capability,operation_,it->input_contract,
-      std::move(payload),snapshot_,correlation_};
-    auto result=providers_.invoke(req,it->version,context_);
-    if(result)invoked_.insert(capability.str());
-    return result;
-  }
+   ProviderAccess(const core::FeatureId& feature, std::string_view operation,
+                  std::string_view snapshot, std::string_view correlation,
+                  const std::vector<CapabilityRequirement>& declared,
+                  const providers::ProviderRegistry& providers, const ExecutionContext& context,
+                  std::map<std::string, std::string> resource_selection = {})
+       : feature_(feature), operation_(operation), snapshot_(snapshot), correlation_(correlation),
+         declared_(declared), providers_(providers), context_(context),
+         resource_selection_(std::move(resource_selection)) {}
+   [[nodiscard]] core::Result<providers::ProviderResponse>
+   invoke(const providers::CapabilityId& capability, std::string payload,
+          providers::ExaminationArguments examination = {}) {
+     const auto it = std::find_if(declared_.begin(), declared_.end(),
+                                  [&](const auto& d) { return d.id == capability; });
+     if (it == declared_.end())
+       return error("UNDECLARED_CAPABILITY", "Capability not declared by feature");
+     providers::ProviderRequest req{feature_,           capability, operation_,  it->input_contract,
+                                    std::move(payload), snapshot_,  correlation_};
+     const auto selected = resource_selection_.find(capability.str());
+     if (selected != resource_selection_.end())
+       req.resource_id = selected->second;
+     req.expected_output_contract = it->output_contract;
+     req.examination = std::move(examination);
+     auto result = providers_.invoke(req, it->version, context_);
+     if (result)
+       invoked_.insert(capability.str());
+     return result;
+   }
   [[nodiscard]] bool complete() const {
     for(const auto& d:declared_)if(!invoked_.contains(d.id.str()))return false;
     return true;
@@ -58,6 +68,7 @@ class ProviderAccess {
   const std::vector<CapabilityRequirement>& declared_;
   const providers::ProviderRegistry& providers_;
   const ExecutionContext& context_;
+  std::map<std::string, std::string> resource_selection_;
   std::set<std::string> invoked_;
 };
 class FeatureHandler {
@@ -189,9 +200,19 @@ class FeatureRegistry {
     if(f.execution_status==core::ExecutionStatus::unsupported)
       return fail("FEATURE_UNSUPPORTED","Feature execution explicitly unsupported");
     if(request.operation_id!=f.operation_id)return fail("UNSUPPORTED_OPERATION","Operation is not declared by implementation");
+    for (const auto& [capability, resource] : request.resource_selection) {
+      if (!resources::valid_resource_id(resource) ||
+          std::none_of(f.capabilities.begin(), f.capabilities.end(),
+                       [&](const auto& requirement) { return requirement.id.str() == capability; }))
+        return fail("INVALID_RESOURCE_SELECTION",
+                    "Selection must name a declared capability and resource");
+    }
     if(f.execution_status==core::ExecutionStatus::conditionally_executable) {
       for(const auto& required:f.capabilities) {
-        const auto* d=provided.find(required.id);
+        const auto choice = request.resource_selection.find(required.id.str());
+        const auto* d = choice == request.resource_selection.end()
+                            ? provided.find(required.id)
+                            : provided.find(required.id, choice->second);
         if(!d)return fail("PROVIDER_REQUIRED","Required capability not registered: "+required.id.str());
         if(d->interface_version!=required.version ||
            d->input_contract!=required.input_contract || d->output_contract!=required.output_contract)
@@ -208,7 +229,8 @@ class FeatureRegistry {
     try {
       if(!f.input_validator(request.payload))return fail("INVALID_FEATURE_INPUT","Input failed feature validation");
       if(auto e=context.check()){e->feature_id=f.id.str();e->provenance=snapshot_.str();return *e;}
-      ProviderAccess access(f.id,f.operation_id,snapshot_.str(),request.correlation_id,f.capabilities,provided,context);
+      ProviderAccess access(f.id, f.operation_id, snapshot_.str(), request.correlation_id,
+                            f.capabilities, provided, context, request.resource_selection);
       auto result=f.handler->execute(request,access,context);
       if(auto e=context.after_external_call()) {
         e->feature_id=f.id.str();e->provenance=snapshot_.str();return *e;

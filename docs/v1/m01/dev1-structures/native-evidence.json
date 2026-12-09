@@ -1,0 +1,660 @@
+{
+  "schema_version": "dev1-local-1",
+  "tested_code_commit": "ca30526f9454333dc94ba9c5c1418432f59d21fa",
+  "specs_commit": "8d45656a9384c437bc972e0414735e2b689617c2",
+  "scope": "standalone native subset, not integrated CI or normative conformance",
+  "toolchain": {
+    "compiler": "GCC 14.2.0",
+    "cmake": "3.31.6",
+    "standard": "C++20"
+  },
+  "configurations": {
+    "Debug": {
+      "tests": 57,
+      "failed": 0,
+      "junit": "debug.xml"
+    },
+    "Release": {
+      "tests": 57,
+      "failed": 0,
+      "junit": "release.xml"
+    }
+  },
+  "git_blobs": {
+    "include/tllib/core/array_view.hpp": "75646dcad6dabdff8262e2f5e7b5477b49a29045",
+    "include/tllib/core/composition.hpp": "16b28a54fb2442d2868fb8fea73634c399fba74f",
+    "include/tllib/core/identity.hpp": "484d4a598f0dce57f28627bb406cbd687876e0d6",
+    "include/tllib/core/numeric_representation.hpp": "8e0a85faebbdb7208f61e8b9925dbe1181cfa215",
+    "include/tllib/core/operation_contract.hpp": "ec7b5677e4fc4778de0bbbd1060c66178f2c40d4",
+    "include/tllib/core/representation.hpp": "960c1c71cb78d33c2c18c29793db0d3eb7fce954",
+    "include/tllib/core/result.hpp": "68e330b24f420c20ff2b16034082e22f0a364e08",
+    "include/tllib/core/temporal.hpp": "be7586d8407d6fcb300075d6517b7c8d145864f0",
+    "include/tllib/domains/capacities/dynamics.hpp": "86f89efade4f3176f01a391b26bee6f3aaa928e4",
+    "include/tllib/domains/cohort/trait_profile.hpp": "77b5779bc2375398fd64b57bd660c8388e9e22ed",
+    "include/tllib/domains/community/specification.hpp": "6110de7ab2fa80960c411e5ef07f37126689555a",
+    "include/tllib/domains/competencies/dynamics.hpp": "c314fbb30972c13cfbc956ba5a6cbbc95b32d246",
+    "include/tllib/domains/disciple/deferred.hpp": "eb8541b90a4f627b2d41c9e0ff2924eb1cf20848",
+    "include/tllib/domains/dynamics/structural.hpp": "d2c6b22495209032d74cb936d0e90a0a7fd659fe",
+    "include/tllib/domains/expansion/structural.hpp": "865705fc31650de38c6705b693c079c9631e12fb",
+    "include/tllib/domains/generational_propagation/structural.hpp": "b2c1c0add6b947e8d2333fd9d3ea22d8581ad797",
+    "include/tllib/domains/huit_dimensions/equations.hpp": "6c23d904f4a2173f2728639fddf85ab76eacdfa9",
+    "include/tllib/domains/invariants/collective_ethics.hpp": "24818de41757d916197f06edb4bf06b884f65067",
+    "include/tllib/domains/message/preexistence.hpp": "5a1297ad99a726ba3391b26d6889d5f17ee2d8d0",
+    "include/tllib/domains/values/symbolic.hpp": "60ef268f23ce2e8e747e52eedb2a37195deba9bc",
+    "include/tllib/domains/virtues/developmental_rhs.hpp": "f1def6e72ce288fd37f10a05f133d400d6dc99cc",
+    "include/tllib/runtime/execution_context.hpp": "002746e8460d07c37dfbb9072ccebc43b287cd27",
+    "include/tllib/shared/contracts.hpp": "919e9432e69a800f8dcb3332312ff4c5816a3a53",
+    "include/tllib/shared/decoding.hpp": "7f5d1da84f838f1602a592b48968fa1cbe778a08",
+    "include/tllib/shared/expression.hpp": "2aff4fd3abb14b230457f8e6a0ea7678ba6716f1",
+    "include/tllib/shared/ordered_object_evidence.hpp": "6b8a55a62e421d3c6cfdc30dd1c80c456983de52",
+    "include/tllib/shared/preserved_evidence.hpp": "84f68c985331694b44a4ccbb363828ddbb09f54b",
+    "include/tllib/shared/source_record.hpp": "6729f86f1d99b65f96ce3c382e7e53914211cc49",
+    "include/tllib/state/identity.hpp": "be20317e06ce82bbbef3a131e61ec77da379cba3",
+    "include/tllib/state/selection.hpp": "ec422c3b2c4c87dd265e0ee3917b0c43ddfc2e0a",
+    "include/tllib/state/situation.hpp": "83d109008a4d6d23e54b7f1320f1a5efd381614b",
+    "src/detail/state/persistent_index.hpp": "dc88c70148655936fd8ad693944a0e1427e6dddd",
+    "src/detail/state/situation.cpp": "5db100324b4628fd0901e53f8975bb04ae097f85",
+    "src/detail/state/situation.hpp": "56bbb73b17a6869b8895a106b9f7c27f934aec07",
+    "tests/acceptance_evidence.hpp": "8473afbe30f0542b81856b35c0419f1c5618ab6b",
+    "tests/m01_structures/CMakeLists.txt": "2d9a30d2963d26131ba0aff96ba57cfb30289623",
+    "tests/m01_structures/boundary_test.cpp": "9935bc3c85927fe397325ec5577ce894fff71d82",
+    "tests/m01_structures/composition_temporal_test.cpp": "11e8dd28ea453fa3aa9e769cc1836723eb796f57",
+    "tests/m01_structures/domain_test.cpp": "97ea891b91233132655ef23c8f0e116936b53aba",
+    "tests/m01_structures/model_test.cpp": "a75197995eb9c5a834309f7a15851a5f5870a732",
+    "tests/m01_structures/representations_test.cpp": "e78096713510b906a7a70c3bd10db67adf7f57cd",
+    "tests/m01_structures/state_test.cpp": "8b836092bc6c32746de2e2cb02d9ebcbc2e2f08a",
+    "tests/message_preexistence_test.cpp": "4279cb49df48ecc3f70f3149406a35b2c02fb4c4"
+  },
+  "features": [
+    {
+      "feature_id": "TLC-FC-01-DISCIPLE-003",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-01-DISCIPLE-003/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-01-DISCIPLE-003/acceptance.json",
+      "native_header": "include/tllib/domains/disciple/deferred.hpp",
+      "test_source": "tests/m01_structures/model_test.cpp",
+      "ctest_names": [
+        "m01_disciple_3"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-01-DISCIPLE-004",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-01-DISCIPLE-004/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-01-DISCIPLE-004/acceptance.json",
+      "native_header": "include/tllib/domains/disciple/deferred.hpp",
+      "test_source": "tests/m01_structures/model_test.cpp",
+      "ctest_names": [
+        "m01_disciple_4"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-01-DISCIPLE-005",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-01-DISCIPLE-005/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-01-DISCIPLE-005/acceptance.json",
+      "native_header": "include/tllib/domains/disciple/deferred.hpp",
+      "test_source": "tests/m01_structures/model_test.cpp",
+      "ctest_names": [
+        "m01_disciple_5"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-01-DISCIPLE-008",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-01-DISCIPLE-008/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-01-DISCIPLE-008/acceptance.json",
+      "native_header": "include/tllib/domains/disciple/deferred.hpp",
+      "test_source": "tests/m01_structures/model_test.cpp",
+      "ctest_names": [
+        "m01_disciple_8"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-02-COMMUNITY-003",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-02-COMMUNITY-003/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-02-COMMUNITY-003/acceptance.json",
+      "native_header": "include/tllib/domains/community/specification.hpp",
+      "test_source": "tests/m01_structures/model_test.cpp",
+      "ctest_names": [
+        "m01_community_3"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-02-COMMUNITY-004",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-02-COMMUNITY-004/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-02-COMMUNITY-004/acceptance.json",
+      "native_header": "include/tllib/domains/community/specification.hpp",
+      "test_source": "tests/m01_structures/model_test.cpp",
+      "ctest_names": [
+        "m01_community_4"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-03-HUIT-DIMENSIONS-DE-TL-006",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-03-HUIT-DIMENSIONS-DE-TL-006/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-03-HUIT-DIMENSIONS-DE-TL-006/acceptance.json",
+      "native_header": "include/tllib/domains/huit_dimensions/equations.hpp",
+      "test_source": "tests/m01_structures/model_test.cpp",
+      "ctest_names": [
+        "m01_huit_6"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-04-INVARIANTS-006",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-04-INVARIANTS-006/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-04-INVARIANTS-006/acceptance.json",
+      "native_header": "include/tllib/domains/invariants/collective_ethics.hpp",
+      "test_source": "tests/m01_structures/model_test.cpp",
+      "ctest_names": [
+        "m01_invariants_6"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-001",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-05-DYNAMICS-001/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-05-DYNAMICS-001/acceptance.json",
+      "native_header": "include/tllib/domains/dynamics/structural.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_dynamics_1"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-002",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-05-DYNAMICS-002/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-05-DYNAMICS-002/acceptance.json",
+      "native_header": "include/tllib/domains/dynamics/structural.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_dynamics_2"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-003",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-05-DYNAMICS-003/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-05-DYNAMICS-003/acceptance.json",
+      "native_header": "include/tllib/domains/dynamics/structural.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_dynamics_3"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-004",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-05-DYNAMICS-004/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-05-DYNAMICS-004/acceptance.json",
+      "native_header": "include/tllib/domains/dynamics/structural.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_dynamics_4"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-005",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-05-DYNAMICS-005/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-05-DYNAMICS-005/acceptance.json",
+      "native_header": "include/tllib/domains/dynamics/structural.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_dynamics_5"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-006",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-05-DYNAMICS-006/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-05-DYNAMICS-006/acceptance.json",
+      "native_header": "include/tllib/domains/dynamics/structural.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_dynamics_6"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-05-DYNAMICS-007",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-05-DYNAMICS-007/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-05-DYNAMICS-007/acceptance.json",
+      "native_header": "include/tllib/domains/dynamics/structural.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_dynamics_7"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-10-VIRTUES-005",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-10-VIRTUES-005/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-10-VIRTUES-005/acceptance.json",
+      "native_header": "include/tllib/domains/virtues/developmental_rhs.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_virtues_5"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-11-CAPACITIES-005",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-11-CAPACITIES-005/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-11-CAPACITIES-005/acceptance.json",
+      "native_header": "include/tllib/domains/capacities/dynamics.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_capacities_5"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-11-CAPACITIES-006",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-11-CAPACITIES-006/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-11-CAPACITIES-006/acceptance.json",
+      "native_header": "include/tllib/domains/capacities/dynamics.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_capacities_6"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-12-COMPETENCIES-004",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-12-COMPETENCIES-004/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-12-COMPETENCIES-004/acceptance.json",
+      "native_header": "include/tllib/domains/competencies/dynamics.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_competencies_4"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-12-COMPETENCIES-005",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-12-COMPETENCIES-005/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-12-COMPETENCIES-005/acceptance.json",
+      "native_header": "include/tllib/domains/competencies/dynamics.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_competencies_5"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-003",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-29-GENERATIONAL-PROPAGATION-003/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-29-GENERATIONAL-PROPAGATION-003/acceptance.json",
+      "native_header": "include/tllib/domains/generational_propagation/structural.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_generational_3"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-004",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-29-GENERATIONAL-PROPAGATION-004/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-29-GENERATIONAL-PROPAGATION-004/acceptance.json",
+      "native_header": "include/tllib/domains/generational_propagation/structural.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_generational_4"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-008",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-29-GENERATIONAL-PROPAGATION-008/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-29-GENERATIONAL-PROPAGATION-008/acceptance.json",
+      "native_header": "include/tllib/domains/generational_propagation/structural.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_generational_8"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-012",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-29-GENERATIONAL-PROPAGATION-012/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-29-GENERATIONAL-PROPAGATION-012/acceptance.json",
+      "native_header": "include/tllib/domains/generational_propagation/structural.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_generational_12"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-29-GENERATIONAL-PROPAGATION-013",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-29-GENERATIONAL-PROPAGATION-013/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-29-GENERATIONAL-PROPAGATION-013/acceptance.json",
+      "native_header": "include/tllib/domains/generational_propagation/structural.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_generational_13"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-30-EXPANSION-003",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-30-EXPANSION-003/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-30-EXPANSION-003/acceptance.json",
+      "native_header": "include/tllib/domains/expansion/structural.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_expansion_3"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-30-EXPANSION-013",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-30-EXPANSION-013/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-30-EXPANSION-013/acceptance.json",
+      "native_header": "include/tllib/domains/expansion/structural.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_expansion_13"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-30-EXPANSION-015",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-30-EXPANSION-015/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-30-EXPANSION-015/acceptance.json",
+      "native_header": "include/tllib/domains/expansion/structural.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_expansion_15"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-30-EXPANSION-016",
+      "issue": 296,
+      "source_contract": "handoff/features/TLC-FC-30-EXPANSION-016/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-30-EXPANSION-016/acceptance.json",
+      "native_header": "include/tllib/domains/expansion/structural.hpp",
+      "test_source": "tests/m01_structures/boundary_test.cpp",
+      "ctest_names": [
+        "m01_expansion_16"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-16-COHORT-001",
+      "issue": 358,
+      "source_contract": "handoff/features/TLC-FC-16-COHORT-001/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-16-COHORT-001/acceptance.json",
+      "native_header": "include/tllib/domains/cohort/trait_profile.hpp",
+      "test_source": "tests/m01_structures/representations_test.cpp",
+      "ctest_names": [
+        "m01_cohort_nominal",
+        "m01_cohort_count",
+        "m01_cohort_preserve"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-001",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-001/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-001/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_1"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-003",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-003/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-003/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_3"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-004",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-004/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-004/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_4"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-005",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-005/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-005/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_5"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-006",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-006/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-006/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_6"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-007",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-007/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-007/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_7"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-008",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-008/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-008/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_8"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-009",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-009/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-009/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_9"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-010",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-010/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-010/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_10"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-011",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-011/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-011/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_11"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-012",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-012/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-012/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_12"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    },
+    {
+      "feature_id": "TLC-FC-09-VALUES-013",
+      "issue": 360,
+      "source_contract": "handoff/features/TLC-FC-09-VALUES-013/contract.json",
+      "source_acceptances": "handoff/features/TLC-FC-09-VALUES-013/acceptance.json",
+      "native_header": "include/tllib/domains/values/symbolic.hpp",
+      "test_source": "tests/m01_structures/domain_test.cpp",
+      "ctest_names": [
+        "m01_values_13"
+      ],
+      "local_targeted_result": "passed_debug_and_release",
+      "individual_normative_acceptance_qualification": "pending",
+      "python_parity": "pending"
+    }
+  ]
+}

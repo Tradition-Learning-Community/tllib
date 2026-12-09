@@ -1,0 +1,12 @@
+test_cpp_python_parity (test_m01_health.HealthExpressionTests.test_cpp_python_parity) ... ok
+test_exact_named_terms (test_m01_health.HealthExpressionTests.test_exact_named_terms) ... ok
+test_missing_operand (test_m01_health.HealthExpressionTests.test_missing_operand) ... ok
+test_no_implicit_numeric_conversion (test_m01_health.HealthExpressionTests.test_no_implicit_numeric_conversion) ... ok
+test_profile_errors (test_m01_profile_resistance.LocalProfileResistanceTests.test_profile_errors) ... ok
+test_profile_metrics (test_m01_profile_resistance.LocalProfileResistanceTests.test_profile_metrics) ... ok
+test_resistance (test_m01_profile_resistance.LocalProfileResistanceTests.test_resistance) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.006s
+
+OK

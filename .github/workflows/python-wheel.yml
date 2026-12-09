@@ -2,6 +2,7 @@ name: Python wheel smoke
 on:
   pull_request:
     paths:
+      - 'conformance/**'
       - 'benchmarks/milestone00/**'
       - '.github/workflows/milestone-native-measurements.yml'
       - 'pyproject.toml'
@@ -19,8 +20,9 @@ on:
       - 'licenses/**'
       - '.github/workflows/python-wheel.yml'
   push:
-    branches: [main]
+    branches: [main, integration/milestone-01-fundamentals]
     paths:
+      - 'conformance/**'
       - 'pyproject.toml'
       - 'CMakeLists.txt'
       - 'cmake/**'
@@ -50,10 +52,12 @@ jobs:
             platform: linux
             venv_python: bin/python
             parity_executable: build/wheel-parity/tllib_identity_parity_cli
+            health_executable: build/wheel-parity/tllib_m01_health_cli
           - os: windows-2022
             platform: windows
             venv_python: Scripts/python.exe
             parity_executable: build/wheel-parity/Release/tllib_identity_parity_cli.exe
+            health_executable: build/wheel-parity/Release/tllib_m01_health_cli.exe
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -69,7 +73,7 @@ jobs:
       - name: Build the native parity consumer for the installed wheel
         run: |
           cmake -S . -B build/wheel-parity -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=ON
-          cmake --build build/wheel-parity --config Release --target tllib_identity_parity_cli --parallel 2
+          cmake --build build/wheel-parity --config Release --target tllib_identity_parity_cli tllib_m01_health_cli --parallel 2
       - name: Install wheel into a clean venv and discover the Python test suite outside source tree
         shell: bash
         run: |
@@ -99,6 +103,8 @@ jobs:
           "$RUNNER_TEMP/tllib-clean/${{ matrix.venv_python }}" -m pip install "numpy>=1.26"
           export TLLIB_PARITY_EXECUTABLE="$GITHUB_WORKSPACE/${{ matrix.parity_executable }}"
           export TLLIB_PARITY_MANIFEST="$GITHUB_WORKSPACE/tests/parity/manifest.json"
+          export TLLIB_M01_HEALTH_CLI="$GITHUB_WORKSPACE/${{ matrix.health_executable }}"
+          test -x "$TLLIB_M01_HEALTH_CLI"
           test -x "$TLLIB_PARITY_EXECUTABLE"
           test -f "$TLLIB_PARITY_MANIFEST"
           "$RUNNER_TEMP/tllib-clean/${{ matrix.venv_python }}" -m unittest discover -s "$GITHUB_WORKSPACE/tests/python" -p 'test_*.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/dist/wheel-tests.log"
@@ -174,10 +180,12 @@ jobs:
             platform: linux
             venv_python: bin/python
             parity_executable: build/wheel-parity/tllib_identity_parity_cli
+            health_executable: build/wheel-parity/tllib_m01_health_cli
           - os: windows-2022
             platform: windows
             venv_python: Scripts/python.exe
             parity_executable: build/wheel-parity/Release/tllib_identity_parity_cli.exe
+            health_executable: build/wheel-parity/Release/tllib_m01_health_cli.exe
     runs-on: ${{ matrix.os }}
     continue-on-error: true
     steps:
@@ -198,7 +206,7 @@ jobs:
       - name: Build the native parity consumer for the installed wheel
         run: |
           cmake -S . -B build/wheel-parity -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=ON
-          cmake --build build/wheel-parity --config Release --target tllib_identity_parity_cli --parallel 2
+          cmake --build build/wheel-parity --config Release --target tllib_identity_parity_cli tllib_m01_health_cli --parallel 2
       - name: Install wheel into a clean venv and discover the Python test suite outside source tree
         shell: bash
         run: |
@@ -228,6 +236,8 @@ jobs:
           "$RUNNER_TEMP/tllib-clean/${{ matrix.venv_python }}" -m pip install "numpy>=1.26"
           export TLLIB_PARITY_EXECUTABLE="$GITHUB_WORKSPACE/${{ matrix.parity_executable }}"
           export TLLIB_PARITY_MANIFEST="$GITHUB_WORKSPACE/tests/parity/manifest.json"
+          export TLLIB_M01_HEALTH_CLI="$GITHUB_WORKSPACE/${{ matrix.health_executable }}"
+          test -x "$TLLIB_M01_HEALTH_CLI"
           test -x "$TLLIB_PARITY_EXECUTABLE"
           test -f "$TLLIB_PARITY_MANIFEST"
           "$RUNNER_TEMP/tllib-clean/${{ matrix.venv_python }}" -m unittest discover -s "$GITHUB_WORKSPACE/tests/python" -p 'test_*.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/dist/wheel-tests.log"
@@ -283,6 +293,8 @@ jobs:
           "$py" -m pip install "numpy>=1.26"
           export TLLIB_PARITY_EXECUTABLE="$GITHUB_WORKSPACE/${{ matrix.parity_executable }}"
           export TLLIB_PARITY_MANIFEST="$GITHUB_WORKSPACE/tests/parity/manifest.json"
+          export TLLIB_M01_HEALTH_CLI="$GITHUB_WORKSPACE/${{ matrix.health_executable }}"
+          test -x "$TLLIB_M01_HEALTH_CLI"
           cd "$RUNNER_TEMP"
           "$py" -m unittest discover -s "$GITHUB_WORKSPACE/tests/python" -p 'test_*.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/dist/abi3-313-tests.log"
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -302,6 +314,8 @@ jobs:
           "$py" -m pip install "numpy>=1.26"
           export TLLIB_PARITY_EXECUTABLE="$GITHUB_WORKSPACE/${{ matrix.parity_executable }}"
           export TLLIB_PARITY_MANIFEST="$GITHUB_WORKSPACE/tests/parity/manifest.json"
+          export TLLIB_M01_HEALTH_CLI="$GITHUB_WORKSPACE/${{ matrix.health_executable }}"
+          test -x "$TLLIB_M01_HEALTH_CLI"
           cd "$RUNNER_TEMP"
           "$py" -m unittest discover -s "$GITHUB_WORKSPACE/tests/python" -p 'test_*.py' -v 2>&1 | tee "$GITHUB_WORKSPACE/dist/abi3-314-tests.log"
       - name: Publish tested experimental stable ABI wheel

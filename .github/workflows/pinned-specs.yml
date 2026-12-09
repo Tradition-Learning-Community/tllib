@@ -4,6 +4,7 @@ on:
     paths:
       - 'specs.lock.json'
       - 'tools/specs_pipeline.py'
+      - 'tools/m01_qualification.py'
       - 'tools/specs_sync.py'
       - 'tools/compatibility.py'
       - 'tests/specs/**'
@@ -11,6 +12,8 @@ on:
       - 'generated/specs/**'
       - 'include/tllib/**'
       - 'src/**'
+      - 'bindings/python/**'
+      - 'tests/python/**'
       - 'tests/*.cpp'
       - 'tests/**/*.cpp'
       - 'tests/*.hpp'
@@ -22,10 +25,11 @@ on:
       - 'include/tllib/generated/**'
       - '.github/workflows/pinned-specs.yml'
   push:
-    branches: [main]
+    branches: [main, integration/milestone-01-fundamentals]
     paths:
       - 'specs.lock.json'
       - 'tools/specs_pipeline.py'
+      - 'tools/m01_qualification.py'
       - 'tools/specs_sync.py'
       - 'tools/compatibility.py'
       - 'tests/specs/**'
@@ -33,6 +37,8 @@ on:
       - 'generated/specs/**'
       - 'include/tllib/**'
       - 'src/**'
+      - 'bindings/python/**'
+      - 'tests/python/**'
       - 'tests/*.cpp'
       - 'tests/**/*.cpp'
       - 'tests/*.hpp'
@@ -114,13 +120,51 @@ jobs:
         run: python3 tools/specs_pipeline.py verify --specs pinned-specs
       - name: Check checked-in generated structural files for zero drift
         run: python3 tools/specs_pipeline.py check-generated --specs pinned-specs
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: github.ref == 'refs/heads/integration/milestone-01-fundamentals' || github.head_ref == 'integration/milestone-01-fundamentals'
+        with:
+          python-version: '3.12'
+      - name: Install pinned native bridge build dependency for M01
+        if: github.ref == 'refs/heads/integration/milestone-01-fundamentals' || github.head_ref == 'integration/milestone-01-fundamentals'
+        run: python -m pip install nanobind==2.15.0
       - name: Execute registered native tests and record trusted JUnit
         run: |
-          cmake -S . -B build/native-acceptance -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE=OFF -DTLLIB_HC_SPECS_DIR="$GITHUB_WORKSPACE/pinned-specs"
+          bridge=OFF
+          if [[ "$GITHUB_REF" == "refs/heads/integration/milestone-01-fundamentals" || "${GITHUB_HEAD_REF:-}" == "integration/milestone-01-fundamentals" ]]; then
+            bridge=ON
+          fi
+          cmake -S . -B build/native-acceptance -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE="$bridge" -DTLLIB_HC_SPECS_DIR="$GITHUB_WORKSPACE/pinned-specs"
           cmake --build build/native-acceptance --parallel 2
           ctest --test-dir build/native-acceptance --no-tests=error --output-on-failure --output-junit "$GITHUB_WORKSPACE/build/native-acceptance/test-results.xml"
+      - name: List current-commit acceptance markers for integration review
+        if: always() && (github.ref == 'refs/heads/integration/milestone-01-fundamentals' || github.head_ref == 'integration/milestone-01-fundamentals')
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "tools")
+          from specs_pipeline import junit_evidence
+          path = Path("build/native-acceptance/test-results.xml")
+          if path.is_file():
+              passed, markers = junit_evidence(path)
+              print(f"Passed JUnit cases: {len(passed)}")
+              for name in sorted(passed):
+                  for marker in sorted(markers.get(name, ())):
+                      print(marker)
+          PY
       - name: Create deterministic coverage reports and enforce complete decisions
         run: python3 tools/specs_pipeline.py report --specs pinned-specs --output build/specs-report --test-results build/native-acceptance/test-results.xml
+      - name: Report each M01 normative acceptance and design evidence
+        if: github.ref == 'refs/heads/integration/milestone-01-fundamentals' || (github.event_name == 'pull_request' && github.head_ref == 'integration/milestone-01-fundamentals')
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            args+=(--dco-base "$PR_BASE" --dco-head "$PR_HEAD")
+          fi
+          python3 tools/m01_qualification.py --specs pinned-specs --coverage build/specs-report/coverage.json --test-results build/native-acceptance/test-results.xml --output build/specs-report/m01-qualification.json "${args[@]}"
       - name: Verify two independent generations are byte-identical
         run: |
           mkdir -p "$RUNNER_TEMP/gen1" "$RUNNER_TEMP/gen2"
@@ -155,6 +199,12 @@ jobs:
           python3 tools/specs_pipeline.py release-gate --specs pinned-specs --output build/specs-release --test-results build/native-acceptance/test-results.xml || status=$?
           expected="$(python3 -c "import json; data=json.load(open('build/specs-release/coverage.json')); print(0 if data['gate']=='passed' else 1)")"
           test "$status" -eq "$expected"
+      - name: Enforce M01 reception on the integration pull request
+        if: github.event_name == 'pull_request' && github.head_ref == 'integration/milestone-01-fundamentals'
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 tools/m01_qualification.py --specs pinned-specs --coverage build/specs-report/coverage.json --test-results build/native-acceptance/test-results.xml --output build/specs-report/m01-qualification.json --require-complete --dco-base "$PR_BASE" --dco-head "$PR_HEAD"
       - name: Publish machine-readable and human-readable coverage
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -164,6 +214,7 @@ jobs:
             build/native-acceptance/test-results.xml
             build/specs-report/coverage.json
             build/specs-report/coverage.md
+            build/specs-report/m01-qualification.json
             build/specs-report/acceptance_cases.json
             build/specs-release/coverage.json
             build/migration-1/migration.json

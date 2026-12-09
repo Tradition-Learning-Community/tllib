@@ -259,6 +259,334 @@
       "input": "typing aliases and explicit callback",
       "oracle": "export and callable integration; no separate scientific operation",
       "conditions": "typing helper; no direct parity claim"
+    },
+    {
+      "python": [
+        "system_health"
+      ],
+      "native": [
+        "tllib::domains::evaluation::system_health"
+      ],
+      "mode": "direct_cpp_python",
+      "owner": "Core / Python",
+      "tests": [
+        "test_m01_health.py::HealthExpressionTests::test_exact_named_terms",
+        "test_m01_health.py::HealthExpressionTests::test_missing_operand",
+        "test_m01_health.py::HealthExpressionTests::test_cpp_python_parity"
+      ],
+      "input": "ten compatible named float64 operands, or explicit missing operand",
+      "oracle": "EVALUATION-016 exact five-term fixtures and native CLI error/provenance",
+      "conditions": "native CLI and Python module built against the same locked catalogue"
+    },
+    {
+      "python": [
+        "cohort_metrics",
+        "resistance_total"
+      ],
+      "native": [
+        "tllib::domains::cohort::cohort_metrics",
+        "tllib::domains::expansion::resistance_total",
+        "tllib::domains::expansion::resistance_total_checked"
+      ],
+      "mode": "native_adapter",
+      "owner": "Core / Python",
+      "tests": [
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_profile_metrics",
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_profile_errors",
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_resistance",
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_explicit_representation",
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_resistance_checked"
+      ],
+      "input": "caller-validated compatible native float64 profiles and four supplied source resistance operands",
+      "oracle": "independent arithmetic fixtures and structured errors",
+      "conditions": "Explicit representation signatures checked when supplied; no compatibility inferred from shape or float64 alone."
+    },
+    {
+      "python": [
+        "assess_fairness_017",
+        "evaluate_robustness_034",
+        "reproduction_rate",
+        "reproduction_regime",
+        "critical_reproduction_threshold"
+      ],
+      "native": [
+        "tllib::domains::fairness::assess_fairness_017",
+        "tllib::domains::robustness::evaluate_robustness_034",
+        "tllib::domains::generational_propagation::reproduction_rate",
+        "tllib::domains::generational_propagation::reproduction_regime",
+        "tllib::domains::generational_propagation::critical_reproduction_threshold"
+      ],
+      "mode": "direct_cpp_python",
+      "owner": "DEV 4 / Scientific contracts",
+      "tests": [
+        "test_parity.py::IdentityParity::test_scientific_scalar_parity"
+      ],
+      "input": "scientific_cases",
+      "oracle": "locked FAIRNESS-017, ROBUSTNESS-034, GP022–024 local contracts",
+      "conditions": "native CLI and installed extension; no provider fallback"
+    },
+    {
+      "python": [
+        "ScientificReferenceRecord",
+        "OpaqueScientificRecord",
+        "ExaminationScope",
+        "ExaminationRequest",
+        "ExaminationEvidence",
+        "ScientificValueIdentity",
+        "ScientificValueRecord",
+        "ScientificDependencyBoundary",
+        "ScientificDescriptor",
+        "ExaminationOutcome",
+        "construct_scientific_descriptor",
+        "inspect_scientific_boundary",
+        "examine_scientific_property",
+        "check_scientific_value"
+      ],
+      "native": [
+        "tllib::examination::inspect",
+        "tllib::examination::capture_supplied",
+        "tllib::examination::examine_local_predicate",
+        "tllib::examination::examine_qualified_predicate",
+        "tllib::examination::check_value",
+        "tllib::domains::scientific_boundaries::inspect",
+        "tllib::domains::scientific_boundaries::check_boundary",
+        "tllib::python_records::construct",
+        "tllib::domains::cohort::TraitProfile",
+        "tllib::domains::values::ValueSymbolicRecord",
+        "tllib::domains::dynamics::UnevaluatedPredicateSet",
+        "tllib::domains::dynamics::DynamicsBundle",
+        "tllib::domains::dynamics::UnevaluatedStochasticEquation",
+        "tllib::domains::dynamics::UnevaluatedIntegralExpression",
+        "tllib::domains::dynamics::UnevaluatedOperatorApplication",
+        "tllib::domains::dynamics::StateCandidateRecord",
+        "tllib::domains::dynamics::UnclassifiedStateEvolutionNode",
+        "tllib::domains::disciple::DeferredScientificOperation",
+        "tllib::domains::community::CommunitySpecificationResult"
+      ],
+      "mode": "native_adapter",
+      "owner": "DEV 4 / Scientific contracts",
+      "tests": [
+        "test_parity.py::IdentityParity::test_manifest_public_surface_inventory",
+        "test_parity.py::IdentityParity::test_public_stubs_match_exported_symbols",
+        "test_scientific_records.py::ScientificRecordsTests::test_invariant_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_dimension_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_boundary_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_theorem_consumers",
+        "test_scientific_records.py::ScientificRecordsTests::test_contextual_examination_and_value",
+        "test_scientific_records.py::ScientificRecordsTests::test_cohort_profile",
+        "test_m01_values.py::ValuesTransportTests::test_native_factories",
+        "test_m01_dynamics.py::DynamicsTransportTests::test_native_factories",
+        "test_m01_models.py::ModelTransportTests::test_community_named_key_order",
+        "test_m01_models.py::ModelTransportTests::test_disciple_blocker"
+      ],
+      "input": "Typed scientific records, explicit feature identity, scope and opaque bytes",
+      "oracle": "Native feature-specific structural consumers and contextual examination",
+      "conditions": "No provider fallback or automatic scientific verdict; immutable Python transport"
+    },
+    {
+      "python": [
+        "BoundProviderCallback",
+        "BoundProviderContext"
+      ],
+      "native": [
+        "tllib::providers::ProviderRegistry",
+        "tllib::providers::ProviderRequest"
+      ],
+      "mode": "non_normative_helper",
+      "owner": "Runtime / Python",
+      "tests": [
+        "test_m01_runtime.py::M01RuntimeTests::test_selection_expiration_and_denial",
+        "test_m01_runtime.py::M01RuntimeTests::test_opaque_modes_and_cancellation"
+      ],
+      "input": "explicit callback and resource selection metadata",
+      "oracle": "fixture callback receives explicit resource metadata; no scientific oracle",
+      "conditions": "typing and adapter only; not a direct scientific parity claim"
+    },
+    {
+      "python": [
+        "ResourceOwner",
+        "ResourceBinding",
+        "ResourceBindingInfo"
+      ],
+      "native": [
+        "tllib::runtime::resources::ResourceAccess",
+        "tllib::runtime::resources::ResourceBinding",
+        "tllib::providers::ProviderRegistry"
+      ],
+      "mode": "native_adapter",
+      "owner": "Runtime / Python",
+      "tests": [
+        "test_m01_runtime.py::M01RuntimeTests::test_selection_expiration_and_denial",
+        "test_m01_runtime.py::M01RuntimeTests::test_buffer_and_stream_metadata"
+      ],
+      "input": "explicit host owner, binding, rights and resource identity",
+      "oracle": "selection, denied access, expiry and non-consuming inspection in fixture tests",
+      "conditions": "candidate adapter; complete installed-wheel and native parity not yet qualified"
+    },
+    {
+      "python": [
+        "ScientificReferenceInput",
+        "UnresolvedReferenceInput",
+        "OpaqueValueInput",
+        "OpaqueEvaluationSelection",
+        "SuppliedReadOnlySymbol",
+        "OpaqueExaminationRequest",
+        "OpaqueExaminationResult"
+      ],
+      "native": [
+        "tllib::domains::master::OpaqueExaminationRequest",
+        "tllib::domains::master::OpaqueExaminationResult",
+        "tllib::domains::master::examine_opaque"
+      ],
+      "mode": "native_adapter",
+      "owner": "Runtime / Python",
+      "tests": [
+        "test_m01_runtime.py::M01RuntimeTests::test_opaque_modes_and_cancellation"
+      ],
+      "input": "supplied scientific references, unresolved items, opaque value and explicit selection",
+      "oracle": "fixture inspection, unavailable dependency, explicit provider and cancellation",
+      "conditions": "no scientific oracle; real resolver and PC29 integration still required"
+    },
+    {
+      "python": [
+        "fidelity_artifact_reference",
+        "fidelity_elder_average",
+        "fidelity_artifact_count_guard",
+        "fidelity_elder_count_guard",
+        "continuity_denominator_guard"
+      ],
+      "native": [
+        "tllib::domains::fidelity_to_invariant_core::artifact_reference",
+        "tllib::domains::fidelity_to_invariant_core::elder_average",
+        "tllib::domains::fidelity_to_invariant_core::artifact_count_guard",
+        "tllib::domains::fidelity_to_invariant_core::elder_count_guard",
+        "tllib::domains::drift_and_correction::continuity_denominator_guard"
+      ],
+      "mode": "native_adapter",
+      "owner": "Core / Python",
+      "tests": [
+        "test_m01_profile_resistance.py::LocalProfileResistanceTests::test_fidelity_and_guards"
+      ],
+      "input": "Explicit caller-validated distances, aligned projection availability and counts or reference norm.",
+      "oracle": "Locked FID006–009 and DRI016 numerical results, exact guard errors and missing provider refusals; native installed consumer and Python integration.",
+      "conditions": "No selection, projection, norm synthesis, numerical fallback or scientific claim. Direct CLI parity not yet provided."
+    },
+    {
+      "python": [
+        "validate_systemic_coherence_matrix_structure"
+      ],
+      "native": [
+        "tllib::domains::values::validate_systemic_coherence_matrix_structure"
+      ],
+      "mode": "native_adapter",
+      "owner": "Core / Python",
+      "tests": [
+        "test_m01_values.py::ValuesTransportTests::test_matrix_validation"
+      ],
+      "input": "Explicit float64 matrix rows and positive order",
+      "oracle": "Locked VALUES-018 shape, closed interval, preservation, active authority and no-category contract",
+      "conditions": "No implicit opaque-scalar conversion or scientific coherence evaluation; native result carries exact provenance and unresolved identifiers."
+    }
+  ],
+  "scientific_cases": [
+    {
+      "name": "assess_fairness_017",
+      "args": [
+        0.6
+      ],
+      "expect": false
+    },
+    {
+      "name": "assess_fairness_017",
+      "args": [
+        0.6000000000000001
+      ],
+      "expect": true
+    },
+    {
+      "name": "assess_fairness_017",
+      "args": [
+        "nan"
+      ],
+      "error": "EXAMINATION_UNORDERED_VALUES"
+    },
+    {
+      "name": "evaluate_robustness_034",
+      "args": [
+        0.75
+      ],
+      "expect": false
+    },
+    {
+      "name": "evaluate_robustness_034",
+      "args": [
+        0.7500000000000001
+      ],
+      "expect": true
+    },
+    {
+      "name": "reproduction_rate",
+      "args": [
+        3,
+        2
+      ],
+      "expect": 1.5
+    },
+    {
+      "name": "reproduction_rate",
+      "args": [
+        1,
+        0
+      ],
+      "error": "ZeroTransmitterPopulation"
+    },
+    {
+      "name": "reproduction_regime",
+      "args": [
+        0.5
+      ],
+      "expect": "decline"
+    },
+    {
+      "name": "reproduction_regime",
+      "args": [
+        1
+      ],
+      "expect": "fragile_stability"
+    },
+    {
+      "name": "reproduction_regime",
+      "args": [
+        2
+      ],
+      "expect": "expansion"
+    },
+    {
+      "name": "critical_reproduction_threshold",
+      "args": [
+        3,
+        2,
+        3
+      ],
+      "expect": 5.5
+    },
+    {
+      "name": "critical_reproduction_threshold",
+      "args": [
+        4,
+        0,
+        3
+      ],
+      "error": "ZeroExpectedReproduction"
+    },
+    {
+      "name": "critical_reproduction_threshold",
+      "args": [
+        4,
+        2,
+        null
+      ],
+      "error": "CriticalThresholdProviderUnavailable"
     }
   ]
 }

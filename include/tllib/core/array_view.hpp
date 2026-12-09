@@ -30,6 +30,13 @@ class ArrayView final {
   [[nodiscard]] Layout layout() const noexcept {return layout_;}
   [[nodiscard]] bool writable() const noexcept {return writable_ != nullptr;}
   [[nodiscard]] bool empty() const noexcept {return empty_;}
+  // Offsets refer to this attested allocation, never to the logical origin.
+  [[nodiscard]] std::size_t allocation_size() const noexcept {
+    return allocation_.size();
+  }
+  [[nodiscard]] std::size_t origin_offset() const noexcept {
+    return origin_;
+  }
   [[nodiscard]] std::size_t itemsize() const noexcept {return dtype_==DType::int32 ? sizeof(std::int32_t):sizeof(double);}
   [[nodiscard]] const std::byte* data() const noexcept {return allocation_.empty() ? nullptr : allocation_.data()+origin_;}
   [[nodiscard]] Result<std::byte*> mutable_data() const {
