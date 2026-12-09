@@ -13,6 +13,7 @@ from pathlib import Path
 import subprocess
 
 from specs_pipeline import junit_evidence, verify_evidence
+from historical_dco import dco_status, missing_count, validate_pr_checkout
 
 
 def load(path):
@@ -30,27 +31,7 @@ def unique(rows, key):
     return result
 
 
-def dco_status(root, base, head):
-    commits = git(root, "rev-list", f"{base}..{head}").splitlines()
-    result = []
-    for sha in commits:
-        raw = git(
-            root, "show", "-s", "--format=%an <%ae>%n%(trailers:key=Signed-off-by,valueonly)", sha
-        )
-        author, _, trailers = raw.partition("\n")
-        signatures = [line.strip() for line in trailers.splitlines() if line.strip()]
-        result.append(
-            dict(
-                commit=sha,
-                author=author,
-                trailers=signatures,
-                status="author_trailer_present" if author in signatures else "attestation_required",
-            )
-        )
-    return result
-
-
-def qualify(root, specs, coverage_path, junit_path):
+def qualify(root, specs, coverage_path, junit_path, dco_base=None, dco_head=None):
     scope = load(root / "conformance/m01_scope.json")
     lock = load(root / "specs.lock.json")
     coverage = load(coverage_path)
@@ -154,7 +135,11 @@ def qualify(root, specs, coverage_path, junit_path):
         row.update(definitions[key], source=path, status="pending")
         if key in by_id:
             row.update(status="verified", proof=by_id[key])
-    dco = dco_status(root, scope["base_commit"], head)
+    if (dco_base is None) != (dco_head is None):
+        raise ValueError("DCO PR base and head must be supplied together")
+    if dco_base is not None:
+        validate_pr_checkout(root, dco_base, dco_head)
+    dco = dco_status(root, dco_base or scope["base_commit"], dco_head or head)
     complete_features = sum(
         catalogue[fid]["disposition"] in ("structural", "covered") for fid in obligations
     )
@@ -174,7 +159,9 @@ def qualify(root, specs, coverage_path, junit_path):
         ),
         design_total=len(design),
         design_verified=len(by_id),
-        dco_missing=sum(x["status"] != "author_trailer_present" for x in dco),
+        dco_base=dco_base or scope["base_commit"],
+        dco_head=dco_head or head,
+        dco_missing=missing_count(dco),
         acceptances=[dict(test_id=key, **value) for key, value in sorted(all_cases.items())],
         design=[value for _, value in sorted(design.items())],
         dco=dco,
@@ -197,9 +184,12 @@ def main():
     parser.add_argument("--test-results", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
+    parser.add_argument("--dco-base")
+    parser.add_argument("--dco-head")
     args = parser.parse_args()
     result = qualify(
-        Path(__file__).resolve().parents[1], args.specs.resolve(), args.coverage, args.test_results
+        Path(__file__).resolve().parents[1], args.specs.resolve(), args.coverage, args.test_results,
+        args.dco_base, args.dco_head,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")

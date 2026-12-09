@@ -156,7 +156,15 @@ jobs:
         run: python3 tools/specs_pipeline.py report --specs pinned-specs --output build/specs-report --test-results build/native-acceptance/test-results.xml
       - name: Report each M01 normative acceptance and design evidence
         if: github.ref == 'refs/heads/integration/milestone-01-fundamentals' || (github.event_name == 'pull_request' && github.head_ref == 'integration/milestone-01-fundamentals')
-        run: python3 tools/m01_qualification.py --specs pinned-specs --coverage build/specs-report/coverage.json --test-results build/native-acceptance/test-results.xml --output build/specs-report/m01-qualification.json
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            args+=(--dco-base "$PR_BASE" --dco-head "$PR_HEAD")
+          fi
+          python3 tools/m01_qualification.py --specs pinned-specs --coverage build/specs-report/coverage.json --test-results build/native-acceptance/test-results.xml --output build/specs-report/m01-qualification.json "${args[@]}"
       - name: Verify two independent generations are byte-identical
         run: |
           mkdir -p "$RUNNER_TEMP/gen1" "$RUNNER_TEMP/gen2"
@@ -193,7 +201,10 @@ jobs:
           test "$status" -eq "$expected"
       - name: Enforce M01 reception on the integration pull request
         if: github.event_name == 'pull_request' && github.head_ref == 'integration/milestone-01-fundamentals'
-        run: python3 tools/m01_qualification.py --specs pinned-specs --coverage build/specs-report/coverage.json --test-results build/native-acceptance/test-results.xml --output build/specs-report/m01-qualification.json --require-complete
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 tools/m01_qualification.py --specs pinned-specs --coverage build/specs-report/coverage.json --test-results build/native-acceptance/test-results.xml --output build/specs-report/m01-qualification.json --require-complete --dco-base "$PR_BASE" --dco-head "$PR_HEAD"
       - name: Publish machine-readable and human-readable coverage
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
