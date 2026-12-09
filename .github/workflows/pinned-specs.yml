@@ -60,6 +60,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Detect qualified product scope
+        id: scope
+        run: |
+          if git ls-files --error-unmatch conformance/m01_scope.json >/dev/null 2>&1; then
+            echo "m01=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "m01=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Read immutable snapshot references
         id: snapshots
         env:
@@ -121,23 +129,23 @@ jobs:
       - name: Check checked-in generated structural files for zero drift
         run: python3 tools/specs_pipeline.py check-generated --specs pinned-specs
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        if: github.ref == 'refs/heads/integration/milestone-01-fundamentals' || github.head_ref == 'integration/milestone-01-fundamentals'
+        if: steps.scope.outputs.m01 == 'true'
         with:
           python-version: '3.12'
       - name: Install pinned native bridge build dependency for M01
-        if: github.ref == 'refs/heads/integration/milestone-01-fundamentals' || github.head_ref == 'integration/milestone-01-fundamentals'
+        if: steps.scope.outputs.m01 == 'true'
         run: python -m pip install nanobind==2.15.0
       - name: Execute registered native tests and record trusted JUnit
         run: |
           bridge=OFF
-          if [[ "$GITHUB_REF" == "refs/heads/integration/milestone-01-fundamentals" || "${GITHUB_HEAD_REF:-}" == "integration/milestone-01-fundamentals" ]]; then
+          if [[ "${{ steps.scope.outputs.m01 }}" == "true" ]]; then
             bridge=ON
           fi
           cmake -S . -B build/native-acceptance -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug -DTLLIB_BUILD_PYTHON_PROVIDER_BRIDGE="$bridge" -DTLLIB_HC_SPECS_DIR="$GITHUB_WORKSPACE/pinned-specs"
           cmake --build build/native-acceptance --parallel 2
           ctest --test-dir build/native-acceptance --no-tests=error --output-on-failure --output-junit "$GITHUB_WORKSPACE/build/native-acceptance/test-results.xml"
       - name: List current-commit acceptance markers for integration review
-        if: always() && (github.ref == 'refs/heads/integration/milestone-01-fundamentals' || github.head_ref == 'integration/milestone-01-fundamentals')
+        if: always() && (steps.scope.outputs.m01 == 'true')
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -155,7 +163,7 @@ jobs:
       - name: Create deterministic coverage reports and enforce complete decisions
         run: python3 tools/specs_pipeline.py report --specs pinned-specs --output build/specs-report --test-results build/native-acceptance/test-results.xml
       - name: Report each M01 normative acceptance and design evidence
-        if: github.ref == 'refs/heads/integration/milestone-01-fundamentals' || (github.event_name == 'pull_request' && github.head_ref == 'integration/milestone-01-fundamentals')
+        if: steps.scope.outputs.m01 == 'true'
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
@@ -200,7 +208,7 @@ jobs:
           expected="$(python3 -c "import json; data=json.load(open('build/specs-release/coverage.json')); print(0 if data['gate']=='passed' else 1)")"
           test "$status" -eq "$expected"
       - name: Enforce M01 reception on the integration pull request
-        if: github.event_name == 'pull_request' && github.head_ref == 'integration/milestone-01-fundamentals'
+        if: github.event_name == 'pull_request' && steps.scope.outputs.m01 == 'true'
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}

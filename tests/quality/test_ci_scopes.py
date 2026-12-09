@@ -63,7 +63,10 @@ class WorkflowScopeTests(unittest.TestCase):
         gate = source.split("name: Enforce M01 reception on the integration pull request", 1)[1]
         gate = gate.split("name: Publish machine-readable", 1)[0]
         self.assertIn("github.event_name == 'pull_request'", gate)
-        self.assertIn("github.head_ref == 'integration/milestone-01-fundamentals'", gate)
+        self.assertIn("steps.scope.outputs.m01 == 'true'", gate)
+        self.assertIn("conformance/m01_scope.json", source)
+        self.assertNotIn("github.head_ref", source)
+        self.assertNotIn("GITHUB_HEAD_REF", source)
         self.assertIn("--require-complete", gate)
 
     def test_new_native_acceptance_tests_trigger_conformance(self) -> None:
