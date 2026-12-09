@@ -1,0 +1,25 @@
+name: Historical DCO and actual PR commits
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+permissions:
+  contents: read
+jobs:
+  dco:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.head_ref == 'integration/milestone-00-native-engine' ||
+       github.head_ref == 'integration/milestone-01-fundamentals')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Test DCO evidence validation
+        run: python3 -m unittest discover -s tests/specs -p test_historical_dco.py -v
+      - name: Check real PR commits, not synthetic merge
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 tools/historical_dco.py --base "$PR_BASE" --head "$PR_HEAD" --check-pr-checkout

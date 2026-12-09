@@ -9,7 +9,7 @@
 - Le sign-off atteste l'origine et les droits nécessaires : **il ne transfère pas le droit d'auteur à l'ASBL**. L'ASBL gère le projet et ses publications ; chaque personne conserve ses droits sans cession écrite séparée.
 - Les noms/adresses figurant dans l'historique Git sont publics ; choisissez une adresse appropriée à cet usage, éventuellement une adresse `noreply` GitHub. Ne fournissez pas de données personnelles inutiles.
 - **Pas de CLA ni de cession de droits obligatoire par défaut**. Une éventuelle cession particulière est un acte explicite, non implicite dans la PR.
-- Les relecteurs doivent vérifier les sign-offs et notices de licences à la revue. Il n'existe pas encore de CI DCO automatisée, et un contrôle humain ne doit pas être présenté comme automatisé.
+- Les relecteurs doivent vérifier les sign-offs et notices de licences à la revue. Le contrôle CI DCO de réception M00/M01 vérifie les preuves techniques ; la certification et la revue humaine restent distinctes.
 
 
 Le [programme de développement V1](docs/v1/ISSUE-PLAN.md) répartit les résultats attendus et les contributions actives. Pour démarrer une contribution, qualifier son périmètre et ses interfaces avec les mainteneurs ; les travaux indépendants peuvent avancer sans attendre la clôture d'un milestone. Le label `status:ready` est réservé aux contributions individuellement qualifiées.
@@ -86,3 +86,25 @@ La CI de fondation effectue effectivement build C++/CTest, consommateur CMake ex
 Les contributions restent à **qualifier individuellement** via `status:ready` : aucune décision d'architecture générale ne doit être laissée aux contributeurs. Les contributions documentation/QA/tooling peuvent être proposées sans travail C++ pour des tâches suffisamment autonomes et testables.
 
 Pour signaler un problème logiciel indépendant, utiliser le formulaire **Défaut logiciel tllib**. Les questions normatives relèvent uniquement de `tllib-specs`.
+
+## Disposition transitoire historique M00/M01 (issue #376)
+
+La certification DCO 1.1 demeure obligatoire. Pour préserver les candidats
+qualifiés et les auteurs historiques, la gouvernance peut recevoir, après
+revue explicite, une attestation nominative rétrospective limitée aux 16
+commits M00 et 133 commits M01 dépourvus de sign-off, dans les deux
+intervalles immuables identifiés par `tools/historical_dco.py`.
+
+Le signataire Gilbert BEMWIZ certifie personnellement chaque SHA recensé
+selon DCO 1.1 sous Apache-2.0, sans cession de droits ni réattribution.
+Les manifestes `governance/dco/m00.json` et `m01.json` sont introduits dans
+des commits DCO de ce signataire. La CI contrôle leur liste exacte,
+l'identité historique, le commit introducteur et l'absence de modification
+du registre. La présence technique d'une attestation ne prouve pas les
+droits matériels : la revue habilitée doit vérifier la déclaration et les
+licences avant fusion. Aucune extension automatique à d'autres commits.
+Les nouveaux commits exigent toujours le sign-off de leur propre auteur.
+Le contrôle DCO porte sur le vrai intervalle base/head de la PR et non
+sur le commit de fusion synthétique GitHub ; la qualification scientifique
+reste attachée au commit effectivement testé. Aucun changement de science,
+de seuil, de licence ou de protection GitHub.

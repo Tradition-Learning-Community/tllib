@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "milestone": "M00",
+  "base": "16ca1758a2b29cd91d50fc4fb9241c1fe15891e5",
+  "head": "cca5b059af04b713be3fd309e4dbc4c57005563b",
+  "historical_author": "SomafGroup <support@somafgroup.com>",
+  "attestor": "Gilbert BEMWIZ <bemwizigilbert@gmail.com>",
+  "statement": "I personally certify each listed contribution under Developer Certificate of Origin 1.1, for submission under Apache-2.0. I have reviewed the listed contributions and have the right to submit each under DCO clause (a), (b), or (c), and acknowledge clause (d). This is not a copyright assignment.",
+  "commits": [
+    "148f8668126b33ade93df575e0f702337c1578e5",
+    "3cba4e04ed81f3455550c9072e771d1abbdd798f",
+    "4621af2ca2e92cf69fa4d328a9a6eb9fe04b7397",
+    "4c95d8f808585d467d4397493592bf13ea391d30",
+    "5890fb9768b8fb022b45cfc9f685d9c086ea0306",
+    "769a1fed2d93074bb3ee7f0b40fa542904edd3b6",
+    "76ed343f79a5660e0b73ec0d780a6db9f5083eb2",
+    "96b397e17eb26324c7f54a85fb76385cc83e85f4",
+    "977e3e019eb0213ce57b8cadddc78a008706b20d",
+    "a1028c531f8c168e0f2b3559be5b3f6a7e8311e4",
+    "ab37ace4591b21a65059d1e95fc5190a602b79c3",
+    "c4aa83772d5a53b9df2bb3bd4f1e5c673b83f253",
+    "cca5b059af04b713be3fd309e4dbc4c57005563b",
+    "d432f5efdf4fa5905027ff9f2e6913c4bc559b54",
+    "e1ce514a67e87b0236774c1c4eb5fa29ebb37bc2",
+    "f89eae8e69bf510ee376003b10bcc8a215a22bf3"
+  ]
+}
