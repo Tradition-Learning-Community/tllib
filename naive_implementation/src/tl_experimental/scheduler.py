@@ -2,7 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from dataclasses import dataclass, field
 import traceback
-from .execution import realize, PracticeInstance
+from .execution import realize, PracticeRequest
 from .resources import BudgetExhausted
 from .guidance import guide, Intervention
 
@@ -154,7 +154,7 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                         instances[i] = guide(system, w.master, instances[i], intervention)
                     else:
                         old = instances[i]
-                        instances[i] = PracticeInstance(old.practice, old.disciple_id, old.framework, old.configuration)
+                        instances[i] = PracticeRequest(old.practice, old.disciple_id, old.framework, old.configuration, object_ids=old.object_ids)
                     if on_completed is not None:
                         add_works(on_completed(system, result, report))
                     if not intervention.stop and len(report.results) < w.cycles:
