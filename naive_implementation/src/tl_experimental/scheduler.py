@@ -88,7 +88,6 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                 if not report.prepared:
                     if work.select:
                         instances[i] = work.select(system, instances[i], report)
-                    if work.select:
                         system._record("local_selection", report.disciple_id, instances[i].id)
                     if instances[i].disciple_id != report.disciple_id:
                         raise ValueError("Selection cannot change the Disciple")
@@ -150,6 +149,7 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                     examination = w.evaluate(result) if w.evaluate else None
                     report.examinations.append(examination)
                     if w.evaluate:
+                        system.record_observation(result, examination)
                         system._record("work_examined", result.instance_id)
                     intervention = w.regulate(result, examination) if w.regulate else Intervention()
                     if not isinstance(intervention, Intervention):
