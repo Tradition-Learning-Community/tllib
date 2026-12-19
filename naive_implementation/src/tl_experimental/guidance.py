@@ -1,9 +1,9 @@
 """Explicit local guidance and examination; no automatic scientific qualification."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from copy import deepcopy
 from uuid import uuid4
 from .entities import Disciple
-from .objects import Message, Principle
+from .objects import Message, Principle, Practice
 from .execution import PracticeInstance
 
 
@@ -20,6 +20,7 @@ class Intervention:
     contents: tuple = ()
     changes: dict = field(default_factory=dict)
     stop: bool = False
+    proposed_practice: Practice | None = None
 
 
 def guide(system, master, instance, intervention):
@@ -31,7 +32,23 @@ def guide(system, master, instance, intervention):
         raise ValueError("Explicit guidance relation required")
     if any(not isinstance(obj, (Message, Principle)) for obj in intervention.contents):
         raise TypeError("Expected Message or Principle")
-    practice = instance.practice.adapt(**intervention.changes) if intervention.changes else instance.practice
+    proposed = intervention.proposed_practice
+    if proposed is not None and not isinstance(proposed, Practice):
+        raise TypeError("Expected Practice proposal")
+    base = proposed if proposed is not None else instance.practice
+    registered = {o.id: o for o in system.objects}
+    for obj in (*intervention.contents, base):
+        if obj.id in registered and registered[obj.id] is not obj:
+            raise ValueError("Conflicting content identity")
+        registered[obj.id] = obj
+    practice = base.adapt(**intervention.changes) if intervention.changes else base
+    if proposed is not None:
+        if not any(o is proposed for o in system.objects):
+            system.add_object(proposed)
+        transmission = Transmission(master.id, instance.disciple_id, proposed.id)
+        system.associate(instance.disciple_id, proposed.id, context=transmission)
+        system._record("practice_offered", transmission.id, master.id,
+                       instance.disciple_id, proposed.id)
     received = []
     for obj in intervention.contents:
         if not any(o.id == obj.id for o in system.objects):
@@ -44,8 +61,8 @@ def guide(system, master, instance, intervention):
         received.append(deepcopy(obj))
     if intervention.changes:
         system.add_object(practice)
-        system._record("practice_adapted", instance.practice.id, practice.id, instance.disciple_id)
+        system._record("practice_adapted", base.id, practice.id, instance.disciple_id)
     config = deepcopy(instance.configuration)
     if received:
         config["tl_contents"] = tuple(config.get("tl_contents", ())) + tuple(received)
-    return PracticeInstance(practice, instance.disciple_id, instance.framework, config)
+    return replace(instance, practice=practice, configuration=config, id=str(uuid4()))
