@@ -336,6 +336,33 @@ class TLSystem:
         self._record("associated", actor_id, object_id)
         return association
 
+    def objects_for(self, actor_id, object_type=None):
+        """Resolve associated objects without interpreting their payloads."""
+        self._validate_identifier(actor_id)
+        if actor_id not in self._actors:
+            raise KeyError(actor_id)
+        if object_type is not None and object_type not in OBJECT_TYPES:
+            raise TypeError("Expected fundamental object class")
+        ids = dict.fromkeys(a.object_id for a in self._associations
+                            if a.actor_id == actor_id)
+        return tuple(self._objects[i] for i in ids
+                     if object_type is None or isinstance(self._objects[i], object_type))
+
+    def register_acquisition(self, actor_id, obj, *, result, context=None):
+        """Register an explicitly identified candidate content from an activity.
+
+        Registration and provenance do not establish scientific qualification.
+        """
+        self._validate_identifier(actor_id)
+        if actor_id not in self._actors:
+            raise KeyError(actor_id)
+        if not self.has_completed(result) or result.disciple_id != actor_id:
+            raise ValueError("Recorded completed activity of this participant required")
+        self.add_object(obj)
+        self.associate(actor_id, obj.id, context=context)
+        self._record("acquisition_registered", actor_id, obj.id, result.instance_id)
+        return obj
+
     def associate_capacity(self, actor_id, capacity_id, *, context=None):
         if not isinstance(self._objects.get(capacity_id), Capacity):
             raise TypeError("Expected registered Capacity")
