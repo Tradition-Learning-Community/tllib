@@ -349,7 +349,7 @@ class TLSystem:
                      if object_type is None or isinstance(self._objects[i], object_type))
 
     def register_acquisition(self, actor_id, obj, *, result=None, context=None):
-        """Register an explicitly identified candidate content from an activity.
+        """Register an explicitly identified candidate content, with optional activity provenance.
 
         Registration and provenance do not establish scientific qualification.
         """
