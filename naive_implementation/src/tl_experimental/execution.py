@@ -7,7 +7,7 @@ from copy import deepcopy
 import traceback
 from .devices import select_device
 from .entities import Disciple
-from .objects import Practice
+from .objects import Practice, Capacity, Competence
 from .resources import Resources, Budget
 
 
@@ -49,6 +49,8 @@ class PracticeInstance:
     framework: PracticalFramework
     configuration: dict = field(default_factory=dict)
     id: str = field(default_factory=lambda: str(uuid4()))
+    capacity_ids: tuple[str, ...] = ()
+    competence_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -70,6 +72,18 @@ def realize(system, instance, resources: Resources, budget: Budget):
         raise ValueError("Unknown Disciple")
     if not any(p is instance.practice for p in system.objects):
         raise ValueError("Practice must be registered")
+    # Explicit selection; neither association nor invocation proves mastery.
+    selected = {}
+    for name, kind, identifiers in (
+        ("tl_capacities", Capacity, instance.capacity_ids),
+        ("tl_competences", Competence, instance.competence_ids),
+    ):
+        if not identifiers:
+            continue
+        available = {obj.id: obj for obj in system.objects_for(instance.disciple_id, kind)}
+        if len(set(identifiers)) != len(identifiers):
+            raise ValueError("Duplicate object selection")
+        selected[name] = tuple(available[i] for i in identifiers)
     ref = instance.practice.operations
     if not isinstance(ref, OperationRef):
         raise TypeError("Explicit importable operation required")
@@ -82,6 +96,9 @@ def realize(system, instance, resources: Resources, budget: Budget):
         component = getattr(instance.practice, name)
         if component is not None:
             config[name] = component.resolve() if isinstance(component, OperationRef) else deepcopy(component)
+    if selected.keys() & config.keys():
+        raise ValueError("Reserved TL object configuration keys")
+    config.update(selected)
     if 'backend' in config:
         config['device'] = select_device(config['backend'])
     for condition in instance.framework.conditions:
@@ -90,6 +107,9 @@ def realize(system, instance, resources: Resources, budget: Budget):
     budget.reserve()
     start, cpu = perf_counter(), thread_time()
     system._record("practice_started", instance.id, instance.disciple_id, instance.practice.id)
+    for objects in selected.values():
+        for obj in objects:
+            system._record("object_mobilization_requested", instance.id, instance.disciple_id, obj.id)
     error_type = trace = None
     try:
         output = operation(data, config)
