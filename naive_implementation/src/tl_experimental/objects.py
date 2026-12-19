@@ -1,4 +1,9 @@
-"""Structural representations; construction is not scientific qualification."""
+"""Structural representations; construction is not scientific qualification.
+
+Frozen records protect field bindings, not arbitrary numerical payloads.
+Payload ownership is explicit: callers must not mutate shared definitions
+in place. Practice.adapt creates an independent definition.
+"""
 from dataclasses import dataclass, field
 from typing import Any
 from uuid import uuid4
@@ -31,6 +36,9 @@ class Virtue(_Object):
     disposition: Any
     evidence: tuple = ()
 
+    def __post_init__(self):
+        object.__setattr__(self, "evidence", tuple(self.evidence))
+
 
 @dataclass(frozen=True)
 class Capacity(_Object):
@@ -57,7 +65,7 @@ class Practice(_Object):
     methods: Any = None
     derived_from: str | None = None
 
-    def adapt(self, **changes):
+    def adapt(self, **changes: Any) -> "Practice":
         """Independent definition; provenance is not scientific transmission."""
         from dataclasses import replace
         from copy import deepcopy
@@ -72,6 +80,9 @@ class LivedExperience(_Object):
     acquisitions: Any
     supports: tuple = ()
     context: Any = None
+
+    def __post_init__(self):
+        object.__setattr__(self, "supports", tuple(self.supports))
 
 
 OBJECT_TYPES = (Message, Principle, Value, Virtue, Capacity, Competence,
