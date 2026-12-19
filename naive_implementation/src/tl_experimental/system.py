@@ -1,5 +1,5 @@
 """Progressive constitution, not an execution or qualification engine."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
@@ -105,8 +105,14 @@ class TLSystem:
         """At a safe point only; retain history and registered objects."""
         actor = self._actors.pop(actor_id)
         self._associations = [a for a in self._associations if a.actor_id != actor_id]
-        self._relations = [r for r in self._relations
-                           if r.source_id != actor_id and actor_id not in r.target_ids]
+        relations = []
+        for r in self._relations:
+            if r.source_id == actor_id:
+                continue
+            targets = tuple(t for t in r.target_ids if t != actor_id)
+            if targets:
+                relations.append(r if targets == r.target_ids else replace(r, target_ids=targets))
+        self._relations = relations
         self._record("actor_removed", actor_id)
         return actor
 

@@ -1,5 +1,12 @@
-# E0.4 — Première livraison
+# E0.4 — Artefacts et héritage (prototype)
 
-Support partiel de Tradition, productions attribuées, corpus de références, examen explicite et intégration expérimentale distincte. Conservation de fichiers natifs par empreinte, objets TL existants encodés avec le codec E02, manifeste atomique, retrait à point sûr, accès après suppression du workspace et du producteur. Le chargement du manifeste n'exécute pas de modèle. Les formats exécutables (joblib notamment) ne doivent être chargés que depuis des sources fiables.
+Le modèle entraîné reste une ressource computationnelle. Il n'est pas automatiquement un artefact. Une production explicitement choisie à partir d'une réalisation réussie peut être soumise par le Disciple sans promotion préalable. L'attribution utilise les références de réalisation et de Pratique du journal, et les dépendances fournies. L'examen explicite et l'intégration expérimentale restent distincts.
 
-Limites : références d'activité fournies explicitement, dépendances déclaratives, pas de reconnaissance scientifique ni Livre sacré, pas de fusion universelle, pas de retrait pendant activité, pas de collecte automatique de mémoire, pas de continuation complète. Les politiques d'examen sont fournies par le développeur ; aucune métrique TL inventée. Deux tests légers, CI à confirmer.
+Le cas retenu pour la réception est la régression : à partir de trois observations, un Disciple ajuste une régression existante (scikit-learn), estime des réponses pour de nouvelles entrées, conserve ces couples numériques en NPZ et les soumet à examen. Après examen, retrait du producteur et suppression des fichiers temporaires, un autre Disciple exploite ces couples dans la même Pratique. Les valeurs estimées ne sont pas des observations mesurées. Le test vérifie la circulation et la réutilisation, pas un gain scientifique.
+
+```sh
+python -m pytest
+python examples/regression_heritage.py
+```
+
+Le support de conservation par fichier, avec empreinte et manifeste atomique, reste indépendant du format. Les autres productions (classification, génération, synthèse, etc.) ne sont pas implémentées spécifiquement dans ce lot. Pas de générateur universel, de fusion automatique, de reconnaissance scientifique ni de Livre sacré complet. Une politique d'examen est fournie pour le cas étudié, sans inventer de métrique TL. Le retrait et la libération de références se font à un point sûr, sans collecte automatique. La continuation complète reste différée.

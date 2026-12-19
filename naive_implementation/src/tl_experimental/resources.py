@@ -27,6 +27,10 @@ class Resources:
             freeze(value)
         self._data[name] = (deepcopy(value), shared)
 
+    def remove(self, name):
+        """Release a runtime resource at a safe point."""
+        del self._data[name]
+
     def access(self, name):
         value, shared = self._data[name]
         return freeze(value) if shared else deepcopy(value)

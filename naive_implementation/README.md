@@ -1,16 +1,17 @@
 # Implémentation expérimentale TL
 
 Prototype Python non normatif, indépendant du moteur C++20 de référence.
-Lot 01 : constitution structurelle progressive, huit objets distincts, associations,
-relations dirigées, inventaire de ressources et journal en mémoire.
-Aucune qualification scientifique, exécution d'apprentissage ou persistance attestée.
-Communauté active différée.
+Lots 01 à 04 : constitution progressive, Pratiques et ressources, guidage et
+apprentissages concurrents, conservation et examen explicite des productions.
+La réception des artefacts utilise un cas simple de régression ; ni reconnaissance
+scientifique ni communauté active ne sont attestées.
 
 Depuis ce dossier :
 ```sh
 python -m pip install -e '.[test]'
 python -m pytest
 python examples/foundation.py
+python examples/regression_heritage.py
 ```
 
-[Plan](docs/IMPLEMENTATION_PLAN.md) | [Conception](docs/TL_conception_experimentale.md)
+[Plan](docs/IMPLEMENTATION_PLAN.md) | [Conception](docs/TL_conception_experimentale.md) | [Artefacts (E04)](docs/E04_SCOPE.md)

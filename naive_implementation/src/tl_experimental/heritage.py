@@ -1,5 +1,5 @@
 """Experimental heritage references, explicit examination and integration."""
-from dataclasses import dataclass, field, asdict, replace
+from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from uuid import uuid4
 from hashlib import sha256
@@ -10,6 +10,7 @@ import tempfile
 import os
 from .persistence import _write, _canonical, _encode, _decode
 from .objects import OBJECT_TYPES
+from .execution import RunResult
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,7 @@ class Artifact:
     format: str
     dependencies: tuple = ()
     id: str = field(default_factory=lambda: str(uuid4()))
+    practice_id: str | None = None
 
 
 class Tradition:
@@ -42,12 +44,17 @@ class Tradition:
     def integrated(self):
         return tuple(self._integrated)
 
-    def preserve(self, system, authors, activity, path, *, format, dependencies=()):
-        authors = tuple(authors)
-        if not authors or not set(authors) <= {a.id for a in system.actors}:
-            raise ValueError("Registered authors required")
-        if not activity:
-            raise ValueError("Activity reference required")
+    def preserve(self, system, result, path, *, format, dependencies=()):
+        """Submit an explicitly selected production, not every output of training."""
+        if not isinstance(result, RunResult) or result.status != "completed":
+            raise ValueError("Completed realization required")
+        if not any(a.id == result.disciple_id for a in system.actors):
+            raise ValueError("Registered producing Disciple required")
+        events = {(e.operation, e.subjects) for e in system.history}
+        if (("practice_started", (result.instance_id, result.disciple_id, result.practice_id)) not in events
+                or ("practice_completed", (result.instance_id,)) not in events):
+            raise ValueError("Realization not recorded in this system")
+        authors = (result.disciple_id,)
         source = Path(path)
         with tempfile.NamedTemporaryFile(dir=self.root, delete=False) as stream:
             temporary = Path(stream.name)
@@ -59,7 +66,8 @@ class Tradition:
             os.replace(temporary, target)
         finally:
             temporary.unlink(missing_ok=True)
-        artifact = Artifact(authors, activity, digest, digest, format, tuple(dependencies))
+        artifact = Artifact(authors, result.instance_id, digest, digest, format,
+                            tuple(dependencies), practice_id=result.practice_id)
         self._artifacts[artifact.id] = artifact
         system._record("artifact_preserved", artifact.id, *authors)
         return artifact
@@ -70,6 +78,8 @@ class Tradition:
             raise ValueError("Registered TL object required")
         if not authors or not set(authors) <= {a.id for a in system.actors} or not activity:
             raise ValueError("Authors and activity required")
+        if obj.id in self._objects:
+            raise ValueError("Object snapshot already preserved; use a new identity")
         self._objects[obj.id] = {"type": type(obj).__name__,
                                  "fields": {k: _encode(v) for k,v in vars(obj).items()},
                                  "authors": authors, "activity": activity}
@@ -98,7 +108,10 @@ class Tradition:
         self._integrated[reference] = deepcopy(records[-1])
         system._record("heritage_integrated_experimentally", reference)
 
-    def resolve(self, reference):
+    def resolve(self, reference, *, integrated_only=False):
+        """Read candidates for examination, or integrated content for reuse."""
+        if integrated_only and reference not in self._integrated:
+            raise ValueError("Integrated artifact required for reuse")
         artifact = self._artifacts[reference]
         path = self.root / artifact.digest
         with path.open("rb") as stream:
