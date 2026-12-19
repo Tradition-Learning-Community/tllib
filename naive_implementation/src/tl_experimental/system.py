@@ -198,6 +198,8 @@ class TLSystem:
     def set_cohort(self, name, disciple_ids):
         """Create or update a collective of active Disciples; overlap is allowed."""
         members = tuple(disciple_ids)
+        for identifier in members:
+            self._validate_identifier(identifier)
         if not isinstance(name, str) or not name.strip() or len(set(members)) != len(members):
             raise ValueError("Cohort name and distinct members required")
         if any(not isinstance(self._actors.get(i), Disciple) for i in members):
@@ -209,6 +211,8 @@ class TLSystem:
     def set_generation(self, name, actor_ids):
         """Record a proposed contextual membership; no automatic partition."""
         members = tuple(actor_ids)
+        for identifier in members:
+            self._validate_identifier(identifier)
         if not isinstance(name, str) or not name.strip() or len(set(members)) != len(members):
             raise ValueError("Generation name and distinct participants required")
         if any(not isinstance(self._actors.get(i), (Master, Disciple)) for i in members):
@@ -231,6 +235,8 @@ class TLSystem:
             raise ValueError("Expected distinct formation endpoints")
         for d in disciples:
             self._validate_candidate(d)
+            if master.id in self.descendants(d.id):
+                raise ValueError("Recruitment would create a historical filiation cycle")
         for d in disciples:
             if d.id not in self._actors:
                 self.add_actor(d)
@@ -270,6 +276,10 @@ class TLSystem:
             raise ValueError("At least one distinct candidate aspirant required")
         for d in aspirants:
             self._validate_candidate(d)
+            if disciple.id in self.descendants(d.id):
+                raise ValueError("Aspirant would create a historical filiation cycle")
+        if not callable(policy):
+            raise TypeError("Expected callable experimental policy")
         decision = policy(result)
         if (not isinstance(decision, dict) or type(decision.get("accepted")) is not bool
                 or type(decision.get("origin_agrees")) is not bool):
@@ -294,6 +304,8 @@ class TLSystem:
         ids = tuple(r.disciple_id for r in results)
         if len(set(ids)) != len(ids) or not set(ids) <= set(self._cohorts[cohort]):
             raise ValueError("Distinct members of this Cohort required")
+        if not callable(combine):
+            raise TypeError("Expected callable collective operation")
         output = combine(results)
         self._record("cohort_collaborated", cohort, *(r.instance_id for r in results))
         return output
@@ -315,6 +327,8 @@ class TLSystem:
         self._record("resource_added", name)
 
     def associate(self, actor_id, object_id, *, context=None):
+        self._validate_identifier(actor_id)
+        self._validate_identifier(object_id)
         if actor_id not in self._actors or object_id not in self._objects:
             raise KeyError("Association endpoints must be registered")
         association = Association(actor_id, object_id, context)
@@ -329,6 +343,8 @@ class TLSystem:
 
     def relate(self, source_id, target_ids, *, context=None):
         targets = (target_ids,) if isinstance(target_ids, str) else tuple(target_ids)
+        for identifier in (source_id, *targets):
+            self._validate_identifier(identifier)
         if not targets or len(set(targets)) != len(targets) or source_id in targets:
             raise ValueError("Expected distinct relation endpoints")
         actors = [self._actors[key] for key in (source_id, *targets)]
