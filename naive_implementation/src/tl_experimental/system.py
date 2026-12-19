@@ -55,6 +55,7 @@ class TLSystem:
         self._associations = []
         self._relations = []
         self._history = []
+        self._observations = []
         self._relay_ids = set()
         self._cohorts = {}
         self._generations = {}
@@ -135,6 +136,24 @@ class TLSystem:
     @property
     def history(self):
         return tuple(self._history)
+
+    @property
+    def observations(self):
+        """Explicit examination outputs, not inferred qualifications."""
+        return tuple(dict(item) for item in getattr(self, "_observations", ()))
+
+    def record_observation(self, result, observation, *, object_id=None):
+        if not self.has_completed(result):
+            raise ValueError("Recorded completed activity required")
+        if object_id is not None and object_id not in self._objects:
+            raise KeyError(object_id)
+        if not hasattr(self, "_observations"):
+            self._observations = []
+        self._observations.append({
+            "activity_id": result.instance_id, "actor_id": result.disciple_id,
+            "practice_id": result.practice_id, "object_id": object_id,
+            "observation": observation,
+        })
 
     @staticmethod
     def _validate_identifier(value):
@@ -364,6 +383,16 @@ class TLSystem:
                      *((result.instance_id,) if result is not None else ()))
         return obj
 
+    def transform_acquisition(self, actor_id, previous_id, obj, *, result=None):
+        """Register a successor content while retaining the original and its provenance."""
+        previous = {item.id: item for item in self.objects_for(actor_id)}[previous_id]
+        if type(previous) is not type(obj):
+            raise TypeError("A successor must retain the fundamental object type")
+        self.register_acquisition(actor_id, obj, result=result,
+                                  context={"derived_from": previous_id})
+        self._record("acquisition_transformed", actor_id, previous_id, obj.id)
+        return obj
+
     def examine_competence(self, actor_id, competence_id, result, *, examiner):
         """Observe a manifestation with a supplied protocol, without qualification."""
         from .objects import Competence
@@ -374,6 +403,7 @@ class TLSystem:
         if not callable(examiner):
             raise TypeError("Explicit examination protocol required")
         observation = examiner(competence, result)
+        self.record_observation(result, observation, object_id=competence_id)
         self._record("competence_examined_experimentally", actor_id,
                      competence_id, result.instance_id)
         return observation
