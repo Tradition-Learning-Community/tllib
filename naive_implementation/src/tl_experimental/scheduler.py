@@ -1,8 +1,9 @@
 """Bounded local cycles using existing operation adapters and explicit policies."""
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from uuid import uuid4
 import traceback
-from .execution import realize, PracticeRequest
+from .execution import realize
 from .resources import BudgetExhausted
 from .guidance import guide, Intervention
 
@@ -136,7 +137,7 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                         intervention = w.regulate(result, None) if w.regulate else Intervention(stop=True)
                         if not isinstance(intervention, Intervention):
                             raise TypeError("Regulation must return Intervention")
-                        if intervention.contents or intervention.changes:
+                        if intervention.contents or intervention.changes or intervention.proposed_practice is not None:
                             instances[i] = guide(system, w.master, instances[i], intervention)
                             if not intervention.stop and len(report.results) < w.cycles:
                                 report.error = report.error_type = report.traceback = None
@@ -150,11 +151,11 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                     intervention = w.regulate(result, examination) if w.regulate else Intervention()
                     if not isinstance(intervention, Intervention):
                         raise TypeError("Regulation must return Intervention")
-                    if intervention.contents or intervention.changes:
+                    if intervention.contents or intervention.changes or intervention.proposed_practice is not None:
                         instances[i] = guide(system, w.master, instances[i], intervention)
                     else:
                         old = instances[i]
-                        instances[i] = PracticeRequest(old.practice, old.disciple_id, old.framework, old.configuration, object_ids=old.object_ids)
+                        instances[i] = replace(old, id=str(uuid4()))
                     if on_completed is not None:
                         add_works(on_completed(system, result, report))
                     if not intervention.stop and len(report.results) < w.cycles:
