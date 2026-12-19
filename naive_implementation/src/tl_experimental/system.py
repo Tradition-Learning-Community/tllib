@@ -135,9 +135,15 @@ class TLSystem:
     def history(self):
         return tuple(self._history)
 
+    @staticmethod
+    def _validate_identifier(value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Expected a non-empty string identifier")
+
     def add_actor(self, actor):
         if not isinstance(actor, (Master, Disciple, Community)):
             raise TypeError("Expected TL entity representation")
+        self._validate_identifier(actor.id)
         if actor.id in self._actors or actor.id in self._objects:
             raise ValueError("Identity already registered")
         self._actors[actor.id] = actor
@@ -195,6 +201,7 @@ class TLSystem:
         if len(set(ids)) != len(ids) or master.id in ids:
             raise ValueError("Expected distinct formation endpoints")
         for d in disciples:
+            self._validate_identifier(d.id)
             if d.id in self._objects or (d.id in self._actors and self._actors[d.id] is not d):
                 raise ValueError("Conflicting identity")
         for d in disciples:
@@ -268,12 +275,14 @@ class TLSystem:
     def add_object(self, obj):
         if not isinstance(obj, OBJECT_TYPES):
             raise TypeError("Expected TL object representation")
+        self._validate_identifier(obj.id)
         if obj.id in self._objects or obj.id in self._actors:
             raise ValueError("Identity already registered")
         self._objects[obj.id] = obj
         self._record("object_added", obj.id)
 
     def add_resource(self, name, resource):
+        self._validate_identifier(name)
         if name in self._resources:
             raise ValueError("Resource name already registered")
         self._resources[name] = resource
