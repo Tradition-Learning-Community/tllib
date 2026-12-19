@@ -10,3 +10,5 @@ from .guidance import Intervention, Transmission, guide
 from .scheduler import Work, WorkReport, run_works
 from .workspace import Workspace
 from .devices import select_device
+
+from .selection import available, batches

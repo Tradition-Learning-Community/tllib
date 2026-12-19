@@ -13,6 +13,7 @@ class Work:
     master: object = None
     evaluate: object = None
     regulate: object = None
+    select: object = None
 
 
 @dataclass
@@ -23,9 +24,11 @@ class WorkReport:
     error: str | None = None
     error_type: str | None = None
     traceback: str | None = None
+    next_instance: object = None
+    remaining_cycles: int = 0
 
 
-def run_works(system, works, resources, budget, *, max_workers=2, executor_factory=ThreadPoolExecutor):
+def run_works(system, works, resources, budget, *, max_workers=2, executor_factory=ThreadPoolExecutor, pause=None):
     """Schedule one cycle per work at a time; policy callbacks run on coordinator."""
     works = list(works)
     if max_workers < 1 or any(w.cycles < 1 for w in works):
@@ -38,7 +41,20 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
     pending = {}
     with executor_factory(max_workers=max_workers) as pool:
         def submit(i):
-            pending[pool.submit(realize, system, instances[i], resources, budget)] = i
+            report, work = reports[i], works[i]
+            report.next_instance = instances[i]
+            report.remaining_cycles = work.cycles - len(report.results)
+            if pause is not None and pause.is_set():
+                return
+            try:
+                if work.select:
+                    instances[i] = work.select(system, instances[i], report)
+                report.next_instance = instances[i]
+                pending[pool.submit(realize, system, instances[i], resources, budget)] = i
+            except Exception as exc:
+                report.error = str(exc)
+                report.error_type = f'{type(exc).__module__}.{type(exc).__qualname__}'
+                report.traceback = traceback.format_exc()
         for i in range(len(works)):
             submit(i)
         while pending:
@@ -49,6 +65,8 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                 try:
                     result = future.result()
                     report.results.append(result)
+                    report.remaining_cycles = 0
+                    report.next_instance = None
                     if result.status != "completed":
                         report.error = result.error
                         report.error_type = result.error_type

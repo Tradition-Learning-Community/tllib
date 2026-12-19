@@ -1,0 +1,3 @@
+# Complément E0.3
+
+CI nº 9 réussie avant ce complément. Inventaire par associations existantes, découpage paresseux des Messages par taille ou fraction, sélection avant chaque réalisation via une politique réutilisable, suspension coopérative entre réalisations et continuation en mémoire avec le même système et budget. Le découpage produit des Messages référencés à leur source. L'adaptateur doit exploiter les contenus ; leur offre ne prouve pas leur intégration. Les politiques peuvent choisir une Pratique enregistrée ou appeler guide. Pas de reprise persistante des itérateurs ni interruption forcée d'une opération en cours. Test léger, dix observations. CI du complément à confirmer.
