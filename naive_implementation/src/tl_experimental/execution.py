@@ -18,6 +18,9 @@ class OperationRef:
     distribution: str | None = None
     version: str | None = None
 
+    def __call__(self, *args, **kwargs):
+        return self.resolve()(*args, **kwargs)
+
     def resolve(self):
         if self.version is not None:
             if not self.distribution or metadata.version(self.distribution) != self.version:

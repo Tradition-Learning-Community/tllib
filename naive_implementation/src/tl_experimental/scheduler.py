@@ -2,7 +2,8 @@
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from dataclasses import dataclass, field
 import traceback
-from .execution import realize
+from .execution import realize, PracticeInstance
+from .resources import BudgetExhausted
 from .guidance import guide, Intervention
 
 
@@ -27,10 +28,23 @@ class WorkReport:
     traceback: str | None = None
     next_instance: object = None
     remaining_cycles: int = 0
+    work: Work | None = None
+    prepared: bool = False
+    stop_reason: str | None = None
+
+
+class _PauseRequested(RuntimeError):
+    pass
+
+
+def _realize_if_running(system, instance, resources, budget, pause):
+    if pause is not None and pause.is_set():
+        raise _PauseRequested()
+    return realize(system, instance, resources, budget)
 
 
 def run_works(system, works, resources, budget, *, max_workers=2, executor_factory=ThreadPoolExecutor, pause=None,
-              on_completed=None):
+              on_completed=None, resume_reports=None):
     """Schedule local cycles; a coordinator policy may return newly recruited works.
 
     Per-work resources are optional. Newly offered works share the same budget
@@ -43,22 +57,42 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
     if len(set(ids)) != len(ids):
         raise ValueError("One active work per Disciple in this scheduler")
     known_ids = set(ids)
-    reports = [WorkReport(i) for i in ids]
-    instances = [w.instance for w in works]
+    prior = resume_reports or {}
+    if not set(prior) <= known_ids:
+        raise ValueError("Unknown resumed work")
+    reports = []
+    instances = []
+    for work, actor_id in zip(works, ids):
+        report = prior.get(actor_id)
+        if report is None:
+            report = WorkReport(actor_id, work=work)
+        elif (report.work is not work or report.error is not None or report.next_instance is None
+              or report.remaining_cycles != work.cycles - len(report.results)
+              or report.remaining_cycles < 1):
+            raise ValueError("Expected a pending report for this work")
+        reports.append(report)
+        instances.append(report.next_instance or work.instance)
     pending = {}
     with executor_factory(max_workers=max_workers) as pool:
         def submit(i):
             report, work = reports[i], works[i]
             report.next_instance = instances[i]
             report.remaining_cycles = work.cycles - len(report.results)
+            report.stop_reason = None
             if pause is not None and pause.is_set():
+                report.stop_reason = "paused"
                 return
             try:
-                if work.select:
-                    instances[i] = work.select(system, instances[i], report)
+                if not report.prepared:
+                    if work.select:
+                        instances[i] = work.select(system, instances[i], report)
+                    if instances[i].disciple_id != report.disciple_id:
+                        raise ValueError("Selection cannot change the Disciple")
+                    report.prepared = True
                 report.next_instance = instances[i]
                 local_resources = resources if work.resources is None else work.resources
-                pending[pool.submit(realize, system, instances[i], local_resources, budget)] = i
+                pending[pool.submit(_realize_if_running, system, instances[i], local_resources,
+                                    budget, pause)] = i
             except Exception as exc:
                 report.error = str(exc)
                 report.error_type = f'{type(exc).__module__}.{type(exc).__qualname__}'
@@ -73,7 +107,7 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                 known_ids.add(actor_id)
                 works.append(work)
                 instances.append(work.instance)
-                reports.append(WorkReport(actor_id))
+                reports.append(WorkReport(actor_id, work=work))
                 submit(len(works) - 1)
 
         for i in range(len(works)):
@@ -84,8 +118,14 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                 i = pending.pop(future)
                 w, report = works[i], reports[i]
                 try:
-                    result = future.result()
+                    try:
+                        result = future.result()
+                    except (BudgetExhausted, _PauseRequested) as exc:
+                        report.stop_reason = "budget" if isinstance(exc, BudgetExhausted) else "paused"
+                        # No operation began. Retain the prepared next instance.
+                        continue
                     report.results.append(result)
+                    report.prepared = False
                     report.remaining_cycles = 0
                     report.next_instance = None
                     if result.status != "completed":
@@ -99,8 +139,10 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                         if intervention.contents or intervention.changes:
                             instances[i] = guide(system, w.master, instances[i], intervention)
                             if not intervention.stop and len(report.results) < w.cycles:
+                                report.error = report.error_type = report.traceback = None
                                 submit(i)
                         continue
+                    report.error = report.error_type = report.traceback = None
                     examination = w.evaluate(result) if w.evaluate else None
                     report.examinations.append(examination)
                     if w.evaluate:
@@ -111,7 +153,6 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                     if intervention.contents or intervention.changes:
                         instances[i] = guide(system, w.master, instances[i], intervention)
                     else:
-                        from .execution import PracticeInstance
                         old = instances[i]
                         instances[i] = PracticeInstance(old.practice, old.disciple_id, old.framework, old.configuration)
                     if on_completed is not None:

@@ -36,6 +36,10 @@ class Resources:
         return freeze(value) if shared else deepcopy(value)
 
 
+class BudgetExhausted(RuntimeError):
+    """A run was not started because the session budget is exhausted."""
+
+
 @dataclass
 class Budget:
     max_runs: int | None = None
@@ -57,9 +61,9 @@ class Budget:
     def reserve(self):
         with self._lock:
             if self.max_runs is not None and self.runs >= self.max_runs:
-                raise RuntimeError("Run budget exhausted")
+                raise BudgetExhausted("Run budget exhausted")
             if self.max_duration is not None and monotonic() - self._start >= self.max_duration:
-                raise RuntimeError("Duration budget exhausted")
+                raise BudgetExhausted("Duration budget exhausted")
             self.runs += 1
 
     def account(self, result):

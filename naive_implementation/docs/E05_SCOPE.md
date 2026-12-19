@@ -60,5 +60,5 @@ refus et acceptation explicites, réutilisation effective dans une session
 concurrente, collectifs, branches et chaîne de relais sans génération automatique.
 Ni le succès ML ni ces tests ne démontrent la qualification scientifique d'un
 Maître-relais, d'une Cohorte, d'une Cascade ou d'une Génération.
-La restauration des rôles, cohortes et filiations entre processus relève de E06 ;
-le journal conserve déjà les faits nécessaires. Pas de nouvelle dépendance.
+La restauration des rôles, cohortes et filiations entre processus est réalisée
+par [E06](E06_SCOPE.md). Pas de nouvelle dépendance.
