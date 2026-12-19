@@ -23,6 +23,7 @@ class Artifact:
     dependencies: tuple = ()
     id: str = field(default_factory=lambda: str(uuid4()))
     practice_id: str | None = None
+    purpose: str | None = None
 
 
 class Tradition:
@@ -44,7 +45,7 @@ class Tradition:
     def integrated(self):
         return tuple(self._integrated)
 
-    def preserve(self, system, result, path, *, format, dependencies=()):
+    def preserve(self, system, result, path, *, format, dependencies=(), purpose=None):
         """Submit an explicitly selected production, not every output of training."""
         if not isinstance(result, RunResult) or result.status != "completed":
             raise ValueError("Completed realization required")
@@ -67,10 +68,26 @@ class Tradition:
         finally:
             temporary.unlink(missing_ok=True)
         artifact = Artifact(authors, result.instance_id, digest, digest, format,
-                            tuple(dependencies), practice_id=result.practice_id)
+                            tuple(dependencies), practice_id=result.practice_id,
+                            purpose=purpose)
         self._artifacts[artifact.id] = artifact
         system._record("artifact_preserved", artifact.id, *authors)
         return artifact
+
+    def preserve_value(self, system, result, value, *, dependencies=(), purpose=None):
+        """Submit small structured content using the existing persistence codec."""
+        with tempfile.TemporaryDirectory(prefix="tl-artifact-") as directory:
+            path = Path(directory) / "content.json"
+            path.write_bytes(_canonical(_encode(value)))
+            return self.preserve(system, result, path, format="tl-json",
+                                 dependencies=dependencies, purpose=purpose)
+
+    def value(self, reference, *, integrated_only=True):
+        """Restore structured content; native files still use resolve()."""
+        if self._artifacts[reference].format != "tl-json":
+            raise ValueError("Expected structured artifact")
+        path = self.resolve(reference, integrated_only=integrated_only)
+        return _decode(json.loads(path.read_text(encoding="utf-8")))
 
     def preserve_object(self, system, obj, *, authors, activity):
         authors = tuple(authors)

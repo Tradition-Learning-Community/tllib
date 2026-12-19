@@ -68,3 +68,81 @@ def test_failed_or_unrecorded_activity_cannot_submit(tmp_path):
     with pytest.raises(ValueError,match="not recorded"):
         h.preserve(s,replace(result,status="completed"),path,format="text")
     assert not h.corpus
+
+
+def test_selection_and_constraint_reused(tmp_path):
+    import numpy as np
+
+    m, a, b = Master("M"), Disciple("A"), Disciple("B")
+    s = TLSystem(Mission("Estimate"), Problem("Unknown relation"), master=m, disciples=[a,b])
+    s.relate(m.id, [a.id,b.id])
+    p = Practice(operations=OperationRef("tl_experimental.learning","fit_predict"),
+                 model=OperationRef("sklearn.linear_model","LinearRegression"))
+    s.add_object(p)
+    h = Tradition(tmp_path/"heritage")
+    x, y = np.array([[0],[1],[2],[3]]), np.array([1,3,5,-50])
+    frame = PracticalFramework(("x_train","y_train","x_eval"))
+    resources = Resources()
+    resources.add("x_train", x[:3])
+    resources.add("y_train", y[:3])
+    resources.add("x_eval", x)
+    first = realize(s,PracticeInstance(p,a.id,frame),resources,Budget())
+    assert first.status == "completed"
+
+    # Selection from existing observations, not generated examples.
+    indices = np.flatnonzero(np.isclose(y,first.output["predictions"]))
+    with Workspace(tmp_path/"work") as w:
+        path = w.temp/"selection.npz"
+        np.savez(path,x=x[indices],y=y[indices],source_indices=indices)
+        selection = h.preserve(s,first,path,format="npz",
+                               dependencies=("observations:v1",),
+                               purpose="Observations consistent with estimate")
+        # Study the selected observations to produce a structured statement.
+        # This dependency is the actual source, not merely a related artifact.
+        with np.load(h.resolve(selection.id),allow_pickle=False) as selected:
+            order = np.argsort(selected["x"][:,0])
+            direction = "nondecreasing" if (np.diff(selected["y"][order]) >= 0).all() else "other"
+        constraint = h.preserve_value(s,first,{"feature":0,"direction":direction},
+                                      dependencies=(selection.id,),
+                                      purpose="Direction of response")
+        with pytest.raises(ValueError,match="Integrated"):
+            h.value(constraint.id)
+        def examine_selection(item):
+            with np.load(h.resolve(item.id),allow_pickle=False) as data:
+                return {"accepted": bool(np.array_equal(data["y"],y[data["source_indices"]]))}
+        h.examine(s,selection.id,m,examine_selection)
+        def examine_constraint(item):
+            statement = h.value(item.id,integrated_only=False)
+            with np.load(h.resolve(selection.id),allow_pickle=False) as data:
+                order = np.argsort(data["x"][:,0])
+                return {"accepted": bool(statement["direction"] == "nondecreasing"
+                                         and (np.diff(data["y"][order]) >= 0).all())}
+        h.examine(s,constraint.id,m,examine_constraint)
+        h.integrate(s,selection.id)
+        h.integrate(s,constraint.id)
+        h.save()
+    s.remove_actor(a.id)
+    del resources, x, y, first
+
+    restored = Tradition.load(h.root)
+    reuse = Resources()
+    with np.load(restored.resolve(selection.id,integrated_only=True),allow_pickle=False) as data:
+        reuse.add("x_train",data["x"])
+        reuse.add("y_train",data["y"])
+        assert data["source_indices"].tolist() == [0,1,2]
+    reuse.add("x_eval",[[4]])
+    # The Master interprets the statement using an existing compatible estimator.
+    statement = restored.value(constraint.id)
+    principle = Principle(statement,support=constraint.id)
+    instance = guide(s,m,PracticeInstance(p,b.id,frame),
+                     Intervention(contents=(principle,),changes={
+                         "configuration":{"model_parameters":{
+                             "positive":statement["direction"] == "nondecreasing"
+                         }}
+                     }))
+    second = realize(s,instance,reuse,Budget())
+    assert second.status == "completed"
+    assert second.output["model"].positive is True
+    assert second.output["predictions"] == pytest.approx([9])
+    assert restored.corpus[1].dependencies == (selection.id,)
+    assert restored.corpus[1].purpose == "Direction of response"

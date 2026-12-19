@@ -38,7 +38,8 @@ def run(root):
         path = workspace.temp / "estimated_pairs.npz"
         np.savez(path, x=proposals, y=first.output["predictions"])
         artifact = tradition.preserve(system, first, path, format="npz",
-                                      dependencies=frame.resources)
+                                      dependencies=frame.resources,
+                                      purpose="Estimated response pairs on unlabelled inputs")
 
         def examine(item):
             with np.load(tradition.resolve(item.id), allow_pickle=False) as content:
