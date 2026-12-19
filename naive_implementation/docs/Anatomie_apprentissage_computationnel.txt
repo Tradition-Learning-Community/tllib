@@ -1,0 +1,326 @@
+Anatomie de l’apprentissage
+computationnel
+Fondements, critères et organisation conceptuelle
+Anatomy of Computational Learning (ACL)
+Tradition Learning Community • Travail C • 19 décembre 2026
+
+
+
+Résumé
+Ce travail propose une démarche d’organisation des concepts de l’apprentissage computationnel à
+l’échelle du concepteur d’intelligence artificielle. Il distingue les réalités computationnelles, les
+opérations, les possibilités de conception et les intentions. L’ambition d’universalité concerne les
+critères de constitution et d’appartenance, non les inventaires obtenus. Les quatre groupes, onze
+classes et onze opérations présentés constituent une proposition ouverte et révisable. Tradition
+Learning est ensuite positionné comme stratégie d’apprentissage.
+
+1. Périmètre et démarche ascendante
+Le plan applicatif concerne l’usage de l’IA pour répondre à des besoins. Le plan computationnel
+concerne la conception et la réalisation des apprentissages. L’AAC étudie le second, à l’échelle des
+chercheurs et développeurs, sans se limiter à un paradigme ou à une application.
+La démarche part des moyens, informations et calculs, puis remonte vers les modèles, leurs structures,
+les acquisitions et les conceptions directrices. Cet ordre d’abstraction ne prescrit pas un ordre de
+développement. Les questions du concepteur servent à dégager des natures de décision, non à imposer
+un catalogue préalable.
+Le travail initial a été exploratoire et itératif : étude des six familles, anatomie des apprentissages,
+distinction des concepts, étude des schèmes, inventaire des questions, réduction des classes
+candidates, puis consolidation des critères. La présentation qui suit distingue les fondements
+méthodologiques des résultats proposés ; elle ne transforme pas cette histoire en déduction formelle a
+priori.
+
+---
+
+2. Fondements conceptuels
+D01 Groupe — Ensemble de concepts partageant une nature de participation à l’apprentissage.
+D02 Classe de possibilités — Ensemble ouvert de réponses à une même nature fondamentale de
+décision.
+D03 Élément — Possibilité identifiable répondant à la définition de sa classe.
+D04 Type — Catégorie particulière distinguée par un principe propre au sein d’une nature commune.
+D05 Caractéristique — Propriété descriptive d’un élément ou d’une réalisation, pouvant prendre
+différentes valeurs.
+D06 Opération — Activité identifiable de constitution, réalisation, transformation, appréciation ou
+continuité.
+D07 Composition — Association de possibilités ou de constituants.
+D08 Instance — Réalisation particulière d’un objet computationnel.
+D09 Configuration — Spécification des possibilités retenues et de leurs caractéristiques.
+D10 Contrainte — Condition limitant les possibilités admissibles.
+
+Principes de distinction
+Un type ne constitue pas nécessairement une subdivision obligatoire de chaque élément. Une
+caractéristique peut traverser plusieurs types. Un groupe peut contenir directement des concepts ou
+des opérations sans nécessiter de classes intermédiaires. Les appartenances ne forment pas
+nécessairement une partition exclusive.
+Les classes sont indépendantes par leur nature conceptuelle ; leurs éléments peuvent toutefois se
+contraindre. Une décision qui résulte systématiquement d’autres décisions ne justifie pas à elle seule
+une classe autonome.
+
+---
+
+3. Critères généraux et critères de groupe
+CG01 Pertinence computationnelle — Identifier le lien avec la conception ou la réalisation d’un
+apprentissage.
+CG02 Identité scientifique — Définir le concept indépendamment de son appellation.
+CG03 Cohérence — Écarter les contradictions entre définition et usage.
+CG04 Invariance — Vérifier que l’identité ne dépend pas d’une technologie ou application particulière.
+CG05 Justifiabilité — Expliciter les raisons de toute distinction ou appartenance.
+CG06 Reproductibilité — Conserver les définitions et arguments permettant un réexamen
+indépendant.
+CG07 Ouverture — Admettre de nouveaux concepts sans imposer un inventaire fermé.
+CG08 Économie conceptuelle — Écarter les distinctions sans fonction scientifique propre.
+
+Constitution et appartenance aux groupes
+CGR01 Nature commune — Définir la nature de participation partagée.
+CGR02 Question fondamentale — Identifier la catégorie de questions à laquelle le groupe répond.
+CGR03 Distinction — Montrer ce qui différencie le groupe des autres.
+CGR04 Pluralité — Identifier plusieurs concepts ou classes admissibles.
+CGR05 Justification — Établir le principe du regroupement plutôt qu’une simple proximité lexicale.
+CGR06 Appartenance — Vérifier pour chaque candidat qu’il possède la nature commune définie.
+
+---
+
+4. Critères de constitution des classes
+CC01 Pertinence — La classe correspond à une véritable question de conception.
+CC02 Identité — La nature de la décision est définissable précisément.
+CC03 Généralité — La question dépasse une réalisation particulière.
+CC04 Invariance — Sa signification subsiste lorsque technologies ou problèmes changent.
+CC05 Pluralité — Plusieurs réponses admissibles peuvent être envisagées.
+CC06 Indépendance — La question ne se confond pas avec celle d’une autre classe.
+CC07 Liberté décisionnelle — La réponse n’est pas systématiquement déterminée par les autres choix.
+CC08 Irréductibilité — La classe ne se réduit pas à une caractéristique, configuration, instance ou
+composition.
+CC09 Granularité — La séparation ou fusion est justifiée par la nature des décisions, non par le nombre
+de termes.
+CC10 Extensibilité — De nouvelles possibilités peuvent être reconnues sans modifier arbitrairement la
+définition.
+
+Examen des frontières
+Pour examiner deux classes candidates, identifier leurs questions respectives, rechercher une variation
+de réponse qui ne change pas nécessairement l’autre décision, puis vérifier si la distinction apporte une
+information conceptuelle propre. Les incompatibilités entre certains éléments ne suffisent pas à
+fusionner les classes.
+La spécialisation scientifique et la possibilité de déléguer une décision sont des indices pratiques, non
+des conditions absolues. Les critères ne présupposent ni onze classes ni une granularité atomique.
+
+---
+
+5. Appartenance, types et caractéristiques
+CE01 Correspondance — Répondre à la question fondamentale de la classe.
+CE02 Pertinence — Représenter une possibilité scientifique ou computationnelle pertinente.
+CE03 Identifiabilité — Disposer d’une définition suffisamment précise.
+CE04 Cohérence — Respecter la définition constitutive de la classe.
+CE05 Distinction — Distinguer la possibilité des opérations, propriétés et instances voisines.
+CE06 Applicabilité — Être admissible théoriquement ou computationnellement, sans exiger une
+implémentation existante.
+
+Types
+CT01 Nature — Appartenir à la nature conceptuelle étudiée.
+CT02 Principe distinctif — Posséder une différence définissable.
+CT03 Généralité — Dépasser une instance particulière.
+CT04 Identité — Ne pas se réduire à une appellation contextuelle.
+CT05 Justification — Expliquer la distinction avec les types voisins.
+
+Caractéristiques
+CA01 Objet — Identifier ce qui est caractérisé.
+CA02 Propriété — Définir la propriété décrite.
+CA03 Valeurs — Identifier ses valeurs ou modalités.
+CA04 Distinction — Ne pas confondre la propriété avec la nature de l’objet.
+CA05 Non-redondance — Éviter la duplication d’une propriété existante.
+
+---
+
+6. Procédure de reconnaissance
+Pour chaque concept, établir sa définition et son acception, identifier la question à laquelle il répond,
+examiner les groupes et classes candidats, appliquer les critères pertinents et consigner la justification.
+Une appartenance multiple exige une justification indépendante pour chaque classe.
+Pour chaque critère, consigner : satisfait, non satisfait ou indéterminé, avec le motif. L’appartenance est
+retenue lorsque toutes les conditions requises sont satisfaites ; elle est rejetée si une condition
+nécessaire échoue ; elle reste indéterminée lorsque les informations sont insuffisantes. Une nouvelle
+classe est examinée selon CC01–CC10 si aucune classe ne couvre une nature de décision identifiée.
+
+Règles transversales
+Ouverture des inventaires ; appartenance multiple ; inclusion et chevauchement ; indépendance
+conceptuelle ; compatibilité conditionnelle ; composition ; liberté ou délégation de décision ;
+détermination automatique ; absence lorsqu’elle a un sens ; révision justifiée. Une combinaison ne
+devient un élément autonome que si elle possède une identité propre. Les modalités de décision ne
+sont pas automatiquement des éléments.
+
+7. Groupes proposés
+G01 Réalités computationnelles — Ce qui existe, fonctionne ou se transforme.
+G02 Opérations de réalisation — Ce qui est effectué sur les possibilités, spécifications ou réalités.
+G03 Possibilités de conception — Ce que le concepteur peut choisir.
+G04 Intentions et conditions — Ce qui situe, motive ou contraint l’apprentissage.
+G02 et G03 constituent le cœur de l’anatomie proposée ; G01 et G04 en situent les objets et le
+contexte. Les quatre groupes sont des résultats candidats, non des axiomes.
+
+---
+
+8. Réalités et opérations
+G01 — Réalités computationnelles
+R01 Objets computationnels ; R02 Instances ; R03 Informations ; R04 Paramètres ; R05 Structures ; R06
+États ; R07 Schèmes ; R08 Capacités acquises ; R09 Comportements ; R10 Résultats.
+Le schème est le contenu représentationnel interne acquis ou modifié par un modèle d’intelligence
+artificielle au cours de son apprentissage et susceptible de contribuer à son fonctionnement. Il peut
+être distribué et n’est pas nécessairement isolable. Il ne se confond pas avec les poids, activations,
+paramètres ou états qui peuvent le soutenir.
+
+G02 — Opérations de réalisation
+O01 Sélection — Retenir des possibilités.
+O02 Composition — Associer des constituants.
+O03 Configuration — Déterminer leurs spécifications.
+O04 Instanciation — Constituer des instances.
+O05 Exécution — Faire fonctionner une réalisation.
+O06 Transformation — Modifier une réalité computationnelle.
+O07 Évaluation — Apprécier une réalisation ou ses résultats.
+O08 Optimisation — Rechercher une amélioration selon des critères.
+O09 Régulation — Ajuster le fonctionnement selon des conditions.
+O10 Conservation — Maintenir des informations, états ou acquis.
+O11 Transmission — Rendre des contenus ou acquis accessibles à d’autres instances.
+
+G04 — Intentions et conditions
+N01 Problème ; N02 Finalité ; N03 Exigences ; N04 Conditions imposées. Ces notions situent
+l’apprentissage sans constituer ici des classes de choix scientifiques.
+
+---
+
+9. Possibilités de conception
+C01 Ressources — Avec quels moyens computationnels ?
+C02 Sources d’apprentissage — À partir de quelles informations ?
+C03 Algorithmes — Par quelles procédures de calcul ?
+C04 Modèles — Quel objet computationnel constituer ?
+C05 Architectures — Selon quelle organisation structurelle ?
+C06 Mécanismes d’apprentissage — Par quel processus produire les acquisitions ?
+C07 Critères — Selon quoi orienter et apprécier les acquisitions ?
+C08 Familles opérationnelles — Quelle nature de traitement apprendre ?
+C09 Méthodes d’apprentissage — Par quel procédé organisé réaliser les acquisitions ?
+C10 Paradigmes — Selon quelle conception scientifique envisager l’apprentissage ?
+C11 Stratégies d’apprentissage — Selon quelle logique directrice conduire l’apprentissage ?
+
+Logique de regroupement
+Ces questions représentent des natures de décision distinctes : moyens et informations, procédures,
+constitution des objets, organisation structurelle, transformation, orientation, nature du traitement,
+procédé d’acquisition, conception scientifique et conduite directrice. Leur ordre est une progression
+générale d’abstraction et non une dépendance obligatoire.
+Les inventaires suivants sont des propositions représentatives. Les regroupements internes ne
+constituent pas de nouvelles classes et ne sont pas exhaustifs.
+
+---
+
+10. Inventaires : C01 à C05
+C01 — Ressources
+Moyens computationnels mobilisables : unités de calcul, mémoire, stockage, communication, énergie,
+temps de calcul. Les ressources matérielles sont pertinentes lorsqu’elles conditionnent les calculs ; les
+bibliothèques logicielles relèvent de la matérialisation technique.
+
+C02 — Sources d’apprentissage
+Origines des informations : empiriques, humaines, scientifiques, environnementales,
+computationnelles, héritées. Ces catégories peuvent se chevaucher.
+
+C03 — Algorithmes
+Procédures computationnelles spécifiées. Exemples : résolution numérique, décomposition,
+optimisation, différentiation, estimation, inférence, recherche, partitionnement, échantillonnage,
+intégration. Adam, RLS, Q-learning ou Runge-Kutta illustrent des procédures particulières ; il ne s’agit
+pas de reconstruire la science algorithmique.
+
+C04 — Modèles
+Objets computationnels susceptibles de posséder ou acquérir des capacités de traitement. Exemples de
+types : fonctionnels, neuronaux, probabilistes, symboliques, graphiques, tabulaires, à noyaux, à
+instances, arborescents. Les caractéristiques suivantes traversent ces types :
+D01 Modalité — Unimodal, multimodal.
+D02 Paramétrisation — Paramétrique, non paramétrique, semi-paramétrique.
+D03 Détermination — Déterministe, stochastique.
+D04 Composition — Simple, composite.
+D05 Dynamique — Statique, dynamique (état temporel interne).
+D06 Évolutivité — Figé, évolutif (possibilité de poursuivre les acquisitions).
+
+C05 — Architectures
+Organisation structurelle des constituants : séquentielle, parallèle, récurrente, hiérarchique,
+arborescente, réticulaire, modulaire, résiduelle, encodeur-décodeur. La profondeur ou la largeur sont
+des caractéristiques ; le parallélisme structurel ne se confond pas avec l’exécution parallèle.
+
+---
+
+11. Inventaires : C06 à C10
+C06 — Mécanismes d’apprentissage
+Processus produisant les acquisitions : ajustement paramétrique, transformation structurelle,
+intégration informationnelle, actualisation probabiliste, variation et sélection. Une modification ne
+constitue pas automatiquement un apprentissage.
+
+C07 — Critères
+Fondements d’orientation et d’appréciation : écart, correspondance, vraisemblance, utilité, conformité,
+information, complexité, consommation. Un critère n’est pas nécessairement une fonction de perte.
+
+C08 — Familles opérationnelles
+Régression (estimer), classification (attribuer des catégories), regroupement (constituer des groupes),
+génération (produire des contenus), représentation (constituer des représentations), décision
+(déterminer des choix). Un apprentissage composite peut associer plusieurs familles ; une application
+ne constitue pas une famille supplémentaire.
+
+C09 — Méthodes d’apprentissage
+Procédés organisés d’acquisition : Supervised, Unsupervised, Self-Supervised, Semi-Supervised,
+Reinforcement, Imitation, Reconstruction, Predictive, Contrastive, Active, Transfer, Meta et Adversarial
+Learning, Knowledge Distillation. Le Meta-Learning porte sur la manière d’apprendre ; le transfert
+exploite des acquis antérieurs.
+
+C10 — Paradigmes
+Conceptions scientifiques possédant des fondements et problématiques propres : Machine Learning,
+Deep Learning, Reinforcement Learning, Statistical Learning, Bayesian Learning, Symbolic Learning,
+Evolutionary Learning, Neuro-Symbolic Learning, Scientific Machine Learning (SciML), World Models.
+Les paradigmes peuvent être inclus les uns dans les autres. Une combinaison ne constitue pas
+automatiquement un paradigme. World Models est proposé ici dans son acception de conception de
+l’apprentissage fondée sur les représentations internes du monde ; un modèle particulier relève de C04.
+Les PINN relèvent conceptuellement du SciML. Ces positionnements sont des propositions de l’AAC,
+non une nomenclature consensuelle.
+
+---
+
+12. C11 — Stratégies d’apprentissage
+Une stratégie d’apprentissage est une organisation directrice des choix et des opérations
+d’apprentissage, déterminant les conditions selon lesquelles les acquisitions sont recherchées,
+réalisées, poursuivies, interrompues, exploitées ou transmises. Elle n’impose ni durée, ni pluralité de
+modèles, ni transmission, ni paradigme particulier.
+
+Critères spécifiques
+Direction de l’apprentissage ; organisation des choix ou opérations ; principe directeur identifiable ;
+irréductibilité à une procédure ou un procédé particulier ; liberté décisionnelle ; identité indépendante
+d’une implémentation particulière.
+E01 Curriculum Learning — Progression organisée.
+E02 Self-Paced Learning — Progression adaptée à l’apprenant.
+E03 Online Learning — Actualisation au fil des informations.
+E04 Continual Learning — Continuité des acquisitions.
+E05 Lifelong Learning — Apprentissage ouvert dans la durée.
+E06 Transfer Learning — Réutilisation des acquis.
+E07 Multi-Task Learning — Acquisition conjointe.
+E08 Active Learning — Sélection directrice des informations.
+E09 Co-Training — Supervision mutuelle.
+E10 Federated Learning — Coordination des apprentissages locaux.
+E11 Tradition Learning — Constitution, développement et transmission d’une Tradition.
+Ces appartenances concernent les acceptions stratégiques. Continual et Lifelong Learning se
+chevauchent ; Online Learning peut également désigner un régime d’acquisition. Une absence de
+stratégie particulière, une décision libre ou déléguée et une composition stratégique sont des modalités
+de décision, non de nouvelles stratégies positives.
+
+---
+
+13. Application et portée scientifique
+Appellations contextuelles
+IA générative désigne principalement une nature de traitement ; IA frugale caractérise des exigences ou
+propriétés de consommation ; IA multimodale décrit une caractéristique informationnelle ; IA robuste,
+explicable ou temps réel renvoie à des propriétés et exigences. Ces expressions ne constituent pas
+automatiquement des méthodes, paradigmes ou stratégies.
+
+Positionnement de Tradition Learning
+TL relève de C11 par sa logique directrice de conduite de l’apprentissage, et non parce qu’il mobilise
+plusieurs modèles ou paradigmes. Sa théorie conserve ses fondements propres : Maître, Disciple,
+Communauté ; Message, Principes, Valeurs, Vertus, Capacités, Compétences, Pratique et Expérience
+vécue. La Tradition est un héritage vivant, intégré, évolutif et transmissible. tllib est la bibliothèque de
+constitution et de fonctionnement des systèmes TL, non la stratégie elle-même. Le schème n’est pas un
+neuvième objet TL.
+
+Conclusion et limites
+La contribution méthodologique est constituée des définitions, critères et règles de reconnaissance. La
+contribution classificatoire est l’anatomie proposée : quatre groupes, onze classes, onze opérations et
+des inventaires ouverts. Le positionnement de TL est une application de cette démarche.
+L’universalité des critères est une ambition, non un résultat démontré. Leur application exige encore
+des justifications explicites, notamment pour la pertinence et la granularité. Les inventaires ne
+revendiquent ni exhaustivité ni exclusivité. La démarche permet de réviser les appartenances et de
+proposer de nouvelles classes sans modifier arbitrairement ses fondements.
