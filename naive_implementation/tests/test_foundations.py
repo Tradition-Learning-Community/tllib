@@ -70,3 +70,24 @@ def test_invalid_endpoints_leave_no_relation():
     with pytest.raises(KeyError):
         s.relate("missing", "other")
     assert not s.relations
+
+
+def test_invalid_identifiers_leave_structure_unchanged():
+    import pytest
+    from tl_experimental import TLSystem, Mission, Problem, Master, Disciple, Message
+
+    master = Master("master")
+    system = TLSystem(Mission("mission"), Problem("unknown"), master=master, verbose=True)
+    before = system.history
+    for invalid in ("", " ", 42):
+        with pytest.raises(ValueError):
+            system.add_actor(Disciple("invalid", id=invalid))
+        with pytest.raises(ValueError):
+            system.add_object(Message("invalid", id=invalid))
+        with pytest.raises(ValueError):
+            system.add_resource(invalid, object())
+    with pytest.raises(ValueError):
+        system.recruit(master, [Disciple("valid"), Disciple("invalid", id="")])
+    assert system.actors == (master,)
+    assert not system.objects and not system.resources and not system.filiations
+    assert system.history == before
