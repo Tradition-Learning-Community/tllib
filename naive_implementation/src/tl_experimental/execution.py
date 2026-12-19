@@ -44,6 +44,7 @@ class PracticalFramework:
 
 @dataclass(frozen=True)
 class PracticeRequest:
+    """Technical execution context, retained across scheduling and continuation."""
     practice: Practice
     disciple_id: str
     framework: PracticalFramework
@@ -71,6 +72,7 @@ class RunResult:
 
 
 def realize(system, instance, resources: Resources, budget: Budget):
+    """Execute a prepared request; use run_practice for direct execution."""
     if not any(isinstance(a, Disciple) and a.id == instance.disciple_id for a in system.actors):
         raise ValueError("Unknown Disciple")
     if not any(p is instance.practice for p in system.objects):
@@ -128,3 +130,14 @@ def realize(system, instance, resources: Resources, budget: Budget):
     budget.account(result)
     system._record("practice_" + status, instance.id)
     return result
+
+
+def run_practice(system, practice, disciple, resources, budget, *, framework=None,
+                 configuration=None, object_ids=()):
+    """Execute a Practice directly without requiring callers to build a request."""
+    if not isinstance(disciple, Disciple) or not any(a is disciple for a in system.actors):
+        raise ValueError("Registered Disciple required")
+    return realize(system, PracticeRequest(
+        practice, disciple.id, framework if framework is not None else PracticalFramework(),
+        {} if configuration is None else configuration, object_ids=tuple(object_ids),
+    ), resources, budget)
