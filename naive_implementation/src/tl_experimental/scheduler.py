@@ -151,11 +151,17 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                     intervention = w.regulate(result, examination) if w.regulate else Intervention()
                     if not isinstance(intervention, Intervention):
                         raise TypeError("Regulation must return Intervention")
+                    if w.regulate:
+                        system._record("regulation_proposed", result.instance_id)
                     if intervention.contents or intervention.changes or intervention.proposed_practice is not None:
                         instances[i] = guide(system, w.master, instances[i], intervention)
                     else:
                         old = instances[i]
                         instances[i] = replace(old, id=str(uuid4()))
+                    if w.regulate:
+                        system._record("regulation_applied", result.instance_id, instances[i].id)
+                    if intervention.stop:
+                        report.stop_reason = "regulation"
                     if on_completed is not None:
                         add_works(on_completed(system, result, report))
                     if not intervention.stop and len(report.results) < w.cycles:
