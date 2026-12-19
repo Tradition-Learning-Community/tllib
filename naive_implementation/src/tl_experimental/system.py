@@ -363,6 +363,20 @@ class TLSystem:
         self._record("acquisition_registered", actor_id, obj.id, result.instance_id)
         return obj
 
+    def examine_competence(self, actor_id, competence_id, result, *, examiner):
+        """Observe a manifestation with a supplied protocol, without qualification."""
+        from .objects import Competence
+        candidates = {obj.id: obj for obj in self.objects_for(actor_id, Competence)}
+        competence = candidates[competence_id]
+        if not self.has_completed(result) or result.disciple_id != actor_id:
+            raise ValueError("Recorded activity of this participant required")
+        if not callable(examiner):
+            raise TypeError("Explicit examination protocol required")
+        observation = examiner(competence, result)
+        self._record("competence_examined_experimentally", actor_id,
+                     competence_id, result.instance_id)
+        return observation
+
     def associate_capacity(self, actor_id, capacity_id, *, context=None):
         if not isinstance(self._objects.get(capacity_id), Capacity):
             raise TypeError("Expected registered Capacity")
