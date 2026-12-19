@@ -1,0 +1,84 @@
+"""Local practice realization. No scientific qualification is inferred."""
+from dataclasses import dataclass, field
+from importlib import import_module, metadata
+from time import perf_counter, thread_time
+from uuid import uuid4
+from copy import deepcopy
+from .entities import Disciple
+from .objects import Practice
+from .resources import Resources, Budget
+
+
+@dataclass(frozen=True)
+class OperationRef:
+    module: str
+    name: str
+    distribution: str | None = None
+    version: str | None = None
+
+    def resolve(self):
+        if self.version is not None:
+            if not self.distribution or metadata.version(self.distribution) != self.version:
+                raise RuntimeError("Operation dependency version mismatch")
+        if self.module == "__main__" or "<locals>" in self.name:
+            raise ValueError("Operation must be importable in another process")
+        obj = import_module(self.module)
+        for part in self.name.split("."):
+            obj = getattr(obj, part)
+        if not callable(obj):
+            raise TypeError("Operation is not callable")
+        return obj
+
+
+@dataclass(frozen=True)
+class PracticalFramework:
+    resources: tuple[str, ...] = ()
+    conditions: tuple[OperationRef, ...] = ()
+    id: str = field(default_factory=lambda: str(uuid4()))
+
+
+@dataclass(frozen=True)
+class PracticeInstance:
+    practice: Practice
+    disciple_id: str
+    framework: PracticalFramework
+    configuration: dict = field(default_factory=dict)
+    id: str = field(default_factory=lambda: str(uuid4()))
+
+
+@dataclass(frozen=True)
+class RunResult:
+    instance_id: str
+    status: str
+    output: object
+    wall_seconds: float
+    cpu_seconds: float
+    error: str | None = None
+
+
+def realize(system, instance, resources: Resources, budget: Budget):
+    if not any(isinstance(a, Disciple) and a.id == instance.disciple_id for a in system.actors):
+        raise ValueError("Unknown Disciple")
+    if not any(p is instance.practice for p in system.objects):
+        raise ValueError("Practice must be registered")
+    ref = instance.practice.operations
+    if not isinstance(ref, OperationRef):
+        raise TypeError("Explicit importable operation required")
+    operation = ref.resolve()
+    data = {name: resources.access(name) for name in instance.framework.resources}
+    config = deepcopy(instance.practice.configuration or {})
+    config.update(deepcopy(instance.configuration))
+    for condition in instance.framework.conditions:
+        if not condition.resolve()(data, config):
+            raise ValueError("Developer condition not satisfied")
+    budget.reserve()
+    start, cpu = perf_counter(), thread_time()
+    system._record("practice_started", instance.id, instance.disciple_id, instance.practice.id)
+    try:
+        output = operation(data, config)
+        status, error = "completed", None
+    except Exception as exc:
+        output, status, error = None, "failed", f"{type(exc).__name__}: {exc}"
+    result = RunResult(instance.id, status, output, perf_counter()-start, thread_time()-cpu, error)
+    system._record("practice_" + status, instance.id)
+    return result
