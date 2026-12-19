@@ -140,10 +140,21 @@ class TLSystem:
         if not isinstance(value, str) or not value.strip():
             raise ValueError("Expected a non-empty string identifier")
 
+    def _historical_actor_id(self, actor_id):
+        return any(e.operation == "actor_added" and e.subjects == (actor_id,)
+                   for e in self._history)
+
+    def _validate_candidate(self, actor):
+        self._validate_identifier(actor.id)
+        if actor.id in self._objects or (actor.id in self._actors and self._actors[actor.id] is not actor):
+            raise ValueError("Conflicting identity")
+        if actor.id not in self._actors and self._historical_actor_id(actor.id):
+            raise ValueError("Retired identity; explicit restoration is not implemented")
+
     def add_actor(self, actor):
         if not isinstance(actor, (Master, Disciple, Community)):
             raise TypeError("Expected TL entity representation")
-        self._validate_identifier(actor.id)
+        self._validate_candidate(actor)
         if actor.id in self._actors or actor.id in self._objects:
             raise ValueError("Identity already registered")
         self._actors[actor.id] = actor
@@ -171,7 +182,7 @@ class TLSystem:
     def set_cohort(self, name, disciple_ids):
         """Create or update a collective of active Disciples; overlap is allowed."""
         members = tuple(disciple_ids)
-        if not isinstance(name, str) or not name or len(set(members)) != len(members):
+        if not isinstance(name, str) or not name.strip() or len(set(members)) != len(members):
             raise ValueError("Cohort name and distinct members required")
         if any(not isinstance(self._actors.get(i), Disciple) for i in members):
             raise ValueError("Cohort members must be registered Disciples")
@@ -182,7 +193,7 @@ class TLSystem:
     def set_generation(self, name, actor_ids):
         """Record a proposed contextual membership; no automatic partition."""
         members = tuple(actor_ids)
-        if not isinstance(name, str) or not name or len(set(members)) != len(members):
+        if not isinstance(name, str) or not name.strip() or len(set(members)) != len(members):
             raise ValueError("Generation name and distinct participants required")
         if any(not isinstance(self._actors.get(i), (Master, Disciple)) for i in members):
             raise ValueError("Registered participants required")
@@ -201,9 +212,7 @@ class TLSystem:
         if len(set(ids)) != len(ids) or master.id in ids:
             raise ValueError("Expected distinct formation endpoints")
         for d in disciples:
-            self._validate_identifier(d.id)
-            if d.id in self._objects or (d.id in self._actors and self._actors[d.id] is not d):
-                raise ValueError("Conflicting identity")
+            self._validate_candidate(d)
         for d in disciples:
             if d.id not in self._actors:
                 self.add_actor(d)
@@ -241,9 +250,8 @@ class TLSystem:
                                  for d in aspirants)
                 or len({d.id for d in aspirants}) != len(aspirants)):
             raise ValueError("At least one distinct candidate aspirant required")
-        if any(d.id in self._objects or (d.id in self._actors and self._actors[d.id] is not d)
-               for d in aspirants):
-            raise ValueError("Conflicting aspirant identity")
+        for d in aspirants:
+            self._validate_candidate(d)
         decision = policy(result)
         if (not isinstance(decision, dict) or type(decision.get("accepted")) is not bool
                 or type(decision.get("origin_agrees")) is not bool):
@@ -276,7 +284,7 @@ class TLSystem:
         if not isinstance(obj, OBJECT_TYPES):
             raise TypeError("Expected TL object representation")
         self._validate_identifier(obj.id)
-        if obj.id in self._objects or obj.id in self._actors:
+        if obj.id in self._objects or obj.id in self._actors or self._historical_actor_id(obj.id):
             raise ValueError("Identity already registered")
         self._objects[obj.id] = obj
         self._record("object_added", obj.id)
