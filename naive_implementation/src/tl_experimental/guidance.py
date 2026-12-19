@@ -4,7 +4,6 @@ from copy import deepcopy
 from uuid import uuid4
 from .entities import Disciple
 from .objects import Message, Principle, Practice
-from .execution import PracticeInstance
 
 
 @dataclass(frozen=True)
