@@ -51,9 +51,7 @@ class Tradition:
             raise ValueError("Completed realization required")
         if not any(a.id == result.disciple_id for a in system.actors):
             raise ValueError("Registered producing Disciple required")
-        events = {(e.operation, e.subjects) for e in system.history}
-        if (("practice_started", (result.instance_id, result.disciple_id, result.practice_id)) not in events
-                or ("practice_completed", (result.instance_id,)) not in events):
+        if not system.has_completed(result):
             raise ValueError("Realization not recorded in this system")
         authors = (result.disciple_id,)
         source = Path(path)

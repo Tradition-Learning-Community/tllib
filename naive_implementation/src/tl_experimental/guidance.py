@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 from copy import deepcopy
 from uuid import uuid4
-from .entities import Master, Disciple
+from .entities import Disciple
 from .objects import Message, Principle
 from .execution import PracticeInstance
 
@@ -23,7 +23,7 @@ class Intervention:
 
 
 def guide(system, master, instance, intervention):
-    if not isinstance(master, Master) or not any(a is master for a in system.actors):
+    if master is None or not system.is_master(master):
         raise ValueError("Registered Master required")
     if not any(isinstance(a, Disciple) and a.id == instance.disciple_id for a in system.actors):
         raise ValueError("Registered Disciple required")

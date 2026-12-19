@@ -14,6 +14,7 @@ class Work:
     evaluate: object = None
     regulate: object = None
     select: object = None
+    resources: object = None
 
 
 @dataclass
@@ -28,14 +29,20 @@ class WorkReport:
     remaining_cycles: int = 0
 
 
-def run_works(system, works, resources, budget, *, max_workers=2, executor_factory=ThreadPoolExecutor, pause=None):
-    """Schedule one cycle per work at a time; policy callbacks run on coordinator."""
+def run_works(system, works, resources, budget, *, max_workers=2, executor_factory=ThreadPoolExecutor, pause=None,
+              on_completed=None):
+    """Schedule local cycles; a coordinator policy may return newly recruited works.
+
+    Per-work resources are optional. Newly offered works share the same budget
+    and existing bounded executor; no global generation barrier is introduced.
+    """
     works = list(works)
     if max_workers < 1 or any(w.cycles < 1 for w in works):
         raise ValueError("Positive worker and cycle counts required")
     ids = [w.instance.disciple_id for w in works]
     if len(set(ids)) != len(ids):
         raise ValueError("One active work per Disciple in this scheduler")
+    known_ids = set(ids)
     reports = [WorkReport(i) for i in ids]
     instances = [w.instance for w in works]
     pending = {}
@@ -50,11 +57,25 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                 if work.select:
                     instances[i] = work.select(system, instances[i], report)
                 report.next_instance = instances[i]
-                pending[pool.submit(realize, system, instances[i], resources, budget)] = i
+                local_resources = resources if work.resources is None else work.resources
+                pending[pool.submit(realize, system, instances[i], local_resources, budget)] = i
             except Exception as exc:
                 report.error = str(exc)
                 report.error_type = f'{type(exc).__module__}.{type(exc).__qualname__}'
                 report.traceback = traceback.format_exc()
+        def add_works(new_works):
+            new_works = tuple(new_works or ())
+            new_ids = [w.instance.disciple_id for w in new_works]
+            if (any(w.cycles < 1 for w in new_works) or len(set(new_ids)) != len(new_ids)
+                    or known_ids.intersection(new_ids)):
+                raise ValueError("Distinct new Disciples and positive cycles required")
+            for work, actor_id in zip(new_works, new_ids):
+                known_ids.add(actor_id)
+                works.append(work)
+                instances.append(work.instance)
+                reports.append(WorkReport(actor_id))
+                submit(len(works) - 1)
+
         for i in range(len(works)):
             submit(i)
         while pending:
@@ -93,6 +114,8 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                         from .execution import PracticeInstance
                         old = instances[i]
                         instances[i] = PracticeInstance(old.practice, old.disciple_id, old.framework, old.configuration)
+                    if on_completed is not None:
+                        add_works(on_completed(system, result, report))
                     if not intervention.stop and len(report.results) < w.cycles:
                         submit(i)
                 except Exception as exc:

@@ -54,6 +54,9 @@ class TLSystem:
         self._associations = []
         self._relations = []
         self._history = []
+        self._relay_ids = set()
+        self._cohorts = {}
+        self._generations = {}
         self._record("created", self.id)
         if master is not None:
             if not isinstance(master, Master):
@@ -72,6 +75,45 @@ class TLSystem:
     @property
     def actors(self):
         return tuple(self._actors.values())
+
+    def is_master(self, actor):
+        """An active Master role, including an experimentally enabled relay."""
+        return isinstance(actor, (Master, Disciple)) and self._actors.get(actor.id) is actor and (
+            isinstance(actor, Master) or actor.id in self._relay_ids
+        )
+
+    @property
+    def masters(self):
+        return tuple(a for a in self.actors if self.is_master(a))
+
+    @property
+    def cohorts(self):
+        return dict(self._cohorts)
+
+    @property
+    def generations(self):
+        """Explicit candidate memberships, not inferred generation recognition."""
+        return dict(self._generations)
+
+    @property
+    def filiations(self):
+        """Historical recruitment links, independent of active guidance relations."""
+        return tuple(dict.fromkeys(e.subjects for e in self.history
+                                   if e.operation == "recruited"))
+
+    def descendants(self, actor_id):
+        """Technical reachability of recruitment links, not a generation number."""
+        seen, result, queue = {actor_id}, [], [actor_id]
+        links = {}
+        for parent, child in self.filiations:
+            links.setdefault(parent, []).append(child)
+        for source in queue:
+            for child in links.get(source, ()):
+                if child not in seen:
+                    seen.add(child)
+                    result.append(child)
+                    queue.append(child)
+        return tuple(result)
 
     @property
     def objects(self):
@@ -104,6 +146,10 @@ class TLSystem:
     def remove_actor(self, actor_id):
         """At a safe point only; retain history and registered objects."""
         actor = self._actors.pop(actor_id)
+        self._relay_ids.discard(actor_id)
+        for name, members in tuple(self._cohorts.items()):
+            if actor_id in members:
+                self.set_cohort(name, (i for i in members if i != actor_id))
         self._associations = [a for a in self._associations if a.actor_id != actor_id]
         relations = []
         for r in self._relations:
@@ -115,6 +161,109 @@ class TLSystem:
         self._relations = relations
         self._record("actor_removed", actor_id)
         return actor
+
+    def set_cohort(self, name, disciple_ids):
+        """Create or update a collective of active Disciples; overlap is allowed."""
+        members = tuple(disciple_ids)
+        if not isinstance(name, str) or not name or len(set(members)) != len(members):
+            raise ValueError("Cohort name and distinct members required")
+        if any(not isinstance(self._actors.get(i), Disciple) for i in members):
+            raise ValueError("Cohort members must be registered Disciples")
+        self._cohorts[name] = members
+        self._record("cohort_members", name, *members)
+        return members
+
+    def set_generation(self, name, actor_ids):
+        """Record a proposed contextual membership; no automatic partition."""
+        members = tuple(actor_ids)
+        if not isinstance(name, str) or not name or len(set(members)) != len(members):
+            raise ValueError("Generation name and distinct participants required")
+        if any(not isinstance(self._actors.get(i), (Master, Disciple)) for i in members):
+            raise ValueError("Registered participants required")
+        self._generations[name] = members
+        self._record("generation_members_proposed", name, *members)
+        return members
+
+    def recruit(self, master, disciples):
+        """Register participants and explicit formation links; reuse guidance relations."""
+        if not self.is_master(master):
+            raise ValueError("Registered Master role required")
+        disciples = tuple(disciples)
+        if not disciples or any(not isinstance(d, Disciple) for d in disciples):
+            raise ValueError("Expected candidate Disciples")
+        ids = tuple(d.id for d in disciples)
+        if len(set(ids)) != len(ids) or master.id in ids:
+            raise ValueError("Expected distinct formation endpoints")
+        for d in disciples:
+            if d.id in self._objects or (d.id in self._actors and self._actors[d.id] is not d):
+                raise ValueError("Conflicting identity")
+        for d in disciples:
+            if d.id not in self._actors:
+                self.add_actor(d)
+        missing = tuple(i for i in ids if not any(r.source_id == master.id and i in r.target_ids
+                                                 for r in self._relations))
+        if missing:
+            self.relate(master.id, missing)
+        existing = set(self.filiations)
+        for i in ids:
+            if (master.id, i) not in existing:
+                self._record("recruited", master.id, i)
+        return disciples
+
+    def has_completed(self, result):
+        """Check a realization's recorded technical provenance."""
+        from .execution import RunResult
+        if not isinstance(result, RunResult) or result.status != "completed":
+            return False
+        events = {(e.operation, e.subjects) for e in self.history}
+        return (("practice_started", (result.instance_id, result.disciple_id, result.practice_id)) in events
+                and ("practice_completed", (result.instance_id,)) in events)
+
+    def promote_experimentally(self, disciple, origin, result, *, aspirants, policy):
+        """Enable a Master role by explicit experimental decision, not scientific validation."""
+        if not isinstance(disciple, Disciple) or self._actors.get(disciple.id) is not disciple:
+            raise ValueError("Registered Disciple required")
+        if self.is_master(disciple):
+            raise ValueError("Master role already enabled")
+        if not self.is_master(origin) or (origin.id, disciple.id) not in self.filiations:
+            raise ValueError("Recorded formation by the originating Master required")
+        if not self.has_completed(result) or result.disciple_id != disciple.id:
+            raise ValueError("Recorded completed activity of the candidate required")
+        aspirants = tuple(aspirants)
+        if (not aspirants or any(not isinstance(d, Disciple) or d.id == disciple.id
+                                 for d in aspirants)
+                or len({d.id for d in aspirants}) != len(aspirants)):
+            raise ValueError("At least one distinct candidate aspirant required")
+        if any(d.id in self._objects or (d.id in self._actors and self._actors[d.id] is not d)
+               for d in aspirants):
+            raise ValueError("Conflicting aspirant identity")
+        decision = policy(result)
+        if (not isinstance(decision, dict) or type(decision.get("accepted")) is not bool
+                or type(decision.get("origin_agrees")) is not bool):
+            raise ValueError("Explicit experimental decision and origin agreement required")
+        accepted = decision["accepted"] and decision["origin_agrees"]
+        self._record("relay_examined_experimentally", origin.id, disciple.id,
+                     result.instance_id, "accepted" if accepted else "rejected",
+                     "criterion_accepted" if decision["accepted"] else "criterion_rejected",
+                     "origin_agreed" if decision["origin_agrees"] else "origin_refused",
+                     str(decision.get("reason", "")), *(d.id for d in aspirants))
+        if not accepted:
+            return None
+        self._relay_ids.add(disciple.id)
+        self._record("relay_enabled_experimentally", origin.id, disciple.id, result.instance_id)
+        return disciple
+
+    def collaborate(self, cohort, results, combine):
+        """Run an ordinary collective computation on recorded members' results."""
+        results = tuple(results)
+        if len(results) < 2 or any(not self.has_completed(r) for r in results):
+            raise ValueError("At least two recorded completed realizations required")
+        ids = tuple(r.disciple_id for r in results)
+        if len(set(ids)) != len(ids) or not set(ids) <= set(self._cohorts[cohort]):
+            raise ValueError("Distinct members of this Cohort required")
+        output = combine(results)
+        self._record("cohort_collaborated", cohort, *(r.instance_id for r in results))
+        return output
 
     def add_object(self, obj):
         if not isinstance(obj, OBJECT_TYPES):
@@ -151,7 +300,7 @@ class TLSystem:
         if any(isinstance(actor, Community) for actor in actors):
             raise NotImplementedError("Community relations deferred")
         if len(targets) > 1 and not (
-            isinstance(actors[0], Master) and all(isinstance(a, Disciple) for a in actors[1:])
+            self.is_master(actors[0]) and all(isinstance(a, Disciple) for a in actors[1:])
         ):
             raise ValueError("Only Master to multiple Disciples is represented")
         relation = Relation(source_id, targets, context)
@@ -164,7 +313,9 @@ class TLSystem:
         return {
             "mission_present": self.mission.enterprise is not None,
             "problem_present": self.problem.unknowns is not None,
-            "masters": sum(isinstance(a, Master) for a in self.actors),
+            "masters": len(self.masters),
+            "experimental_relays": len(self._relay_ids),
+            "cohorts": len(self._cohorts),
             "disciples": sum(isinstance(a, Disciple) for a in self.actors),
             "resources": len(self._resources),
             "capacity_associations": sum(isinstance(self._objects[a.object_id], Capacity)
