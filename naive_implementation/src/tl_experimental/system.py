@@ -49,6 +49,7 @@ class TLSystem:
         self.mission = mission
         self.problem = problem
         self._actors = {}
+        self._retired_actors = {}
         self._objects = {}
         self._resources = {}
         self._associations = []
@@ -163,6 +164,9 @@ class TLSystem:
     def remove_actor(self, actor_id):
         """At a safe point only; retain history and registered objects."""
         actor = self._actors.pop(actor_id)
+        if not hasattr(self, "_retired_actors"):
+            self._retired_actors = {}
+        self._retired_actors[actor_id] = actor
         self._relay_ids.discard(actor_id)
         for name, members in tuple(self._cohorts.items()):
             if actor_id in members:
@@ -177,6 +181,18 @@ class TLSystem:
                 relations.append(r if targets == r.target_ids else replace(r, target_ids=targets))
         self._relations = relations
         self._record("actor_removed", actor_id)
+        return actor
+
+    def restore_actor(self, actor_id: str):
+        """Restore the original participant, without restoring active relations or relay roles."""
+        retired = getattr(self, "_retired_actors", {})
+        if actor_id in self._actors or actor_id in self._objects:
+            raise ValueError("Identity already registered")
+        if actor_id not in retired:
+            raise KeyError("No retained participant for this identity")
+        actor = retired.pop(actor_id)
+        self._actors[actor_id] = actor
+        self._record("actor_restored", actor_id)
         return actor
 
     def set_cohort(self, name, disciple_ids):
@@ -209,6 +225,8 @@ class TLSystem:
         if not disciples or any(not isinstance(d, Disciple) for d in disciples):
             raise ValueError("Expected candidate Disciples")
         ids = tuple(d.id for d in disciples)
+        for identifier in ids:
+            self._validate_identifier(identifier)
         if len(set(ids)) != len(ids) or master.id in ids:
             raise ValueError("Expected distinct formation endpoints")
         for d in disciples:
