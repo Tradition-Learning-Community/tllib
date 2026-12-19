@@ -4,6 +4,8 @@ from importlib import import_module, metadata
 from time import perf_counter, thread_time
 from uuid import uuid4
 from copy import deepcopy
+import traceback
+from .devices import select_device
 from .entities import Disciple
 from .objects import Practice
 from .resources import Resources, Budget
@@ -56,6 +58,8 @@ class RunResult:
     error: str | None = None
     practice_id: str | None = None
     disciple_id: str | None = None
+    error_type: str | None = None
+    traceback: str | None = None
 
 
 def realize(system, instance, resources: Resources, budget: Budget):
@@ -75,18 +79,23 @@ def realize(system, instance, resources: Resources, budget: Budget):
         component = getattr(instance.practice, name)
         if component is not None:
             config[name] = component.resolve() if isinstance(component, OperationRef) else deepcopy(component)
+    if 'backend' in config:
+        config['device'] = select_device(config['backend'])
     for condition in instance.framework.conditions:
         if not condition.resolve()(data, config):
             raise ValueError("Developer condition not satisfied")
     budget.reserve()
     start, cpu = perf_counter(), thread_time()
     system._record("practice_started", instance.id, instance.disciple_id, instance.practice.id)
+    error_type = trace = None
     try:
         output = operation(data, config)
         status, error = "completed", None
     except Exception as exc:
         output, status, error = None, "failed", f"{type(exc).__name__}: {exc}"
-    result = RunResult(instance.id, status, output, perf_counter()-start, thread_time()-cpu, error, instance.practice.id, instance.disciple_id)
+        error_type = f"{type(exc).__module__}.{type(exc).__qualname__}"
+        trace = traceback.format_exc()
+    result = RunResult(instance.id, status, output, perf_counter()-start, thread_time()-cpu, error, instance.practice.id, instance.disciple_id, error_type, trace)
     budget.account(result)
     system._record("practice_" + status, instance.id)
     return result
