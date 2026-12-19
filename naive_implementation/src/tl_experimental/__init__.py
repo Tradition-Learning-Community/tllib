@@ -3,7 +3,7 @@ from .entities import Master, Disciple, Community
 from .objects import Message, Principle, Value, Virtue, Capacity, Competence, Practice, LivedExperience
 from .system import Mission, Problem, TLSystem, Association, Relation, Event
 
-from .execution import OperationRef, PracticalFramework, PracticeRequest, PracticeInstance, RunResult, realize
+from .execution import OperationRef, PracticalFramework, PracticeRequest, PracticeInstance, RunResult, realize, run_practice
 from .resources import Resources, Budget
 from .persistence import save_practice, load_practice, save_journal, save_realization, load_realization
 
@@ -24,7 +24,7 @@ __all__ = (
     "Virtue", "Capacity", "Competence", "Practice", "LivedExperience",
     "Mission", "Problem", "TLSystem", "Association", "Relation", "Event",
     "OperationRef", "PracticalFramework", "PracticeRequest", "PracticeInstance", "RunResult",
-    "realize", "Resources", "Budget", "save_practice", "load_practice",
+    "realize", "run_practice", "Resources", "Budget", "save_practice", "load_practice",
     "save_journal", "save_realization", "load_realization", "Intervention",
     "Transmission", "guide", "Work", "WorkReport", "run_works", "Workspace",
     "select_device", "available", "batches", "Artifact", "Tradition", "Session",
