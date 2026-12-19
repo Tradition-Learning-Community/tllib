@@ -7,7 +7,7 @@ from copy import deepcopy
 import traceback
 from .devices import select_device
 from .entities import Disciple
-from .objects import Practice, Capacity, Competence
+from .objects import Practice, Capacity, Competence, LivedExperience
 from .resources import Resources, Budget
 
 
@@ -51,6 +51,8 @@ class PracticeInstance:
     id: str = field(default_factory=lambda: str(uuid4()))
     capacity_ids: tuple[str, ...] = ()
     competence_ids: tuple[str, ...] = ()
+    experience_ids: tuple[str, ...] = ()
+    content_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -77,6 +79,8 @@ def realize(system, instance, resources: Resources, budget: Budget):
     for name, kind, identifiers in (
         ("tl_capacities", Capacity, instance.capacity_ids),
         ("tl_competences", Competence, instance.competence_ids),
+        ("tl_experiences", LivedExperience, instance.experience_ids),
+        ("tl_associated_contents", None, instance.content_ids),
     ):
         if not identifiers:
             continue
@@ -101,7 +105,16 @@ def realize(system, instance, resources: Resources, budget: Budget):
     config.update(selected)
     if 'backend' in config:
         config['device'] = select_device(config['backend'])
-    for condition in instance.framework.conditions:
+    conditions = instance.practice.conditions
+    if conditions is None:
+        conditions = ()
+    elif isinstance(conditions, OperationRef):
+        conditions = (conditions,)
+    elif not isinstance(conditions, (tuple, list)):
+        raise TypeError("Practice conditions must be explicit operation references")
+    for condition in (*instance.framework.conditions, *conditions):
+        if not isinstance(condition, OperationRef):
+            raise TypeError("Explicit condition operation required")
         if not condition.resolve()(data, config):
             raise ValueError("Developer condition not satisfied")
     budget.reserve()
