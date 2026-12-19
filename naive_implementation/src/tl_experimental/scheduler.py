@@ -17,6 +17,7 @@ class Work:
     regulate: object = None
     select: object = None
     resources: object = None
+    decide: object = None
 
 
 @dataclass
@@ -87,6 +88,8 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                 if not report.prepared:
                     if work.select:
                         instances[i] = work.select(system, instances[i], report)
+                    if work.select:
+                        system._record("local_selection", report.disciple_id, instances[i].id)
                     if instances[i].disciple_id != report.disciple_id:
                         raise ValueError("Selection cannot change the Disciple")
                     report.prepared = True
@@ -161,12 +164,28 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                     if w.regulate and (intervention.contents or intervention.changes
                                        or intervention.proposed_practice is not None):
                         system._record("regulation_applied", result.instance_id, instances[i].id)
-                    if intervention.stop:
-                        report.stop_reason = "regulation"
-                        system._record("regulation_stop_requested", result.instance_id)
+                    stop = intervention.stop
+                    if w.decide is not None:
+                        # A local policy can decide the next request or stop.
+                        # It receives the observation and the proposed next context.
+                        choice = w.decide(system, instances[i], result, examination)
+                        if choice is None:
+                            stop = True
+                            system._record("disciple_stop_requested", report.disciple_id, result.instance_id)
+                        else:
+                            from .execution import PracticeRequest
+                            if not isinstance(choice, PracticeRequest) or choice.disciple_id != report.disciple_id:
+                                raise ValueError("Local decision must retain the Disciple")
+                            instances[i] = replace(choice, id=str(uuid4()))
+                            system._record("disciple_next_selected", report.disciple_id, result.instance_id,
+                                           instances[i].practice.id)
+                    if stop:
+                        report.stop_reason = "regulation" if intervention.stop else "local_decision"
+                        if intervention.stop:
+                            system._record("regulation_stop_requested", result.instance_id)
                     if on_completed is not None:
                         add_works(on_completed(system, result, report))
-                    if not intervention.stop and len(report.results) < w.cycles:
+                    if not stop and len(report.results) < w.cycles:
                         submit(i)
                 except Exception as exc:
                     report.error = f"{type(exc).__name__}: {exc}"
