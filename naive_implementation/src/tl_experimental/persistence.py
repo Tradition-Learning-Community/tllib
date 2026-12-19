@@ -75,3 +75,32 @@ def load_practice(path):
 def save_journal(system, path):
     _write(path, {"schema": 1, "kind": "journal", "system_id": system.id,
                   "events": [asdict(event) for event in system.history]})
+
+
+
+def save_realization(instance, result, budget, path):
+    """Persist a completed/failed realization separately from its definition."""
+    if result.instance_id != instance.id or result.practice_id != instance.practice.id or result.disciple_id != instance.disciple_id:
+        raise ValueError("Result provenance mismatch")
+    _write(path, {"schema": 1, "kind": "realization",
+                  "instance": {"id": instance.id, "practice_id": instance.practice.id,
+                               "disciple_id": instance.disciple_id,
+                               "framework_id": instance.framework.id,
+                               "resources": list(instance.framework.resources),
+                               "conditions": _encode(instance.framework.conditions),
+                               "configuration": _encode(instance.configuration)},
+                  "result": _encode(asdict(result)), "budget": budget.snapshot()})
+
+
+def load_realization(path):
+    envelope = json.loads(Path(path).read_text(encoding="utf-8"))
+    payload = envelope["payload"]
+    if sha256(_canonical(payload)).hexdigest() != envelope["sha256"]:
+        raise ValueError("Snapshot integrity mismatch")
+    if payload["schema"] != 1 or payload["kind"] != "realization":
+        raise ValueError("Unsupported realization")
+    instance = dict(payload["instance"])
+    instance["configuration"] = _decode(instance["configuration"])
+    instance["conditions"] = _decode(instance["conditions"])
+    return {"instance": instance, "result": _decode(payload["result"]),
+            "budget": payload["budget"]}

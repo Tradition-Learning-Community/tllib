@@ -37,6 +37,10 @@ class Budget:
     max_runs: int | None = None
     max_duration: float | None = 3600
     runs: int = field(default=0, init=False)
+    completed: int = field(default=0, init=False)
+    failed: int = field(default=0, init=False)
+    wall_seconds: float = field(default=0, init=False)
+    cpu_seconds: float = field(default=0, init=False)
     _start: float = field(default_factory=monotonic, init=False, repr=False)
     _lock: Lock = field(default_factory=Lock, init=False, repr=False)
 
@@ -53,3 +57,17 @@ class Budget:
             if self.max_duration is not None and monotonic() - self._start >= self.max_duration:
                 raise RuntimeError("Duration budget exhausted")
             self.runs += 1
+
+    def account(self, result):
+        with self._lock:
+            if result.status == "completed":
+                self.completed += 1
+            else:
+                self.failed += 1
+            self.wall_seconds += result.wall_seconds
+            self.cpu_seconds += result.cpu_seconds
+
+    def snapshot(self):
+        with self._lock:
+            return {name: getattr(self, name) for name in
+                    ("runs", "completed", "failed", "wall_seconds", "cpu_seconds")}

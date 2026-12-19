@@ -53,6 +53,18 @@ class Practice(_Object):
     algorithm: Any = None
     criterion: Any = None
     optimizer: Any = None
+    model: Any = None
+    methods: Any = None
+    derived_from: str | None = None
+
+    def adapt(self, **changes):
+        """Independent definition; provenance is not scientific transmission."""
+        from dataclasses import replace
+        from copy import deepcopy
+        if {'id', 'derived_from'} & changes.keys():
+            raise ValueError('Identity and provenance are managed internally')
+        return replace(deepcopy(self), id=str(uuid4()), derived_from=self.id,
+                       **deepcopy(changes))
 
 
 @dataclass(frozen=True)

@@ -54,6 +54,8 @@ class RunResult:
     wall_seconds: float
     cpu_seconds: float
     error: str | None = None
+    practice_id: str | None = None
+    disciple_id: str | None = None
 
 
 def realize(system, instance, resources: Resources, budget: Budget):
@@ -68,6 +70,11 @@ def realize(system, instance, resources: Resources, budget: Budget):
     data = {name: resources.access(name) for name in instance.framework.resources}
     config = deepcopy(instance.practice.configuration or {})
     config.update(deepcopy(instance.configuration))
+    # Optional components are passed explicitly to the operation adapter.
+    for name in ("model", "algorithm", "criterion", "optimizer", "methods"):
+        component = getattr(instance.practice, name)
+        if component is not None:
+            config[name] = component.resolve() if isinstance(component, OperationRef) else deepcopy(component)
     for condition in instance.framework.conditions:
         if not condition.resolve()(data, config):
             raise ValueError("Developer condition not satisfied")
@@ -79,6 +86,7 @@ def realize(system, instance, resources: Resources, budget: Budget):
         status, error = "completed", None
     except Exception as exc:
         output, status, error = None, "failed", f"{type(exc).__name__}: {exc}"
-    result = RunResult(instance.id, status, output, perf_counter()-start, thread_time()-cpu, error)
+    result = RunResult(instance.id, status, output, perf_counter()-start, thread_time()-cpu, error, instance.practice.id, instance.disciple_id)
+    budget.account(result)
     system._record("practice_" + status, instance.id)
     return result

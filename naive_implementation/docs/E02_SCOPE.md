@@ -1,0 +1,5 @@
+# E0.2 — Pratiques et persistance initiale
+
+Practice accueille modèle, algorithme, critère, optimiseur, méthodes, opérations et configuration facultatifs. adapt produit une définition indépendante avec provenance ; la transmission scientifique reste à réaliser. Le Cadre pratique reste distinct. Les adaptateurs exécutables reçoivent les composants explicitement, sans imposer un paradigme.
+
+Sauvegardes JSON atomiques des définitions, réalisations, résultats compatibles JSON, budgets et journaux. Les références importables permettent la réutilisation entre processus. Les objets numériques complexes nécessitent des formats natifs ou références explicites. Le budget temporel est un contrôle d'admission, pas une interruption. Les coûts CPU mesurés sont ceux du thread, pas ceux de tous les workers natifs. Les compteurs de session sont sauvegardés mais la restauration cumulative du système, les mesures GPU/mémoire et observations distinctes restent à compléter. Pas de qualification scientifique implicite.
