@@ -1,17 +1,66 @@
+"""Structural representations; construction is not scientific qualification."""
 from dataclasses import dataclass, field
-from uuid import uuid4
 from typing import Any
+from uuid import uuid4
 
-@dataclass(frozen=True)
+
+@dataclass(frozen=True, kw_only=True)
 class _Object:
-    content: Any
     id: str = field(default_factory=lambda: str(uuid4()))
 
-class Message(_Object): pass
-class Principle(_Object): pass
-class Value(_Object): pass
-class Virtue(_Object): pass
-class Capacity(_Object): pass
-class Competence(_Object): pass
-class Practice(_Object): pass
-class LivedExperience(_Object): pass
+
+@dataclass(frozen=True)
+class Message(_Object):
+    content: Any
+    source: Any = None
+
+
+@dataclass(frozen=True)
+class Principle(_Object):
+    knowledge: Any
+    support: Any = None
+
+
+@dataclass(frozen=True)
+class Value(_Object):
+    orientation: Any
+
+
+@dataclass(frozen=True)
+class Virtue(_Object):
+    disposition: Any
+    evidence: tuple = ()
+
+
+@dataclass(frozen=True)
+class Capacity(_Object):
+    possibility: Any
+    context: Any = None
+
+
+@dataclass(frozen=True)
+class Competence(_Object):
+    mastery: Any
+    examination: Any
+    context: Any = None
+
+
+@dataclass(frozen=True)
+class Practice(_Object):
+    operations: Any = None
+    configuration: Any = None
+    conditions: Any = None
+    algorithm: Any = None
+    criterion: Any = None
+    optimizer: Any = None
+
+
+@dataclass(frozen=True)
+class LivedExperience(_Object):
+    acquisitions: Any
+    supports: tuple = ()
+    context: Any = None
+
+
+OBJECT_TYPES = (Message, Principle, Value, Virtue, Capacity, Competence,
+                Practice, LivedExperience)

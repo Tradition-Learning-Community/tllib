@@ -1,5 +1,16 @@
 # Implémentation expérimentale TL
 
-Prototype Python non normatif pour la recherche. Indépendant du moteur C++20 de référence, sans intégration au packaging principal. Lot 1 : fondations structurelles uniquement. Aucun apprentissage ni qualification scientifique attesté.
+Prototype Python non normatif, indépendant du moteur C++20 de référence.
+Lot 01 : constitution structurelle progressive, huit objets distincts, associations,
+relations dirigées, inventaire de ressources et journal en mémoire.
+Aucune qualification scientifique, exécution d'apprentissage ou persistance attestée.
+Communauté active différée.
 
-Installation : `python -m pip install -e '.[test]'` puis `python -m pytest` depuis ce dossier.
+Depuis ce dossier :
+```sh
+python -m pip install -e '.[test]'
+python -m pytest
+python examples/foundation.py
+```
+
+[Plan](docs/IMPLEMENTATION_PLAN.md) | [Conception](docs/TL_conception_experimentale.md)
