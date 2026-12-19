@@ -101,6 +101,15 @@ class TLSystem:
         self._actors[actor.id] = actor
         self._record("actor_added", actor.id)
 
+    def remove_actor(self, actor_id):
+        """At a safe point only; retain history and registered objects."""
+        actor = self._actors.pop(actor_id)
+        self._associations = [a for a in self._associations if a.actor_id != actor_id]
+        self._relations = [r for r in self._relations
+                           if r.source_id != actor_id and actor_id not in r.target_ids]
+        self._record("actor_removed", actor_id)
+        return actor
+
     def add_object(self, obj):
         if not isinstance(obj, OBJECT_TYPES):
             raise TypeError("Expected TL object representation")
