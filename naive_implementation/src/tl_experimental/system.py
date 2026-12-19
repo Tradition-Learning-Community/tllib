@@ -348,7 +348,7 @@ class TLSystem:
         return tuple(self._objects[i] for i in ids
                      if object_type is None or isinstance(self._objects[i], object_type))
 
-    def register_acquisition(self, actor_id, obj, *, result, context=None):
+    def register_acquisition(self, actor_id, obj, *, result=None, context=None):
         """Register an explicitly identified candidate content from an activity.
 
         Registration and provenance do not establish scientific qualification.
@@ -356,11 +356,12 @@ class TLSystem:
         self._validate_identifier(actor_id)
         if actor_id not in self._actors:
             raise KeyError(actor_id)
-        if not self.has_completed(result) or result.disciple_id != actor_id:
-            raise ValueError("Recorded completed activity of this participant required")
+        if result is not None and (not self.has_completed(result) or result.disciple_id != actor_id):
+            raise ValueError("Invalid supplied activity provenance")
         self.add_object(obj)
         self.associate(actor_id, obj.id, context=context)
-        self._record("acquisition_registered", actor_id, obj.id, result.instance_id)
+        self._record("acquisition_registered", actor_id, obj.id,
+                     *((result.instance_id,) if result is not None else ()))
         return obj
 
     def examine_competence(self, actor_id, competence_id, result, *, examiner):
