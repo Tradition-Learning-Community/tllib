@@ -41,9 +41,10 @@ class Event:
 
 
 class TLSystem:
-    def __init__(self, mission: Mission, problem: Problem, *, master=None, disciples=()):
+    def __init__(self, mission: Mission, problem: Problem, *, master=None, disciples=(), verbose=False):
         if not isinstance(mission, Mission) or not isinstance(problem, Problem):
             raise TypeError("Expected Mission and Problem")
+        self.verbose = verbose
         self.id = str(uuid4())
         self.mission = mission
         self.problem = problem
@@ -65,6 +66,8 @@ class TLSystem:
 
     def _record(self, operation, *subjects):
         self._history.append(Event(operation, subjects))
+        if self.verbose:
+            print(f'[TL {self.id}] {operation}: {", ".join(subjects)}')
 
     @property
     def actors(self):
