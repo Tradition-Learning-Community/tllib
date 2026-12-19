@@ -5,8 +5,7 @@ from .objects import Message
 
 
 def available(system, actor, kind):
-    ids = {a.object_id for a in system.associations if a.actor_id == actor.id}
-    return tuple(obj for obj in system.objects if obj.id in ids and isinstance(obj, kind))
+    return system.objects_for(actor.id, kind)
 
 
 def batches(message, *, size=None, fraction=None):
