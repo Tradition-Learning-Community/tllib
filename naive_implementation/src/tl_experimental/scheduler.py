@@ -158,10 +158,12 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                     else:
                         old = instances[i]
                         instances[i] = replace(old, id=str(uuid4()))
-                    if w.regulate:
+                    if w.regulate and (intervention.contents or intervention.changes
+                                       or intervention.proposed_practice is not None):
                         system._record("regulation_applied", result.instance_id, instances[i].id)
                     if intervention.stop:
                         report.stop_reason = "regulation"
+                        system._record("regulation_stop_requested", result.instance_id)
                     if on_completed is not None:
                         add_works(on_completed(system, result, report))
                     if not intervention.stop and len(report.results) < w.cycles:
