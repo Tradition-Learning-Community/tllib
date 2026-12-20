@@ -131,6 +131,7 @@ class Session:
         self.solution = None
         self.solution_note = ""
         self._running = False
+        self._uncertain = False
         self.queue(*works)
 
     @property
@@ -161,11 +162,12 @@ class Session:
         """Execute only pending cycles and checkpoint once the workers have drained."""
         if self._running:
             raise RuntimeError("Session already executing")
+        if getattr(self, "_uncertain", False):
+            raise RuntimeError("Interrupted session requires explicit reconciliation")
         if not self.pending:
             return []
         # Establish a recoverable initial point before computation.
-        if not self.checkpoint.exists():
-            self.save()
+        self.save()
         budget = Budget(max_runs=max_runs, max_duration=max_duration)
         identifier = str(uuid4())
         previous = {r.disciple_id: len(r.results) for r in self.pending}
@@ -177,6 +179,10 @@ class Session:
                                 budget, max_workers=max_workers, pause=pause,
                                 on_completed=self.on_completed,
                                 resume_reports={r.disciple_id: r for r in self.pending})
+        except BaseException:
+            self._uncertain = True
+            self.system._record("session_interrupted", identifier)
+            raise
         finally:
             self._running = False
         elapsed = perf_counter() - started
@@ -228,8 +234,10 @@ class Session:
             for policy in (report.work.select, report.work.evaluate, report.work.regulate, getattr(report.work, 'decide', None)):
                 _check_policy(policy)
         self.root.mkdir(parents=True, exist_ok=True)
-        self.tradition.save()
+        if getattr(self, "_uncertain", False):
+            raise RuntimeError("Cannot checkpoint unreconciled interrupted state")
         _write_checkpoint(self.checkpoint, self)
+        self.tradition.save()
 
     @classmethod
     def inspect(cls, root):
