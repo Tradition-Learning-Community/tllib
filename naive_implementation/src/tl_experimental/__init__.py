@@ -36,7 +36,8 @@ from .orientation_activity import OrientationActivity, DevelopingDecision
 from .virtues import DispositionObservation, observe_disposition, examine_trajectory
 
 from .abilities import (Property, PossibilityExamination, Manifestation,
-    examine_possibility, examine_manifestation, propose_competence)
+    examine_possibility, examine_manifestation, propose_competence,
+    RepeatedManifestations, develop_abilities, AbilityDecision)
 
 from .heritage import Artifact, Tradition
 
@@ -65,5 +66,6 @@ __all__ = (
     "DispositionObservation", "observe_disposition", "examine_trajectory",
     "Property", "PossibilityExamination", "Manifestation", "examine_possibility",
     "examine_manifestation", "propose_competence",
+    "RepeatedManifestations", "develop_abilities", "AbilityDecision",
 )
 
