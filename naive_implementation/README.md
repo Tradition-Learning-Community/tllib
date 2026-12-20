@@ -1,7 +1,7 @@
 # Implémentation expérimentale TL
 
 Prototype Python non normatif, indépendant du moteur C++20 de référence.
-Lots 01 à 06 : constitution progressive, Pratiques et ressources, guidage et
+Périmètre expérimental P01 à P07 : constitution progressive, Pratiques et ressources, guidage et
 apprentissages concurrents, conservation et examen explicite des productions,
 collectifs, filiations, relais expérimentaux et continuation aux points sûrs.
 La réception des artefacts utilise un cas simple de régression ; ni reconnaissance
@@ -21,20 +21,28 @@ python -m examples.continuation resume experiment_01
 [Plan](docs/IMPLEMENTATION_PLAN.md) | [Conception](docs/TL_conception_experimentale.md) | [Artefacts (E04)](docs/E04_SCOPE.md) | [Relais et cohortes (E05)](docs/E05_SCOPE.md) | [Continuation (E06)](docs/E06_SCOPE.md)
 
 
-## Reporting and experimental monitor
+## Reporting et moniteur expérimental
 
-Install optional tools: `pip install -e '.[experiments,visualization]'`.
+Installation optionnelle : `python -m pip install -e '.[visualization]'`.
 
-At a safe point, use `export_report(snapshot(session), "reports")` from
-`tl_experimental.reporting`. Launch:
-`streamlit run src/tl_experimental/monitor.py -- reports/report.json`.
+```python
+from tl_experimental.reporting import snapshot, export_report
+export_report(snapshot(session), "reports")
+```
 
-Before running, enable live events with
-`session.system.observe_to("reports/events.jsonl")` and enter that path in
-the monitor. Use a new journal path after restoring a checkpoint.
-The live journal is diagnostic, not a recovery log. It contains identifiers
-and event labels, not complete scientific contents or model states.
-The monitor compares explicitly recorded metrics only; comparable protocols
-remain the experimenter's responsibility. CPU time is thread CPU time,
-not exhaustive accelerator or process accounting. JSON publication is atomic;
-the CSV collection is not a transactional snapshot.
+Lancer depuis ce dossier :
+```sh
+streamlit run src/tl_experimental/monitor.py -- reports/report.json
+```
+
+Activer le journal avant exécution avec `session.system.observe_to("reports/events.jsonl")`, puis indiquer son chemin dans le moniteur. Utiliser un nouveau fichier après restauration. Le journal est diagnostique, non un mécanisme de récupération. Les temps CPU sont ceux des threads, pas une comptabilité exhaustive. Le JSON est publié atomiquement, pas l'ensemble des CSV.
+
+## Continuité et restitution
+
+`Session.inspect(root)` consulte un checkpoint sans désérialiser son état Python. `Session.load(root, trusted=True)` est réservé aux checkpoints de confiance. En présence de `execution.pending`, la reprise est bloquée. Après arrêt des autres processus et vérification des effets externes, utiliser `Session.reconcile(root, trusted=True, effects_checked=True, note="... ")`. La réconciliation repart du dernier checkpoint publié ; elle ne récupère pas les calculs non sauvegardés. Ne pas partager un répertoire de session entre processus concurrents.
+
+`Tradition.verify()` inspecte les supports et dépendances déclarées. Les dépendances externes non résolues restent explicites. Les modes `internal` et `reuse` distinguent la disponibilité dans le système source et dans un autre système ; ils ne prouvent pas une filiation scientifique. La sauvegarde du manifeste et celle du checkpoint ne forment pas une transaction multifichier.
+
+## Réception
+
+P08 porte sur la qualité technique et les tests fonctionnels. Aucun résultat de benchmark ni bénéfice scientifique n'est revendiqué. Les tests de réception doivent être exécutés avant toute livraison.
