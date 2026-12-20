@@ -14,6 +14,8 @@ from .devices import select_device
 
 from .selection import available, batches, select, group_by, sort, shuffle, sample, transform
 
+from .principles import mobilize_principle, discover_principles
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -28,6 +30,6 @@ __all__ = (
     "save_journal", "save_realization", "load_realization", "Intervention",
     "Transmission", "guide", "Work", "WorkReport", "run_works", "Workspace",
     "select_device", "available", "batches", "select", "group_by", "sort",
-    "shuffle", "sample", "transform", "Artifact", "Tradition", "Session",
+    "shuffle", "sample", "transform", "mobilize_principle", "discover_principles", "Artifact", "Tradition", "Session",
 )
 
