@@ -162,3 +162,39 @@ def test_pause_drains_running_work_without_starting_queued_work(tmp_path,monkeyp
     assert restored.totals["runs"] == 2
     assert not restored.pending
     assert sum(e.operation == "practice_started" for e in restored.system.history) == 2
+
+
+def test_exception_blocks_automatic_continuation(tmp_path, monkeypatch):
+    from tl_experimental import session as module
+    session = create(tmp_path / "interrupted")
+    def interrupt(*args, **kwargs):
+        raise KeyboardInterrupt()
+    monkeypatch.setattr(module, "run_works", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        session.run()
+    with pytest.raises(RuntimeError, match="reconciliation"):
+        session.run()
+    with pytest.raises(RuntimeError, match="unreconciled"):
+        session.save()
+    assert Session.inspect(session.root)["totals"]["runs"] == 0
+
+
+def test_concurrent_discovery_identity_conflict(monkeypatch):
+    from threading import Barrier
+    from tl_experimental import Principle, Budget, run_works
+    a, b = Disciple("A"), Disciple("B")
+    system = TLSystem(Mission("E"), Problem("P"), disciples=[a, b])
+    p = Practice(operations=OperationRef("tl_experimental.demo_operations", "mean"))
+    system.add_object(p)
+    obj = Principle(2)
+    barrier = Barrier(2)
+    def operation(data, config):
+        barrier.wait(timeout=5)
+        return {"tl_discoveries": [obj]}
+    monkeypatch.setattr(OperationRef, "resolve", lambda self: operation)
+    works = [Work(PracticeInstance(p, d.id, PracticalFramework()), 1) for d in (a, b)]
+    budget = Budget()
+    reports = run_works(system, works, Resources(), budget, max_workers=2)
+    assert budget.completed == budget.failed == 1
+    assert sum(o.id == obj.id for o in system.objects) == 1
+    assert sum(bool(system.objects_for(d.id, Principle)) for d in (a, b)) == 1
