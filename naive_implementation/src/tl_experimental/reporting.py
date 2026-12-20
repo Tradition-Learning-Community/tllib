@@ -7,6 +7,15 @@ from pathlib import Path
 from collections import Counter
 
 
+def _observation_payload(value):
+    """Export JSON-compatible observations without coercing opaque scientific values."""
+    try:
+        return {"payload_available": True, "observation": json.loads(
+            json.dumps(value, ensure_ascii=False, allow_nan=False))}
+    except (TypeError, ValueError, OverflowError):
+        return {"payload_available": False}
+
+
 def snapshot(session):
     if session.running:
         raise RuntimeError("Report at a realization boundary or inspect a saved checkpoint")
@@ -22,7 +31,8 @@ def snapshot(session):
                          "timestamp": e.timestamp} for e in system.history]
     report["observations"] = [
         {k: v for k, v in o.items() if k != "observation"} |
-        {"payload_type": type(o["observation"]).__name__}
+        {"payload_type": type(o["observation"]).__name__} |
+        _observation_payload(o["observation"])
         for o in system.observations]
     report["contributions"] = [
         {"reference": a.id, "authors": list(a.authors), "activity": a.activity,
