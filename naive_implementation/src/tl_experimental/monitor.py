@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 from tl_experimental.reporting import select_results, summarize_results
-from tl_experimental.visualization import metric_figure, lineage_figure, activity_figure, cost_figure
+from tl_experimental.visualization import metric_figure, lineage_figure, activity_figure, cost_figure, event_views, comparison_figure
 
 
 def main():
@@ -30,6 +30,12 @@ def main():
             st.metric("Recorded events", len(events))
             st.plotly_chart(activity_figure({"events": events[-500:]}), use_container_width=True)
             st.dataframe(events[-100:][::-1])
+            views = event_views(events)
+            st.plotly_chart(lineage_figure(views), use_container_width=True)
+            st.subheader("Object circulation and transformations")
+            st.dataframe(views["flows"][-100:])
+            st.subheader("Heritage development")
+            st.dataframe(views["heritage"][-100:])
         live()
     if not path:
         st.info("Select an exported report.")
@@ -65,6 +71,15 @@ def main():
     with heritage:
         st.dataframe(report.get("contributions", []))
         st.dataframe(report.get("heritage_uses", []))
+    comparison = st.sidebar.file_uploader("Comparison reports", type=["json"], accept_multiple_files=True)
+    if comparison:
+        reports = {"Current": report}
+        for i, file in enumerate(comparison):
+            reports[f"{i+1}: {file.name}"] = json.load(file)
+        metrics = sorted({k for rep in reports.values() for row in rep["results"] for k in row["metrics"]})
+        if metrics:
+            metric = st.selectbox("Comparison metric", metrics)
+            st.plotly_chart(comparison_figure(reports, metric), use_container_width=True)
     with history:
         st.plotly_chart(activity_figure(report), use_container_width=True)
         st.dataframe(report.get("events", []))
