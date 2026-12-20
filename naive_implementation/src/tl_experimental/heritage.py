@@ -127,6 +127,28 @@ class Tradition:
         system._record("heritage_object_preserved", obj.id, *authors)
         return obj.id
 
+    def preserve_discoveries(self, system, result):
+        """Conserve the explicitly discovered objects of a recorded completed activity.
+
+        No automatic examination, integration or scientific qualification.
+        """
+        if not system.has_completed(result):
+            raise ValueError("Recorded completed realization required")
+        identifiers = tuple(dict.fromkeys(e.subjects[2] for e in system.history
+                            if e.operation == "object_discovered"
+                            and e.subjects[:2] == (result.instance_id, result.disciple_id)))
+        objects = {o.id: o for o in system.objects_for(result.disciple_id)}
+        pending = []
+        for identifier in identifiers:
+            obj = objects[identifier]
+            if identifier in self._objects or identifier in self._artifacts:
+                raise ValueError("Object snapshot already preserved")
+            # Validate every encoding before committing the batch.
+            _canonical({k: _encode(v) for k, v in vars(obj).items()})
+            pending.append(obj)
+        return tuple(self.preserve_object(system, obj, authors=(result.disciple_id,),
+                                          activity=result.instance_id) for obj in pending)
+
     def examine(self, system, reference, examiner, policy):
         if not any(a is examiner for a in system.actors):
             raise ValueError("Registered examiner required")
@@ -268,3 +290,4 @@ def _digest(stream):
     for chunk in iter(lambda: stream.read(1024 * 1024), b""):
         h.update(chunk)
     return h.hexdigest()
+

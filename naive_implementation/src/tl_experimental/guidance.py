@@ -42,7 +42,8 @@ def guide(system, master, instance, intervention):
         registered[obj.id] = obj
     practice = base.adapt(**intervention.changes) if intervention.changes else base
     config = deepcopy(instance.configuration)
-    received = [deepcopy(obj) for obj in intervention.contents]
+    if {"tl_contents", "tl_associated_contents"} & config.keys():
+        raise ValueError("Reserved TL object configuration key")
     for obj in (*intervention.contents, practice):
         system._validate_identifier(obj.id)
         if obj.id not in registered or not any(o is obj for o in system.objects):
@@ -66,6 +67,7 @@ def guide(system, master, instance, intervention):
     if intervention.changes:
         system.add_object(practice)
         system._record("practice_adapted", base.id, practice.id, instance.disciple_id)
-    if received:
-        config["tl_contents"] = tuple(config.get("tl_contents", ())) + tuple(received)
-    return replace(instance, practice=practice, configuration=config, id=str(uuid4()))
+    received = tuple(obj.id for obj in intervention.contents)
+    return replace(instance, practice=practice, configuration=config, id=str(uuid4()),
+                   object_ids=tuple(dict.fromkeys((*instance.object_ids, *received))))
+

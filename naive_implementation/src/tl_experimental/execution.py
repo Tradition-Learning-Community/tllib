@@ -78,17 +78,28 @@ def realize(system, instance, resources: Resources, budget: Budget):
     if not any(p is instance.practice for p in system.objects):
         raise ValueError("Practice must be registered")
     # Explicit selection; neither association nor invocation proves mastery.
-    identifiers = instance.object_ids
+    identifiers = tuple(instance.object_ids)
     if len(set(identifiers)) != len(identifiers):
         raise ValueError("Duplicate object selection")
     available = {obj.id: obj for obj in system.objects_for(instance.disciple_id)}
-    selected = tuple(available[i] for i in identifiers)
+    if not set(identifiers) <= available.keys():
+        raise ValueError("Selected content must be associated with the Disciple")
+    from .guidance import Transmission
+    offered = {a.object_id for a in system.associations
+               if a.actor_id == instance.disciple_id
+               and isinstance(a.context, Transmission)
+               and a.context.disciple_id == instance.disciple_id
+               and a.context.object_id == a.object_id}
+    transmitted = tuple(i for i in identifiers if i in offered)
+    selected = tuple(deepcopy(available[i]) for i in identifiers)
     ref = instance.practice.operations
     if not isinstance(ref, OperationRef):
         raise TypeError("Explicit importable operation required")
     operation = ref.resolve()
     data = {name: resources.access(name) for name in instance.framework.resources}
     config = deepcopy(instance.practice.configuration or {})
+    if {"tl_contents", "tl_associated_contents"} & (config.keys() | instance.configuration.keys()):
+        raise ValueError("Reserved TL object configuration key")
     config.update(deepcopy(instance.configuration))
     # Optional components are passed explicitly to the operation adapter.
     for name in ("model", "algorithm", "criterion", "optimizer", "methods"):
@@ -96,9 +107,10 @@ def realize(system, instance, resources: Resources, budget: Budget):
         if component is not None:
             config[name] = component.resolve() if isinstance(component, OperationRef) else deepcopy(component)
     if selected:
-        if "tl_associated_contents" in config:
-            raise ValueError("Reserved TL object configuration key")
         config["tl_associated_contents"] = selected
+    if transmitted:
+        by_id = {obj.id: obj for obj in selected}
+        config["tl_contents"] = tuple(by_id[i] for i in dict.fromkeys(transmitted))
     if 'backend' in config:
         config['device'] = select_device(config['backend'])
     conditions = instance.practice.conditions
@@ -113,9 +125,16 @@ def realize(system, instance, resources: Resources, budget: Budget):
             raise TypeError("Explicit condition operation required")
         if not condition.resolve()(data, config):
             raise ValueError("Developer condition not satisfied")
-    budget.reserve()
-    start, cpu = perf_counter(), thread_time()
-    system._record("practice_started", instance.id, instance.disciple_id, instance.practice.id)
+    # A prepared request identifies one occurrence; scheduler creates a new ID
+    # for each subsequent cycle. Reject replay to keep activity provenance unique.
+    system._validate_identifier(instance.id)
+    with system._lock:
+        if any(e.operation == "practice_started" and e.subjects[0] == instance.id
+               for e in system.history):
+            raise ValueError("Practice request already started; prepare a new occurrence")
+        budget.reserve()
+        start, cpu = perf_counter(), thread_time()
+        system._record("practice_started", instance.id, instance.disciple_id, instance.practice.id)
     for obj in selected:
         system._record("object_mobilization_requested", instance.id, instance.disciple_id, obj.id)
     error_type = trace = None
@@ -124,16 +143,24 @@ def realize(system, instance, resources: Resources, budget: Budget):
         used = ()
         # An adapter may explicitly identify which selected contents it used.
         if isinstance(output, dict) and "tl_used_objects" in output:
-            used = tuple(output["tl_used_objects"])
+            declared = output["tl_used_objects"]
+            if not isinstance(declared, (list, tuple)) or any(not isinstance(i, str) for i in declared):
+                raise TypeError("Reported use must be a list or tuple of object IDs")
+            used = tuple(declared)
             if not set(used) <= set(identifiers):
                 raise ValueError("Reported use must refer to selected objects")
         # Only an explicit adapter declaration identifies candidate TL objects.
         # Ordinary model outputs and scores are never classified automatically.
         if isinstance(output, dict) and "tl_discoveries" in output:
-            discoveries = tuple(output["tl_discoveries"])
+            declared = output["tl_discoveries"]
+            if not isinstance(declared, (list, tuple)):
+                raise TypeError("Discoveries must be a list or tuple of TL objects")
+            discoveries = tuple(declared)
             if any(not isinstance(obj, OBJECT_TYPES) for obj in discoveries):
                 raise TypeError("Discoveries must be explicit TL object instances")
             with system._lock:
+                if instance.disciple_id not in system._actors:
+                    raise ValueError("Producing Disciple no longer registered")
                 ids = [obj.id for obj in discoveries]
                 for identifier in ids:
                     system._validate_identifier(identifier)
@@ -167,3 +194,4 @@ def run_practice(system, practice, disciple, resources, budget, *, framework=Non
         practice, disciple.id, framework if framework is not None else PracticalFramework(),
         {} if configuration is None else configuration, object_ids=tuple(object_ids),
     ), resources, budget)
+

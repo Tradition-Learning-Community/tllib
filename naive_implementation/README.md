@@ -46,3 +46,35 @@ Activer le journal avant exécution avec `session.system.observe_to("reports/eve
 ## Réception
 
 P08 porte sur la qualité technique et les tests fonctionnels. Aucun résultat de benchmark ni bénéfice scientifique n'est revendiqué. Les tests de réception doivent être exécutés avant toute livraison.
+
+
+## Réception des mécanismes opérants
+
+`python -m examples.operating_heritage` (depuis ce dossier, avec l'extra
+`test`) éprouve une régression affine avec un contenu transmis, des objets
+produits par l'activité et un descendant apprenant sur des paires synthétiques
+héritées. Le contrôle avec une contrainte erronée doit pouvoir dégrader le
+résultat. Il s'agit d'une recette fonctionnelle et non d'un benchmark TL.
+
+- `guide` sélectionne les contenus offerts par leurs identifiants dans
+  `PracticeRequest.object_ids`. Une Pratique reçoit des copies des objets
+  sélectionnés dans `tl_associated_contents`. La vue historique
+  `tl_contents` contient seulement les objets sélectionnés ayant fait l'objet
+  d'une transmission au Disciple. Le Disciple peut modifier sa sélection.
+  Ces clés sont réservées au moteur : ne pas les injecter dans la configuration.
+- Un adaptateur interprète explicitement le contenu utile à son domaine.
+  Il peut retourner `tl_used_objects` (liste/tuple des IDs sélectionnés
+  effectivement utilisés) et `tl_discoveries` (liste/tuple d'objets
+  fondamentaux candidats issus de l'activité). Le moteur valide les déclarations
+  et journalise l'usage déclaré, sans déduire une maîtrise scientifique.
+- `Tradition.preserve_discoveries(system, result)` conserve les découvertes
+  enregistrées d'une activité terminée et attribue leur provenance sans
+  ressaisir les objets. Examen, intégration et mise à disposition restent
+  explicites. Le successeur sélectionne les contenus intégrés comme les autres
+  objets associés ; le moteur ne transforme pas implicitement les contenus
+  en données ou paramètres.
+- Une requête déjà démarrée ne peut pas être réexécutée avec le même ID ;
+  créer une nouvelle requête pour une nouvelle occurrence. Les cycles du
+  planificateur le font déjà. Les anciens checkpoints contenant une
+  configuration guidée avec le champ `tl_contents` doivent être recréés
+  avec les IDs des contenus associés plutôt que rejoués sans contrôle.

@@ -87,6 +87,7 @@ def save_realization(instance, result, budget, path):
                                "disciple_id": instance.disciple_id,
                                "framework_id": instance.framework.id,
                                "resources": list(instance.framework.resources),
+                               "object_ids": list(instance.object_ids),
                                "conditions": _encode(instance.framework.conditions),
                                "configuration": _encode(instance.configuration)},
                   "result": _encode(asdict(result)), "budget": budget.snapshot()})
@@ -104,3 +105,4 @@ def load_realization(path):
     instance["conditions"] = _decode(instance["conditions"])
     return {"instance": instance, "result": _decode(payload["result"]),
             "budget": payload["budget"]}
+
