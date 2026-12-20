@@ -31,6 +31,12 @@ jobs:
         run: python examples/foundation.py
       - name: Build distribution wheel
         run: python -m pip wheel --no-deps . -w dist
+      - name: Verify installed wheel in clean environment
+        run: |
+          python -m venv /tmp/tl-wheel-check
+          /tmp/tl-wheel-check/bin/python -m pip install --no-deps dist/*.whl
+          cd /tmp
+          /tmp/tl-wheel-check/bin/python -c "import tl_experimental as tl; assert all(hasattr(tl, n) for n in tl.__all__); assert tl.PracticeInstance is tl.PracticeRequest; s = tl.TLSystem(tl.Mission('E'), tl.Problem('P')); assert s.actors == ()"
       - name: Archive distribution
         uses: actions/upload-artifact@v4
         with:
