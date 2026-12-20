@@ -225,7 +225,7 @@ class Session:
             raise RuntimeError("Checkpoint only after workers have drained")
         _check_policy(self.on_completed)
         for report in self.pending:
-            for policy in (report.work.select, report.work.evaluate, report.work.regulate, report.work.decide):
+            for policy in (report.work.select, report.work.evaluate, report.work.regulate, getattr(report.work, 'decide', None)):
                 _check_policy(policy)
         self.root.mkdir(parents=True, exist_ok=True)
         self.tradition.save()
