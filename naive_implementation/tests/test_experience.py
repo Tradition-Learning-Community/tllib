@@ -30,3 +30,21 @@ def test_retained_support(tmp_path):
     p.write_bytes(b"changed")
     with pytest.raises(ValueError):
         mobilize_experience(s,"d",e,operation=lambda a,p:None)
+
+
+def test_negative_lesson_without_old_model(tmp_path):
+    from tl_experimental import apply_experiences
+    p = tmp_path / "old"
+    p.write_bytes(b"old model")
+    ref = reference_support(p,format="fixture",revision="1")
+    s = System()
+    r = SimpleNamespace(disciple_id="d",instance_id="r",status="completed")
+    e = retain_experience(s,[r],interpret=lambda r,p:(
+        {"avoid":"cropping informative borders"},[ref]))
+    p.unlink()
+    target, used = apply_experiences(s,"d",{"model":"forest"},select=lambda e,t:True,
+        adapt=lambda t,a,s:{**t,**a})
+    assert target == {"model":"forest","avoid":"cropping informative borders"}
+    assert used == (e.id,)
+    assert apply_experiences(s,"other",{},select=lambda e,t:True,
+        adapt=lambda t,a,s:a) == ({},())
