@@ -31,6 +31,8 @@ from .preference_learning import (PreferenceEvidence, LearnedPreference, learn_p
 
 from .consequence_learning import Consequence, form_preferences, fit_consequence_model
 
+from .orientation_activity import OrientationActivity, DevelopingDecision
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -54,5 +56,6 @@ __all__ = (
     "PreferenceEvidence", "LearnedPreference", "learn_preference", "revise_preference",
     "examine_preference", "undominated",
     "Consequence", "form_preferences", "fit_consequence_model",
+    "OrientationActivity", "DevelopingDecision",
 )
 
