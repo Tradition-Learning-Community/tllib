@@ -27,11 +27,7 @@ def snapshot(session):
         {"reference": a.id, "authors": list(a.authors), "activity": a.activity,
          "integrated": a.id in session.tradition.integrated}
         for a in session.tradition.corpus]
-    artifact_ids = {a.id for a in session.tradition.corpus}
-    report["contributions"].extend(
-        {"reference": key, "authors": list(item["authors"]), "activity": item["activity"],
-         "integrated": key in session.tradition.integrated, "kind": item["type"]}
-        for key, item in session.tradition._objects.items() if key not in artifact_ids)
+    report["contributions"].extend(session.tradition.object_contributions)
     report["heritage_uses"] = list(session.tradition.uses)
     return report
 
