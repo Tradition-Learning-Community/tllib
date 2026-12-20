@@ -24,3 +24,17 @@ def develop_from_activities(records, *, features, context, regularization):
     # records must contain observed outcomes, not final-test or predictions.
     return form_preferences(records,features=features,context=context,
                             compare=compare_outcomes,regularization=regularization)
+
+
+def describe_activity(result, examination):
+    # Evaluator must supply measured validation outcomes and pre-activity
+    # numerical descriptors in a consistent scale. No final test.
+    return tuple(examination["situation"]), (
+        examination["accuracy"], examination["robustness"],
+        examination["cpu_seconds"], examination["unique_originals"])
+
+
+def orientation_decision(decision, *, features, context, regularization, max_history):
+    from tl_experimental import OrientationActivity, DevelopingDecision
+    return DevelopingDecision(OrientationActivity(tuple(features), context,
+        describe_activity, compare_outcomes, regularization, max_history), decision)
