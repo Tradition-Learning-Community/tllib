@@ -146,3 +146,26 @@ def test_selection_and_constraint_reused(tmp_path):
     assert second.output["predictions"] == pytest.approx([9])
     assert restored.corpus[1].dependencies == (selection.id,)
     assert restored.corpus[1].purpose == "Direction of response"
+
+
+def test_integrated_object_reuse_and_provenance(tmp_path):
+    m, d = Master("M"), Disciple("D")
+    s = TLSystem(Mission("E"), Problem("P"), master=m, disciples=[d])
+    p = Principle(2)
+    s.register_acquisition(d.id, p)
+    h = Tradition(tmp_path / "heritage")
+    ref = h.preserve_object(s, p, authors=[d.id], activity="explicit-origin")
+    successor = Disciple("Successor")
+    target = TLSystem(Mission("New"), Problem("Unknown"), disciples=[successor])
+    with pytest.raises(ValueError):
+        h.mobilize_object(target, ref, successor, mode="reuse")
+    h.examine(s, ref, m, lambda item: {"accepted": True})
+    h.integrate(s, ref)
+    obj = h.mobilize_object(target, ref, successor, mode="reuse")
+    assert target.objects_for(successor.id, Principle) == (obj,)
+    assert obj.id == p.id
+    assert h.contributions(author=d.id) == (ref,)
+    h.save()
+    restored = Tradition.load(h.root)
+    assert restored.uses[0]["system"] == target.id
+    assert restored.examinations[ref][0]["decision"]["accepted"] is True
