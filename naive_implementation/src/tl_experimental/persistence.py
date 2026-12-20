@@ -6,10 +6,14 @@ import os
 from pathlib import Path
 import tempfile
 from .objects import Practice
-from .execution import OperationRef
+from .execution import OperationRef, ComponentFactory, ComponentResource
 
 
 def _encode(value):
+    if isinstance(value, ComponentFactory):
+        return {"component_factory": [_encode(value.operation), _encode(value.args), _encode(value.kwargs)]}
+    if isinstance(value, ComponentResource):
+        return {"component_resource": value.name}
     if isinstance(value, OperationRef):
         return {"operation_ref": asdict(value)}
     # Tagged containers prevent collisions with user configuration keys.
@@ -26,6 +30,11 @@ def _encode(value):
 
 def _decode(value):
     if isinstance(value, dict):
+        if "component_factory" in value:
+            op, args, kwargs = map(_decode, value["component_factory"])
+            return ComponentFactory(op, tuple(args), kwargs)
+        if "component_resource" in value:
+            return ComponentResource(value["component_resource"])
         if "operation_ref" in value:
             return OperationRef(**value["operation_ref"])
         if "mapping" in value:
