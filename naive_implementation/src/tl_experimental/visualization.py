@@ -78,7 +78,7 @@ def event_views(events):
         elif op == "object_added" and ids:
             objects[ids[0]] = True
         if op in ("associated", "content_offered", "practice_offered",
-                  "object_discovered", "acquisition_registered", "acquisition_transformed",
+                  "object_discovered", "object_transformed", "acquisition_registered", "acquisition_transformed",
                   "object_use_reported", "object_mobilization_requested"):
             flows.append(event)
         if op.startswith("heritage_") or op == "artifact_preserved":
@@ -98,3 +98,4 @@ def comparison_figure(reports, metric):
         return go.Figure()
     return px.strip(rows, x="experiment", y="value", hover_data=["activity", "disciple", "practice"],
                     title="Recorded measurements: " + metric)
+

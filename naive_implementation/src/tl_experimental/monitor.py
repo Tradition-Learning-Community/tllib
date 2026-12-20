@@ -70,6 +70,7 @@ def main():
         st.dataframe(report.get("associations", []))
     with heritage:
         st.dataframe(report.get("contributions", []))
+        st.dataframe(report.get("heritage_examinations", []))
         st.dataframe(report.get("heritage_uses", []))
     comparison = st.sidebar.file_uploader("Comparison reports", type=["json"], accept_multiple_files=True)
     if comparison:
@@ -87,3 +88,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

@@ -36,6 +36,7 @@ class Tradition:
         self._artifacts = {}
         self._examinations = {}
         self._integrated = {}
+        self._scoped_integrated = {}
         self._objects = {}
         self._uses = []
 
@@ -45,7 +46,28 @@ class Tradition:
 
     @property
     def integrated(self):
-        return tuple(self._integrated)
+        """Union for inventory; not an unscoped authorization to mobilize."""
+        scopes = getattr(self, "_scoped_integrated", {})
+        return tuple(dict.fromkeys((*self._integrated, *(ref for items in scopes.values() for ref in items))))
+
+    @staticmethod
+    def _validate_scope(scope):
+        if scope is not None and (not isinstance(scope, str) or not scope.strip()):
+            raise ValueError("Scope must be a nonempty string or None")
+
+    def integrated_in(self, scope=None):
+        """References explicitly integrated in one application-defined context."""
+        self._validate_scope(scope)
+        if scope is None:
+            return tuple(self._integrated)
+        return tuple(getattr(self, "_scoped_integrated", {}).get(scope, {}))
+
+    def integration_scopes(self, reference):
+        """Contexts of published integration, including None for unscoped."""
+        scopes = [None] if reference in self._integrated else []
+        scopes.extend(scope for scope, items in getattr(self, "_scoped_integrated", {}).items()
+                      if reference in items)
+        return tuple(scopes)
 
     @property
     def examinations(self):
@@ -58,9 +80,11 @@ class Tradition:
     @property
     def object_contributions(self):
         """Read-only provenance projection, without decoding scientific payloads."""
+        integrated = set(self.integrated)
         return tuple({"reference": key, "authors": list(item["authors"]),
                       "activity": item["activity"], "kind": item["type"],
-                      "integrated": key in self._integrated,
+                      "integrated": key in integrated,
+                      "integration_scopes": list(self.integration_scopes(key)),
                       "derived_from": item.get("derived_from")}
                      for key, item in self._objects.items())
 
@@ -107,11 +131,11 @@ class Tradition:
             return self.preserve(system, result, path, format="tl-json",
                                  dependencies=dependencies, purpose=purpose)
 
-    def value(self, reference, *, integrated_only=True):
+    def value(self, reference, *, integrated_only=True, scope=None):
         """Restore structured content; native files still use resolve()."""
         if self._artifacts[reference].format != "tl-json":
             raise ValueError("Expected structured artifact")
-        path = self.resolve(reference, integrated_only=integrated_only)
+        path = self.resolve(reference, integrated_only=integrated_only, scope=scope)
         return _decode(json.loads(path.read_text(encoding="utf-8")))
 
     def preserve_object(self, system, obj, *, authors, activity):
@@ -167,7 +191,8 @@ class Tradition:
         return tuple(self.preserve_object(system, obj, authors=(result.disciple_id,),
                                           activity=result.instance_id) for obj in pending)
 
-    def examine(self, system, reference, examiner, policy):
+    def examine(self, system, reference, examiner, policy, *, scope=None):
+        self._validate_scope(scope)
         if not any(a is examiner for a in system.actors):
             raise ValueError("Registered examiner required")
         item = self._artifacts.get(reference) or self._objects[reference]
@@ -175,24 +200,36 @@ class Tradition:
         if not isinstance(decision, dict) or type(decision.get("accepted")) is not bool:
             raise ValueError("Explicit experimental decision required")
         record = {"examiner": examiner.id, "decision": deepcopy(decision)}
+        if scope is not None:
+            record["scope"] = scope
         _canonical(record)
         self._examinations.setdefault(reference, []).append(record)
-        system._record("heritage_examined", reference, examiner.id)
+        system._record("heritage_examined", reference, examiner.id,
+                       *((scope,) if scope is not None else ()))
         return deepcopy(record)
 
-    def integrate(self, system, reference):
-        records = self._examinations.get(reference, [])
+    def integrate(self, system, reference, *, scope=None):
+        self._validate_scope(scope)
+        records = [record for record in self._examinations.get(reference, [])
+                   if record.get("scope") == scope]
         if not records or not records[-1]["decision"]["accepted"]:
-            raise ValueError("Accepted examination required")
+            raise ValueError("Accepted examination required in the selected scope")
         if reference in self._artifacts:
             self.resolve(reference)
-        self._integrated[reference] = deepcopy(records[-1])
-        system._record("heritage_integrated_experimentally", reference)
+        if scope is None:
+            target = self._integrated
+        else:
+            if not hasattr(self, "_scoped_integrated"):
+                self._scoped_integrated = {}
+            target = self._scoped_integrated.setdefault(scope, {})
+        target[reference] = deepcopy(records[-1])
+        system._record("heritage_integrated_experimentally", reference,
+                       *((scope,) if scope is not None else ()))
 
-    def resolve(self, reference, *, integrated_only=False):
+    def resolve(self, reference, *, integrated_only=False, scope=None):
         """Read candidates for examination, or integrated content for reuse."""
-        if integrated_only and reference not in self._integrated:
-            raise ValueError("Integrated artifact required for reuse")
+        if integrated_only and reference not in self.integrated_in(scope):
+            raise ValueError("Integrated artifact required for reuse in the selected scope")
         artifact = self._artifacts[reference]
         path = self.root / artifact.digest
         with path.open("rb") as stream:
@@ -200,9 +237,9 @@ class Tradition:
                 raise ValueError("Artifact integrity mismatch")
         return path
 
-    def object(self, reference, *, integrated_only=False):
-        if integrated_only and reference not in self._integrated:
-            raise ValueError("Integrated object required for reuse")
+    def object(self, reference, *, integrated_only=False, scope=None):
+        if integrated_only and reference not in self.integrated_in(scope):
+            raise ValueError("Integrated object required for reuse in the selected scope")
         record = self._objects[reference]
         cls = next(t for t in OBJECT_TYPES if t.__name__ == record["type"])
         return cls(**{k: _decode(v) for k,v in record["fields"].items()})
@@ -250,7 +287,7 @@ class Tradition:
         return {"missing_or_invalid": tuple(sorted(invalid)),
                 "external_unresolved": tuple(sorted(unresolved))}
 
-    def mobilize_object(self, system, reference, actor, *, mode):
+    def mobilize_object(self, system, reference, actor, *, mode, scope=None):
         """Make an integrated object available; no automatic acquisition or qualification."""
         if mode not in ("internal", "reuse"):
             raise ValueError("Explicit internal inheritance or developer reuse required")
@@ -259,7 +296,7 @@ class Tradition:
         source = self._objects[reference].get("source_system")
         if source is not None and (mode == "internal") != (source == system.id):
             raise ValueError("Mode does not match source system provenance")
-        obj = self.object(reference, integrated_only=True)
+        obj = self.object(reference, integrated_only=True, scope=scope)
         existing = next((o for o in system.objects if o.id == obj.id), None)
         if existing is not None:
             if type(existing) is not type(obj) or _canonical(_encode(vars(existing))) != _canonical(_encode(vars(obj))):
@@ -268,18 +305,23 @@ class Tradition:
         else:
             system.add_object(obj)
         context = {"tradition": self.id, "reference": reference, "mode": mode}
+        if scope is not None:
+            context["scope"] = scope
         system.associate(actor.id, obj.id, context=context)
         if not hasattr(self, "_uses"):
             self._uses = []
         self._uses.append({**context, "system": system.id, "actor": actor.id})
-        system._record("heritage_object_made_available", self.id, reference, actor.id)
+        system._record("heritage_object_made_available", self.id, reference, actor.id,
+                       *((scope,) if scope is not None else ()))
         return obj
 
     def save(self):
         _write(self.root / "manifest.json", {"schema": 1, "kind": "heritage",
             "id": self.id, "artifacts": [asdict(a) for a in self.corpus],
             "objects": self._objects, "examinations": self._examinations,
-            "integrated": self._integrated, "uses": list(self.uses)})
+            "integrated": self._integrated,
+            "scoped_integrated": getattr(self, "_scoped_integrated", {}),
+            "uses": list(self.uses)})
 
     @classmethod
     def load(cls, root):
@@ -304,10 +346,23 @@ class Tradition:
             raise ValueError("Conflicting heritage references")
         result._examinations = payload["examinations"]
         result._integrated = payload["integrated"]
+        result._scoped_integrated = payload.get("scoped_integrated", {})
         result._uses = payload.get("uses", [])
         known = set(result._objects) | set(result._artifacts)
         if not set(result._integrated) <= known or not set(result._examinations) <= known:
             raise ValueError("Unknown heritage reference in manifest")
+        if not isinstance(result._scoped_integrated, dict):
+            raise ValueError("Invalid scoped integration records")
+        for scope, records in result._scoped_integrated.items():
+            result._validate_scope(scope)
+            if not isinstance(records, dict) or not set(records) <= known:
+                raise ValueError("Unknown scoped heritage reference in manifest")
+            for ref, record in records.items():
+                if (not isinstance(record, dict) or record.get("scope") != scope
+                        or not isinstance(record.get("decision"), dict)
+                        or record["decision"].get("accepted") is not True
+                        or record not in result._examinations.get(ref, [])):
+                    raise ValueError("Invalid scoped integration provenance")
         return result
 
 

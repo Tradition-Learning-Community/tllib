@@ -107,3 +107,34 @@ dans la Tradition demeure une dépendance externe non résolue. La méthode
 Les révisions refusées demeurent consultables mais ne sont pas mobilisables
 par l'héritage intégré. La sélection d'une révision n'annule pas
 automatiquement l'intégration d'une ancienne contribution.
+
+## Branches concurrentes et examens contextualisés
+
+`python -m examples.branching_heritage` éprouve deux Apprentissages locaux
+concurrents sur des parties disjointes d'une réponse synthétique. Les
+contributions de directions différentes sont examinées dans les deux
+contextes, conservées et transmises à des descendants séparés. Un
+descendant commun peut exploiter les deux contributions selon une
+politique de composition explicitement fournie par l'application. Les
+tests vérifient également qu'un descendant peut démarrer pendant le
+travail d'une autre branche et qu'un échec local ne l'arrête pas.
+
+Les méthodes `Tradition.examine`, `integrate`, `mobilize_object`,
+`object`, `resolve` et `value` acceptent un argument optionnel
+`scope` (chaîne non vide, ou `None` pour l'ancien mode sans contexte).
+Les décisions d'examen et intégrations des contextes restent distinctes.
+`integrated` est l'inventaire global des références intégrées au moins
+dans un contexte, tandis que `integrated_in(scope)` indique celles
+intégrées spécifiquement dans ce contexte. La consultation ou mobilisation
+avec `integrated_only=True` vérifie ce contexte ; il n'y a pas de repli
+implicite vers un autre contexte, ni vers l'intégration sans contexte.
+
+Le contexte est un libellé computationnel fourni par l'application, non
+une entité ou un état scientifique TL ni un contrôle d'accès aux objets
+du système. Un nouvel examen ne retire pas automatiquement une
+intégration précédemment publiée. L'application conserve la responsabilité
+de la sélection des contenus et de l'évaluation. Le rapport expose les
+contextes d'intégration, décisions d'examen et mobilisations ; le format
+du manifeste reste lisible pour les contributions existantes sans contexte.
+
+Ce scénario est une recette fonctionnelle, non un benchmark scientifique.

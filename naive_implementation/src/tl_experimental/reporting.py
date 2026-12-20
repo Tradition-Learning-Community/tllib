@@ -36,9 +36,14 @@ def snapshot(session):
         for o in system.observations]
     report["contributions"] = [
         {"reference": a.id, "authors": list(a.authors), "activity": a.activity,
-         "integrated": a.id in session.tradition.integrated}
+         "integrated": a.id in session.tradition.integrated,
+         "integration_scopes": list(session.tradition.integration_scopes(a.id))}
         for a in session.tradition.corpus]
     report["contributions"].extend(session.tradition.object_contributions)
+    report["heritage_examinations"] = [
+        {"reference": ref, "examiner": record["examiner"],
+         "scope": record.get("scope"), "decision": record["decision"]}
+        for ref, records in session.tradition.examinations.items() for record in records]
     report["heritage_uses"] = list(session.tradition.uses)
     return report
 
@@ -69,7 +74,7 @@ def export_report(report, directory):
     finally:
         Path(temporary).unlink(missing_ok=True)
     for name in ("participants", "objects", "associations", "relations", "events",
-                 "observations", "contributions", "heritage_uses", "results", "sessions"):
+                 "observations", "contributions", "heritage_examinations", "heritage_uses", "results", "sessions"):
         rows = report.get(name, [])
         fields = sorted({key for row in rows for key in row})
         with (root / (name + ".csv")).open("w", newline="", encoding="utf-8") as stream:
@@ -88,3 +93,4 @@ def compare_reports(reports, metric):
              "practice": row["practice"], "value": row["metrics"][metric]}
             for label, report in reports.items() for row in report["results"]
             if row["status"] == "completed" and metric in row["metrics"]]
+
