@@ -121,6 +121,13 @@ def realize(system, instance, resources: Resources, budget: Budget):
     error_type = trace = None
     try:
         output = operation(data, config)
+        # An adapter may explicitly identify which selected contents it used.
+        if isinstance(output, dict) and "tl_used_objects" in output:
+            used = tuple(output["tl_used_objects"])
+            if not set(used) <= set(identifiers):
+                raise ValueError("Reported use must refer to selected objects")
+            for identifier in dict.fromkeys(used):
+                system._record("object_use_reported", instance.id, instance.disciple_id, identifier)
         # Only an explicit adapter declaration identifies candidate TL objects.
         # Ordinary model outputs and scores are never classified automatically.
         if isinstance(output, dict) and "tl_discoveries" in output:
@@ -138,13 +145,6 @@ def realize(system, instance, resources: Resources, budget: Budget):
             for obj in discoveries:
                 system.register_acquisition(instance.disciple_id, obj, context=instance.id)
                 system._record("object_discovered", instance.id, instance.disciple_id, obj.id)
-        # An adapter may explicitly identify which selected contents it used.
-        if isinstance(output, dict) and "tl_used_objects" in output:
-            used = tuple(output["tl_used_objects"])
-            if not set(used) <= set(identifiers):
-                raise ValueError("Reported use must refer to selected objects")
-            for identifier in dict.fromkeys(used):
-                system._record("object_use_reported", instance.id, instance.disciple_id, identifier)
         status, error = "completed", None
     except Exception as exc:
         output, status, error = None, "failed", f"{type(exc).__name__}: {exc}"
