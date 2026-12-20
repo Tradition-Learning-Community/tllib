@@ -16,6 +16,9 @@ from .selection import available, batches, select, group_by, sort, shuffle, samp
 
 from .principles import mobilize_principle, discover_principles
 
+from .investigation import (describe_groups, rank_associations, extract_rules,
+    capture_representation, informed_loss, symbolic_regression, TreeRule)
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -31,5 +34,7 @@ __all__ = (
     "Transmission", "guide", "Work", "WorkReport", "run_works", "Workspace",
     "select_device", "available", "batches", "select", "group_by", "sort",
     "shuffle", "sample", "transform", "mobilize_principle", "discover_principles", "Artifact", "Tradition", "Session",
+    "describe_groups", "rank_associations", "extract_rules", "capture_representation",
+    "informed_loss", "symbolic_regression", "TreeRule",
 )
 
