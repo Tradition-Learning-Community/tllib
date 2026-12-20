@@ -26,6 +26,9 @@ from .production import DerivedObservation, derive_observations
 from .decisions import LocalDecision
 from .values import OrderedOrientation, develop_orientation, compare_orientations
 
+from .preference_learning import (PreferenceEvidence, LearnedPreference, learn_preference,
+    revise_preference, examine_preference, undominated)
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -46,5 +49,7 @@ __all__ = (
     "search_symbolic", "constrained_optimize", "examine_expression",
     "DerivedObservation", "derive_observations", "LocalDecision",
     "OrderedOrientation", "develop_orientation", "compare_orientations",
+    "PreferenceEvidence", "LearnedPreference", "learn_preference", "revise_preference",
+    "examine_preference", "undominated",
 )
 
