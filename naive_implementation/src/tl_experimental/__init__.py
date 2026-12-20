@@ -33,6 +33,8 @@ from .consequence_learning import Consequence, form_preferences, fit_consequence
 
 from .orientation_activity import OrientationActivity, DevelopingDecision
 
+from .virtues import DispositionObservation, observe_disposition, examine_trajectory
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -57,5 +59,6 @@ __all__ = (
     "examine_preference", "undominated",
     "Consequence", "form_preferences", "fit_consequence_model",
     "OrientationActivity", "DevelopingDecision",
+    "DispositionObservation", "observe_disposition", "examine_trajectory",
 )
 
