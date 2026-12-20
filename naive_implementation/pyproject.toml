@@ -5,6 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tl-experimental"
 version = "0.1.0"
+description = "Experimental Python implementation of Tradition Learning"
+readme = "README.md"
 requires-python = ">=3.10"
 
 [project.optional-dependencies]
