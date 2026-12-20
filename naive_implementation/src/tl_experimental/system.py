@@ -1,6 +1,8 @@
 """Progressive constitution, not an execution or qualification engine."""
 from copy import deepcopy
 from threading import RLock
+import json
+from pathlib import Path
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any
@@ -75,15 +77,38 @@ class TLSystem:
     def __getstate__(self):
         state = dict(self.__dict__)
         state.pop("_lock", None)
+        state.pop("_event_journal", None)
         return state
 
     def __setstate__(self, state):
         self.__dict__.update(state)
         self._lock = RLock()
 
+    def observe_to(self, path):
+        """Enable a local append-only event journal at a safe point."""
+        path = Path(path).resolve()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with self._lock:
+            with path.open("x", encoding="utf-8") as stream:
+                for event in self._history:
+                    stream.write(json.dumps({"system": self.id, "operation": event.operation,
+                                             "subjects": event.subjects, "timestamp": event.timestamp}) + "\n")
+            self._event_journal = path
+            self._journal_error = None
+
     def _record(self, operation, *subjects):
         with self._lock:
-            self._history.append(Event(operation, subjects))
+            event = Event(operation, subjects)
+            self._history.append(event)
+            journal = getattr(self, "_event_journal", None)
+            if journal is not None:
+                try:
+                    with journal.open("a", encoding="utf-8") as stream:
+                        stream.write(json.dumps({"system": self.id, "operation": operation,
+                                                 "subjects": subjects, "timestamp": event.timestamp}) + "\n")
+                except (OSError, TypeError) as exc:
+                    self._journal_error = str(exc)
+                    self._event_journal = None
         if self.verbose:
             print(f'[TL {self.id}] {operation}: {", ".join(subjects)}')
 
