@@ -29,6 +29,8 @@ from .values import OrderedOrientation, develop_orientation, compare_orientation
 from .preference_learning import (PreferenceEvidence, LearnedPreference, learn_preference,
     revise_preference, examine_preference, undominated)
 
+from .consequence_learning import Consequence, form_preferences, fit_consequence_model
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -51,5 +53,6 @@ __all__ = (
     "OrderedOrientation", "develop_orientation", "compare_orientations",
     "PreferenceEvidence", "LearnedPreference", "learn_preference", "revise_preference",
     "examine_preference", "undominated",
+    "Consequence", "form_preferences", "fit_consequence_model",
 )
 
