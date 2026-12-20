@@ -1,7 +1,7 @@
 """Public API of the experimental TL engine."""
 from .entities import Master, Disciple, Community
 from .objects import Message, Principle, Value, Virtue, Capacity, Competence, Practice, LivedExperience
-from .system import Mission, Problem, TLSystem, Association, Relation, Event
+from .system import Mission, Problem, TLSystem, Association, Relation, Event, CollectiveResult
 
 from .execution import OperationRef, PracticalFramework, PracticeRequest, PracticeInstance, RunResult, realize, run_practice
 from .resources import Resources, Budget
@@ -22,10 +22,11 @@ from .session import Session
 __all__ = (
     "Master", "Disciple", "Community", "Message", "Principle", "Value",
     "Virtue", "Capacity", "Competence", "Practice", "LivedExperience",
-    "Mission", "Problem", "TLSystem", "Association", "Relation", "Event",
+    "Mission", "Problem", "TLSystem", "Association", "Relation", "Event", "CollectiveResult",
     "OperationRef", "PracticalFramework", "PracticeRequest", "PracticeInstance", "RunResult",
     "realize", "run_practice", "Resources", "Budget", "save_practice", "load_practice",
     "save_journal", "save_realization", "load_realization", "Intervention",
     "Transmission", "guide", "Work", "WorkReport", "run_works", "Workspace",
     "select_device", "available", "batches", "Artifact", "Tradition", "Session",
 )
+

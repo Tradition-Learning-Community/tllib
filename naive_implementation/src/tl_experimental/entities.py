@@ -13,6 +13,7 @@ class Disciple:
 
 @dataclass(frozen=True)
 class Community:
-    """Reserved structural representation; no collective qualification."""
+    """Scientific entity with explicit experimental participation; no collective qualification."""
     name: str
     id: str = field(default_factory=lambda: str(uuid4()))
+

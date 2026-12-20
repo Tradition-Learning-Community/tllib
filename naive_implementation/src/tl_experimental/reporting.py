@@ -40,9 +40,13 @@ def snapshot(session):
          "integration_scopes": list(session.tradition.integration_scopes(a.id))}
         for a in session.tradition.corpus]
     report["contributions"].extend(session.tradition.object_contributions)
+    report["community_participations"] = [{"community": key, "participants": list(members)}
+                                           for key, members in system.community_participants.items()]
+    report["collaborations"] = [
+        {k: list(v) if isinstance(v, tuple) else v for k, v in record.items()}
+        for record in system.collaborations]
     report["heritage_examinations"] = [
-        {"reference": ref, "examiner": record["examiner"],
-         "scope": record.get("scope"), "decision": record["decision"]}
+        {"reference": ref, "scope": record.get("scope"), **record}
         for ref, records in session.tradition.examinations.items() for record in records]
     report["heritage_uses"] = list(session.tradition.uses)
     return report
@@ -74,7 +78,8 @@ def export_report(report, directory):
     finally:
         Path(temporary).unlink(missing_ok=True)
     for name in ("participants", "objects", "associations", "relations", "events",
-                 "observations", "contributions", "heritage_examinations", "heritage_uses", "results", "sessions"):
+                 "observations", "contributions", "heritage_examinations", "heritage_uses", "community_participations",
+                 "collaborations", "results", "sessions"):
         rows = report.get(name, [])
         fields = sorted({key for row in rows for key in row})
         with (root / (name + ".csv")).open("w", newline="", encoding="utf-8") as stream:

@@ -44,6 +44,16 @@ class Event:
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
+@dataclass(frozen=True)
+class CollectiveResult:
+    """Technical result of a collaborative computation, not a TL entity/object."""
+    id: str
+    cohort: str
+    authors: tuple[str, ...]
+    input_activities: tuple[str, ...]
+    output: Any
+
+
 class TLSystem:
     def __init__(self, mission: Mission, problem: Problem, *, master=None, disciples=(), verbose=False):
         if not isinstance(mission, Mission) or not isinstance(problem, Problem):
@@ -63,6 +73,8 @@ class TLSystem:
         self._observations = []
         self._relay_ids = set()
         self._cohorts = {}
+        self._community_participants = {}
+        self._collaborations = {}
         self._generations = {}
         self._record("created", self.id)
         if master is not None:
@@ -138,6 +150,34 @@ class TLSystem:
     @property
     def cohorts(self):
         return dict(self._cohorts)
+
+    @property
+    def community_participants(self):
+        """Explicit known active participation; not qualified membership."""
+        return dict(getattr(self, "_community_participants", {}))
+
+    @property
+    def collaborations(self):
+        """Recorded cooperative occurrences, including failures, without model outputs."""
+        return tuple(deepcopy(record) for record in getattr(self, "_collaborations", {}).values())
+
+    def set_community_participants(self, community, participants):
+        """Declare an application's known participants without inferring admission."""
+        if not isinstance(community, Community) or self._actors.get(community.id) is not community:
+            raise ValueError("Registered Community required")
+        participants = tuple(participants)
+        if any(not isinstance(a, (Master, Disciple)) or self._actors.get(a.id) is not a
+               for a in participants):
+            raise ValueError("Active registered Masters or Disciples required")
+        ids = tuple(a.id for a in participants)
+        if len(set(ids)) != len(ids):
+            raise ValueError("Distinct participants required")
+        with self._lock:
+            if not hasattr(self, "_community_participants"):
+                self._community_participants = {}
+            self._community_participants[community.id] = ids
+            self._record("community_participants", community.id, *ids)
+        return ids
 
     @property
     def generations(self):
@@ -237,6 +277,13 @@ class TLSystem:
         for name, members in tuple(self._cohorts.items()):
             if actor_id in members:
                 self.set_cohort(name, (i for i in members if i != actor_id))
+        for community_id, members in tuple(self.community_participants.items()):
+            if community_id == actor_id:
+                del self._community_participants[community_id]
+                self._record("community_participation_removed", community_id)
+            elif actor_id in members:
+                self.set_community_participants(self._actors[community_id],
+                    (self._actors[i] for i in members if i != actor_id))
         self._associations = [a for a in self._associations if a.actor_id != actor_id]
         relations = []
         for r in self._relations:
@@ -363,18 +410,76 @@ class TLSystem:
         return disciple
 
     def collaborate(self, cohort, results, combine):
-        """Run an ordinary collective computation on recorded members' results."""
+        """Compatibility surface returning only the ordinary computation output."""
+        return self.collaborate_recorded(cohort, results, combine).output
+
+    def collaborate_recorded(self, cohort, results, combine):
+        """Execute a cooperative computation with attribution and candidate productions."""
         results = tuple(results)
         if len(results) < 2 or any(not self.has_completed(r) for r in results):
             raise ValueError("At least two recorded completed realizations required")
-        ids = tuple(r.disciple_id for r in results)
-        if len(set(ids)) != len(ids) or not set(ids) <= set(self._cohorts[cohort]):
+        authors = tuple(r.disciple_id for r in results)
+        members = self._cohorts[cohort]
+        if len(set(authors)) != len(authors) or not set(authors) <= set(members):
             raise ValueError("Distinct members of this Cohort required")
         if not callable(combine):
             raise TypeError("Expected callable collective operation")
-        output = combine(results)
-        self._record("cohort_collaborated", cohort, *(r.instance_id for r in results))
-        return output
+        occurrence = str(uuid4())
+        activities = tuple(r.instance_id for r in results)
+        record = {"id": occurrence, "cohort": cohort, "authors": authors,
+                  "input_activities": activities, "members": members, "status": "running",
+                  "object_ids": ()}
+        with self._lock:
+            if not hasattr(self, "_collaborations"):
+                self._collaborations = {}
+            self._collaborations[occurrence] = record
+            self._record("cohort_collaboration_started", occurrence, cohort, *authors)
+        try:
+            # Never hold the engine lock across the supplied computation.
+            output = combine(results)
+            discoveries = ()
+            if isinstance(output, dict) and "tl_discoveries" in output:
+                declared = output["tl_discoveries"]
+                if not isinstance(declared, (list, tuple)):
+                    raise TypeError("Collective discoveries must be a list or tuple")
+                discoveries = tuple(declared)
+                if any(not isinstance(obj, OBJECT_TYPES) for obj in discoveries):
+                    raise TypeError("Collective discoveries must be TL objects")
+            with self._lock:
+                if self._cohorts.get(cohort) != members or not set(authors) <= self._actors.keys():
+                    raise ValueError("Cohort membership changed during collaboration")
+                ids = tuple(obj.id for obj in discoveries)
+                for identifier in ids:
+                    self._validate_identifier(identifier)
+                if len(set(ids)) != len(ids) or any(
+                        i in self._objects or i in self._actors or self._historical_actor_id(i)
+                        for i in ids):
+                    raise ValueError("Collective production identity already registered")
+                for obj in discoveries:
+                    self.add_object(obj)
+                    for author in authors:
+                        self.associate(author, obj.id, context={"collaboration": occurrence})
+                    self._record("collective_object_discovered", occurrence, obj.id)
+                record.update(status="completed", object_ids=ids)
+                self._record("cohort_collaborated", cohort, *activities)
+                self._record("cohort_collaboration_completed", occurrence)
+        except Exception as exc:
+            with self._lock:
+                record.update(status="failed", error=f"{type(exc).__name__}: {exc}")
+                self._record("cohort_collaboration_failed", occurrence)
+            raise
+        return CollectiveResult(occurrence, cohort, authors, activities, output)
+
+    def recorded_collaboration(self, result):
+        """Resolve completed provenance from the system, not from a caller's output."""
+        if not isinstance(result, CollectiveResult):
+            raise TypeError("Expected collective result")
+        record = getattr(self, "_collaborations", {}).get(result.id)
+        if (record is None or record["status"] != "completed"
+                or (record["cohort"], record["authors"], record["input_activities"])
+                != (result.cohort, result.authors, result.input_activities)):
+            raise ValueError("Recorded completed collaboration required")
+        return deepcopy(record)
 
     def add_object(self, obj):
         if not isinstance(obj, OBJECT_TYPES):
@@ -469,8 +574,9 @@ class TLSystem:
         if not targets or len(set(targets)) != len(targets) or source_id in targets:
             raise ValueError("Expected distinct relation endpoints")
         actors = [self._actors[key] for key in (source_id, *targets)]
-        if any(isinstance(actor, Community) for actor in actors):
-            raise NotImplementedError("Community relations deferred")
+        communities = sum(isinstance(actor, Community) for actor in actors)
+        if communities and (communities != 1 or len(actors) != 2):
+            raise ValueError("Expected explicit dyadic Master/Disciple–Community relation")
         if len(targets) > 1 and not (
             self.is_master(actors[0]) and all(isinstance(a, Disciple) for a in actors[1:])
         ):
@@ -488,6 +594,7 @@ class TLSystem:
             "masters": len(self.masters),
             "experimental_relays": len(self._relay_ids),
             "cohorts": len(self._cohorts),
+            "communities": sum(isinstance(a, Community) for a in self.actors),
             "disciples": sum(isinstance(a, Disciple) for a in self.actors),
             "resources": len(self._resources),
             "capacity_associations": sum(isinstance(self._objects[a.object_id], Capacity)

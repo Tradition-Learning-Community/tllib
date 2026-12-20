@@ -241,8 +241,8 @@ class Session:
                 "artifacts": len(self.tradition.corpus), "integrated": len(self.tradition.integrated)})
 
     def save(self):
-        if self._running:
-            raise RuntimeError("Checkpoint only after workers have drained")
+        if self._running or any(record["status"] == "running" for record in self.system.collaborations):
+            raise RuntimeError("Checkpoint only after workers and collaborations have drained")
         _check_policy(self.on_completed)
         for report in self.pending:
             for policy in (report.work.select, report.work.evaluate, report.work.regulate, getattr(report.work, 'decide', None)):
@@ -283,7 +283,8 @@ class Session:
         if trusted is not True:
             raise ValueError("Loading Python state requires trusted=True")
         session = _read_checkpoint(root, deserialize=True)
-        if not isinstance(session, cls) or session._running:
+        if (not isinstance(session, cls) or session._running
+                or any(record["status"] == "running" for record in session.system.collaborations)):
             raise ValueError("Invalid session state")
         session.root = Path(root).resolve()
         if session.interruption_marker.exists():
@@ -291,3 +292,4 @@ class Session:
         if session._local_heritage:
             session.tradition.root = session.root / "heritage"
         return session
+

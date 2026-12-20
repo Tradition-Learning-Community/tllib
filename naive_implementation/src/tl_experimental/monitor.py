@@ -57,6 +57,8 @@ def main():
         st.json(summarize_results(rows))
         st.plotly_chart(cost_figure(report), use_container_width=True)
         st.dataframe(report["participants"])
+        st.dataframe(report.get("community_participations", []))
+        st.dataframe(report.get("collaborations", []))
     with learning:
         metrics = sorted({k for r in rows for k in r["metrics"]})
         if metrics:

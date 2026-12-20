@@ -10,6 +10,7 @@ import tempfile
 import os
 from .persistence import _write, _canonical, _encode, _decode
 from .objects import OBJECT_TYPES
+from .entities import Community
 from .execution import RunResult
 
 
@@ -85,7 +86,9 @@ class Tradition:
                       "activity": item["activity"], "kind": item["type"],
                       "integrated": key in integrated,
                       "integration_scopes": list(self.integration_scopes(key)),
-                      "derived_from": item.get("derived_from")}
+                      "derived_from": item.get("derived_from"),
+                      "cohort": item.get("cohort"),
+                      "input_activities": list(item.get("input_activities", ()))}
                      for key, item in self._objects.items())
 
     def contributions(self, *, author=None, activity=None):
@@ -191,15 +194,38 @@ class Tradition:
         return tuple(self.preserve_object(system, obj, authors=(result.disciple_id,),
                                           activity=result.instance_id) for obj in pending)
 
+    def preserve_collective_productions(self, system, result):
+        """Preserve recorded joint candidates, even after a recorded author leaves."""
+        record = system.recorded_collaboration(result)
+        objects = {obj.id: obj for obj in system.objects}
+        pending = {}
+        for identifier in record["object_ids"]:
+            if identifier in self._objects or identifier in self._artifacts:
+                raise ValueError("Object snapshot already preserved")
+            obj = objects[identifier]
+            item = {"type": type(obj).__name__,
+                    "fields": {k: _encode(v) for k, v in vars(obj).items()},
+                    "authors": record["authors"], "activity": record["id"],
+                    "source_system": system.id, "cohort": record["cohort"],
+                    "input_activities": record["input_activities"], "derived_from": None}
+            _canonical(item)
+            pending[identifier] = item
+        self._objects.update(pending)
+        for identifier in pending:
+            system._record("heritage_object_preserved", identifier, *record["authors"])
+        return tuple(pending)
+
     def examine(self, system, reference, examiner, policy, *, scope=None):
         self._validate_scope(scope)
         if not any(a is examiner for a in system.actors):
             raise ValueError("Registered examiner required")
+        if isinstance(examiner, Community):
+            raise ValueError("Use explicit collective examination for a Community")
         item = self._artifacts.get(reference) or self._objects[reference]
         decision = policy(deepcopy(item))
         if not isinstance(decision, dict) or type(decision.get("accepted")) is not bool:
             raise ValueError("Explicit experimental decision required")
-        record = {"examiner": examiner.id, "decision": deepcopy(decision)}
+        record = {"id": str(uuid4()), "examiner": examiner.id, "decision": deepcopy(decision)}
         if scope is not None:
             record["scope"] = scope
         _canonical(record)
@@ -208,11 +234,76 @@ class Tradition:
                        *((scope,) if scope is not None else ()))
         return deepcopy(record)
 
-    def integrate(self, system, reference, *, scope=None):
+    def examine_collectively(self, system, reference, community, reviewers, decide, *, scope=None):
+        """Record each supplied review, then apply an explicit experimental policy.
+
+        No default voting rule or scientific recognition is inferred.
+        Incomplete evaluations or policy errors are retained without a decision.
+        """
+        self._validate_scope(scope)
+        if not isinstance(community, Community) or not any(a is community for a in system.actors):
+            raise ValueError("Registered Community required")
+        reviewers = tuple(reviewers)
+        participants = system.community_participants.get(community.id)
+        if participants is None:
+            raise ValueError("Explicit Community participation required")
+        if len(reviewers) < 2 or any(not isinstance(pair, (tuple, list)) or len(pair) != 2
+                                     for pair in reviewers):
+            raise ValueError("At least two explicit reviewer-protocol pairs required")
+        active = {a.id: a for a in system.actors}
+        ids = []
+        for reviewer, protocol in reviewers:
+            if (getattr(reviewer, "id", None) not in participants
+                    or active.get(reviewer.id) is not reviewer or not callable(protocol)):
+                raise ValueError("Active Community participant and explicit review protocol required")
+            ids.append(reviewer.id)
+        if len(set(ids)) != len(ids) or not callable(decide):
+            raise ValueError("Distinct reviewers and explicit decision policy required")
+        item = self._artifacts.get(reference) or self._objects[reference]
+        record = {"id": str(uuid4()), "examiner": community.id, "participants": list(participants),
+                  "reviews": [], "decision": None}
+        if scope is not None:
+            record["scope"] = scope
+        for reviewer, protocol in reviewers:
+            review = {"reviewer": reviewer.id, "decision": None}
+            try:
+                judgment = protocol(deepcopy(item))
+                if not isinstance(judgment, dict) or type(judgment.get("accepted")) is not bool:
+                    raise ValueError("Explicit experimental review required")
+                _canonical(judgment)
+                review["decision"] = deepcopy(judgment)
+            except Exception as exc:
+                review["error"] = f"{type(exc).__name__}: {exc}"
+            record["reviews"].append(review)
+        def unchanged():
+            return (system.community_participants.get(community.id) == participants
+                    and any(a is community for a in system.actors))
+        if all(r["decision"] is not None for r in record["reviews"]) and unchanged():
+            try:
+                judgment = decide(tuple(deepcopy(record["reviews"])))
+                if not isinstance(judgment, dict) or type(judgment.get("accepted")) is not bool:
+                    raise ValueError("Explicit experimental collective decision required")
+                _canonical(judgment)
+                if not unchanged():
+                    raise ValueError("Community participation changed during examination")
+                record["decision"] = deepcopy(judgment)
+            except Exception as exc:
+                record["error"] = f"{type(exc).__name__}: {exc}"
+        else:
+            record["error"] = "Incomplete reviews or changed Community participation"
+        _canonical(record)
+        self._examinations.setdefault(reference, []).append(record)
+        system._record("heritage_collectively_examined", reference, community.id, record["id"],
+                       *((scope,) if scope is not None else ()))
+        return deepcopy(record)
+
+    def integrate(self, system, reference, *, scope=None, examination_id=None):
         self._validate_scope(scope)
         records = [record for record in self._examinations.get(reference, [])
                    if record.get("scope") == scope]
-        if not records or not records[-1]["decision"]["accepted"]:
+        if examination_id is not None and (not records or records[-1].get("id") != examination_id):
+            raise ValueError("Expected latest examination in the selected scope")
+        if not records or not isinstance(records[-1]["decision"], dict) or not records[-1]["decision"]["accepted"]:
             raise ValueError("Accepted examination required in the selected scope")
         if reference in self._artifacts:
             self.resolve(reference)

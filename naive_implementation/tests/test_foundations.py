@@ -61,8 +61,10 @@ def test_directed_and_collective_relations():
         s.relate(a.id, [m.id, b.id])
     c = Community("C")
     s.add_actor(c)
-    with pytest.raises(NotImplementedError):
-        s.relate(m.id, c.id)
+    assert s.relate(m.id, c.id).target_ids == (c.id,)
+    assert s.relate(c.id, a.id).target_ids == (a.id,)
+    with pytest.raises(ValueError, match="dyadic"):
+        s.relate(c.id, (a.id, b.id))
 
 
 def test_invalid_endpoints_leave_no_relation():
@@ -91,3 +93,4 @@ def test_invalid_identifiers_leave_structure_unchanged():
     assert system.actors == (master,)
     assert not system.objects and not system.resources and not system.filiations
     assert system.history == before
+

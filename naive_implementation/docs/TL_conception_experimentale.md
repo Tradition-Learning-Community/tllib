@@ -29,7 +29,7 @@ Signatures illustratives, non API existante. Les objets et fonctions du dévelop
 |---|---|
 | Master | Unité de guidage : sélection, interventions, examen, recrutement, transmission. Peut apprendre de ses Disciples ; pas nécessairement un modèle. |
 | Disciple | Unité d'apprentissage autonome, pouvant mobiliser plusieurs modèles et Pratiques. Identité distincte de ses ressources. |
-| Community | Entité scientifique reconnue ; réalisation active différée. Aucun substitut par un scheduler ou une cohorte. |
+| Community | Entité scientifique reconnue ; participations et examens collectifs expérimentaux désormais réalisés, qualification scientifique différée. Aucun substitut par un scheduler ou une cohorte. |
 | Message | Contenu transmis, notamment extrait de dataset (batch de 3, 20 ou autre taille). Source complète distincte du Message. |
 | Principle | Relation, propriété ou connaissance susceptible de guider ; expressions, fonctions, contraintes, équations ou supports disponibles. |
 | Value | Orientation évaluative ; classe prévue, exploitation approfondie différée. Ni loss ni poids automatiquement. |
@@ -54,7 +54,7 @@ Conserver les instances utiles, leurs dépendances exécutables, versions, conte
 
 ## 5. Relations, collectifs et évolution
 
-Six relations entre entités : Maître–Disciple, Maître–plusieurs Disciples, Maître–Maître, Disciple–Disciple, Maître–Communauté, Disciple–Communauté. Les deux dernières sont différées. Les 24 relations entité–objet sont réalisées par associations et comportements directs, sans trente classes. Les relations ne sont pas présumées symétriques.
+Six relations entre entités : Maître–Disciple, Maître–plusieurs Disciples, Maître–Maître, Disciple–Disciple, Maître–Communauté, Disciple–Communauté. Les deux dernières disposent désormais de relations dyadiques déclaratives ; leurs transformations scientifiques restent différées. Les 24 relations entité–objet sont réalisées par associations et comportements directs, sans trente classes. Les relations ne sont pas présumées symétriques.
 
 Cohorte : collection Python de Disciples réunis selon une condition, avec un travail collectif effectif. Cross-validation, ensemble, stacking, mutual learning ou coopération peuvent servir ce travail, sans être automatiquement une Cohorte. Génération : filiation, non epoch ni barrière temporelle. Branches et cascades découlent des relations de transmission et de recrutement. Les participants arrivent, partent, échouent, contribuent et peuvent devenir relais. Promotion par critère expérimental fourni (performance, rappel ou autre), sans prétendre satisfaire les conditions scientifiques complètes du relais. Un relais peut recruter de nouveaux Disciples. Aucune taille fixe : 3, 23 ou 5 000 participants cumulés sont possibles selon ressources ; le nombre ne garantit rien.
 
@@ -171,7 +171,7 @@ Journalisation dès les premiers lots : événements horodatés, identifiants, f
 |---|---|
 | Mission, Problem, TLSystem | Classes de fondation et orchestration |
 | Master, Disciple | Classes actives |
-| Community | Type scientifique réservé ; fonctionnement différé |
+| Community | Type scientifique avec participation et examen collectif expérimentaux ; qualification différée |
 | Message, Principle, Value, Virtue, Capacity, Competence, Practice, LivedExperience | Huit classes ; instanciation progressive |
 | Cohort | Collection contextualisée avec travail commun |
 | Tradition, Artifact | Supports de l'héritage et des productions, non objets fondamentaux supplémentaires |
@@ -217,3 +217,4 @@ Autorité théorique : *Tradition Learning - main.pdf* (manuscrit du projet). R�
 - [Tradition et continuité](https://github.com/Tradition-Learning-Community/tllib-specs/blob/main/implementation/system/TRADITION.md) ; [Expérimentation](https://github.com/Tradition-Learning-Community/tllib-specs/blob/main/implementation/verification/EXPERIMENTATION.md).
 
 Les liens pointent vers main, susceptible d'évoluer. Cette consolidation n'est pas une revue exhaustive du manuscrit ou des contrats. Les décisions de périmètre proviennent des échanges ; signatures, découpage, formats et valeurs techniques restent proposés. Les politiques de sélection/intégration des acquis, les critères de promotion et la résolution du problème doivent être concrétisés par des fonctions et tests. Aucun dépôt ni manuscrit n'est modifié par ce document.
+

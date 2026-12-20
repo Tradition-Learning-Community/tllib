@@ -138,3 +138,43 @@ contextes d'intégration, décisions d'examen et mobilisations ; le format
 du manifeste reste lisible pour les contributions existantes sans contexte.
 
 Ce scénario est une recette fonctionnelle, non un benchmark scientifique.
+
+## Coopération et participation communautaire
+
+`python -m examples.collective_heritage` vérifie deux Cohortes qui se
+chevauchent (AB et BC), avec une véritable régression par combinaison de
+résumés QR locaux. Les calculs sont ceux de l'application, comparés à un
+ajustement ordinaire sur les données réunies ; aucune équation TL ajoutée.
+
+- `system.collaborate_recorded(cohort, results, combine)` conserve
+  l'identité technique de l'activité, les auteurs, les activités locales
+  et l'appartenance au moment du calcul. Le callback peut déclarer des
+  candidats `tl_discoveries` : le lot est vérifié avant enregistrement.
+  `collaborate` reste compatible et retourne seulement la sortie.
+  Les échecs sont enregistrés et propagés. Ces callbacks synchrones
+  ne sont pas comptabilisés comme entraînements du budget des Pratiques.
+- `Tradition.preserve_collective_productions(system, result)` attribue les
+  candidats collectifs à partir de la provenance enregistrée, y compris
+  après le départ d'un auteur. Ce n'est pas une reconnaissance.
+- `system.set_community_participants(community, participants)` déclare
+  des Maîtres et Disciples actifs connus. Les relations dyadiques
+  Communauté–Maître/Disciple sont déclaratives et dirigées. Une
+  participation déclarée n'est pas une admission scientifique ; une
+  Cohorte n'est pas une Communauté.
+- `Tradition.examine_collectively(system, ref, community, reviewers, decide,
+  scope=...)` execute les protocoles explicites de participants distincts,
+  conserve chaque avis et ses observations, puis appelle la politique
+  fournie. Aucun vote, poids, seuil ou quorum scientifique par défaut.
+  Une erreur de revue ou de décision conserve les résultats disponibles
+  sans décision collective publiable. Une Community ne peut pas remplacer
+  ce processus par un appel individuel à `examine`.
+- `integrate(..., examination_id=record["id"])` vérifie que l'examen
+  sélectionné est bien le dernier du contexte et qu'il a accepté la
+  contribution. Les décisions refusées ou incomplètes restent visibles.
+
+Les participations, activités collectives, auteurs, avis et décisions
+figurent dans les checkpoints, manifestes et rapports aux points sûrs.
+Les résultats de l'exemple distinguent contribution locale, désaccord
+global et intégration contextualisée. Ce prototype ne réalise pas tous
+les axiomes, conditions, dynamiques et reconnaissances scientifiques
+de la Communauté et de la Cohorte (voir COLLECTIVES et EXAMINATION).

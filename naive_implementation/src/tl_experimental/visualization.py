@@ -78,7 +78,10 @@ def event_views(events):
         elif op == "object_added" and ids:
             objects[ids[0]] = True
         if op in ("associated", "content_offered", "practice_offered",
-                  "object_discovered", "object_transformed", "acquisition_registered", "acquisition_transformed",
+                  "object_discovered", "object_transformed", "collective_object_discovered",
+                  "cohort_collaboration_started", "cohort_collaboration_completed",
+                  "cohort_collaboration_failed", "community_participants",
+                  "community_participation_removed", "acquisition_registered", "acquisition_transformed",
                   "object_use_reported", "object_mobilization_requested"):
             flows.append(event)
         if op.startswith("heritage_") or op == "artifact_preserved":
