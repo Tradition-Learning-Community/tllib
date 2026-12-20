@@ -36,6 +36,31 @@ class OperationRef:
 
 
 @dataclass(frozen=True)
+class ComponentFactory:
+    operation: OperationRef
+    args: tuple = ()
+    kwargs: dict = field(default_factory=dict)
+
+    def build(self):
+        return self.operation(*deepcopy(self.args), **deepcopy(self.kwargs))
+
+
+@dataclass(frozen=True)
+class ComponentResource:
+    name: str
+
+
+def resolve_component(component, resources):
+    if isinstance(component, ComponentFactory):
+        return component.build()
+    if isinstance(component, ComponentResource):
+        return resources.access(component.name)
+    if isinstance(component, OperationRef):
+        return component.resolve()
+    return deepcopy(component)
+
+
+@dataclass(frozen=True)
 class PracticalFramework:
     resources: tuple[str, ...] = ()
     conditions: tuple[OperationRef, ...] = ()
@@ -105,7 +130,7 @@ def realize(system, instance, resources: Resources, budget: Budget):
     for name in ("model", "algorithm", "criterion", "optimizer", "methods"):
         component = getattr(instance.practice, name)
         if component is not None:
-            config[name] = component.resolve() if isinstance(component, OperationRef) else deepcopy(component)
+            config[name] = resolve_component(component, resources)
     if selected:
         config["tl_associated_contents"] = selected
     if transmitted:
