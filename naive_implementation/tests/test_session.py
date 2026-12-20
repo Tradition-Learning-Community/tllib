@@ -198,3 +198,74 @@ def test_concurrent_discovery_identity_conflict(monkeypatch):
     assert budget.completed == budget.failed == 1
     assert sum(o.id == obj.id for o in system.objects) == 1
     assert sum(bool(system.objects_for(d.id, Principle)) for d in (a, b)) == 1
+
+
+
+def test_failed_serialization_does_not_publish_heritage(tmp_path):
+    from tl_experimental import Principle
+    session = create(tmp_path / "serialization")
+    session.run(max_runs=1)
+    manifest = session.tradition.root / "manifest.json"
+    previous = manifest.read_bytes()
+    result = next(iter(session.latest.values()))
+    obj = Principle("new candidate")
+    session.system.register_acquisition(result.disciple_id, obj, result=result)
+    session.tradition.preserve_object(session.system, obj, authors=(result.disciple_id,),
+                                      activity=result.instance_id)
+    session.resources.add("unserializable", lambda: None)
+    with pytest.raises(TypeError, match="serializable"):
+        session.save()
+    assert manifest.read_bytes() == previous
+
+
+def test_commit_failure_requires_reconciliation_even_in_original_process(tmp_path, monkeypatch):
+    from tl_experimental import session as module
+    session = create(tmp_path / "failed_commit")
+    write = module._write_checkpoint
+    calls = 0
+
+    def fail_second(*args):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise OSError("injected commit failure")
+        return write(*args)
+
+    monkeypatch.setattr(module, "_write_checkpoint", fail_second)
+    with pytest.raises(OSError, match="injected"):
+        session.run(max_runs=1)
+    assert session.totals["runs"] == 1
+    assert Session.inspect(session.root)["totals"]["runs"] == 0
+    with pytest.raises(RuntimeError, match="interrupted"):
+        session.save()
+    recovered = Session.reconcile(session.root, trusted=True, effects_checked=True,
+                                  note="Test adapter has no external side effects")
+    recovered.run()
+    assert recovered.totals["runs"] == 3
+
+
+def test_manifest_publication_failure_recovers_committed_checkpoint(tmp_path, monkeypatch):
+    from tl_experimental import Principle, Tradition
+    session = create(tmp_path / "projection")
+    session.run(max_runs=1)
+    manifest = session.tradition.root / "manifest.json"
+    previous = manifest.read_bytes()
+    result = next(iter(session.latest.values()))
+    obj = Principle("new candidate")
+    session.system.register_acquisition(result.disciple_id, obj, result=result)
+    session.tradition.preserve_object(session.system, obj, authors=(result.disciple_id,),
+                                      activity=result.instance_id)
+    with monkeypatch.context() as patch:
+        def fail(*args):
+            raise OSError("manifest projection failed")
+        patch.setattr(Tradition, "save", fail)
+        with pytest.raises(OSError, match="projection"):
+            session.save()
+    assert manifest.read_bytes() == previous
+    with pytest.raises(RuntimeError, match="interrupted"):
+        session.save()
+    restored = Session.reconcile(session.root, trusted=True, effects_checked=True,
+                                  note="Only local projection failed")
+    assert restored.tradition.object(obj.id).knowledge == obj.knowledge
+    assert Tradition.load(restored.tradition.root).object(obj.id).knowledge == obj.knowledge
+    assert not restored.interruption_marker.exists()

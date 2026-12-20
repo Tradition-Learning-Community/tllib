@@ -99,3 +99,12 @@ Réception : deux processus distincts, résultat et état du modèle identiques
 à l'exécution ininterrompue, aucun batch rejoué, pause coopérative, reprise d'un
 nouveau Disciple recruté avant épuisement du budget, restauration des rôles
 et de l'héritage, intégrité, et continuation après une solution explicite.
+
+
+Publication : la sérialisation est préparée avant de modifier le manifeste.
+Le checkpoint publié est la source de reprise ; le manifeste est ensuite
+publié sous le marqueur d'interruption. Si cette projection échoue, la
+réconciliation reprend le checkpoint publié et régénère le manifeste.
+Une première publication sans checkpoint récupérable exige une investigation
+locale, jamais une reprise automatique. Pas de transaction multifichier ni
+de verrou de propriété interprocessus.

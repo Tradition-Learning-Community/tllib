@@ -41,7 +41,7 @@ Activer le journal avant exécution avec `session.system.observe_to("reports/eve
 
 `Session.inspect(root)` consulte un checkpoint sans désérialiser son état Python. `Session.load(root, trusted=True)` est réservé aux checkpoints de confiance. En présence de `execution.pending`, la reprise est bloquée. Après arrêt des autres processus et vérification des effets externes, utiliser `Session.reconcile(root, trusted=True, effects_checked=True, note="... ")`. La réconciliation repart du dernier checkpoint publié ; elle ne récupère pas les calculs non sauvegardés. Ne pas partager un répertoire de session entre processus concurrents.
 
-`Tradition.verify()` inspecte les supports et dépendances déclarées. Les dépendances externes non résolues restent explicites. Les modes `internal` et `reuse` distinguent la disponibilité dans le système source et dans un autre système ; ils ne prouvent pas une filiation scientifique. La sauvegarde du manifeste et celle du checkpoint ne forment pas une transaction multifichier.
+`Tradition.verify()` inspecte les supports et dépendances déclarées. Les dépendances externes non résolues restent explicites. Les modes `internal` et `reuse` distinguent la disponibilité dans le système source et dans un autre système ; ils ne prouvent pas une filiation scientifique. La sauvegarde sérialise le checkpoint avant toute publication, puis publie le checkpoint (source de reprise) et le manifeste (projection). Le marqueur demeure en cas d’échec de publication ; la réconciliation régénère le manifeste à partir du dernier checkpoint publié. Ce protocole ne constitue pas une transaction multifichier et un lecteur direct du manifeste peut voir une version antérieure en cas de panne.
 
 ## Réception
 
@@ -178,3 +178,27 @@ Les résultats de l'exemple distinguent contribution locale, désaccord
 global et intégration contextualisée. Ce prototype ne réalise pas tous
 les axiomes, conditions, dynamiques et reconnaissances scientifiques
 de la Communauté et de la Cohorte (voir COLLECTIVES et EXAMINATION).
+
+### Recette globale d’endurance
+
+Depuis ce répertoire, avec les dépendances numériques installées :
+
+```bash
+python -m examples.endurance run /tmp/tl-endurance-unique 42 100
+python -m pytest -q tests/test_endurance.py
+```
+
+Le premier argument numérique est la graine et le second le nombre de cycles
+par participant concerné. Utiliser un répertoire neuf. Une même session enchaîne
+des activités concurrentes, deux cohortes chevauchantes, des examens collectifs
+localisés (dont refus et examen incomplet), une révision, des branches et une
+transmission à D3 sans observations originales, des départs, une pause drainante,
+des quotas, un échec applicatif et un arrêt forcé d’un processus actif. La reprise
+nécessite la vérification explicite du marqueur externe du scénario. Le test
+compare les prédictions à une exécution continue de même graine, vérifie les
+occurrences, coûts et provenances, et produit le rapport JSON/CSV. La politique
+d’examen compare au modèle constant local ; les erreurs de la révision et de
+l’héritage sont également retournées, sans garantie de gain. Les coûts ne
+comprennent pas les calculs perdus ni toute la coopération hors des réalisations.
+Ce scénario ne valide pas les équations TL, les multi-processus concurrents
+sur un même répertoire ou la résistance à une panne électrique.

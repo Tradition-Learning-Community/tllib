@@ -197,31 +197,35 @@ class Session:
             raise
         finally:
             self._running = False
-        elapsed = perf_counter() - started
-        errors = []
-        for report in reports:
-            for result in report.results[previous.get(report.disciple_id, 0):]:
-                self.records.append({**_result_summary(result, verbose=self.system.verbose),
-                                     "session_id": identifier})
-                if result.status == "completed":
-                    self.latest[(result.disciple_id, result.practice_id)] = result
-            if report.error:
-                error = {"disciple": report.disciple_id, "error": report.error,
-                         "type": report.error_type}
-                if self.system.verbose:
-                    error["traceback"] = report.traceback
-                errors.append(error)
-        self.pending = [r for r in reports if r.error is None and r.next_instance is not None
-                        and r.remaining_cycles > 0]
-        cost = budget.snapshot()
-        for key, value in cost.items():
-            self.totals[key] += value
-        self.totals["session_elapsed_seconds"] += elapsed
-        self.sessions.append({"id": identifier, "cost": cost, "elapsed_seconds": elapsed,
-                              "errors": errors, "pending": len(self.pending)})
-        self.system._record("session_stopped", identifier)
-        self.save()
-        self.interruption_marker.unlink()
+        try:
+            elapsed = perf_counter() - started
+            errors = []
+            for report in reports:
+                for result in report.results[previous.get(report.disciple_id, 0):]:
+                    self.records.append({**_result_summary(result, verbose=self.system.verbose),
+                                         "session_id": identifier})
+                    if result.status == "completed":
+                        self.latest[(result.disciple_id, result.practice_id)] = result
+                if report.error:
+                    error = {"disciple": report.disciple_id, "error": report.error,
+                             "type": report.error_type}
+                    if self.system.verbose:
+                        error["traceback"] = report.traceback
+                    errors.append(error)
+            self.pending = [r for r in reports if r.error is None and r.next_instance is not None
+                            and r.remaining_cycles > 0]
+            cost = budget.snapshot()
+            for key, value in cost.items():
+                self.totals[key] += value
+            self.totals["session_elapsed_seconds"] += elapsed
+            self.sessions.append({"id": identifier, "cost": cost, "elapsed_seconds": elapsed,
+                                  "errors": errors, "pending": len(self.pending)})
+            self.system._record("session_stopped", identifier)
+            self._save_boundary(marker_owned=True)
+            self.interruption_marker.unlink()
+        except BaseException:
+            self._uncertain = True
+            raise
         return reports
 
     def report(self):
@@ -241,6 +245,11 @@ class Session:
                 "artifacts": len(self.tradition.corpus), "integrated": len(self.tradition.integrated)})
 
     def save(self):
+        if getattr(self, "_uncertain", False) or self.interruption_marker.exists():
+            raise RuntimeError("Cannot checkpoint unreconciled interrupted state")
+        self._save_boundary(marker_owned=False)
+
+    def _save_boundary(self, *, marker_owned):
         if self._running or any(record["status"] == "running" for record in self.system.collaborations):
             raise RuntimeError("Checkpoint only after workers and collaborations have drained")
         _check_policy(self.on_completed)
@@ -250,8 +259,28 @@ class Session:
         self.root.mkdir(parents=True, exist_ok=True)
         if getattr(self, "_uncertain", False):
             raise RuntimeError("Cannot checkpoint unreconciled interrupted state")
-        self.tradition.save()
-        _write_checkpoint(self.checkpoint, self)
+        # Serialize before modifying the public heritage manifest. The checkpoint
+        # is authoritative; its manifest projection can be rebuilt by reconcile.
+        fd, temporary = tempfile.mkstemp(dir=self.root)
+        os.close(fd)
+        candidate = Path(temporary)
+        try:
+            _write_checkpoint(candidate, self)
+            if not marker_owned:
+                with self.interruption_marker.open("x", encoding="utf-8") as stream:
+                    stream.write("checkpoint-publication-" + str(uuid4()) + "\n")
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            try:
+                os.replace(candidate, self.checkpoint)
+                self.tradition.save()
+                if not marker_owned:
+                    self.interruption_marker.unlink()
+            except BaseException:
+                self._uncertain = True
+                raise
+        finally:
+            candidate.unlink(missing_ok=True)
 
     @classmethod
     def reconcile(cls, root, *, trusted=False, effects_checked=False, note):
@@ -268,7 +297,7 @@ class Session:
         identifier = session.interruption_marker.read_text(encoding="utf-8").strip()
         session._uncertain = False
         session.system._record("session_reconciled", identifier, note)
-        session.save()
+        session._save_boundary(marker_owned=True)
         session.interruption_marker.unlink()
         return session
 
