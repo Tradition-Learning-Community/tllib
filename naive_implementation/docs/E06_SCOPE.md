@@ -62,7 +62,7 @@ empreinte d'intégrité). Il contient le rapport consultable sans désérialisat
 Une première sauvegarde est effectuée avant le travail, puis au retour d'une
 session. La sauvegarde de la Tradition réutilise son manifeste existant :
 le checkpoint conserve sa version de l'état et les supports sont contrôlés
-par empreinte lorsqu'ils sont exploités. Un seul processus écrit à la fois.
+par empreinte lorsqu'ils sont exploités. Un verrou OS local impose un seul coordinateur pendant les opérations de Session.
 
 ## Limites et réception
 
@@ -106,5 +106,14 @@ Le checkpoint publié est la source de reprise ; le manifeste est ensuite
 publié sous le marqueur d'interruption. Si cette projection échoue, la
 réconciliation reprend le checkpoint publié et régénère le manifeste.
 Une première publication sans checkpoint récupérable exige une investigation
-locale, jamais une reprise automatique. Pas de transaction multifichier ni
-de verrou de propriété interprocessus.
+locale, jamais une reprise automatique. Pas de transaction multifichier.
+
+Propriété : `run`, `save` et `reconcile` acquièrent un verrou OS non bloquant
+sur le fichier permanent `coordinator.lock` (flock sur POSIX, msvcrt sur Windows).
+Le fichier ne doit jamais être supprimé pendant l'utilisation. Le verrou est
+libéré par l'OS à la fermeture du processus ; le marqueur persistant reste
+distinct et exige toujours la réconciliation. L'empreinte du checkpoint chargé
+est comparée sous verrou à celle du checkpoint courant avant toute écriture ;
+un coordinateur obsolète doit recharger. La lecture reste possible pendant
+une activité. Aucun verrou distribué, ni protection contre les écritures
+directes hors de Session, notamment sur une Tradition externe partagée.

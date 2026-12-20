@@ -1,10 +1,12 @@
 """Local, cooperative continuation at realization boundaries (trusted checkpoints)."""
+from contextlib import contextmanager
 from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
 from math import isfinite
 from numbers import Real
 from pathlib import Path
 from time import perf_counter
+import errno
 import json
 import os
 import pickle
@@ -17,6 +19,34 @@ from .heritage import Tradition
 from .persistence import _canonical
 from .resources import Budget, Resources
 from .scheduler import WorkReport, run_works
+
+
+@contextmanager
+def _coordinator(root):
+    """Non-blocking local OS lock, automatically released on process death.
+
+    The lock file is permanent: unlinking it could create two independent locks.
+    It is not a persistent indication of interruption (execution.pending is).
+    """
+    root = Path(root).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / "coordinator.lock").open("a+b") as stream:
+        try:
+            if os.name == "posix":
+                import fcntl
+                fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            elif os.name == "nt":
+                import msvcrt
+                # Lock a byte even if the file is empty (supported by msvcrt).
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                raise RuntimeError("Local coordinator locking is unsupported on this platform")
+        except OSError as exc:
+            if exc.errno in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                raise RuntimeError("Another coordinator owns this session directory") from exc
+            raise
+        yield
 
 
 def _digest_payload(stream, metadata):
@@ -66,11 +96,12 @@ def _write_checkpoint(path, session):
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
+        return digest
     finally:
         Path(temporary).unlink(missing_ok=True)
 
 
-def _read_checkpoint(root, *, deserialize=False):
+def _read_checkpoint(root, *, deserialize=False, revision_only=False):
     with (Path(root) / "checkpoint.bin").open("rb") as stream:
         metadata = json.loads(stream.readline())
         digest = metadata.pop("sha256")
@@ -79,11 +110,14 @@ def _read_checkpoint(root, *, deserialize=False):
         offset = stream.tell()
         if _digest_payload(stream, metadata) != digest:
             raise ValueError("Session checkpoint integrity mismatch")
+        if revision_only:
+            return digest
         if not deserialize:
             return metadata["report"]
         stream.seek(offset)
         # This branch is deliberately reachable only via load(trusted=True).
-        return pickle.load(stream)
+        session = pickle.load(stream)
+        return session, digest
 
 
 def _result_summary(result, *, verbose=False):
@@ -132,6 +166,7 @@ class Session:
         self.solution_note = ""
         self._running = False
         self._uncertain = False
+        self._checkpoint_revision = None
         self.queue(*works)
 
     @property
@@ -168,6 +203,12 @@ class Session:
 
     def run(self, *, max_runs=None, max_duration=3600, max_workers=2, pause=None):
         """Execute only pending cycles and checkpoint once the workers have drained."""
+        with _coordinator(self.root):
+            self._require_current_checkpoint()
+            return self._run_owned(max_runs=max_runs, max_duration=max_duration,
+                                   max_workers=max_workers, pause=pause)
+
+    def _run_owned(self, *, max_runs, max_duration, max_workers, pause):
         if self._running:
             raise RuntimeError("Session already executing")
         if getattr(self, "_uncertain", False) or self.interruption_marker.exists():
@@ -175,7 +216,7 @@ class Session:
         if not self.pending:
             return []
         # Establish a recoverable initial point before computation.
-        self.save()
+        self._save_boundary(marker_owned=False)
         budget = Budget(max_runs=max_runs, max_duration=max_duration)
         identifier = str(uuid4())
         previous = {r.disciple_id: len(r.results) for r in self.pending}
@@ -244,10 +285,20 @@ class Session:
                 "solution_note": self.solution_note, "history_events": len(self.system.history),
                 "artifacts": len(self.tradition.corpus), "integrated": len(self.tradition.integrated)})
 
+    def _require_current_checkpoint(self):
+        try:
+            current = _read_checkpoint(self.root, revision_only=True)
+        except FileNotFoundError:
+            current = None
+        if current != getattr(self, "_checkpoint_revision", None):
+            raise RuntimeError("Session checkpoint changed; reload the stale coordinator")
+
     def save(self):
-        if getattr(self, "_uncertain", False) or self.interruption_marker.exists():
-            raise RuntimeError("Cannot checkpoint unreconciled interrupted state")
-        self._save_boundary(marker_owned=False)
+        with _coordinator(self.root):
+            self._require_current_checkpoint()
+            if getattr(self, "_uncertain", False) or self.interruption_marker.exists():
+                raise RuntimeError("Cannot checkpoint unreconciled interrupted state")
+            self._save_boundary(marker_owned=False)
 
     def _save_boundary(self, *, marker_owned):
         if self._running or any(record["status"] == "running" for record in self.system.collaborations):
@@ -265,7 +316,7 @@ class Session:
         os.close(fd)
         candidate = Path(temporary)
         try:
-            _write_checkpoint(candidate, self)
+            revision = _write_checkpoint(candidate, self)
             if not marker_owned:
                 with self.interruption_marker.open("x", encoding="utf-8") as stream:
                     stream.write("checkpoint-publication-" + str(uuid4()) + "\n")
@@ -273,6 +324,7 @@ class Session:
                     os.fsync(stream.fileno())
             try:
                 os.replace(candidate, self.checkpoint)
+                self._checkpoint_revision = revision
                 self.tradition.save()
                 if not marker_owned:
                     self.interruption_marker.unlink()
@@ -291,15 +343,16 @@ class Session:
         """
         if effects_checked is not True or not isinstance(note, str) or not note.strip():
             raise ValueError("Explicit effect review and reconciliation note required")
-        session = cls.load(root, trusted=trusted)
-        if not session.interruption_marker.exists():
-            raise ValueError("No persistent interruption to reconcile")
-        identifier = session.interruption_marker.read_text(encoding="utf-8").strip()
-        session._uncertain = False
-        session.system._record("session_reconciled", identifier, note)
-        session._save_boundary(marker_owned=True)
-        session.interruption_marker.unlink()
-        return session
+        with _coordinator(root):
+            session = cls.load(root, trusted=trusted)
+            if not session.interruption_marker.exists():
+                raise ValueError("No persistent interruption to reconcile")
+            identifier = session.interruption_marker.read_text(encoding="utf-8").strip()
+            session._uncertain = False
+            session.system._record("session_reconciled", identifier, note)
+            session._save_boundary(marker_owned=True)
+            session.interruption_marker.unlink()
+            return session
 
     @classmethod
     def inspect(cls, root):
@@ -311,11 +364,12 @@ class Session:
         """Load only a trusted local checkpoint; pickle can execute arbitrary code."""
         if trusted is not True:
             raise ValueError("Loading Python state requires trusted=True")
-        session = _read_checkpoint(root, deserialize=True)
+        session, revision = _read_checkpoint(root, deserialize=True)
         if (not isinstance(session, cls) or session._running
                 or any(record["status"] == "running" for record in session.system.collaborations)):
             raise ValueError("Invalid session state")
         session.root = Path(root).resolve()
+        session._checkpoint_revision = revision
         if session.interruption_marker.exists():
             session._uncertain = True
         if session._local_heritage:
