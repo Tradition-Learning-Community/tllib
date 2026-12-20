@@ -41,6 +41,13 @@ def guide(system, master, instance, intervention):
             raise ValueError("Conflicting content identity")
         registered[obj.id] = obj
     practice = base.adapt(**intervention.changes) if intervention.changes else base
+    config = deepcopy(instance.configuration)
+    received = [deepcopy(obj) for obj in intervention.contents]
+    for obj in (*intervention.contents, practice):
+        system._validate_identifier(obj.id)
+        if obj.id not in registered or not any(o is obj for o in system.objects):
+            if any(a.id == obj.id for a in system.actors) or system._historical_actor_id(obj.id):
+                raise ValueError("Conflicting participant identity")
     if proposed is not None:
         if not any(o is proposed for o in system.objects):
             system.add_object(proposed)
@@ -48,7 +55,6 @@ def guide(system, master, instance, intervention):
         system.associate(instance.disciple_id, proposed.id, context=transmission)
         system._record("practice_offered", transmission.id, master.id,
                        instance.disciple_id, proposed.id)
-    received = []
     for obj in intervention.contents:
         if not any(o.id == obj.id for o in system.objects):
             system.add_object(obj)
@@ -57,11 +63,9 @@ def guide(system, master, instance, intervention):
         transmission = Transmission(master.id, instance.disciple_id, obj.id)
         system.associate(instance.disciple_id, obj.id, context=transmission)
         system._record("content_offered", transmission.id, master.id, instance.disciple_id, obj.id)
-        received.append(deepcopy(obj))
     if intervention.changes:
         system.add_object(practice)
         system._record("practice_adapted", base.id, practice.id, instance.disciple_id)
-    config = deepcopy(instance.configuration)
     if received:
         config["tl_contents"] = tuple(config.get("tl_contents", ())) + tuple(received)
     return replace(instance, practice=practice, configuration=config, id=str(uuid4()))
