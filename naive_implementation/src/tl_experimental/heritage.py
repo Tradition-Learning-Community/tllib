@@ -54,6 +54,14 @@ class Tradition:
     def uses(self):
         return tuple(deepcopy(getattr(self, "_uses", [])))
 
+    @property
+    def object_contributions(self):
+        """Read-only provenance projection, without decoding scientific payloads."""
+        return tuple({"reference": key, "authors": list(item["authors"]),
+                      "activity": item["activity"], "kind": item["type"],
+                      "integrated": key in self._integrated}
+                     for key, item in self._objects.items())
+
     def contributions(self, *, author=None, activity=None):
         """Consult attributed productions and object snapshots, including rejected ones."""
         items = [(a.id, a.authors, a.activity) for a in self.corpus]
