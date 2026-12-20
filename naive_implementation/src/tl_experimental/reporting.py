@@ -8,10 +8,11 @@ from collections import Counter
 
 
 def snapshot(session):
-    if session._running:
+    if session.running:
         raise RuntimeError("Report at a realization boundary or inspect a saved checkpoint")
     system = session.system
     report = session.report()
+    report["journal_error"] = system.journal_error
     report["objects"] = [{"id": o.id, "kind": type(o).__name__} for o in system.objects]
     report["associations"] = [{"actor": a.actor_id, "object": a.object_id}
                               for a in system.associations]
