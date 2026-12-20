@@ -1,4 +1,5 @@
 """Progressive constitution, not an execution or qualification engine."""
+from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any
@@ -140,7 +141,7 @@ class TLSystem:
     @property
     def observations(self):
         """Explicit examination outputs, not inferred qualifications."""
-        return tuple(dict(item) for item in getattr(self, "_observations", ()))
+        return tuple(deepcopy(item) for item in getattr(self, "_observations", ()))
 
     def record_observation(self, result, observation, *, object_id=None):
         if not self.has_completed(result):
@@ -152,7 +153,7 @@ class TLSystem:
         self._observations.append({
             "activity_id": result.instance_id, "actor_id": result.disciple_id,
             "practice_id": result.practice_id, "object_id": object_id,
-            "observation": observation,
+            "observation": deepcopy(observation),
         })
 
     @staticmethod
