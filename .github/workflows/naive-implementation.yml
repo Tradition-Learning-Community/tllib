@@ -29,6 +29,13 @@ jobs:
         run: python -m pytest -v --junitxml=pytest-results.xml
       - name: Run foundation example
         run: python examples/foundation.py
+      - name: Build distribution wheel
+        run: python -m pip wheel --no-deps . -w dist
+      - name: Archive distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: experimental-wheel-${{ matrix.python-version }}
+          path: naive_implementation/dist/*.whl
       - name: Archive test results
         if: always()
         uses: actions/upload-artifact@v4
