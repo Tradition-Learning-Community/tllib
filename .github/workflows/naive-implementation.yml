@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install experimental package
-        run: python -m pip install -e '.[test]'
+        run: python -m pip install -e '.[test,visualization]'
       - name: Run experimental tests
         run: python -m pytest -v --junitxml=pytest-results.xml
       - name: Run foundation example
