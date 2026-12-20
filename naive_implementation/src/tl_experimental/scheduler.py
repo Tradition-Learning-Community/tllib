@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from dataclasses import dataclass, field, replace
 from uuid import uuid4
 import traceback
-from .execution import realize
+from .execution import realize, observe_result
 from .resources import BudgetExhausted
 from .guidance import guide, Intervention
 
@@ -146,10 +146,9 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                                 submit(i)
                         continue
                     report.error = report.error_type = report.traceback = None
-                    examination = w.evaluate(result) if w.evaluate else None
+                    examination = observe_result(system, result, w.evaluate) if w.evaluate else None
                     report.examinations.append(examination)
                     if w.evaluate:
-                        system.record_observation(result, examination)
                         system._record("work_examined", result.instance_id)
                     intervention = w.regulate(result, examination) if w.regulate else Intervention()
                     if not isinstance(intervention, Intervention):

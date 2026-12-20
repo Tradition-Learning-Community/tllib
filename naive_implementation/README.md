@@ -201,3 +201,40 @@ d’examen compare au modèle constant local ; les erreurs de la révision et de
 l’héritage sont également retournées, sans garantie de gain. Les coûts ne
 comprennent pas les calculs perdus ni toute la coopération hors des réalisations.
 Ce scénario ne valide pas les équations TL ni la résistance à une panne électrique. Les tests de propriété vérifient séparément le refus d’un deuxième coordinateur et la reprise après sa mort. Il ne s’agit pas d’un moteur distribué : seules les opérations de Session sur le même répertoire local sont protégées, pas les écritures externes ni le partage direct d’une Tradition entre répertoires.
+
+### Pratiques : mobilisation, composition, évolution et exploitation
+
+- `ObjectBinding(object_id, OperationRef(...))` permet à une opération
+  contextuelle explicite de contribuer à la configuration effective d'une
+  Pratique à partir d'un objet associé au Disciple. Fournir les identifiants
+  sélectionnés et les bindings à `PracticeRequest` ou `run_practice`.
+  L'adaptateur reçoit l'objet, les ressources et la configuration en lecture
+  seule au premier niveau ; il retourne un dictionnaire de modifications ou
+  `None` si inapplicable. Chaque application est tracée. La consommation par
+  l'opération finale reste déclarée par `tl_used_objects`. Ne pas déduire une
+  acquisition ou une maîtrise d'une application technique. Les conditions
+  dépendant des bindings sont contrôlées après leur application.
+- `PracticeSequence((request_a, request_b), adapt=policy)` compose des
+  réalisations d'un même Disciple. `run_sequence` ou `sequence.work()`
+  emprunte l'ordonnanceur existant ; `adapt(system, target, result, examination)`
+  peut réviser l'étape suivante selon le résultat précédent. `without(i)`
+  retire explicitement un constituant sans modifier la composition originale.
+  Chaque étape a son budget, sa provenance et ses conditions ; un échec
+  interrompt la séquence. Plusieurs séquences de Disciples distincts peuvent
+  être soumises au même `run_works`.
+- `revise_request` permet de modifier une configuration locale, ou de créer
+  une définition dérivée et associée au Disciple. `practice_lineage` retrace
+  les définitions conservées ; `guide` utilise la même provenance. Un
+  changement de sélection remet à jour les bindings correspondants.
+- `observe_result` (ou `run_practice(..., evaluate=...)`) exécute un
+  examen explicite, conservé dans le système. `system.observations_for(...) `
+  filtre les observations par participant, Pratique, activité ou objet ;
+  elles peuvent alimenter `Work.decide`, `Work.select` ou une adaptation de
+  séquence. Un résultat défavorable n'est pas automatiquement éliminé.
+  Aucun score scientifique ni seuil universel n'est introduit.
+
+Test d'intégration numérique et de reprise (dépendances de test installées) :
+
+```bash
+PYTHONPATH=src:tests python -m unittest discover -s tests -p test_practice_integration.py -v
+```

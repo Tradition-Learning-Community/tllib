@@ -295,20 +295,31 @@ class TLSystem:
     @property
     def observations(self):
         """Explicit examination outputs, not inferred qualifications."""
-        return tuple(deepcopy(item) for item in getattr(self, "_observations", ()))
+        return self.observations_for()
+
+    def observations_for(self, *, actor_id=None, practice_id=None, activity_id=None,
+                         object_id=None):
+        """Read attributed observations without mutating retained evidence."""
+        filters = {"actor_id": actor_id, "practice_id": practice_id,
+                   "activity_id": activity_id, "object_id": object_id}
+        with self._lock:
+            return tuple(deepcopy(item) for item in getattr(self, "_observations", ())
+                         if all(value is None or item[key] == value
+                                for key, value in filters.items()))
 
     def record_observation(self, result, observation, *, object_id=None):
         if not self.has_completed(result):
             raise ValueError("Recorded completed activity required")
         if object_id is not None and object_id not in self._objects:
             raise KeyError(object_id)
-        if not hasattr(self, "_observations"):
-            self._observations = []
-        self._observations.append({
-            "activity_id": result.instance_id, "actor_id": result.disciple_id,
-            "practice_id": result.practice_id, "object_id": object_id,
-            "observation": deepcopy(observation),
-        })
+        with self._lock:
+            if not hasattr(self, "_observations"):
+                self._observations = []
+            self._observations.append({
+                "activity_id": result.instance_id, "actor_id": result.disciple_id,
+                "practice_id": result.practice_id, "object_id": object_id,
+                "observation": deepcopy(observation),
+            })
 
     @staticmethod
     def _validate_identifier(value):

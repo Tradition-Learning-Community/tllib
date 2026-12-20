@@ -4,6 +4,7 @@ from importlib import import_module, metadata
 from time import perf_counter, thread_time
 from uuid import uuid4
 from copy import deepcopy
+from types import MappingProxyType
 import traceback
 from .devices import select_device
 from .entities import Disciple
@@ -68,6 +69,35 @@ class PracticalFramework:
 
 
 @dataclass(frozen=True)
+class ObjectBinding:
+    """Explicit contextual use of an associated TL object.
+
+    The adapter receives (object, resources, configuration) and returns a
+    configuration patch, or None to decline. It must not mutate its inputs.
+    Applying a patch is not a proof of acquisition or mastery.
+    """
+    object_id: str
+    operation: OperationRef
+
+
+_RESERVED = frozenset(("tl_contents", "tl_associated_contents"))
+
+
+def _resolve_bindings(bindings, selected):
+    selected_ids = {obj.id for obj in selected}
+    seen = set()
+    resolved = []
+    for binding in bindings:
+        if not isinstance(binding, ObjectBinding) or not isinstance(binding.operation, OperationRef):
+            raise TypeError("Expected ObjectBinding with explicit operation reference")
+        if binding.object_id not in selected_ids or binding.object_id in seen:
+            raise ValueError("Bindings must identify distinct selected objects")
+        seen.add(binding.object_id)
+        resolved.append((binding.object_id, binding.operation.resolve()))
+    return tuple(resolved)
+
+
+@dataclass(frozen=True)
 class PracticeRequest:
     """Technical execution context, retained across scheduling and continuation."""
     practice: Practice
@@ -76,6 +106,7 @@ class PracticeRequest:
     configuration: dict = field(default_factory=dict)
     id: str = field(default_factory=lambda: str(uuid4()))
     object_ids: tuple[str, ...] = ()
+    bindings: tuple[ObjectBinding, ...] = ()
 
 
 # Compatibility name; not a second class or scientific object.
@@ -117,6 +148,7 @@ def realize(system, instance, resources: Resources, budget: Budget):
                and a.context.object_id == a.object_id}
     transmitted = tuple(i for i in identifiers if i in offered)
     selected = tuple(deepcopy(available[i]) for i in identifiers)
+    bindings = _resolve_bindings(getattr(instance, "bindings", ()), selected)
     ref = instance.practice.operations
     if not isinstance(ref, OperationRef):
         raise TypeError("Explicit importable operation required")
@@ -145,10 +177,11 @@ def realize(system, instance, resources: Resources, budget: Budget):
         conditions = (conditions,)
     elif not isinstance(conditions, (tuple, list)):
         raise TypeError("Practice conditions must be explicit operation references")
-    for condition in (*instance.framework.conditions, *conditions):
+    checks = (*instance.framework.conditions, *conditions)
+    for condition in checks:
         if not isinstance(condition, OperationRef):
             raise TypeError("Explicit condition operation required")
-        if not condition.resolve()(data, config):
+        if not bindings and not condition.resolve()(data, config):
             raise ValueError("Developer condition not satisfied")
     # A prepared request identifies one occurrence; scheduler creates a new ID
     # for each subsequent cycle. Reject replay to keep activity provenance unique.
@@ -164,6 +197,26 @@ def realize(system, instance, resources: Resources, budget: Budget):
         system._record("object_mobilization_requested", instance.id, instance.disciple_id, obj.id)
     error_type = trace = None
     try:
+        by_id = {obj.id: obj for obj in selected}
+        for identifier, adapter in bindings:
+            patch = adapter(by_id[identifier], MappingProxyType(data), MappingProxyType(config))
+            if patch is None:
+                continue
+            if not isinstance(patch, dict) or any(not isinstance(k, str) for k in patch):
+                raise TypeError("Object binding must return a configuration dictionary or None")
+            if _RESERVED.intersection(patch):
+                raise ValueError("Object binding cannot replace reserved TL content")
+            if patch:
+                config.update(patch)
+                system._record("object_binding_applied", instance.id, instance.disciple_id, identifier)
+        if bindings:
+            if "backend" in config:
+                config["device"] = select_device(config["backend"])
+            # Conditions see the actual configuration; rejected preparation is a
+            # counted failed attempt because binding operations have already run.
+            for condition in checks:
+                if not condition.resolve()(data, config):
+                    raise ValueError("Developer condition not satisfied")
         output = operation(data, config)
         used = ()
         # An adapter may explicitly identify which selected contents it used.
@@ -237,12 +290,26 @@ def realize(system, instance, resources: Resources, budget: Budget):
 
 
 def run_practice(system, practice, disciple, resources, budget, *, framework=None,
-                 configuration=None, object_ids=()):
+                 configuration=None, object_ids=(), bindings=(), evaluate=None):
     """Execute a Practice directly without requiring callers to build a request."""
     if not isinstance(disciple, Disciple) or not any(a is disciple for a in system.actors):
         raise ValueError("Registered Disciple required")
-    return realize(system, PracticeRequest(
+    result = realize(system, PracticeRequest(
         practice, disciple.id, framework if framework is not None else PracticalFramework(),
-        {} if configuration is None else configuration, object_ids=tuple(object_ids),
+        {} if configuration is None else configuration, object_ids=tuple(object_ids), bindings=tuple(bindings),
     ), resources, budget)
+    if evaluate is not None and result.status == "completed":
+        observe_result(system, result, evaluate)
+    return result
+
+
+def observe_result(system, result, evaluate, *, object_id=None):
+    """Run an explicit examination and retain its attributed result."""
+    if not system.has_completed(result):
+        raise ValueError("Recorded completed activity required")
+    if not callable(evaluate):
+        raise TypeError("Explicit evaluation operation required")
+    examination = evaluate(result)
+    system.record_observation(result, examination, object_id=object_id)
+    return examination
 

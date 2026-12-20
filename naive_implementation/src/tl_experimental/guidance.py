@@ -66,6 +66,7 @@ def guide(system, master, instance, intervention):
         system._record("content_offered", transmission.id, master.id, instance.disciple_id, obj.id)
     if intervention.changes:
         system.add_object(practice)
+        system.associate(instance.disciple_id, practice.id, context={"derived_from": base.id, "master": master.id})
         system._record("practice_adapted", base.id, practice.id, instance.disciple_id)
     received = tuple(obj.id for obj in intervention.contents)
     return replace(instance, practice=practice, configuration=config, id=str(uuid4()),

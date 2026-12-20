@@ -4,7 +4,7 @@ from .objects import Message, Principle, Value, Virtue, Capacity, Competence, Pr
 from .system import Mission, Problem, TLSystem, Association, Relation, Event, CollectiveResult
 
 from .execution import OperationRef, PracticalFramework, PracticeRequest, PracticeInstance, RunResult, realize, run_practice
-from .execution import ComponentFactory, ComponentResource
+from .execution import ComponentFactory, ComponentResource, ObjectBinding, observe_result
 from .resources import Resources, Budget
 from .persistence import save_practice, load_practice, save_journal, save_realization, load_realization
 
@@ -46,7 +46,7 @@ from .experience import (reference_support, resolve_support, retain_experience,
 from .experience_learning import (LearnedConsequences, learn_experience,
     choose_from_experience, LearnExperienceDecision)
 
-from .practices import practice_lineage, revise_request, DecisionSequence
+from .practices import practice_lineage, revise_request, DecisionSequence, PracticeSequence, run_sequence
 
 from .heritage import Artifact, Tradition
 
@@ -58,7 +58,7 @@ __all__ = (
     "Virtue", "Capacity", "Competence", "Practice", "LivedExperience",
     "Mission", "Problem", "TLSystem", "Association", "Relation", "Event", "CollectiveResult",
     "OperationRef", "PracticalFramework", "PracticeRequest", "PracticeInstance", "RunResult",
-    "ComponentFactory", "ComponentResource", "realize", "run_practice", "Resources", "Budget", "save_practice", "load_practice",
+    "ComponentFactory", "ComponentResource", "ObjectBinding", "observe_result", "realize", "run_practice", "Resources", "Budget", "save_practice", "load_practice",
     "save_journal", "save_realization", "load_realization", "Intervention",
     "Transmission", "guide", "Work", "WorkReport", "run_works", "Workspace",
     "select_device", "available", "batches", "select", "group_by", "sort",
@@ -79,6 +79,6 @@ __all__ = (
     "reference_support", "resolve_support", "retain_experience",
     "mobilize_experience", "ExperienceDecision", "apply_experiences", "ExperienceGuidedDecision",
     "LearnedConsequences", "learn_experience", "choose_from_experience", "LearnExperienceDecision",
-    "practice_lineage", "revise_request", "DecisionSequence",
+    "practice_lineage", "revise_request", "DecisionSequence", "PracticeSequence", "run_sequence",
 )
 

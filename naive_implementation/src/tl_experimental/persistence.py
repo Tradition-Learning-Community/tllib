@@ -6,10 +6,12 @@ import os
 from pathlib import Path
 import tempfile
 from .objects import Practice
-from .execution import OperationRef, ComponentFactory, ComponentResource
+from .execution import OperationRef, ComponentFactory, ComponentResource, ObjectBinding
 
 
 def _encode(value):
+    if isinstance(value, ObjectBinding):
+        return {"object_binding": [value.object_id, _encode(value.operation)]}
     if isinstance(value, ComponentFactory):
         return {"component_factory": [_encode(value.operation), _encode(value.args), _encode(value.kwargs)]}
     if isinstance(value, ComponentResource):
@@ -30,6 +32,9 @@ def _encode(value):
 
 def _decode(value):
     if isinstance(value, dict):
+        if "object_binding" in value:
+            identifier, operation = value["object_binding"]
+            return ObjectBinding(identifier, _decode(operation))
         if "component_factory" in value:
             op, args, kwargs = map(_decode, value["component_factory"])
             return ComponentFactory(op, tuple(args), kwargs)
@@ -97,6 +102,7 @@ def save_realization(instance, result, budget, path):
                                "framework_id": instance.framework.id,
                                "resources": list(instance.framework.resources),
                                "object_ids": list(instance.object_ids),
+                               "bindings": _encode(getattr(instance, "bindings", ())),
                                "conditions": _encode(instance.framework.conditions),
                                "configuration": _encode(instance.configuration)},
                   "result": _encode(asdict(result)), "budget": budget.snapshot()})
@@ -112,6 +118,7 @@ def load_realization(path):
     instance = dict(payload["instance"])
     instance["configuration"] = _decode(instance["configuration"])
     instance["conditions"] = _decode(instance["conditions"])
+    instance["bindings"] = tuple(_decode(instance.get("bindings", {"sequence": []})))
     return {"instance": instance, "result": _decode(payload["result"]),
             "budget": payload["budget"]}
 
