@@ -29,3 +29,16 @@ def test_potential_and_manifestation():
     assert propose_competence(s,r,c,context=2,mastery="m",decide=lambda e,w:False) is None
     candidate = propose_competence(s,r,c,context=2,mastery="m",decide=lambda e,w:True)
     assert candidate.examination[0].capacity_id == c.id
+
+
+def test_repeated_manifestations():
+    from tl_experimental import Manifestation, RepeatedManifestations
+    policy = RepeatedManifestations(2)
+    a = Manifestation("c","d","a","scope",True)
+    b = Manifestation("c","d","b","scope",True)
+    other = Manifestation("c","d","b","other",True)
+    conflict = Manifestation("c","d","b","scope",False)
+    assert not policy((a,a),"scope")
+    assert not policy((a,other),"scope")
+    assert policy((a,b),"scope")
+    assert not policy((a,b,conflict),"scope")
