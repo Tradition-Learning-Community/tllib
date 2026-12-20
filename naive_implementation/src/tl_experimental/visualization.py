@@ -23,6 +23,7 @@ def lineage_figure(report):
     import plotly.graph_objects as go
     graph = nx.DiGraph()
     names = {a["id"]: a["name"] for a in report["participants"]}
+    active = {a["id"]: a.get("active", True) for a in report["participants"]}
     graph.add_nodes_from(names)
     graph.add_edges_from(report["filiations"])
     pos = nx.spring_layout(graph, seed=42)
@@ -34,7 +35,9 @@ def lineage_figure(report):
                            axref="x", ayref="y", showarrow=True, arrowhead=2)
     fig.add_scatter(x=[pos[n][0] for n in graph], y=[pos[n][1] for n in graph],
                     text=[names.get(n, n) for n in graph], customdata=list(graph),
-                    mode="markers+text", textposition="top center")
+                    mode="markers+text", textposition="top center",
+                    marker={"symbol": ["circle" if active.get(n, False) else "circle-open" for n in graph]},
+                    hovertext=["Active" if active.get(n, False) else "Inactive or historical" for n in graph])
     fig.update_layout(title="Historical recruitment links (not generation levels)",
                       showlegend=False, xaxis_visible=False, yaxis_visible=False)
     return fig
