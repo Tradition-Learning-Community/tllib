@@ -1,8 +1,8 @@
 # Protocole général d’utilisation de Tradition Learning
 
-**TLC — Référentiel opérationnel v1.2 — 20 décembre 2026**
+**TLC — Référentiel opérationnel v1.3 — 20 décembre 2026**
 
-Périmètre : utilisation de `tl_experimental` pour constituer, faire fonctionner, évaluer et poursuivre des systèmes TL. Ce document capitalise la campagne exploratoire 001 et enrichit le protocole v1.1. Il ne modifie ni la théorie, ni les contrats, ni le code de la bibliothèque. Il s’applique à toute tâche computationnelle, notamment classification, régression, segmentation, génération, décision et simulation.
+Périmètre : utilisation de `tl_experimental` pour constituer, faire fonctionner, évaluer et poursuivre des systèmes TL. Ce document capitalise la campagne exploratoire 001 et enrichit le protocole v1.2. Il ne modifie ni la théorie, ni les contrats, ni le code de la bibliothèque. Il s’applique à toute tâche computationnelle, notamment classification, régression, segmentation, génération, décision et simulation.
 
 ## 1. Fondements
 
@@ -64,6 +64,25 @@ Distribuer des Messages différents, partiellement communs, progressifs et traç
 Respecter les huit identités scientifiques : Message, Principes, Valeurs, Vertus, Capacités, Compétences, Pratique, Expérience vécue. Un Message peut notamment porter une portion de données ; un Principe une relation ou connaissance ; une Capacité une possibilité mobilisable ; une Compétence une maîtrise examinée ; une Pratique une composition opérante ; une Expérience vécue des acquis et supports intégrés. Ne pas réduire Valeurs et Vertus à des hyperparamètres ni inventer leur réalisation scientifique si le prototype ne la permet pas.
 
 Pour chaque objet pertinent, documenter provenance, contenu, conditions, opération qui le mobilise, effet constaté, examen et transmission. Les objets peuvent apparaître, être découverts ou transformés pendant le fonctionnement. Ne pas créer huit métadonnées artificielles autour d’un modèle. Tester l’effectivité par contrôles appropriés, notamment retrait ou substitution contrôlée d’un contenu lorsque pertinent. Produire et exploiter les artefacts dès les premières activités utiles ; vérifier leurs dépendances, intégrité et lecture réelle. Une déclaration d’usage n’est pas une preuve de maîtrise.
+
+### 6.1. Conventions minimales de réalisation computationnelle
+
+Les correspondances ci-dessous reprennent la conception expérimentale et les champs réels de src/tl_experimental/objects.py. Elles sont des conventions d'utilisation, non des définitions scientifiques exhaustives ni des conversions automatiques.
+
+| Objet / classe | Réalisation minimale possible | Champs Python disponibles |
+|---|---|---|
+| Message | Portion de dataset ou lot d'assets effectivement transmis au Disciple ; observations, textes, images, tenseurs ou autres contenus selon le domaine. La source complète reste distincte du lot. | content, source |
+| Principle | Expression mathématique, fonction, relation, propriété, règle ou contrainte susceptible de guider une activité ; l'adaptateur doit effectivement l'interpréter. | knowledge, support |
+| Value | Orientation évaluative explicitée lorsque sa correspondance est justifiée ; exploitation approfondie différée. | orientation |
+| Virtue | Disposition durable avec éléments probants lorsque disponibles ; exploitation approfondie différée. | disposition, evidence |
+| Capacity | Possibilité computationnelle mobilisable dans un contexte, par exemple appliquer une transformation ou utiliser une méthode disponible ; pas simplement un nom de fonction. | possibility, context |
+| Competence | Maîtrise manifestée et examinée dans un contexte, par exemple aptitude démontrée à réaliser une tâche ; pas un score isolé. | mastery, examination, context |
+| Practice | Définition réutilisable d'une activité, pouvant réunir opérations, modèle, algorithme, critère, optimiseur, méthodes, configuration et conditions. | operations, configuration, conditions, algorithm, criterion, optimizer, model, methods, derived_from |
+| LivedExperience | Acquis d'un apprentissage antérieur ou courant, soutenus par exemple par un tenseur ou ensemble de poids appris, des représentations ou états appris accessibles. | acquisitions, supports, context |
+
+Pour un Message de données, utiliser les mécanismes existants de découpage (batches lorsque compatible) et de guidage ; tracer la source, les observations effectivement reçues et les recouvrements. Ne pas imposer un dataset à toute tâche. Pour un Principe, conserver l'expression et son domaine de validité ; vérifier que la Pratique l'exploite réellement, sans imposer une pénalité ou une architecture particulière. Pour une Expérience vécue, identifier l'acquis et ses supports : un tenseur de poids peut en être une réalisation computationnelle minimale lorsque sa provenance et sa signification sont établies ; tout poids ou checkpoint n'est pas automatiquement une Expérience vécue. Le transfer learning est un moyen possible de mobilisation, pas une équivalence scientifique.
+
+Les classes sont structurelles : instancier un objet ne démontre ni sa qualification ni son effet. Utiliser les champs existants, ne pas inventer de paramètres de constructeur. Les contenus restent facultatifs à la fondation et peuvent apparaître progressivement. Les exemples de correspondance ne limitent pas les modalités ou paradigmes. Ne pas forcer les Valeurs, Vertus ou la Communauté au-delà des mécanismes effectivement implémentés.
 
 ## 7. Fonctionnement évolutif
 
@@ -164,4 +183,4 @@ Rangement suggéré : protocol.md, config/, operations/, policies/, data_manifes
 - Anatomie de l’apprentissage computationnel (AAC).
 - Manuscrit Tradition Learning - main.pdf ; https://github.com/Tradition-Learning-Community/tllib-specs ; https://github.com/Tradition-Learning-Community/tllib. Ces autorités ne sont pas remplacées par le présent protocole.
 
-Historique : v1.0, capitalisation initiale ; v1.1, renforcement explicite des sessions, interventions, corrections, reporting et reprise selon le README de la branche. v1.2, constitution explicite mais non exhaustive du Maître initial, acquisition progressive, acquis externes et limites du prototype. Application intégrale à éprouver lors d’une nouvelle campagne comparative.
+Historique : v1.0, capitalisation initiale ; v1.1, renforcement explicite des sessions, interventions, corrections, reporting et reprise selon le README de la branche. v1.2, constitution explicite mais non exhaustive du Maître initial, acquisition progressive, acquis externes et limites du prototype. v1.3, conventions minimales et champs Python vérifiés dans objects.py. Application intégrale à éprouver lors d’une nouvelle campagne comparative.
