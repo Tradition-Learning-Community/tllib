@@ -1,5 +1,6 @@
 """Progressive constitution, not an execution or qualification engine."""
 from copy import deepcopy
+from threading import RLock
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any
@@ -49,6 +50,7 @@ class TLSystem:
         self.id = str(uuid4())
         self.mission = mission
         self.problem = problem
+        self._lock = RLock()
         self._actors = {}
         self._retired_actors = {}
         self._objects = {}
@@ -70,8 +72,18 @@ class TLSystem:
                 raise TypeError("Expected Disciple")
             self.add_actor(disciple)
 
+    def __getstate__(self):
+        state = dict(self.__dict__)
+        state.pop("_lock", None)
+        return state
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        self._lock = RLock()
+
     def _record(self, operation, *subjects):
-        self._history.append(Event(operation, subjects))
+        with self._lock:
+            self._history.append(Event(operation, subjects))
         if self.verbose:
             print(f'[TL {self.id}] {operation}: {", ".join(subjects)}')
 
