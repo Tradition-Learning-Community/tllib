@@ -85,3 +85,87 @@ def propose_competence(system, result, capacity, *, context, mastery, decide):
     candidate = Competence(mastery, evidence, context)
     return system.register_acquisition(actor, candidate, result=result,
         context={"capacity_id":capacity.id,"scope":context})
+
+
+@dataclass(frozen=True)
+class RepeatedManifestations:
+    """Experimental policy, not a universal mastery criterion."""
+    minimum: int
+
+    def __post_init__(self):
+        if type(self.minimum) is not int or self.minimum < 1:
+            raise ValueError("Positive minimum required")
+
+    def __call__(self, evidence, context):
+        scoped = [e for e in evidence if e.context == context]
+        # Count distinct activities; conflicting or unknown observations
+        # of the same activity do not establish success.
+        ids = {e.activity_id for e in scoped}
+        return sum(all(e.conclusion is True for e in scoped
+                       if e.activity_id == i) for i in ids) >= self.minimum
+
+
+def develop_abilities(system, result, examination, *, discover, context,
+                      extract, mastery, decide):
+    """Discover candidate potentials and examine actual manifestations.
+
+    discover supplies explicit Capacity candidates, possibly from internal
+    learning or search. Stable identities must be reused by the discoverer.
+    extract receives the actual result and its examination.
+    """
+    if not system.has_completed(result):
+        raise ValueError("Completed activity required")
+    actor = result.disciple_id
+    candidates = tuple(discover(system, result, examination))
+    if any(not isinstance(c, Capacity) or not isinstance(c.possibility, Property)
+           for c in candidates):
+        raise TypeError("Expected Capacity candidates with explicit properties")
+    known = {c.id:c for c in system.objects_for(actor, Capacity)}
+    for c in candidates:
+        if c.id not in known:
+            system.register_acquisition(actor, c, result=result, context=context)
+            known[c.id] = c
+    observations = []
+    proposals = []
+    for c in known.values():
+        if not isinstance(c.possibility, Property):
+            continue
+        prior = [o["observation"] for o in getattr(system,"_observations",())
+                 if o["actor_id"] == actor and isinstance(o["observation"], Manifestation)
+                 and o["observation"].capacity_id == c.id
+                 and o["observation"].activity_id == result.instance_id
+                 and o["observation"].context == context]
+        if prior:
+            continue
+        observation = examine_manifestation(system, result, c, context=context,
+                            extract=lambda r: extract(r, examination))
+        observations.append(observation)
+        if observation.conclusion is not True:
+            continue
+        existing = [v for v in system.objects_for(actor, Competence)
+                    if v.context == context and isinstance(v.examination, tuple)
+                    and any(isinstance(e, Manifestation) and e.capacity_id == c.id
+                            for e in v.examination)]
+        if existing:
+            continue
+        candidate = propose_competence(system, result, c, context=context,
+                            mastery=mastery(c), decide=decide)
+        if candidate is not None:
+            proposals.append(candidate)
+    return tuple(observations), tuple(proposals)
+
+
+@dataclass(frozen=True)
+class AbilityDecision:
+    discover: object
+    context: object
+    extract: object
+    mastery: object
+    decide: object
+    next_decision: object
+
+    def __call__(self, system, request, result, examination):
+        develop_abilities(system, result, examination, discover=self.discover,
+                          context=self.context, extract=self.extract,
+                          mastery=self.mastery, decide=self.decide)
+        return self.next_decision(system, request, result, examination)
