@@ -49,3 +49,31 @@ def derive_colors(principle, observations, colors, admissible):
     return derive_observations(principle, observations,
         partial(recolor, colors=tuple(colors)), admissible,
         operation_name="grayscale_to_rgb_recolor")
+
+
+def geometric_variants(row, *, family, parameters):
+    x, label = row
+    for p in parameters:
+        if family == "orientation":
+            z = ndimage.rotate(x, p, axes=(1, 0), reshape=True, order=1)
+        elif family == "scale":
+            if not np.isfinite(p) or p <= 0:
+                raise ValueError("Positive scale required")
+            z = ndimage.zoom(x, (p,p)+(1,)*(x.ndim-2), order=1)
+        elif family == "illumination":
+            if not np.isfinite(p) or p <= 0:
+                raise ValueError("Positive illumination factor required")
+            z = np.clip(x.astype(float)*p, 0, 255).astype(x.dtype)
+        elif family == "background":
+            mask = x > 0 if x.ndim == 2 else (x > 0).any(axis=-1)[...,None]
+            z = np.where(mask, x, np.asarray(p, dtype=x.dtype))
+        else:
+            raise ValueError("Unsupported transformation")
+        yield z, label
+
+
+def derive_variants(principle, observations, parameters, admissible, *, account=None):
+    family = principle.knowledge.family
+    return derive_observations(principle, observations,
+        partial(geometric_variants, family=family, parameters=tuple(parameters)),
+        admissible, operation_name=family, account=account)
