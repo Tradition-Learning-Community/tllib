@@ -23,6 +23,9 @@ from .formal_search import search_symbolic, constrained_optimize, examine_expres
 
 from .production import DerivedObservation, derive_observations
 
+from .decisions import LocalDecision
+from .values import OrderedOrientation, develop_orientation, compare_orientations
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -41,6 +44,7 @@ __all__ = (
     "describe_groups", "rank_associations", "extract_rules", "capture_representation",
     "informed_loss", "symbolic_regression", "TreeRule",
     "search_symbolic", "constrained_optimize", "examine_expression",
-    "DerivedObservation", "derive_observations",
+    "DerivedObservation", "derive_observations", "LocalDecision",
+    "OrderedOrientation", "develop_orientation", "compare_orientations",
 )
 
