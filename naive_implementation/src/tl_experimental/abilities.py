@@ -79,7 +79,8 @@ def propose_competence(system, result, capacity, *, context, mastery, decide):
         raise ValueError("Associated capacity required")
     evidence = tuple(o["observation"] for o in getattr(system,"_observations",())
         if o["actor_id"] == actor and isinstance(o["observation"], Manifestation)
-        and o["observation"].capacity_id == capacity.id)
+        and o["observation"].capacity_id == capacity.id
+        and o["observation"].context == context)
     if not evidence or decide(evidence, context) is not True:
         return None
     candidate = Competence(mastery, evidence, context)
@@ -128,7 +129,7 @@ def develop_abilities(system, result, examination, *, discover, context,
     observations = []
     proposals = []
     for c in known.values():
-        if not isinstance(c.possibility, Property):
+        if not isinstance(c.possibility, Property) or (c.context is not None and c.context != context):
             continue
         prior = [o["observation"] for o in getattr(system,"_observations",())
                  if o["actor_id"] == actor and isinstance(o["observation"], Manifestation)
