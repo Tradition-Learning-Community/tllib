@@ -53,3 +53,10 @@ def test_interrupted_checkpoint_blocks_replay(tmp_path):
         restored.run()
     with pytest.raises(RuntimeError, match="interrupted"):
         restored.save()
+    with pytest.raises(ValueError, match="review"):
+        Session.reconcile(session.root, trusted=True, note="checked")
+    recovered = Session.reconcile(session.root, trusted=True, effects_checked=True,
+                                  note="No external effects found")
+    assert not recovered.interruption_marker.exists()
+    assert recovered.run() == []
+    assert any(e.operation == "session_reconciled" for e in recovered.system.history)
