@@ -12,6 +12,25 @@ def main():
     st.title("TL Experimental Monitor")
     path = st.sidebar.text_input("Report JSON", sys.argv[1] if len(sys.argv) > 1 else "")
     st.sidebar.button("Refresh")
+    journal = st.sidebar.text_input("Live event journal (JSONL)")
+    if journal:
+        @st.fragment(run_every="2s")
+        def live():
+            try:
+                with Path(journal).open(encoding="utf-8") as stream:
+                    events = []
+                    for line in stream:
+                        if not line.endswith("\n"):
+                            break
+                        events.append(json.loads(line))
+            except (OSError, ValueError) as exc:
+                st.warning(str(exc))
+                return
+            st.subheader("Live activity")
+            st.metric("Recorded events", len(events))
+            st.plotly_chart(activity_figure({"events": events[-500:]}), use_container_width=True)
+            st.dataframe(events[-100:][::-1])
+        live()
     if not path:
         st.info("Select an exported report.")
         return
