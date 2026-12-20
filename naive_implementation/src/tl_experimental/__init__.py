@@ -42,6 +42,9 @@ from .abilities import (Property, PossibilityExamination, Manifestation,
 from .experience import (reference_support, resolve_support, retain_experience,
     mobilize_experience, ExperienceDecision, apply_experiences, ExperienceGuidedDecision)
 
+from .experience_learning import (LearnedConsequences, learn_experience,
+    choose_from_experience, LearnExperienceDecision)
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -72,5 +75,6 @@ __all__ = (
     "RepeatedManifestations", "develop_abilities", "AbilityDecision",
     "reference_support", "resolve_support", "retain_experience",
     "mobilize_experience", "ExperienceDecision", "apply_experiences", "ExperienceGuidedDecision",
+    "LearnedConsequences", "learn_experience", "choose_from_experience", "LearnExperienceDecision",
 )
 
