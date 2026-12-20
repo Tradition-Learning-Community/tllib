@@ -135,6 +135,10 @@ class Session:
         self.queue(*works)
 
     @property
+    def running(self):
+        return self._running
+
+    @property
     def checkpoint(self):
         return self.root / "checkpoint.bin"
 
@@ -212,7 +216,8 @@ class Session:
         return reports
 
     def report(self):
-        return {"system_id": self.system.id, "structure": self.system.inspect_structure(),
+        from copy import deepcopy
+        return deepcopy({"system_id": self.system.id, "structure": self.system.inspect_structure(),
                 "participants": [{"id": a.id, "name": a.name, "kind": type(a).__name__,
                                   "master": self.system.is_master(a)} for a in self.system.actors],
                 "cohorts": {k: list(v) for k, v in self.system.cohorts.items()},
@@ -224,7 +229,7 @@ class Session:
                             for r in self.pending],
                 "results": list(self.records), "solution_present": self.solution is not None,
                 "solution_note": self.solution_note, "history_events": len(self.system.history),
-                "artifacts": len(self.tradition.corpus), "integrated": len(self.tradition.integrated)}
+                "artifacts": len(self.tradition.corpus), "integrated": len(self.tradition.integrated)})
 
     def save(self):
         if self._running:
