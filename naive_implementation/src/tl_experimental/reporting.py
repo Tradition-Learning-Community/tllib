@@ -1,6 +1,8 @@
 """Read-only experimental reporting at safe points; no inferred scientific scores."""
 import csv
 import json
+import os
+import tempfile
 from pathlib import Path
 from collections import Counter
 
@@ -51,8 +53,14 @@ def summarize_results(results):
 def export_report(report, directory):
     root = Path(directory)
     root.mkdir(parents=True, exist_ok=True)
-    (root / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2,
-                                                 allow_nan=False), encoding="utf-8")
+    payload = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)
+    fd, temporary = tempfile.mkstemp(dir=root)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(payload)
+        os.replace(temporary, root / "report.json")
+    finally:
+        Path(temporary).unlink(missing_ok=True)
     for name in ("participants", "objects", "associations", "relations", "events",
                  "observations", "contributions", "heritage_uses", "results", "sessions"):
         rows = report.get(name, [])
