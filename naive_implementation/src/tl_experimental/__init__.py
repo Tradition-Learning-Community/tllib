@@ -19,6 +19,8 @@ from .principles import mobilize_principle, discover_principles
 from .investigation import (describe_groups, rank_associations, extract_rules,
     capture_representation, informed_loss, symbolic_regression, TreeRule)
 
+from .formal_search import search_symbolic, constrained_optimize, examine_expression
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -36,5 +38,6 @@ __all__ = (
     "shuffle", "sample", "transform", "mobilize_principle", "discover_principles", "Artifact", "Tradition", "Session",
     "describe_groups", "rank_associations", "extract_rules", "capture_representation",
     "informed_loss", "symbolic_regression", "TreeRule",
+    "search_symbolic", "constrained_optimize", "examine_expression",
 )
 
