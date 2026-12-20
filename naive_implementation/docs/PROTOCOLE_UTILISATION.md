@@ -1,8 +1,8 @@
 # Protocole général d’utilisation de Tradition Learning
 
-**TLC — Référentiel opérationnel v1.1 — 20 décembre 2026**
+**TLC — Référentiel opérationnel v1.2 — 20 décembre 2026**
 
-Périmètre : utilisation de `tl_experimental` pour constituer, faire fonctionner, évaluer et poursuivre des systèmes TL. Ce document capitalise la campagne exploratoire 001 et révise le protocole v1.0. Il ne modifie ni la théorie, ni les contrats, ni le code de la bibliothèque. Il s’applique à toute tâche computationnelle, notamment classification, régression, segmentation, génération, décision et simulation.
+Périmètre : utilisation de `tl_experimental` pour constituer, faire fonctionner, évaluer et poursuivre des systèmes TL. Ce document capitalise la campagne exploratoire 001 et enrichit le protocole v1.1. Il ne modifie ni la théorie, ni les contrats, ni le code de la bibliothèque. Il s’applique à toute tâche computationnelle, notamment classification, régression, segmentation, génération, décision et simulation.
 
 ## 1. Fondements
 
@@ -15,6 +15,33 @@ Le développeur utilise les classes existantes et fournit les opérations comput
 Documenter six responsabilités, non nécessairement séquentielles : Mission et Problème (entrées, sorties, inconnues, exigences) ; inventaire des ressources ; rôles et relations initiaux ; Capacités mobilisables ; conditions scientifiques et limites du prototype ; mise à disposition (identité, version, checkpoint, rapport initial).
 
 Choisir explicitement fondation nouvelle, réutilisation d’une Tradition ou continuation d’un système. Ne pas confondre ces modes avec l’héritage interne. La fondation est minimale et évolutive ; ne pas créer artificiellement tous les objets ou participants.
+
+### 2.1. Maître initial et contenus disponibles
+
+Instancier les classes existantes Mission, Problem, Master, Disciple et TLSystem selon les signatures de la version utilisée. Définir les responsabilités, relations et politiques de guidance des instances, sans assimiler un modèle à un acteur. Examiner systématiquement les huit catégories d'objets du Maître initial et identifier les contenus réellement disponibles, leur provenance, leurs conditions et leurs usages possibles. Cet inventaire n'est pas une obligation de possession : une catégorie peut être absente au départ, y compris les Principes, Capacités ou Expériences vécues. Ne créer aucune instance vide pour compléter une grille. Une activité particulière ne démarre que si ses propres préconditions sont réunies.
+
+| Classe | Contenu initial possible, si disponible |
+|---|---|
+| Message | Observations, portions de données, informations transmissibles |
+| Principle | Relations, propriétés ou connaissances pertinentes déjà établies |
+| Value | Orientations évaluatives dont la correspondance est établie |
+| Virtue | Dispositions durables dont la correspondance est établie |
+| Capacity | Possibilités mobilisables dans un contexte |
+| Competence | Maîtrises actualisées et examinées |
+| Practice | Moyens configurables, exécutables, réutilisables et transmissibles |
+| LivedExperience | Acquis intégrés et supports accessibles issus d'activités antérieures |
+
+Pour les Pratiques disponibles, préciser selon pertinence opérations, algorithmes, modèles, architectures, critères, mécanismes de modification, configurations, organisation des données, contraintes, feedback, ressources et conditions. Distinguer définition réutilisable, instance contextualisée, réalisation et résultat. Le Maître peut disposer de plusieurs Pratiques sans connaître la solution. Les Disciples peuvent les adapter, composer ou en découvrir de nouvelles.
+
+### 2.2. Acquisition progressive et héritage antérieur
+
+L'absence initiale d'un objet n'interdit pas sa découverte, acquisition, examen ou transmission ultérieure. Les premiers Disciples mobilisent les contenus effectivement disponibles ; leurs acquis peuvent enrichir le patrimoine accessible aux suivants. Les relais, cohortes, branches, artefacts et générations apparaissent selon les activités et politiques, sans scénario de filiation imposé ni auteur de solution prédéterminé.
+
+Une Expérience vécue peut apparaître après les premiers apprentissages ou être accessible dès la fondation à partir d'acquis antérieurs d'un autre participant ou d'une source externe. Le transfer learning peut fournir un moyen computationnel de mobilisation de tels acquis (par exemple des représentations ou poids préentraînés), mais un modèle préentraîné ou un transfert de poids n'est pas automatiquement une Expérience vécue ni une Tradition. Documenter origine, nature, contexte, conditions de réutilisation et effet ; ne pas attribuer au Maître une activité qu'il n'a pas réalisée. Distinguer importation d'acquis externes, réutilisation d'une Tradition et transmission interne. Pour la comparaison, donner au témoin un accès équitable aux mêmes acquis externes et distinguer coûts antérieurs et marginaux.
+
+### 2.3. Périmètre réellement implémenté
+
+Ne pas forcer la Communauté, les Valeurs ou les Vertus pour satisfaire une checklist. La Communauté demeure une entité fondamentale ; le prototype fournit des participations déclaratives et examens collectifs explicites, sans qualification scientifique complète. L'exploitation approfondie des Valeurs et Vertus est différée. Employer les mécanismes disponibles lorsqu'ils sont pertinents et justifiés ; déclarer les absences et limites sans simuler une conformité scientifique. Distinguer catégorie absente, contenu disponible mais non mobilisé, mécanisme non implémenté et activité bloquée par une précondition. Ce sont des distinctions de reporting, non de nouveaux états scientifiques.
 
 ## 3. Inventaire AAC
 
@@ -118,6 +145,7 @@ La campagne 001 a enregistré 94 réalisations, 60 Disciples cumulés, 29 Maîtr
 
 - [ ] Mission, Problème, sorties et examens définis.
 - [ ] Inventaire AAC, conditions scientifiques et version vérifiés.
+- [ ] Instances initiales et responsabilités définies ; huit catégories examinées sans instanciation forcée ; Pratiques disponibles décrites ; acquis externes et limites du prototype documentés.
 - [ ] Témoin crédible, données et test indépendant préparés.
 - [ ] Politiques de guidance, diversité, coopération, promotion, retrait et arrêt configurées.
 - [ ] Objets et artefacts opérants, contrôles d’effectivité prévus.
@@ -136,4 +164,4 @@ Rangement suggéré : protocol.md, config/, operations/, policies/, data_manifes
 - Anatomie de l’apprentissage computationnel (AAC).
 - Manuscrit Tradition Learning - main.pdf ; https://github.com/Tradition-Learning-Community/tllib-specs ; https://github.com/Tradition-Learning-Community/tllib. Ces autorités ne sont pas remplacées par le présent protocole.
 
-Historique : v1.0, capitalisation initiale ; v1.1, renforcement explicite des sessions, interventions, corrections, reporting et reprise selon le README de la branche. Application intégrale à éprouver lors d’une nouvelle campagne comparative.
+Historique : v1.0, capitalisation initiale ; v1.1, renforcement explicite des sessions, interventions, corrections, reporting et reprise selon le README de la branche. v1.2, constitution explicite mais non exhaustive du Maître initial, acquisition progressive, acquis externes et limites du prototype. Application intégrale à éprouver lors d’une nouvelle campagne comparative.
