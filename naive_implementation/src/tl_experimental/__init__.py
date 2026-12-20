@@ -35,6 +35,9 @@ from .orientation_activity import OrientationActivity, DevelopingDecision
 
 from .virtues import DispositionObservation, observe_disposition, examine_trajectory
 
+from .abilities import (Property, PossibilityExamination, Manifestation,
+    examine_possibility, examine_manifestation, propose_competence)
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -60,5 +63,7 @@ __all__ = (
     "Consequence", "form_preferences", "fit_consequence_model",
     "OrientationActivity", "DevelopingDecision",
     "DispositionObservation", "observe_disposition", "examine_trajectory",
+    "Property", "PossibilityExamination", "Manifestation", "examine_possibility",
+    "examine_manifestation", "propose_competence",
 )
 
