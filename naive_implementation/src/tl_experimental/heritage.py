@@ -36,6 +36,7 @@ class Tradition:
         self._examinations = {}
         self._integrated = {}
         self._objects = {}
+        self._uses = []
 
     @property
     def corpus(self):
@@ -44,6 +45,22 @@ class Tradition:
     @property
     def integrated(self):
         return tuple(self._integrated)
+
+    @property
+    def examinations(self):
+        return deepcopy(self._examinations)
+
+    @property
+    def uses(self):
+        return tuple(deepcopy(getattr(self, "_uses", [])))
+
+    def contributions(self, *, author=None, activity=None):
+        """Consult attributed productions and object snapshots, including rejected ones."""
+        items = [(a.id, a.authors, a.activity) for a in self.corpus]
+        items += [(key, item["authors"], item["activity"]) for key, item in self._objects.items()]
+        return tuple(key for key, authors, occurrence in items
+                     if (author is None or author in authors)
+                     and (activity is None or activity == occurrence))
 
     def preserve(self, system, result, path, *, format, dependencies=(), purpose=None):
         """Submit an explicitly selected production, not every output of training."""
@@ -102,7 +119,7 @@ class Tradition:
         return obj.id
 
     def examine(self, system, reference, examiner, policy):
-        if examiner.id not in {a.id for a in system.actors}:
+        if not any(a is examiner for a in system.actors):
             raise ValueError("Registered examiner required")
         item = self._artifacts.get(reference) or self._objects[reference]
         decision = policy(deepcopy(item))
@@ -134,16 +151,40 @@ class Tradition:
                 raise ValueError("Artifact integrity mismatch")
         return path
 
-    def object(self, reference):
+    def object(self, reference, *, integrated_only=False):
+        if integrated_only and reference not in self._integrated:
+            raise ValueError("Integrated object required for reuse")
         record = self._objects[reference]
         cls = next(t for t in OBJECT_TYPES if t.__name__ == record["type"])
         return cls(**{k: _decode(v) for k,v in record["fields"].items()})
+
+    def mobilize_object(self, system, reference, actor, *, mode):
+        """Make an integrated object available; no automatic acquisition or qualification."""
+        if mode not in ("internal", "reuse"):
+            raise ValueError("Explicit internal inheritance or developer reuse required")
+        if not any(a is actor for a in system.actors):
+            raise ValueError("Registered recipient required")
+        obj = self.object(reference, integrated_only=True)
+        existing = next((o for o in system.objects if o.id == obj.id), None)
+        if existing is not None:
+            if type(existing) is not type(obj) or _canonical(_encode(vars(existing))) != _canonical(_encode(vars(obj))):
+                raise ValueError("Conflicting object snapshot")
+            obj = existing
+        else:
+            system.add_object(obj)
+        context = {"tradition": self.id, "reference": reference, "mode": mode}
+        system.associate(actor.id, obj.id, context=context)
+        if not hasattr(self, "_uses"):
+            self._uses = []
+        self._uses.append({**context, "system": system.id, "actor": actor.id})
+        system._record("heritage_object_made_available", self.id, reference, actor.id)
+        return obj
 
     def save(self):
         _write(self.root / "manifest.json", {"schema": 1, "kind": "heritage",
             "id": self.id, "artifacts": [asdict(a) for a in self.corpus],
             "objects": self._objects, "examinations": self._examinations,
-            "integrated": self._integrated})
+            "integrated": self._integrated, "uses": list(self.uses)})
 
     @classmethod
     def load(cls, root):
@@ -164,6 +205,7 @@ class Tradition:
         result._objects = payload["objects"]
         result._examinations = payload["examinations"]
         result._integrated = payload["integrated"]
+        result._uses = payload.get("uses", [])
         return result
 
 
