@@ -120,3 +120,19 @@ def test_local_revision_lineage():
     seq = DecisionSequence((lambda s,r,a,e: revise_request(s,r,configuration={"rate":4}),
                             lambda s,r,a,e: r))
     assert seq(s,z,None,None).configuration["rate"] == 4
+
+
+def test_native_component_references(tmp_path):
+    from tl_experimental import ComponentFactory, ComponentResource
+    from tl_experimental.execution import resolve_component
+    s,d,p,r = setup()
+    factory = ComponentFactory(OperationRef("builtins","dict"),kwargs={"alpha":2})
+    assert resolve_component(factory,r) == {"alpha":2}
+    assert resolve_component(factory,r) is not resolve_component(factory,r)
+    assert resolve_component(ComponentResource("observations"),r) == (2,4)
+    p = p.adapt(model=factory,methods=ComponentResource("observations"))
+    path = tmp_path / "native.json"
+    save_practice(p,path)
+    restored = load_practice(path)
+    assert restored.model == factory
+    assert restored.methods == p.methods
