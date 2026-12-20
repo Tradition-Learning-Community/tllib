@@ -60,3 +60,38 @@ def cost_figure(report):
     fig.update_layout(barmode="group", title="Summed activity time by session",
                       yaxis_title="Seconds")
     return fig
+
+
+def event_views(events):
+    """Project explicit recorded events; do not infer acquisition or transmission."""
+    actors, links, objects, flows, heritage = {}, [], {}, [], []
+    for event in events:
+        op, ids = event["operation"], event["subjects"]
+        if op in ("actor_added", "actor_restored", "actor_removed") and ids:
+            actors[ids[0]] = op != "actor_removed"
+        elif op == "recruited" and len(ids) == 2:
+            if ids not in links:
+                links.append(ids)
+        elif op == "object_added" and ids:
+            objects[ids[0]] = True
+        if op in ("associated", "content_offered", "practice_offered",
+                  "object_discovered", "acquisition_registered", "acquisition_transformed",
+                  "object_use_reported", "object_mobilization_requested"):
+            flows.append(event)
+        if op.startswith("heritage_") or op == "artifact_preserved":
+            heritage.append(event)
+    return {"participants": [{"id": key, "name": key, "active": active}
+                             for key, active in actors.items()],
+            "filiations": links, "objects": list(objects), "flows": flows,
+            "heritage": heritage}
+
+
+def comparison_figure(reports, metric):
+    import plotly.express as px
+    from .reporting import compare_reports
+    rows = compare_reports(reports, metric)
+    if not rows:
+        import plotly.graph_objects as go
+        return go.Figure()
+    return px.strip(rows, x="experiment", y="value", hover_data=["activity", "disciple", "practice"],
+                    title="Recorded measurements: " + metric)
