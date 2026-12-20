@@ -39,6 +39,9 @@ from .abilities import (Property, PossibilityExamination, Manifestation,
     examine_possibility, examine_manifestation, propose_competence,
     RepeatedManifestations, develop_abilities, AbilityDecision)
 
+from .experience import (reference_support, resolve_support, retain_experience,
+    mobilize_experience, ExperienceDecision)
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -67,5 +70,7 @@ __all__ = (
     "Property", "PossibilityExamination", "Manifestation", "examine_possibility",
     "examine_manifestation", "propose_competence",
     "RepeatedManifestations", "develop_abilities", "AbilityDecision",
+    "reference_support", "resolve_support", "retain_experience",
+    "mobilize_experience", "ExperienceDecision",
 )
 
