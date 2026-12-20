@@ -192,6 +192,16 @@ class Tradition:
         return {"internal": tuple(internal), "external_unresolved": tuple(external),
                 "missing_or_invalid": tuple(missing)}
 
+    def verify(self):
+        """Inspect stored artifact integrity and unresolved dependencies without decoding."""
+        invalid, unresolved = set(), set()
+        for reference in self._artifacts:
+            closure = self.dependencies(reference)
+            invalid.update(closure["missing_or_invalid"])
+            unresolved.update(closure["external_unresolved"])
+        return {"missing_or_invalid": tuple(sorted(invalid)),
+                "external_unresolved": tuple(sorted(unresolved))}
+
     def mobilize_object(self, system, reference, actor, *, mode):
         """Make an integrated object available; no automatic acquisition or qualification."""
         if mode not in ("internal", "reuse"):
