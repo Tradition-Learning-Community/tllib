@@ -13,3 +13,7 @@ Les dépendances investigation et symbolic sont facultatives. PySR requiert Juli
 Le Disciple choisit les opérations via les mécanismes existants de Pratique et de décision. Les candidats sont déclarés par tl_discoveries, conservés avec supports et examinés avant intégration éventuelle. Les coûts doivent être mesurés dans la réalisation; aucun compteur implicite dans ces fonctions.
 
 Les tests génériques couvrent notamment une relation continue et une optimisation contrainte sans images. Les tests ne sont pas encore exécutés; PySR n'est pas validé. L'orchestration autonome reste à raccorder. La campagne 002 instancie ces moyens dans experiments/campaign_002, jamais dans le moteur générique.
+
+## Production guidée
+
+Un Disciple peut mobiliser un Principe pour produire des observations, des simulations, des expressions ou des artefacts, et pas seulement modifier un modèle. derive_observations fournit une dérivation générique avec identité du parent, Principe et opération. L'admissibilité est explicite et indépendante de la prédiction; False et None n'autorisent pas la production. Ce résultat technique n'est pas un neuvième objet TL. La conservation des artefacts réutilise Tradition et les supports existants. Comptabiliser les parents uniques, variantes produites, présentations, tentatives rejetées et coûts. Ne jamais répartir les variantes d'un même parent entre apprentissage et examen indépendant. Aucune transformation universelle imposée.
