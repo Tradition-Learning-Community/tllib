@@ -26,7 +26,8 @@ class Invariance:
 
 def initial_principles():
     return tuple(Principle(Invariance(family)) for family in
-                 ("chromatic", "translation", "scale"))
+                 ("chromatic", "translation", "scale", "orientation", "background", "illumination")) + (
+        Principle(TopologyConservation()), Principle(SimilarityRatios()))
 
 
 def examine_invariance(knowledge, *args, **kwargs):
@@ -35,3 +36,23 @@ def examine_invariance(knowledge, *args, **kwargs):
 
 def invariance_residual(knowledge, *args, **kwargs):
     return knowledge.residual(*args, **kwargs)
+
+
+@dataclass(frozen=True)
+class TopologyConservation:
+    """Betti numbers are preserved under a homeomorphism; not arbitrary imaging."""
+    def examine(self, original_betti, transformed_betti, *, homeomorphism):
+        if homeomorphism is not True:
+            return None
+        return bool(np.array_equal(original_betti, transformed_betti))
+
+
+@dataclass(frozen=True)
+class SimilarityRatios:
+    """Ratios of like-dimensional measures under a common similarity."""
+    def residual(self, a, b, transformed_a, transformed_b, *, similarity):
+        if similarity is not True:
+            raise ValueError("Similarity not established")
+        if b == 0 or transformed_b == 0:
+            raise ValueError("Undefined ratio")
+        return a/b - transformed_a/transformed_b
