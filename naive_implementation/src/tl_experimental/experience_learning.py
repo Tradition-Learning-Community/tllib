@@ -79,6 +79,13 @@ def choose_from_experience(system, actor_id, experience, options, *, context, en
 
 
 @dataclass(frozen=True)
+class ExperienceObservation:
+    features: tuple
+    outcomes: tuple
+    consequence: Consequence
+
+
+@dataclass(frozen=True)
 class LearnExperienceDecision:
     context: str
     features: tuple
@@ -91,20 +98,24 @@ class LearnExperienceDecision:
     minimum: int
 
     def __call__(self, system, request, result, examination):
+        if not system.has_completed(result):
+            raise ValueError("Recorded completed activity required")
         if self.minimum < 2:
             raise ValueError("At least two observations required by this policy")
         x,y = self.describe(result,examination)
         record = Consequence(result.instance_id,self.context,tuple(x),tuple(y),result.instance_id)
         # Reuse the existing attributed observation store.
-        history = [o["observation"] for o in system._observations
+        history = [o["observation"].consequence for o in getattr(system,"_observations",())
                    if o["actor_id"] == result.disciple_id
-                   and isinstance(o["observation"],Consequence)
-                   and o["observation"].context == self.context]
+                   and isinstance(o["observation"],ExperienceObservation)
+                   and o["observation"].features == self.features
+                   and o["observation"].outcomes == self.outcomes
+                   and o["observation"].consequence.context == self.context]
         if any(r.id == record.id for r in history):
             raise ValueError("Activity already observed")
         if len(record.situation)!=len(self.features) or len(record.outcomes)!=len(self.outcomes):
             raise ValueError("Incompatible observation dimensions")
-        system.record_observation(result,record)
+        system.record_observation(result,ExperienceObservation(self.features,self.outcomes,record))
         history.append(record)
         options = tuple(self.propose(system,request,result,examination))
         if len(history)<self.minimum:
