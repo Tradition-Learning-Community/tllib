@@ -134,17 +134,18 @@ def realize(system, instance, resources: Resources, budget: Budget):
             discoveries = tuple(output["tl_discoveries"])
             if any(not isinstance(obj, OBJECT_TYPES) for obj in discoveries):
                 raise TypeError("Discoveries must be explicit TL object instances")
-            ids = [obj.id for obj in discoveries]
-            for identifier in ids:
-                system._validate_identifier(identifier)
-            if len(set(ids)) != len(ids) or any(
-                identifier in system._objects or identifier in system._actors
-                or system._historical_actor_id(identifier) for identifier in ids
-            ):
-                raise ValueError("Discovery identity already registered")
-            for obj in discoveries:
-                system.register_acquisition(instance.disciple_id, obj, context=instance.id)
-                system._record("object_discovered", instance.id, instance.disciple_id, obj.id)
+            with system._lock:
+                ids = [obj.id for obj in discoveries]
+                for identifier in ids:
+                    system._validate_identifier(identifier)
+                if len(set(ids)) != len(ids) or any(
+                    identifier in system._objects or identifier in system._actors
+                    or system._historical_actor_id(identifier) for identifier in ids
+                ):
+                    raise ValueError("Discovery identity already registered")
+                for obj in discoveries:
+                    system.register_acquisition(instance.disciple_id, obj, context=instance.id)
+                    system._record("object_discovered", instance.id, instance.disciple_id, obj.id)
         status, error = "completed", None
     except Exception as exc:
         output, status, error = None, "failed", f"{type(exc).__name__}: {exc}"
