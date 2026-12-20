@@ -100,3 +100,23 @@ def test_failure_and_missing_dependency():
     with pytest.raises(ModuleNotFoundError):
         realize(s, PracticeInstance(p2, d.id, PracticalFramework()), r, b)
     assert b.runs == 1
+
+
+def test_local_revision_lineage():
+    from tl_experimental import (Practice, PracticeRequest, PracticalFramework,
+        Disciple, Master, Mission, Problem, TLSystem, revise_request,
+        practice_lineage, DecisionSequence)
+    d = Disciple("D")
+    s = TLSystem(Mission("E","P"),Problem("unknown"),master=Master("M"),disciples=[d])
+    p = Practice(configuration={"rate":1},criterion="old")
+    s.add_object(p)
+    r = PracticeRequest(p,d.id,PracticalFramework())
+    q = revise_request(s,r,changes={"criterion":"new"},configuration={"rate":2})
+    assert q.practice.criterion == "new"
+    assert p.criterion == "old"
+    assert practice_lineage(s,q.practice) == (p.id,q.practice.id)
+    z = revise_request(s,q,configuration={"rate":3})
+    assert z.practice is q.practice and z.id != q.id
+    seq = DecisionSequence((lambda s,r,a,e: revise_request(s,r,configuration={"rate":4}),
+                            lambda s,r,a,e: r))
+    assert seq(s,z,None,None).configuration["rate"] == 4
