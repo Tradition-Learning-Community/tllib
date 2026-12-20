@@ -250,8 +250,27 @@ class Session:
         self.root.mkdir(parents=True, exist_ok=True)
         if getattr(self, "_uncertain", False):
             raise RuntimeError("Cannot checkpoint unreconciled interrupted state")
-        _write_checkpoint(self.checkpoint, self)
         self.tradition.save()
+        _write_checkpoint(self.checkpoint, self)
+
+    @classmethod
+    def reconcile(cls, root, *, trusted=False, effects_checked=False, note):
+        """Recover the last committed checkpoint after explicit external-effect review.
+
+        Call only when no worker or other process owns the session directory.
+        This does not recover uncommitted computation.
+        """
+        if effects_checked is not True or not isinstance(note, str) or not note.strip():
+            raise ValueError("Explicit effect review and reconciliation note required")
+        session = cls.load(root, trusted=trusted)
+        if not session.interruption_marker.exists():
+            raise ValueError("No persistent interruption to reconcile")
+        identifier = session.interruption_marker.read_text(encoding="utf-8").strip()
+        session._uncertain = False
+        session.system._record("session_reconciled", identifier, note)
+        session.save()
+        session.interruption_marker.unlink()
+        return session
 
     @classmethod
     def inspect(cls, root):
