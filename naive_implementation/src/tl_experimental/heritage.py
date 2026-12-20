@@ -158,6 +158,31 @@ class Tradition:
         cls = next(t for t in OBJECT_TYPES if t.__name__ == record["type"])
         return cls(**{k: _decode(v) for k,v in record["fields"].items()})
 
+    def dependencies(self, reference):
+        """Inspect reachable artifact dependencies without loading native content."""
+        if reference not in self._artifacts:
+            raise KeyError(reference)
+        visited, internal, external, missing = set(), [], [], []
+        pending = [reference]
+        while pending:
+            key = pending.pop()
+            if key in visited:
+                continue
+            visited.add(key)
+            if key in self._artifacts:
+                internal.append(key)
+                try:
+                    self.resolve(key)
+                except (OSError, ValueError):
+                    missing.append(key)
+                pending.extend(reversed(self._artifacts[key].dependencies))
+            elif key in self._objects:
+                internal.append(key)
+            else:
+                external.append(key)
+        return {"internal": tuple(internal), "external_unresolved": tuple(external),
+                "missing_or_invalid": tuple(missing)}
+
     def mobilize_object(self, system, reference, actor, *, mode):
         """Make an integrated object available; no automatic acquisition or qualification."""
         if mode not in ("internal", "reuse"):
@@ -203,9 +228,14 @@ class Tradition:
                 raise ValueError("Invalid digest")
             result._artifacts[a.id] = a
         result._objects = payload["objects"]
+        if set(result._objects) & set(result._artifacts):
+            raise ValueError("Conflicting heritage references")
         result._examinations = payload["examinations"]
         result._integrated = payload["integrated"]
         result._uses = payload.get("uses", [])
+        known = set(result._objects) | set(result._artifacts)
+        if not set(result._integrated) <= known or not set(result._examinations) <= known:
+            raise ValueError("Unknown heritage reference in manifest")
         return result
 
 
