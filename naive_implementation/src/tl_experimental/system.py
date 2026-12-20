@@ -113,6 +113,15 @@ class TLSystem:
             print(f'[TL {self.id}] {operation}: {", ".join(subjects)}')
 
     @property
+    def journal_error(self):
+        """Last diagnostic journal failure, if any."""
+        return getattr(self, "_journal_error", None)
+
+    def stop_observing(self):
+        with self._lock:
+            self._event_journal = None
+
+    @property
     def actors(self):
         return tuple(self._actors.values())
 
@@ -207,7 +216,7 @@ class TLSystem:
         if actor.id in self._objects or (actor.id in self._actors and self._actors[actor.id] is not actor):
             raise ValueError("Conflicting identity")
         if actor.id not in self._actors and self._historical_actor_id(actor.id):
-            raise ValueError("Retired identity; explicit restoration is not implemented")
+            raise ValueError("Retired identity; use restore_actor")
 
     def add_actor(self, actor):
         if not isinstance(actor, (Master, Disciple, Community)):
