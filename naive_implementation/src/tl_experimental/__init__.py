@@ -12,7 +12,7 @@ from .scheduler import Work, WorkReport, run_works
 from .workspace import Workspace
 from .devices import select_device
 
-from .selection import available, batches
+from .selection import available, batches, select, group_by, sort, shuffle, sample, transform
 
 from .heritage import Artifact, Tradition
 
@@ -27,6 +27,7 @@ __all__ = (
     "realize", "run_practice", "Resources", "Budget", "save_practice", "load_practice",
     "save_journal", "save_realization", "load_realization", "Intervention",
     "Transmission", "guide", "Work", "WorkReport", "run_works", "Workspace",
-    "select_device", "available", "batches", "Artifact", "Tradition", "Session",
+    "select_device", "available", "batches", "select", "group_by", "sort",
+    "shuffle", "sample", "transform", "Artifact", "Tradition", "Session",
 )
 
