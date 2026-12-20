@@ -1,4 +1,4 @@
-from threading import Event
+from threading import Event as PauseEvent
 from tl_experimental import *
 
 
@@ -15,7 +15,7 @@ def test_automatic_batches_and_pause():
     r = Resources()
     r.add("observations",[1,3],shared=True)
     frame = PracticalFramework(("observations",))
-    pause = Event()
+    pause = PauseEvent()
     def select(system,instance,report):
         return guide(system,m,instance,Intervention(contents=(next(stream),)))
     def evaluate(result):
