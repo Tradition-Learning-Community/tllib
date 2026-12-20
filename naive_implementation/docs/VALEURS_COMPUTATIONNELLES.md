@@ -1,0 +1,9 @@
+# Valeurs computationnelles — implémentation expérimentale
+
+Sources : tllib-specs/docs/pre_implementation_design/conception/objects/VALEUR_INDIVIDUELLE_FORMALISATION_COMPUTATIONNELLE.md, etudes_appartenance_et_realisation/objects/VALEUR.md et implementation/mechanisms/EXAMINATION.md.
+
+Value conserve son identité. OrderedOrientation représente une application évaluative et son ordre, éventuellement incomplet. Une préférence observée ou un modèle de préférence ne prouve pas une intégration axiologique.
+
+preference_learning.py fournit une induction logistique sur différences de caractéristiques de situations explicitement comparées. Les préférences strictes doivent être justifiées par des expériences et une source; aucune préférence n'est inférée de la seule accuracy. Le développeur fournit coordonnées, contexte et régularisation. Les coefficients sont appris, pas imposés. La révision produit une nouvelle Value candidate avec historique, sans modifier la précédente. L'examen utilise des identifiants distincts; leur indépendance réelle reste à établir. Les conflits sont préservés par comparaison individuelle ou ensemble non dominé. Aucun arbitrage universel.
+
+Les méthodes symboliques existantes peuvent être mobilisées lorsque des appréciations numériques justifiées sont disponibles. Ne pas fabriquer ces cibles. Les résultats sont des candidats à déclarer par tl_discoveries et à examiner. LocalDecision permet une mobilisation explicite; l'attribution scientifique et l'autonomie effective restent à éprouver. La transmission ne garantit pas l'intériorisation. Les tests écrits ne sont pas encore exécutés.
