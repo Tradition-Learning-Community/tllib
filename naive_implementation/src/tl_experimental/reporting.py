@@ -25,6 +25,11 @@ def snapshot(session):
         {"reference": a.id, "authors": list(a.authors), "activity": a.activity,
          "integrated": a.id in session.tradition.integrated}
         for a in session.tradition.corpus]
+    artifact_ids = {a.id for a in session.tradition.corpus}
+    report["contributions"].extend(
+        {"reference": key, "authors": list(item["authors"]), "activity": item["activity"],
+         "integrated": key in session.tradition.integrated, "kind": item["type"]}
+        for key, item in session.tradition._objects.items() if key not in artifact_ids)
     report["heritage_uses"] = list(session.tradition.uses)
     return report
 
@@ -59,3 +64,12 @@ def export_report(report, directory):
                 writer.writerows({k: json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list, tuple))
                                   else v for k, v in row.items()} for row in rows)
     return root
+
+
+def compare_reports(reports, metric):
+    """Keep individual measurements and experiment labels; no pooled scientific verdict."""
+    return [{"experiment": label, "system": report["system_id"],
+             "activity": row["id"], "disciple": row["disciple"],
+             "practice": row["practice"], "value": row["metrics"][metric]}
+            for label, report in reports.items() for row in report["results"]
+            if row["status"] == "completed" and metric in row["metrics"]]
