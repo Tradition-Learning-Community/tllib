@@ -13,8 +13,76 @@ from .objects import OBJECT_TYPES, Capacity
 
 @dataclass(frozen=True)
 class Mission:
-    enterprise: Any
+    """Open enterprise in a population; composition does not solve it.
+
+    Builder operations return a new definition. Callbacks are supplied by the
+    application and must be importable/pickleable for session persistence.
+    Membership and constraints return True, False or None (undetermined).
+    """
+    enterprise: Any = None
     population: Any = None
+    properties: tuple = ()
+    membership_rules: tuple = ()
+    constraints: tuple = ()
+
+    def define_domain(self, domain):
+        return replace(self, population=domain)
+
+    def define_enterprise(self, enterprise):
+        return replace(self, enterprise=enterprise)
+
+    def add_property(self, operator):
+        if not callable(operator):
+            raise TypeError("Expected property operator")
+        return replace(self, properties=self.properties + (operator,))
+
+    def add_membership(self, predicate):
+        if not callable(predicate):
+            raise TypeError("Expected membership predicate")
+        return replace(self, membership_rules=self.membership_rules + (predicate,))
+
+    def add_constraint(self, predicate):
+        if not callable(predicate):
+            raise TypeError("Expected enterprise constraint")
+        return replace(self, constraints=self.constraints + (predicate,))
+
+    @staticmethod
+    def _decision(value):
+        if value is None:
+            return None
+        if type(value) is bool:
+            return value
+        # Accept scalar boolean values from numerical providers, not arrays.
+        if getattr(value, "ndim", None) == 0 and getattr(
+                getattr(value, "dtype", None), "kind", None) == "b":
+            return bool(value)
+        raise TypeError("Expected scalar boolean or None")
+
+    def membership(self, element):
+        """Conjoin explicit necessary conditions; unknown is not exclusion."""
+        checks = self.membership_rules
+        domain_check = getattr(self.population, "membership", None)
+        if callable(domain_check):
+            checks = (domain_check,) + checks
+        if not checks:
+            return None
+        unknown = False
+        for check in checks:
+            value = self._decision(check(element))
+            if value is False:
+                return False
+            unknown |= value is None
+        return None if unknown else True
+
+    def characterize(self, element):
+        if self.membership(element) is False:
+            raise ValueError("Element outside known population conditions")
+        return tuple(operator(element) for operator in self.properties)
+
+    def examine(self, candidate, *args, **kwargs):
+        """Evaluate supplied constraints, not scientific qualification."""
+        return tuple(self._decision(rule(candidate, *args, **kwargs))
+                     for rule in self.constraints)
 
 
 @dataclass(frozen=True)
