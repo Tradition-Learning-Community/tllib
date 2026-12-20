@@ -45,6 +45,8 @@ from .experience import (reference_support, resolve_support, retain_experience,
 from .experience_learning import (LearnedConsequences, learn_experience,
     choose_from_experience, LearnExperienceDecision)
 
+from .practices import practice_lineage, revise_request, DecisionSequence
+
 from .heritage import Artifact, Tradition
 
 from .session import Session
@@ -76,5 +78,6 @@ __all__ = (
     "reference_support", "resolve_support", "retain_experience",
     "mobilize_experience", "ExperienceDecision", "apply_experiences", "ExperienceGuidedDecision",
     "LearnedConsequences", "learn_experience", "choose_from_experience", "LearnExperienceDecision",
+    "practice_lineage", "revise_request", "DecisionSequence",
 )
 
