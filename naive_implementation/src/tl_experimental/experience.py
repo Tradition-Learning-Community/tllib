@@ -85,3 +85,39 @@ class ExperienceDecision:
         retain_experience(system, (result,), interpret=self.interpret,
                           context=self.context)
         return self.next_decision(system, request, result, examination)
+
+
+def apply_experiences(system, actor_id, target, *, select, adapt):
+    """Use retained content across changes of computational means.
+
+    select(experience, target) explicitly decides applicability.
+    adapt(target, acquisitions, supports) returns the adapted target.
+    Supports are references, not automatically loaded: a lesson can remain
+    useful even when an old model is unavailable. The adapter resolves only
+    supports it actually needs. No automatic exclusion of past failures.
+    """
+    used = []
+    for experience in system.objects_for(actor_id, LivedExperience):
+        if select(experience, target) is not True:
+            continue
+        target = adapt(target, deepcopy(experience.acquisitions),
+                       deepcopy(experience.supports))
+        used.append(experience.id)
+    return target, tuple(used)
+
+
+@dataclass(frozen=True)
+class ExperienceGuidedDecision:
+    """Adapt the next practice using the Disciple's own retained experience."""
+    next_decision: object
+    select: object
+    adapt: object
+
+    def __call__(self, system, request, result, examination):
+        target = self.next_decision(system, request, result, examination)
+        if target is None:
+            return None
+        target, used = apply_experiences(system, result.disciple_id, target,
+                                        select=self.select, adapt=self.adapt)
+        system.record_observation(result, {"experience_guidance":used})
+        return target
