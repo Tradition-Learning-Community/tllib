@@ -24,6 +24,7 @@ class Artifact:
     id: str = field(default_factory=lambda: str(uuid4()))
     practice_id: str | None = None
     purpose: str | None = None
+    source_system: str | None = None
 
 
 class Tradition:
@@ -92,7 +93,7 @@ class Tradition:
             temporary.unlink(missing_ok=True)
         artifact = Artifact(authors, result.instance_id, digest, digest, format,
                             tuple(dependencies), practice_id=result.practice_id,
-                            purpose=purpose)
+                            purpose=purpose, source_system=system.id)
         self._artifacts[artifact.id] = artifact
         system._record("artifact_preserved", artifact.id, *authors)
         return artifact
@@ -118,11 +119,11 @@ class Tradition:
             raise ValueError("Registered TL object required")
         if not authors or not set(authors) <= {a.id for a in system.actors} or not activity:
             raise ValueError("Authors and activity required")
-        if obj.id in self._objects:
+        if obj.id in self._objects or obj.id in self._artifacts:
             raise ValueError("Object snapshot already preserved; use a new identity")
         self._objects[obj.id] = {"type": type(obj).__name__,
                                  "fields": {k: _encode(v) for k,v in vars(obj).items()},
-                                 "authors": authors, "activity": activity}
+                                 "authors": authors, "activity": activity, "source_system": system.id}
         system._record("heritage_object_preserved", obj.id, *authors)
         return obj.id
 
@@ -197,6 +198,9 @@ class Tradition:
             raise ValueError("Explicit internal inheritance or developer reuse required")
         if not any(a is actor for a in system.actors):
             raise ValueError("Registered recipient required")
+        source = self._objects[reference].get("source_system")
+        if source is not None and (mode == "internal") != (source == system.id):
+            raise ValueError("Mode does not match source system provenance")
         obj = self.object(reference, integrated_only=True)
         existing = next((o for o in system.objects if o.id == obj.id), None)
         if existing is not None:
@@ -234,6 +238,8 @@ class Tradition:
                             "dependencies": tuple(item["dependencies"])})
             if len(a.digest) != 64 or any(c not in "0123456789abcdef" for c in a.digest):
                 raise ValueError("Invalid digest")
+            if a.id in result._artifacts:
+                raise ValueError("Duplicate artifact reference")
             result._artifacts[a.id] = a
         result._objects = payload["objects"]
         if set(result._objects) & set(result._artifacts):
