@@ -142,6 +142,10 @@ class Session:
     def checkpoint(self):
         return self.root / "checkpoint.bin"
 
+    @property
+    def interruption_marker(self):
+        return self.root / "execution.pending"
+
     def queue(self, *works):
         """Add independent work between sessions, including after a solution."""
         if self._running:
@@ -166,7 +170,7 @@ class Session:
         """Execute only pending cycles and checkpoint once the workers have drained."""
         if self._running:
             raise RuntimeError("Session already executing")
-        if getattr(self, "_uncertain", False):
+        if getattr(self, "_uncertain", False) or self.interruption_marker.exists():
             raise RuntimeError("Interrupted session requires explicit reconciliation")
         if not self.pending:
             return []
@@ -175,6 +179,10 @@ class Session:
         budget = Budget(max_runs=max_runs, max_duration=max_duration)
         identifier = str(uuid4())
         previous = {r.disciple_id: len(r.results) for r in self.pending}
+        with self.interruption_marker.open("x", encoding="utf-8") as stream:
+            stream.write(identifier + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
         self.system._record("session_started", identifier)
         self._running = True
         started = perf_counter()
@@ -213,6 +221,7 @@ class Session:
                               "errors": errors, "pending": len(self.pending)})
         self.system._record("session_stopped", identifier)
         self.save()
+        self.interruption_marker.unlink()
         return reports
 
     def report(self):
@@ -258,6 +267,8 @@ class Session:
         if not isinstance(session, cls) or session._running:
             raise ValueError("Invalid session state")
         session.root = Path(root).resolve()
+        if session.interruption_marker.exists():
+            session._uncertain = True
         if session._local_heritage:
             session.tradition.root = session.root / "heritage"
         return session
