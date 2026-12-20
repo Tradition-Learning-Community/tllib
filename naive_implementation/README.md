@@ -78,3 +78,32 @@ résultat. Il s'agit d'une recette fonctionnelle et non d'un benchmark TL.
   planificateur le font déjà. Les anciens checkpoints contenant une
   configuration guidée avec le champ `tl_contents` doivent être recréés
   avec les IDs des contenus associés plutôt que rejoués sans contrôle.
+
+## Révision et enrichissement des contenus
+
+`python -m examples.inherited_revision` éprouve une filiation D1 → D2 → D3.
+D1 n'observe qu'une partie du domaine ; D2 compare des hypothèses
+candidates avec de nouvelles observations et une validation séparée.
+La sélection ne consulte pas les réponses du jeu de test final.
+D3 reçoit seulement les contenus intégrés, sans les données originales
+d'entraînement de D1 ou D2. Ce scénario synthétique est une recette
+fonctionnelle, pas une mesure d'un avantage scientifique.
+
+Une opération peut retourner `tl_transformations` : liste ou tuple de
+couples `(previous_id, successor_object)`. Le prédécesseur doit avoir été
+sélectionné et déclaré utilisé, le successeur doit conserver son type
+fondamental et avoir une nouvelle identité. Les découvertes et
+transformations sont validées ensemble avant leur enregistrement.
+L'objet initial reste accessible et n'est pas modifié : reconnaître une
+correction ou choisir un contenu révisé appartient à l'examen et à la
+politique explicite, pas au moteur.
+
+`Tradition.preserve_productions(system, result)` conserve les découvertes
+et les transformations d'une activité terminée. Les contributions
+transformées portent `derived_from` ; les références transitives sont
+consultables dans `dependencies` et `verify`. Un prédécesseur non conservé
+dans la Tradition demeure une dépendance externe non résolue. La méthode
+`preserve_discoveries` conserve seulement les découvertes comme auparavant.
+Les révisions refusées demeurent consultables mais ne sont pas mobilisables
+par l'héritage intégré. La sélection d'une révision n'annule pas
+automatiquement l'intégration d'une ancienne contribution.

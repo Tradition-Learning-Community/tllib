@@ -438,6 +438,8 @@ class TLSystem:
         self.register_acquisition(actor_id, obj, result=result,
                                   context={"derived_from": previous_id})
         self._record("acquisition_transformed", actor_id, previous_id, obj.id)
+        if result is not None:
+            self._record("object_transformed", result.instance_id, actor_id, previous_id, obj.id)
         return obj
 
     def examine_competence(self, actor_id, competence_id, result, *, examiner):
@@ -492,3 +494,4 @@ class TLSystem:
                                          for a in self._associations),
             "scientific_conditions": "not_evaluated",
         }
+

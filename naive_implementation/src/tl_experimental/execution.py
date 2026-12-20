@@ -149,29 +149,55 @@ def realize(system, instance, resources: Resources, budget: Budget):
             used = tuple(declared)
             if not set(used) <= set(identifiers):
                 raise ValueError("Reported use must refer to selected objects")
-        # Only an explicit adapter declaration identifies candidate TL objects.
-        # Ordinary model outputs and scores are never classified automatically.
-        if isinstance(output, dict) and "tl_discoveries" in output:
-            declared = output["tl_discoveries"]
-            if not isinstance(declared, (list, tuple)):
-                raise TypeError("Discoveries must be a list or tuple of TL objects")
-            discoveries = tuple(declared)
-            if any(not isinstance(obj, OBJECT_TYPES) for obj in discoveries):
-                raise TypeError("Discoveries must be explicit TL object instances")
+        # Validate the entire declared batch before registering any object.
+        # A transformation revises a selected and reportedly used object,
+        # retaining its identity in history; the successor has a fresh ID.
+        discoveries, transformations = (), ()
+        if isinstance(output, dict):
+            if "tl_discoveries" in output:
+                declared = output["tl_discoveries"]
+                if not isinstance(declared, (list, tuple)):
+                    raise TypeError("Discoveries must be a list or tuple of TL objects")
+                discoveries = tuple(declared)
+                if any(not isinstance(obj, OBJECT_TYPES) for obj in discoveries):
+                    raise TypeError("Discoveries must be explicit TL object instances")
+            if "tl_transformations" in output:
+                declared = output["tl_transformations"]
+                if not isinstance(declared, (list, tuple)):
+                    raise TypeError("Transformations must be a list or tuple of (previous ID, object)")
+                transformations = tuple(declared)
+                for item in transformations:
+                    if (not isinstance(item, (list, tuple)) or len(item) != 2
+                            or not isinstance(item[0], str)
+                            or not isinstance(item[1], OBJECT_TYPES)):
+                        raise TypeError("Expected (previous ID, TL object)")
+                    previous, successor = item
+                    if previous not in used:
+                        raise ValueError("Transformation predecessor must be selected and reportedly used")
+                    if type(available[previous]) is not type(successor):
+                        raise TypeError("A successor must retain the fundamental object type")
+        if discoveries or transformations:
             with system._lock:
                 if instance.disciple_id not in system._actors:
                     raise ValueError("Producing Disciple no longer registered")
-                ids = [obj.id for obj in discoveries]
+                associated = {obj.id for obj in system.objects_for(instance.disciple_id)}
+                if any(previous not in associated for previous, _ in transformations):
+                    raise ValueError("Transformation predecessor no longer associated")
+                ids = [obj.id for obj in discoveries] + [obj.id for _, obj in transformations]
                 for identifier in ids:
                     system._validate_identifier(identifier)
                 if len(set(ids)) != len(ids) or any(
                     identifier in system._objects or identifier in system._actors
                     or system._historical_actor_id(identifier) for identifier in ids
                 ):
-                    raise ValueError("Discovery identity already registered")
+                    raise ValueError("Production identity already registered")
                 for obj in discoveries:
                     system.register_acquisition(instance.disciple_id, obj, context=instance.id)
                     system._record("object_discovered", instance.id, instance.disciple_id, obj.id)
+                for previous, obj in transformations:
+                    system.transform_acquisition(instance.disciple_id, previous, obj)
+                    system._record("object_transformed", instance.id, instance.disciple_id,
+                                   previous, obj.id)
         for identifier in dict.fromkeys(used):
             system._record("object_use_reported", instance.id, instance.disciple_id, identifier)
         status, error = "completed", None

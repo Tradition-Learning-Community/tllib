@@ -60,7 +60,8 @@ class Tradition:
         """Read-only provenance projection, without decoding scientific payloads."""
         return tuple({"reference": key, "authors": list(item["authors"]),
                       "activity": item["activity"], "kind": item["type"],
-                      "integrated": key in self._integrated}
+                      "integrated": key in self._integrated,
+                      "derived_from": item.get("derived_from")}
                      for key, item in self._objects.items())
 
     def contributions(self, *, author=None, activity=None):
@@ -121,9 +122,16 @@ class Tradition:
             raise ValueError("Authors and activity required")
         if obj.id in self._objects or obj.id in self._artifacts:
             raise ValueError("Object snapshot already preserved; use a new identity")
+        predecessors = {e.subjects[2] for e in system.history
+                        if e.operation == "object_transformed"
+                        and e.subjects[0] == activity and e.subjects[1] in authors
+                        and e.subjects[3] == obj.id}
+        if len(predecessors) > 1:
+            raise ValueError("Ambiguous transformation provenance")
         self._objects[obj.id] = {"type": type(obj).__name__,
                                  "fields": {k: _encode(v) for k,v in vars(obj).items()},
-                                 "authors": authors, "activity": activity, "source_system": system.id}
+                                 "authors": authors, "activity": activity, "source_system": system.id,
+                                 "derived_from": next(iter(predecessors), None)}
         system._record("heritage_object_preserved", obj.id, *authors)
         return obj.id
 
@@ -132,10 +140,20 @@ class Tradition:
 
         No automatic examination, integration or scientific qualification.
         """
+        return self._preserve_activity_objects(system, result, include_transformations=False)
+
+    def preserve_productions(self, system, result):
+        """Conserve discoveries and revisions attributed to a completed activity."""
+        return self._preserve_activity_objects(system, result, include_transformations=True)
+
+    def _preserve_activity_objects(self, system, result, *, include_transformations):
         if not system.has_completed(result):
             raise ValueError("Recorded completed realization required")
-        identifiers = tuple(dict.fromkeys(e.subjects[2] for e in system.history
-                            if e.operation == "object_discovered"
+        operations = {"object_discovered"}
+        if include_transformations:
+            operations.add("object_transformed")
+        identifiers = tuple(dict.fromkeys(e.subjects[-1] for e in system.history
+                            if e.operation in operations
                             and e.subjects[:2] == (result.instance_id, result.disciple_id)))
         objects = {o.id: o for o in system.objects_for(result.disciple_id)}
         pending = []
@@ -190,8 +208,8 @@ class Tradition:
         return cls(**{k: _decode(v) for k,v in record["fields"].items()})
 
     def dependencies(self, reference):
-        """Inspect reachable artifact dependencies without loading native content."""
-        if reference not in self._artifacts:
+        """Inspect reachable support and object revision references."""
+        if reference not in self._artifacts and reference not in self._objects:
             raise KeyError(reference)
         visited, internal, external, missing = set(), [], [], []
         pending = [reference]
@@ -209,15 +227,23 @@ class Tradition:
                 pending.extend(reversed(self._artifacts[key].dependencies))
             elif key in self._objects:
                 internal.append(key)
+                try:
+                    if self.object(key).id != key:
+                        raise ValueError("Object identity mismatch")
+                except (KeyError, ValueError, TypeError, StopIteration):
+                    missing.append(key)
+                previous = self._objects[key].get("derived_from")
+                if previous is not None:
+                    pending.append(previous)
             else:
                 external.append(key)
         return {"internal": tuple(internal), "external_unresolved": tuple(external),
                 "missing_or_invalid": tuple(missing)}
 
     def verify(self):
-        """Inspect stored artifact integrity and unresolved dependencies without decoding."""
+        """Inspect stored artifacts, object snapshots and unresolved dependencies."""
         invalid, unresolved = set(), set()
-        for reference in self._artifacts:
+        for reference in (*self._artifacts, *self._objects):
             closure = self.dependencies(reference)
             invalid.update(closure["missing_or_invalid"])
             unresolved.update(closure["external_unresolved"])
