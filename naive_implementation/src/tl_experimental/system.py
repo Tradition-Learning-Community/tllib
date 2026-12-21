@@ -282,7 +282,16 @@ class TLSystem:
 
     @property
     def associations(self):
-        return tuple(self._associations)
+        """Associations of active participants only."""
+        with self._lock:
+            return tuple(a for a in self._associations if a.actor_id in self._actors)
+
+    def historical_associations(self, actor_id):
+        """Retained associations, including those of a departed participant."""
+        with self._lock:
+            if actor_id not in self._actors and actor_id not in getattr(self, "_retired_actors", {}):
+                raise KeyError(actor_id)
+            return tuple(a for a in self._associations if a.actor_id == actor_id)
 
     @property
     def relations(self):
@@ -321,6 +330,24 @@ class TLSystem:
                 "observation": deepcopy(observation),
             })
 
+    def record_master_observation(self, master, result, observation):
+        """Attribute an examination to its active Master, not the Disciple."""
+        with self._lock:
+            if not self.is_master(master) or not self.has_finished(result):
+                raise ValueError("Registered Master and recorded finished activity required")
+            if not any(r.source_id == master.id and result.disciple_id in r.target_ids
+                       for r in self._relations):
+                raise ValueError("Explicit guidance relation required")
+            if not hasattr(self, "_observations"):
+                self._observations = []
+            self._observations.append({
+                "activity_id": result.instance_id, "actor_id": master.id,
+                "practice_id": result.practice_id, "object_id": None,
+                "observation": deepcopy(observation), "role": "master",
+                "disciple_id": result.disciple_id,
+            })
+            self._record("master_examined", master.id, result.instance_id)
+
     @staticmethod
     def _validate_identifier(value):
         if not isinstance(value, str) or not value.strip():
@@ -338,54 +365,56 @@ class TLSystem:
             raise ValueError("Retired identity; use restore_actor")
 
     def add_actor(self, actor):
-        if not isinstance(actor, (Master, Disciple, Community)):
-            raise TypeError("Expected TL entity representation")
-        self._validate_candidate(actor)
-        if actor.id in self._actors or actor.id in self._objects:
-            raise ValueError("Identity already registered")
-        self._actors[actor.id] = actor
-        self._record("actor_added", actor.id)
+        with self._lock:
+            if not isinstance(actor, (Master, Disciple, Community)):
+                raise TypeError("Expected TL entity representation")
+            self._validate_candidate(actor)
+            if actor.id in self._actors or actor.id in self._objects:
+                raise ValueError("Identity already registered")
+            self._actors[actor.id] = actor
+            self._record("actor_added", actor.id)
 
     def remove_actor(self, actor_id):
         """At a safe point only; retain history and registered objects."""
-        actor = self._actors.pop(actor_id)
-        if not hasattr(self, "_retired_actors"):
-            self._retired_actors = {}
-        self._retired_actors[actor_id] = actor
-        self._relay_ids.discard(actor_id)
-        for name, members in tuple(self._cohorts.items()):
-            if actor_id in members:
-                self.set_cohort(name, (i for i in members if i != actor_id))
-        for community_id, members in tuple(self.community_participants.items()):
-            if community_id == actor_id:
-                del self._community_participants[community_id]
-                self._record("community_participation_removed", community_id)
-            elif actor_id in members:
-                self.set_community_participants(self._actors[community_id],
-                    (self._actors[i] for i in members if i != actor_id))
-        self._associations = [a for a in self._associations if a.actor_id != actor_id]
-        relations = []
-        for r in self._relations:
-            if r.source_id == actor_id:
-                continue
-            targets = tuple(t for t in r.target_ids if t != actor_id)
-            if targets:
-                relations.append(r if targets == r.target_ids else replace(r, target_ids=targets))
-        self._relations = relations
-        self._record("actor_removed", actor_id)
-        return actor
+        with self._lock:
+            actor = self._actors.pop(actor_id)
+            if not hasattr(self, "_retired_actors"):
+                self._retired_actors = {}
+            self._retired_actors[actor_id] = actor
+            self._relay_ids.discard(actor_id)
+            for name, members in tuple(self._cohorts.items()):
+                if actor_id in members:
+                    self.set_cohort(name, (i for i in members if i != actor_id))
+            for community_id, members in tuple(self.community_participants.items()):
+                if community_id == actor_id:
+                    del self._community_participants[community_id]
+                    self._record("community_participation_removed", community_id)
+                elif actor_id in members:
+                    self.set_community_participants(self._actors[community_id],
+                        (self._actors[i] for i in members if i != actor_id))
+            relations = []
+            for r in self._relations:
+                if r.source_id == actor_id:
+                    continue
+                targets = tuple(t for t in r.target_ids if t != actor_id)
+                if targets:
+                    relations.append(r if targets == r.target_ids else replace(r, target_ids=targets))
+            self._relations = relations
+            self._record("actor_removed", actor_id)
+            return actor
 
     def restore_actor(self, actor_id: str):
-        """Restore the original participant, without restoring active relations or relay roles."""
-        retired = getattr(self, "_retired_actors", {})
-        if actor_id in self._actors or actor_id in self._objects:
-            raise ValueError("Identity already registered")
-        if actor_id not in retired:
-            raise KeyError("No retained participant for this identity")
-        actor = retired.pop(actor_id)
-        self._actors[actor_id] = actor
-        self._record("actor_restored", actor_id)
-        return actor
+        """Restore the original participant and retained contents, not relations or relay roles."""
+        with self._lock:
+            retired = getattr(self, "_retired_actors", {})
+            if actor_id in self._actors or actor_id in self._objects:
+                raise ValueError("Identity already registered")
+            if actor_id not in retired:
+                raise KeyError("No retained participant for this identity")
+            actor = retired.pop(actor_id)
+            self._actors[actor_id] = actor
+            self._record("actor_restored", actor_id)
+            return actor
 
     def set_cohort(self, name, disciple_ids):
         """Create or update a collective of active Disciples; overlap is allowed."""
@@ -415,41 +444,53 @@ class TLSystem:
 
     def recruit(self, master, disciples):
         """Register participants and explicit formation links; reuse guidance relations."""
-        if not self.is_master(master):
-            raise ValueError("Registered Master role required")
-        disciples = tuple(disciples)
-        if not disciples or any(not isinstance(d, Disciple) for d in disciples):
-            raise ValueError("Expected candidate Disciples")
-        ids = tuple(d.id for d in disciples)
-        for identifier in ids:
-            self._validate_identifier(identifier)
-        if len(set(ids)) != len(ids) or master.id in ids:
-            raise ValueError("Expected distinct formation endpoints")
-        for d in disciples:
-            self._validate_candidate(d)
-            if master.id in self.descendants(d.id):
-                raise ValueError("Recruitment would create a historical filiation cycle")
-        for d in disciples:
-            if d.id not in self._actors:
-                self.add_actor(d)
-        missing = tuple(i for i in ids if not any(r.source_id == master.id and i in r.target_ids
-                                                 for r in self._relations))
-        if missing:
-            self.relate(master.id, missing)
-        existing = set(self.filiations)
-        for i in ids:
-            if (master.id, i) not in existing:
-                self._record("recruited", master.id, i)
-        return disciples
+        with self._lock:
+            if not self.is_master(master):
+                raise ValueError("Registered Master role required")
+            disciples = tuple(disciples)
+            if not disciples or any(not isinstance(d, Disciple) for d in disciples):
+                raise ValueError("Expected candidate Disciples")
+            ids = tuple(d.id for d in disciples)
+            for identifier in ids:
+                self._validate_identifier(identifier)
+            if len(set(ids)) != len(ids) or master.id in ids:
+                raise ValueError("Expected distinct formation endpoints")
+            for d in disciples:
+                self._validate_candidate(d)
+                if master.id in self.descendants(d.id):
+                    raise ValueError("Recruitment would create a historical filiation cycle")
+            for d in disciples:
+                if d.id not in self._actors:
+                    self.add_actor(d)
+            missing = tuple(i for i in ids if not any(r.source_id == master.id and i in r.target_ids
+                                                     for r in self._relations))
+            if missing:
+                self.relate(master.id, missing)
+            existing = set(self.filiations)
+            for i in ids:
+                if (master.id, i) not in existing:
+                    self._record("recruited", master.id, i)
+            return disciples
+
+    def has_finished(self, result):
+        """Check recorded occurrence, attribution and terminal status.
+
+        This is technical provenance, not authentication of arbitrary native
+        output payloads. Checkpoints and supplied results must be trusted.
+        """
+        from .execution import RunResult
+        if not isinstance(result, RunResult) or result.status not in ("completed", "failed"):
+            return False
+        started = (result.instance_id, result.disciple_id, result.practice_id)
+        with self._lock:
+            return (any(e.operation == "practice_started" and e.subjects == started
+                        for e in self._history)
+                    and any(e.operation == "practice_" + result.status
+                            and e.subjects == (result.instance_id,) for e in self._history))
 
     def has_completed(self, result):
-        """Check a realization's recorded technical provenance."""
-        from .execution import RunResult
-        if not isinstance(result, RunResult) or result.status != "completed":
-            return False
-        events = {(e.operation, e.subjects) for e in self.history}
-        return (("practice_started", (result.instance_id, result.disciple_id, result.practice_id)) in events
-                and ("practice_completed", (result.instance_id,)) in events)
+        """Check a successful realization's recorded technical provenance."""
+        return getattr(result, "status", None) == "completed" and self.has_finished(result)
 
     def promote_experimentally(self, disciple, origin, result, *, aspirants, policy):
         """Enable a Master role by explicit experimental decision, not scientific validation."""
@@ -561,13 +602,14 @@ class TLSystem:
         return deepcopy(record)
 
     def add_object(self, obj):
-        if not isinstance(obj, OBJECT_TYPES):
-            raise TypeError("Expected TL object representation")
-        self._validate_identifier(obj.id)
-        if obj.id in self._objects or obj.id in self._actors or self._historical_actor_id(obj.id):
-            raise ValueError("Identity already registered")
-        self._objects[obj.id] = obj
-        self._record("object_added", obj.id)
+        with self._lock:
+            if not isinstance(obj, OBJECT_TYPES):
+                raise TypeError("Expected TL object representation")
+            self._validate_identifier(obj.id)
+            if obj.id in self._objects or obj.id in self._actors or self._historical_actor_id(obj.id):
+                raise ValueError("Identity already registered")
+            self._objects[obj.id] = obj
+            self._record("object_added", obj.id)
 
     def add_resource(self, name, resource):
         self._validate_identifier(name)
@@ -577,54 +619,58 @@ class TLSystem:
         self._record("resource_added", name)
 
     def associate(self, actor_id, object_id, *, context=None):
-        self._validate_identifier(actor_id)
-        self._validate_identifier(object_id)
-        if actor_id not in self._actors or object_id not in self._objects:
-            raise KeyError("Association endpoints must be registered")
-        association = Association(actor_id, object_id, context)
-        self._associations.append(association)
-        self._record("associated", actor_id, object_id)
-        return association
+        with self._lock:
+            self._validate_identifier(actor_id)
+            self._validate_identifier(object_id)
+            if actor_id not in self._actors or object_id not in self._objects:
+                raise KeyError("Association endpoints must be registered")
+            association = Association(actor_id, object_id, context)
+            self._associations.append(association)
+            self._record("associated", actor_id, object_id)
+            return association
 
     def objects_for(self, actor_id, object_type=None):
         """Resolve associated objects without interpreting their payloads."""
-        self._validate_identifier(actor_id)
-        if actor_id not in self._actors:
-            raise KeyError(actor_id)
-        if object_type is not None and object_type not in OBJECT_TYPES:
-            raise TypeError("Expected fundamental object class")
-        ids = dict.fromkeys(a.object_id for a in self._associations
-                            if a.actor_id == actor_id)
-        return tuple(self._objects[i] for i in ids
-                     if object_type is None or isinstance(self._objects[i], object_type))
+        with self._lock:
+            self._validate_identifier(actor_id)
+            if actor_id not in self._actors:
+                raise KeyError(actor_id)
+            if object_type is not None and object_type not in OBJECT_TYPES:
+                raise TypeError("Expected fundamental object class")
+            ids = dict.fromkeys(a.object_id for a in self._associations
+                                if a.actor_id == actor_id)
+            return tuple(self._objects[i] for i in ids
+                         if object_type is None or isinstance(self._objects[i], object_type))
 
     def register_acquisition(self, actor_id, obj, *, result=None, context=None):
         """Register an explicitly identified candidate content, with optional activity provenance.
 
         Registration and provenance do not establish scientific qualification.
         """
-        self._validate_identifier(actor_id)
-        if actor_id not in self._actors:
-            raise KeyError(actor_id)
-        if result is not None and (not self.has_completed(result) or result.disciple_id != actor_id):
-            raise ValueError("Invalid supplied activity provenance")
-        self.add_object(obj)
-        self.associate(actor_id, obj.id, context=context)
-        self._record("acquisition_registered", actor_id, obj.id,
-                     *((result.instance_id,) if result is not None else ()))
-        return obj
+        with self._lock:
+            self._validate_identifier(actor_id)
+            if actor_id not in self._actors:
+                raise KeyError(actor_id)
+            if result is not None and (not self.has_completed(result) or result.disciple_id != actor_id):
+                raise ValueError("Invalid supplied activity provenance")
+            self.add_object(obj)
+            self.associate(actor_id, obj.id, context=context)
+            self._record("acquisition_registered", actor_id, obj.id,
+                         *((result.instance_id,) if result is not None else ()))
+            return obj
 
     def transform_acquisition(self, actor_id, previous_id, obj, *, result=None):
         """Register a successor content while retaining the original and its provenance."""
-        previous = {item.id: item for item in self.objects_for(actor_id)}[previous_id]
-        if type(previous) is not type(obj):
-            raise TypeError("A successor must retain the fundamental object type")
-        self.register_acquisition(actor_id, obj, result=result,
-                                  context={"derived_from": previous_id})
-        self._record("acquisition_transformed", actor_id, previous_id, obj.id)
-        if result is not None:
-            self._record("object_transformed", result.instance_id, actor_id, previous_id, obj.id)
-        return obj
+        with self._lock:
+            previous = {item.id: item for item in self.objects_for(actor_id)}[previous_id]
+            if type(previous) is not type(obj):
+                raise TypeError("A successor must retain the fundamental object type")
+            self.register_acquisition(actor_id, obj, result=result,
+                                      context={"derived_from": previous_id})
+            self._record("acquisition_transformed", actor_id, previous_id, obj.id)
+            if result is not None:
+                self._record("object_transformed", result.instance_id, actor_id, previous_id, obj.id)
+            return obj
 
     def examine_competence(self, actor_id, competence_id, result, *, examiner):
         """Observe a manifestation with a supplied protocol, without qualification."""
@@ -647,23 +693,24 @@ class TLSystem:
         return self.associate(actor_id, capacity_id, context=context)
 
     def relate(self, source_id, target_ids, *, context=None):
-        targets = (target_ids,) if isinstance(target_ids, str) else tuple(target_ids)
-        for identifier in (source_id, *targets):
-            self._validate_identifier(identifier)
-        if not targets or len(set(targets)) != len(targets) or source_id in targets:
-            raise ValueError("Expected distinct relation endpoints")
-        actors = [self._actors[key] for key in (source_id, *targets)]
-        communities = sum(isinstance(actor, Community) for actor in actors)
-        if communities and (communities != 1 or len(actors) != 2):
-            raise ValueError("Expected explicit dyadic Master/Disciple–Community relation")
-        if len(targets) > 1 and not (
-            self.is_master(actors[0]) and all(isinstance(a, Disciple) for a in actors[1:])
-        ):
-            raise ValueError("Only Master to multiple Disciples is represented")
-        relation = Relation(source_id, targets, context)
-        self._relations.append(relation)
-        self._record("related", source_id, *targets)
-        return relation
+        with self._lock:
+            targets = (target_ids,) if isinstance(target_ids, str) else tuple(target_ids)
+            for identifier in (source_id, *targets):
+                self._validate_identifier(identifier)
+            if not targets or len(set(targets)) != len(targets) or source_id in targets:
+                raise ValueError("Expected distinct relation endpoints")
+            actors = [self._actors[key] for key in (source_id, *targets)]
+            communities = sum(isinstance(actor, Community) for actor in actors)
+            if communities and (communities != 1 or len(actors) != 2):
+                raise ValueError("Expected explicit dyadic Master/Disciple–Community relation")
+            if len(targets) > 1 and not (
+                self.is_master(actors[0]) and all(isinstance(a, Disciple) for a in actors[1:])
+            ):
+                raise ValueError("Only Master to multiple Disciples is represented")
+            relation = Relation(source_id, targets, context)
+            self._relations.append(relation)
+            self._record("related", source_id, *targets)
+            return relation
 
     def inspect_structure(self):
         """Technical inventory only; no scientific readiness assertion."""
@@ -677,7 +724,7 @@ class TLSystem:
             "disciples": sum(isinstance(a, Disciple) for a in self.actors),
             "resources": len(self._resources),
             "capacity_associations": sum(isinstance(self._objects[a.object_id], Capacity)
-                                         for a in self._associations),
+                                         for a in self.associations),
             "scientific_conditions": "not_evaluated",
         }
 

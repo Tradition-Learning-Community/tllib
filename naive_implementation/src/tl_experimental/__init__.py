@@ -41,7 +41,8 @@ from .abilities import (Property, PossibilityExamination, Manifestation,
     RepeatedManifestations, develop_abilities, AbilityDecision)
 
 from .experience import (reference_support, resolve_support, retain_experience,
-    mobilize_experience, ExperienceDecision, apply_experiences, ExperienceGuidedDecision)
+    mobilize_experience, ExperienceDecision, apply_experiences, ExperienceGuidedDecision,
+    examine_as_master, retain_master_experience)
 
 from .experience_learning import (LearnedConsequences, learn_experience,
     choose_from_experience, LearnExperienceDecision)
@@ -78,6 +79,7 @@ __all__ = (
     "RepeatedManifestations", "develop_abilities", "AbilityDecision",
     "reference_support", "resolve_support", "retain_experience",
     "mobilize_experience", "ExperienceDecision", "apply_experiences", "ExperienceGuidedDecision",
+    "examine_as_master", "retain_master_experience",
     "LearnedConsequences", "learn_experience", "choose_from_experience", "LearnExperienceDecision",
     "practice_lineage", "revise_request", "DecisionSequence", "PracticeSequence", "run_sequence",
 )

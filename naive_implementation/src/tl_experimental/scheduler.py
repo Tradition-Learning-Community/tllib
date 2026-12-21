@@ -18,6 +18,7 @@ class Work:
     select: object = None
     resources: object = None
     decide: object = None
+    failure_decision: object = None
 
 
 @dataclass
@@ -135,15 +136,29 @@ def run_works(system, works, resources, budget, *, max_workers=2, executor_facto
                         report.error = result.error
                         report.error_type = result.error_type
                         report.traceback = result.traceback
-                        # Explicit regulation may recover from native learning failures.
-                        intervention = w.regulate(result, None) if w.regulate else Intervention(stop=True)
+                        report.examinations.append(None)
+                        # The Master may regulate, and the Disciple may retain
+                        # a negative lesson and choose a different next request.
+                        intervention = w.regulate(result, None) if w.regulate else Intervention()
                         if not isinstance(intervention, Intervention):
                             raise TypeError("Regulation must return Intervention")
-                        if intervention.contents or intervention.changes or intervention.proposed_practice is not None:
+                        changed = bool(intervention.contents or intervention.changes
+                                       or intervention.proposed_practice is not None)
+                        if changed:
                             instances[i] = guide(system, w.master, instances[i], intervention)
-                            if not intervention.stop and len(report.results) < w.cycles:
-                                report.error = report.error_type = report.traceback = None
-                                submit(i)
+                        choice = None
+                        if w.failure_decision is not None:
+                            choice = w.failure_decision(system, instances[i], result)
+                            if choice is not None:
+                                from .execution import PracticeRequest
+                                if not isinstance(choice, PracticeRequest) or choice.disciple_id != report.disciple_id:
+                                    raise ValueError("Failure decision must retain the Disciple")
+                                instances[i] = replace(choice, id=str(uuid4()))
+                                system._record("disciple_recovery_selected", report.disciple_id,
+                                               result.instance_id, instances[i].practice.id)
+                        if (changed or choice is not None) and not intervention.stop and len(report.results) < w.cycles:
+                            report.error = report.error_type = report.traceback = None
+                            submit(i)
                         continue
                     report.error = report.error_type = report.traceback = None
                     examination = observe_result(system, result, w.evaluate) if w.evaluate else None

@@ -145,7 +145,17 @@ class Tradition:
         authors = tuple(authors)
         if not isinstance(obj, OBJECT_TYPES) or not any(o is obj for o in system.objects):
             raise ValueError("Registered TL object required")
-        if not authors or not set(authors) <= {a.id for a in system.actors} or not activity:
+        active = {a.id for a in system.actors}
+        # A departed author stays attributable only for retained associations;
+        # this does not make the author active again or qualify the content.
+        def known_author(identifier):
+            if identifier in active:
+                return True
+            try:
+                return any(a.object_id == obj.id for a in system.historical_associations(identifier))
+            except KeyError:
+                return False
+        if not authors or not all(known_author(a) for a in authors) or not activity:
             raise ValueError("Authors and activity required")
         if obj.id in self._objects or obj.id in self._artifacts:
             raise ValueError("Object snapshot already preserved; use a new identity")
@@ -182,7 +192,8 @@ class Tradition:
         identifiers = tuple(dict.fromkeys(e.subjects[-1] for e in system.history
                             if e.operation in operations
                             and e.subjects[:2] == (result.instance_id, result.disciple_id)))
-        objects = {o.id: o for o in system.objects_for(result.disciple_id)}
+        associated = {a.object_id for a in system.historical_associations(result.disciple_id)}
+        objects = {o.id: o for o in system.objects if o.id in associated}
         pending = []
         for identifier in identifiers:
             obj = objects[identifier]

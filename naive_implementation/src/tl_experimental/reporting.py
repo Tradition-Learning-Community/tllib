@@ -25,6 +25,10 @@ def snapshot(session):
     report["objects"] = [{"id": o.id, "kind": type(o).__name__} for o in system.objects]
     report["associations"] = [{"actor": a.actor_id, "object": a.object_id}
                               for a in system.associations]
+    report["retired_associations"] = [
+        {"actor": identifier, "object": a.object_id}
+        for identifier in getattr(system, "_retired_actors", {})
+        for a in system.historical_associations(identifier)]
     report["relations"] = [{"source": r.source_id, "target": t}
                            for r in system.relations for t in r.target_ids]
     report["events"] = [{"operation": e.operation, "subjects": list(e.subjects),
@@ -77,7 +81,7 @@ def export_report(report, directory):
         os.replace(temporary, root / "report.json")
     finally:
         Path(temporary).unlink(missing_ok=True)
-    for name in ("participants", "objects", "associations", "relations", "events",
+    for name in ("participants", "objects", "associations", "retired_associations", "relations", "events",
                  "observations", "contributions", "heritage_examinations", "heritage_uses", "community_participations",
                  "collaborations", "results", "sessions"):
         rows = report.get(name, [])

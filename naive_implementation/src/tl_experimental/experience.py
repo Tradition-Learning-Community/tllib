@@ -30,19 +30,7 @@ def resolve_support(reference):
     return path
 
 
-def retain_experience(system, results, *, interpret, context=None, previous=None):
-    """Record a candidate integrated acquisition from one or more activities.
-
-    interpret returns (acquisitions, supports), or None when not established.
-    It must identify retained content and justify its attribution, not just
-    return a log or an arbitrary checkpoint. Supports are native references.
-    """
-    results = tuple(results)
-    if not results or any(not system.has_completed(r) for r in results):
-        raise ValueError("Recorded completed activities required")
-    actor = results[0].disciple_id
-    if any(r.disciple_id != actor for r in results):
-        raise ValueError("Activities must belong to the same Disciple")
+def _retain(system, actor, results, *, interpret, context, previous, attribution):
     if len({r.instance_id for r in results}) != len(results):
         raise ValueError("Distinct activities required")
     if previous is not None and (not isinstance(previous, LivedExperience)
@@ -57,13 +45,77 @@ def retain_experience(system, results, *, interpret, context=None, previous=None
     supports = tuple(deepcopy(s) for s in supports)
     for support in supports:
         resolve_support(support)
-    experience = LivedExperience(deepcopy(acquisitions), supports,
-        {"scope":deepcopy(context), "activities":tuple(r.instance_id for r in results)})
+    provenance = {"scope": deepcopy(context),
+                  "activities": tuple(r.instance_id for r in results),
+                  "outcomes": tuple(r.status for r in results),
+                  "attribution": attribution}
+    experience = LivedExperience(deepcopy(acquisitions), supports, provenance)
+    # A failed activity or the activity of a guided Disciple must never be
+    # represented as a successful realization of the acquiring participant.
+    last = results[-1]
+    evidence = last if last.disciple_id == actor and last.status == "completed" else None
     if previous is None:
-        system.register_acquisition(actor, experience, result=results[-1])
+        system.register_acquisition(actor, experience, result=evidence, context=provenance)
     else:
-        system.transform_acquisition(actor, previous.id, experience, result=results[-1])
+        system.transform_acquisition(actor, previous.id, experience, result=evidence)
+    if hasattr(system, "_record"):
+        system._record("experience_retained", actor, experience.id,
+                       *(r.instance_id for r in results))
     return experience
+
+
+def retain_experience(system, results, *, interpret, context=None, previous=None,
+                      include_failed=False):
+    """Retain interpreted content, not logs or checkpoints.
+
+    By default use successful activities only. A caller may explicitly include
+    recorded failed activities as evidence of negative experience; this does
+    not qualify the failure as a successful production.
+    """
+    results = tuple(results)
+    valid = system.has_finished if include_failed else system.has_completed
+    if not results or any(not valid(r) for r in results):
+        raise ValueError("Recorded finished activities required" if include_failed else
+                         "Recorded completed activities required")
+    actor = results[0].disciple_id
+    if any(r.disciple_id != actor for r in results):
+        raise ValueError("Activities must belong to the same Disciple")
+    return _retain(system, actor, results, interpret=interpret, context=context,
+                   previous=previous, attribution="disciple_activity")
+
+
+def examine_as_master(system, master, result, *, examine):
+    """Explicitly examine a related Disciple's completed or failed activity.
+
+    The examination is a real activity of the Master, not appropriation of
+    the Disciple's realization or a transfer of a model.
+    """
+    if not system.is_master(master):
+        raise ValueError("Registered Master role required")
+    if not system.has_finished(result):
+        raise ValueError("Recorded finished activity required")
+    if not any(r.source_id == master.id and result.disciple_id in r.target_ids
+               for r in system.relations):
+        raise ValueError("Explicit guidance relation required")
+    observation = examine(result)
+    system.record_master_observation(master, result, observation)
+    return observation
+
+
+def retain_master_experience(system, master, results, *, interpret, context=None,
+                             previous=None):
+    """Retain the Master's own interpreted experience of recorded examinations."""
+    if not system.is_master(master):
+        raise ValueError("Registered Master role required")
+    results = tuple(results)
+    if not results or any(not system.has_finished(r) for r in results):
+        raise ValueError("Recorded finished activities required")
+    examinations = system.observations_for(actor_id=master.id)
+    examined = {o["activity_id"] for o in examinations if o.get("role") == "master"}
+    if any(r.instance_id not in examined for r in results):
+        raise ValueError("Recorded Master examination required for each activity")
+    return _retain(system, master.id, results, interpret=interpret, context=context,
+                   previous=previous, attribution="master_examination")
 
 
 def mobilize_experience(system, actor_id, experience, *, operation):

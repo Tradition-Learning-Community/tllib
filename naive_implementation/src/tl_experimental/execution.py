@@ -147,29 +147,15 @@ def realize(system, instance, resources: Resources, budget: Budget):
                and a.context.disciple_id == instance.disciple_id
                and a.context.object_id == a.object_id}
     transmitted = tuple(i for i in identifiers if i in offered)
-    selected = tuple(deepcopy(available[i]) for i in identifiers)
-    bindings = _resolve_bindings(getattr(instance, "bindings", ()), selected)
+    bindings = _resolve_bindings(getattr(instance, "bindings", ()), tuple(available[i] for i in identifiers))
     ref = instance.practice.operations
     if not isinstance(ref, OperationRef):
         raise TypeError("Explicit importable operation required")
     operation = ref.resolve()
-    data = {name: resources.access(name) for name in instance.framework.resources}
-    config = deepcopy(instance.practice.configuration or {})
-    if {"tl_contents", "tl_associated_contents"} & (config.keys() | instance.configuration.keys()):
+    # Validate references and keys before reserving; actual preparation (resource
+    # copies, native factories, binding adapters and predicates) is counted.
+    if _RESERVED & ((instance.practice.configuration or {}).keys() | instance.configuration.keys()):
         raise ValueError("Reserved TL object configuration key")
-    config.update(deepcopy(instance.configuration))
-    # Optional components are passed explicitly to the operation adapter.
-    for name in ("model", "algorithm", "criterion", "optimizer", "methods"):
-        component = getattr(instance.practice, name)
-        if component is not None:
-            config[name] = resolve_component(component, resources)
-    if selected:
-        config["tl_associated_contents"] = selected
-    if transmitted:
-        by_id = {obj.id: obj for obj in selected}
-        config["tl_contents"] = tuple(by_id[i] for i in dict.fromkeys(transmitted))
-    if 'backend' in config:
-        config['device'] = select_device(config['backend'])
     conditions = instance.practice.conditions
     if conditions is None:
         conditions = ()
@@ -178,11 +164,8 @@ def realize(system, instance, resources: Resources, budget: Budget):
     elif not isinstance(conditions, (tuple, list)):
         raise TypeError("Practice conditions must be explicit operation references")
     checks = (*instance.framework.conditions, *conditions)
-    for condition in checks:
-        if not isinstance(condition, OperationRef):
-            raise TypeError("Explicit condition operation required")
-        if not bindings and not condition.resolve()(data, config):
-            raise ValueError("Developer condition not satisfied")
+    if any(not isinstance(condition, OperationRef) for condition in checks):
+        raise TypeError("Explicit condition operation required")
     # A prepared request identifies one occurrence; scheduler creates a new ID
     # for each subsequent cycle. Reject replay to keep activity provenance unique.
     system._validate_identifier(instance.id)
@@ -193,11 +176,23 @@ def realize(system, instance, resources: Resources, budget: Budget):
         budget.reserve()
         start, cpu = perf_counter(), thread_time()
         system._record("practice_started", instance.id, instance.disciple_id, instance.practice.id)
-    for obj in selected:
-        system._record("object_mobilization_requested", instance.id, instance.disciple_id, obj.id)
     error_type = trace = None
     try:
+        selected = tuple(deepcopy(available[i]) for i in identifiers)
+        data = {name: resources.access(name) for name in instance.framework.resources}
+        config = deepcopy(instance.practice.configuration or {})
+        config.update(deepcopy(instance.configuration))
+        for name in ("model", "algorithm", "criterion", "optimizer", "methods"):
+            component = getattr(instance.practice, name)
+            if component is not None:
+                config[name] = resolve_component(component, resources)
+        if selected:
+            config["tl_associated_contents"] = selected
         by_id = {obj.id: obj for obj in selected}
+        if transmitted:
+            config["tl_contents"] = tuple(by_id[i] for i in dict.fromkeys(transmitted))
+        for obj in selected:
+            system._record("object_mobilization_requested", instance.id, instance.disciple_id, obj.id)
         for identifier, adapter in bindings:
             patch = adapter(by_id[identifier], MappingProxyType(data), MappingProxyType(config))
             if patch is None:
@@ -209,14 +204,13 @@ def realize(system, instance, resources: Resources, budget: Budget):
             if patch:
                 config.update(patch)
                 system._record("object_binding_applied", instance.id, instance.disciple_id, identifier)
-        if bindings:
-            if "backend" in config:
-                config["device"] = select_device(config["backend"])
-            # Conditions see the actual configuration; rejected preparation is a
-            # counted failed attempt because binding operations have already run.
-            for condition in checks:
-                if not condition.resolve()(data, config):
-                    raise ValueError("Developer condition not satisfied")
+        if "backend" in config:
+            config["device"] = select_device(config["backend"])
+        # Conditions see the actual configuration. Execution of these
+        # predicates is part of the accounted attempt even without bindings.
+        for condition in checks:
+            if not condition.resolve()(data, config):
+                raise ValueError("Developer condition not satisfied")
         output = operation(data, config)
         used = ()
         # An adapter may explicitly identify which selected contents it used.
