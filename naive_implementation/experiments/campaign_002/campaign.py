@@ -11,19 +11,19 @@ from uuid import uuid4
 import numpy as np
 
 from tl_experimental import (Master, Disciple, TLSystem, Problem, Message, Principle,
-    Value, LivedExperience, Capacity, Competence, Practice, PracticeRequest,
+    Value, Virtue, LivedExperience, Capacity, Competence, Practice, PracticeRequest,
     PracticalFramework, OperationRef, ObjectBinding, Work, Session, Resources,
     Intervention, guide, revise_request, practice_lineage, undominated)
 from .common import Catalog, ModelConfig, Preprocessing
 from .instrumentation import ExperimentReport, ResourceBudget
 from .operations import MeasuredOperations
-from .mission import build_mission
+from .constitution import constitute
 from .principles import initial_principles, Invariance
 from .experience import experience_decision
 from .values import orientation_decision
 from .abilities import ability_decision
 
-MODULE = "experiments.campaign_002.campaign"
+MODULE = __name__ if __name__ != "__main__" else "experiments.campaign_002.campaign"
 SHIFTS = ((0, 1), (0, -1))
 FAMILIES = ("tree", "knn", "forest", "mlp", "cnn", "ensemble")
 FEATURES = FAMILIES + ("volume_fraction", "translation", "edges", "model_size")
@@ -366,41 +366,62 @@ class Decide:
             return revised
 
 
-def _initialize(root, output, plan, budget):
-    output.mkdir(parents=True, exist_ok=False)
+def prepare_tl(root, output, plan=None, budget=None, *, constitution=None):
+    """Prepare independent work for the constituted system, without training.
+
+    An existing constitution must use the same measured output ledger.
+    Call once at a safe point, before any activities.
+    """
+    root, output = Path(root).resolve(), Path(output).resolve()
+    if output == root or output in root.parents or (root/"conventional_s01") in (output, *output.parents):
+        raise ValueError("Use a separate TL output directory")
+    plan, budget = plan or Plan(), budget or ResourceBudget()
+    if constitution is None:
+        output.mkdir(parents=True, exist_ok=False)
+    elif (output/"session"/"checkpoint.bin").exists():
+        raise ValueError("Existing session: resume instead")
     ops = MeasuredOperations(root, output, budget)
     fingerprint = ops.repository.manifest["prepared_sha256"]
-    with ops.report.operation("TL constitution and initial transmission"):
-        master, disciple = Master("M0"), Disciple("D0")
-        system = TLSystem(build_mission(), Problem("Discover discriminating visual properties"),
-                          master=master, disciples=[disciple])
-        system.relate(master.id, disciple.id)
+    if constitution is None:
+        constitution = constitute(ops, names=("D1","D2","D3"),
+                                  initial_size=plan.sizes[0], seed=plan.seed)
+    system, master = constitution.system, constitution.master
+    with ops.report.operation("TL initial transmission and work preparation"):
         messages = []
         for n in plan.sizes:
             ids = tuple(map(int, ops.repository.subset(n, plan.seed)))
             ops.report.selection(ops.repository.training_pool_size, len(ids))
-            messages.append(Message(TrainingSlice(ids, fingerprint), source="Fashion-MNIST training split"))
-        messages = tuple(messages)
-        # Only the three initial, conditionally retained Principles are transmitted.
-        principles = initial_principles()[:3]
+            message = Message(TrainingSlice(ids, fingerprint), source="Fashion-MNIST training split")
+            system.add_object(message)
+            system.associate(master.id, message.id)
+            messages.append(message)
         practice = Practice(operations=ref("practice_operation"))
         system.add_object(practice)
+        system.associate(master.id, practice.id)
         context = "campaign-002:" + fingerprint + ":validation-shifts-v1"
         cfg = {"root": str(root), "output": str(output), "budget": asdict(budget),
                "fingerprint": fingerprint, "seed": plan.seed, "epochs": plan.epochs,
                "max_size": plan.sizes[-1], "context": context}
-        req = PracticeRequest(practice, disciple.id, PracticalFramework(), configuration=cfg)
-        req = guide(system, master, req, Intervention(contents=messages + principles,
-                                                       proposed_practice=practice))
-        req = _bind_request(system, req, plan.candidates()[0])
-        req = revise_request(system, req, changes={"configuration": {"trial": plan.candidates()[0]}})
-        work = Work(req, plan.cycles, master=master, evaluate=Evaluate(str(output), budget),
-                    regulate=MasterGuidance(), decide=Decide(plan, str(output), budget, context))
-        session = Session(output/"session", system, (work,), Resources())
+        works = []
+        for i, disciple in enumerate(constitution.disciples):
+            trial = plan.candidates()[i % len(plan.candidates())]
+            req = PracticeRequest(practice, disciple.id, PracticalFramework(), configuration=dict(cfg))
+            req = guide(system, master, req, Intervention(
+                contents=tuple(constitution.messages) + tuple(messages) + tuple(constitution.principles),
+                proposed_practice=practice))
+            req = _bind_request(system, req, trial)
+            req = revise_request(system, req, changes={"configuration": {"trial": trial}})
+            works.append(Work(req, plan.cycles, master=master, evaluate=Evaluate(str(output), budget),
+                         regulate=MasterGuidance(), decide=Decide(plan, str(output), budget, context)))
+        session = Session(output/"session", system, tuple(works), Resources())
     session.save()
     (output/"plan.json").write_text(json.dumps({"plan": asdict(plan), "budget": asdict(budget),
                                              "fingerprint": fingerprint}, indent=2))
     return session
+
+
+def _initialize(root, output, plan, budget):
+    return prepare_tl(root, output, plan, budget)
 
 
 def run_tl(root, output, plan=None, budget=None, *, max_runs=None, resume=False):
@@ -424,8 +445,9 @@ def run_tl(root, output, plan=None, budget=None, *, max_runs=None, resume=False)
         session = _initialize(root, output, plan, budget)
     reports = session.run(max_runs=max_runs, max_workers=1)
     # Selection only over measured validation, including an individual fallback.
-    actor = next(a for a in session.system.actors if isinstance(a, Disciple))
-    checked = validation_history(session.system, actor.id)
+    actors = tuple(a for a in session.system.actors if isinstance(a, Disciple))
+    checked = tuple(dict(record, disciple_id=actor.id) for actor in actors
+                    for record in validation_history(session.system, actor.id))
     selected = _rank(checked)[0] if checked else None
     if selected is not None:
         session.set_solution(selected["model_file"], note="Best observed validation accuracy, macro F1, CPU tie-break; not final scientific qualification")
@@ -436,11 +458,11 @@ def run_tl(root, output, plan=None, budget=None, *, max_runs=None, resume=False)
     result = {"status": "pending" if session.pending else ("stopped_with_error" if last_errors else "finished"),
               "test_evaluated": False, "selected": selected, "activities": checked,
               "composition_examination": composition_examination(checked),
-              "objects": {kind.__name__: len(session.system.objects_for(actor.id, kind))
-                          for kind in (Message, Principle, Value, Capacity, Competence, LivedExperience, Practice)},
+              "objects": {kind.__name__: sum(len(session.system.objects_for(actor.id, kind)) for actor in actors)
+                          for kind in (Message, Principle, Value, Virtue, Capacity, Competence, LivedExperience, Practice)},
               "unique_training_originals": len(ledger.state["original_ids"]),
               "practice_lineages": [practice_lineage(session.system, p)
-                                    for p in session.system.objects_for(actor.id, Practice)],
+                                    for actor in actors for p in session.system.objects_for(actor.id, Practice)],
               "ledger": {k: v for k,v in ledger.state.items() if k not in ("events", "original_ids")},
               "invocation_wall_seconds": perf_counter()-t0, "invocation_cpu_seconds": process_time()-c0,
               "session": session.report()}
