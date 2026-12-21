@@ -36,10 +36,10 @@ def translation_admissible(knowledge, original, candidate):
     return bool(y == k and a.any() and a.sum() == b.sum())
 
 
-def derive_translations(principle, observations, shifts):
+def derive_translations(principle, observations, shifts, *, account=None):
     return derive_observations(principle, observations,
         partial(translate, shifts=tuple(shifts)), translation_admissible,
-        operation_name="integer_translation_no_foreground_loss")
+        operation_name="integer_translation_no_foreground_loss", account=account)
 
 
 def derive_colors(principle, observations, colors, admissible):

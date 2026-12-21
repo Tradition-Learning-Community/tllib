@@ -130,5 +130,6 @@ class LearnExperienceDecision:
                                        context=self.context,previous=previous[-1] if previous else None)
         target = choose_from_experience(system,result.disciple_id,experience,options,
                           context=self.context,encode=self.encode,choose=self.choose)
-        system.record_observation(result,{"experience_guidance":(experience.id,)})
+        if target is not None:
+            system.record_observation(result,{"experience_guidance":(experience.id,)})
         return target

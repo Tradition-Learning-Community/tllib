@@ -3,7 +3,7 @@ import sys
 import pickle
 import numpy as np
 from functools import partial
-from mission import build_mission, brightness, Classification
+from .mission import build_mission, brightness, Classification
 
 
 def constant_candidate(x):

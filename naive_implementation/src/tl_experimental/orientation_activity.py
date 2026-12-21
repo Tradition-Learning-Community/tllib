@@ -44,6 +44,10 @@ class OrientationActivity:
                         and v.orientation.context == self.context
                         and v.orientation.features == self.features]
             if previous:
+                # Repeated activities that add no strict evidence do not create
+                # a fictitious revision of the same learned orientation.
+                if candidate.orientation == previous[-1].orientation:
+                    return previous[-1]
                 return system.transform_acquisition(actor, previous[-1].id,
                                                     candidate, result=result)
             return system.register_acquisition(actor, candidate, result=result,
